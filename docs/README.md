@@ -1,38 +1,47 @@
-# SpotDesk documentation
+# SpotDesk help
 
-SpotDesk is a native desktop client for Spotify on Linux, macOS and Windows. It works with both Free and Premium accounts. The interface started from Spotifast and has been reworked substantially; Spotify authentication, services and playback come from the [SpotCore SDK](https://github.com/TharukRenuja/SpotCore).
+Set up SpotDesk, make it your own or find a fix when something gets in the way.
 
-![SpotDesk playlist with the library, queue and player visible](screenshot.png)
+## Start here
+
+| I want to… | Open this guide |
+| --- | --- |
+| Install SpotDesk and sign in | [Getting started](getting-started.md) |
+| Choose Web or Native playback | [Playback](playback.md#choosing-a-player) |
+| Play on my phone or speakers | [Choose a device](playback.md#listen-on-another-device) |
+| Manage playlists, the queue or accounts | [Using SpotDesk](using-spotdesk.md) |
+| Change colours, fonts or the mini player | [Appearance](appearance.md) |
+| Fix sign-in, sound or connection problems | [Troubleshooting](troubleshooting.md) |
+| Understand what SpotDesk saves | [Privacy](privacy.md) |
+
+## Need more help?
+
+[Report a problem](https://github.com/TharukRenuja/SpotDesk/issues/new/choose) with your SpotDesk version, operating system and the steps that led to it. A screenshot of the problem helps; hide anything private before sharing it.
+
+## For contributors
+
+These references cover building SpotDesk, creating themes and how the app works:
+
+- [Build from source and contribute](../CONTRIBUTING.md#build-from-source)
+- [Create a theme](_reference/theme-system.md)
+- [Settings, files and developer commands](_reference/settings-and-files.md)
+- [Spotify integration and platform support](spotcore.md)
+- [Queue behaviour](queue.md)
+- [Release packaging](../PACKAGING.md)
 
 ## App views
 
-These captures use the beta's demo data, not a signed-in user's library.
+<details>
+<summary>Existing demo previews</summary>
 
-### Onboarding
+These images show sample accounts and artwork, not a real Spotify library. They will be replaced with new app captures.
 
-Offline demo with the background fallback visible.
-
-![SpotDesk onboarding](assets/images/onboarding.png)
-
-### Appearance
+![SpotDesk playlist, library and queue](screenshot.png)
 
 ![SpotDesk appearance settings](assets/images/appearance.png)
 
-### Mini player
+![SpotDesk welcome screen with its offline background fallback](assets/images/onboarding.png)
 
-The inherited Winamp-style skin keeps its original artwork and branding.
+![Mini player wearing the inherited Winamp-style skin](assets/images/winamp.png)
 
-![SpotDesk mini player](assets/images/winamp.png)
-
-## Documentation
-
-- [Getting started](getting-started.md): requirements, build, first run and sign-in.
-- [Using SpotDesk](using-spotdesk.md): navigation, library, search, queue and shortcuts.
-- [Playback](playback.md): Web Player, Soloist, devices and account tiers.
-- [Appearance](appearance.md): colour modes, themes, accent colours, system fonts and mini player skins.
-- [The SpotCore backend](spotcore.md): what the SDK provides, and what no Spotify client can do.
-- [Privacy](privacy.md): what stays on your computer and what reaches Spotify.
-- [Troubleshooting](troubleshooting.md): logs and common failures.
-- [Queue contract](queue.md): the rules the queue code and its tests follow.
-
-For build, contribution and release policy, read [CONTRIBUTING.md](../CONTRIBUTING.md). This repository does not publish a website; these Markdown files are the documentation.
+</details>

@@ -1,61 +1,60 @@
 # SpotDesk
 
-SpotDesk is a native desktop client for Spotify on Linux, macOS and Windows, for Free and Premium accounts. The interface started from [Spotifast](https://github.com/crmne/spotifast) and has been reworked since; Spotify authentication, services and playback come from the [SpotCore SDK](https://github.com/TharukRenuja/SpotCore), pinned to v0.2.5 in `Cargo.toml`.
+A Spotify desktop app you can make your own.
 
-![SpotDesk beta with a playlist, library and queue visible](docs/screenshot.png)
+Listen, organise your library and shape the app around the way you use it. SpotDesk brings playlists, lyrics, multiple accounts and a skinnable mini player to Windows, macOS and Linux.
 
-## Run it
+**[Download SpotDesk](https://github.com/TharukRenuja/SpotDesk/releases)** · [Getting started](docs/getting-started.md) · [Help](docs/README.md)
 
-```sh
-cargo build --release --locked
-./target/release/spotdesk
-```
+SpotDesk is in beta. If something goes wrong, [tell us what happened](https://github.com/TharukRenuja/SpotDesk/issues/new/choose).
 
-Builds need Rust 1.98 or newer. On Linux, install the X11 or Wayland development libraries and an OpenGL driver, or run `nix develop` for the full toolchain.
+## Your library, in order
 
-Choose **Sign in with Spotify** to open Spotify's sign-in window, or paste an `sp_dc` cookie under **Enter cookies instead**. Setup recommends Native (Soloist), Spotify's own player, for Premium accounts. Free accounts connect Web playback automatically without a player selection screen. Choose a player, adjust appearance and finish setup without starting music. Both get the library, search, profiles, the queue, Connect control and themes.
+Find your saved music, albums, artists and podcasts in one place. Organise playlists into folders, pin favourites, sort your library and search for the song you had in mind. Explore recommendations and new releases, or look back at your listening stats.
 
-Onboarding uses [Sleeves](https://github.com/TharukRenuja/Sleeves)’ daily-updated wall, showing its poster until the 720p video is ready. Animation uses the app’s integrated VP9 decoder, preferring native acceleration on Windows and macOS when available. No FFmpeg or external player is required. Reduced motion keeps the poster visible.
+Build the queue as you listen. Add a song, put something next, or rearrange upcoming tracks when your playback device supports it.
 
-## Features
+## Make it yours
 
-- Home with personalized shelves, new releases, recently played, podcasts and recommendations.
-- Library, playlists, folders, albums, artists, shows, episodes and radio.
-- Native profile pages with editing, following and reporting.
-- A queue with a manual section and a context section, drag-to-reorder and exact row removal.
-- Multiple saved accounts, each with its own credentials and player choice.
-- Colour modes, installed fonts, bundled themes, custom themes, accent colours and classic skins in the mini player.
-- Keyboard media keys, a system tray, background playback and automatic update checks.
+Choose light or dark colours, try a theme, pick a font from your computer and let the album artwork set the accent. Adjust the layout and text size to suit your screen.
 
-SpotDesk does not play local audio files, remove ads or download tracks. Native playback supports receiver equalizer settings through SpotCore; availability depends on the receiver. Experimental visualizers and MilkDrop are separate from the standard release.
+Prefer a smaller player? Switch to the mini player and give it a classic Winamp or Windows Media Player skin. Keep it above your other windows or roll it up when you want more room.
 
-Web playback uses a compatible installed browser or the optional Qt helper; browser runtimes are not bundled. Native playback downloads its receiver through SpotCore when required.
+## Keep listening
 
-## App views
+- Follow along with synced lyrics, including a full-screen view.
+- Switch between saved Spotify accounts without signing in every time.
+- Pick a Spotify Connect device and control music on your phone or speakers.
+- Use media keys, keyboard shortcuts and the tray or menu bar while you work.
+- Adjust streaming quality and, on supported Native players, the equalizer.
 
-[Onboarding, appearance settings and the mini player](docs/README.md#app-views) show the current beta with demo data.
+## Get started
 
-## Documentation
+1. [Download a build for your computer](https://github.com/TharukRenuja/SpotDesk/releases) and open SpotDesk.
+2. Choose **Sign in with Spotify** and finish signing in.
+3. Connect playback, choose your appearance and start listening.
 
-- [Getting started](docs/getting-started.md)
-- [Using SpotDesk](docs/using-spotdesk.md)
-- [Playback](docs/playback.md)
-- [Appearance](docs/appearance.md)
-- [The SpotCore backend](docs/spotcore.md)
-- [Privacy](docs/privacy.md)
-- [Troubleshooting](docs/troubleshooting.md)
-- [Queue contract](docs/queue.md)
+Free and Premium accounts are welcome. Free accounts use Web playback, which needs a compatible installed browser. Premium accounts can also choose Native playback, which requires a personal Soloist key. [Choosing playback](docs/playback.md#choosing-a-player) explains both options.
 
-There is no website published from this repository. These Markdown files are the documentation; current release notes are maintained in GitHub releases. Files under `packaging/release-notes/` retain historical upstream notes. Contribution, check and release policy is in [CONTRIBUTING.md](CONTRIBUTING.md).
+Music comes from Spotify and follows your account's availability and limits. SpotDesk does not download songs for offline listening, play local audio files or remove ads.
 
-## Updates and releases
+## Help and customisation
 
-Update checks and release downloads use this fork's GitHub repository. Releases require the update-signing secret matching `assets/update-public-key.hex`. Windows packages are unsigned, and macOS bundles use ad-hoc signing without notarization. Beta releases stay outside the stable update feed. Release steps are in `CONTRIBUTING.md` and [PACKAGING.md](PACKAGING.md).
+- [Install and sign in](docs/getting-started.md)
+- [Play music and choose a device](docs/playback.md)
+- [Use playlists, the queue, lyrics and accounts](docs/using-spotdesk.md)
+- [Change themes, fonts and skins](docs/appearance.md)
+- [Fix a problem](docs/troubleshooting.md)
+- [Privacy and saved data](docs/privacy.md)
 
-## Development
+For questions and bug reports, use [GitHub Issues](https://github.com/TharukRenuja/SpotDesk/issues). Include your SpotDesk version and what you were trying to do.
 
-`cargo test --locked --all-targets` runs the suite, including deterministic interface tests in demo mode. `cargo fmt --all --check` and both Clippy configurations in `CONTRIBUTING.md` must pass. Report platform coverage honestly: compiling a target is not testing it.
+## For contributors
 
-## Attribution and licence
+Want to build SpotDesk, create a theme or help improve it? Start with [Contributing](CONTRIBUTING.md), the [theme creation guide](docs/_reference/theme-system.md) or the [developer references](docs/README.md#for-contributors). Release and packaging instructions live in [PACKAGING.md](PACKAGING.md).
 
-SpotDesk is distributed under GPL-3.0-only. The inherited Spotifast interface, skins and mini player keep their original copyright and MIT permissions in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). SpotCore has its own licence in its repository. SpotDesk is unofficial and is not affiliated with Spotify.
+## Credits and licence
+
+SpotDesk builds on [Spotifast](https://github.com/crmne/spotifast), uses [SpotCore](https://github.com/TharukRenuja/SpotCore) for Spotify integration and [Sleeves](https://github.com/TharukRenuja/Sleeves) for its welcome-screen background. Thanks to their authors and contributors.
+
+SpotDesk is free and open source under [GPL-3.0-only](LICENSE). Original permissions and credits for inherited components are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). SpotDesk is unofficial and is not affiliated with Spotify.

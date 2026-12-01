@@ -1,79 +1,54 @@
 # Getting started
 
-Install SpotDesk, connect a Spotify account and start listening.
+You'll need a Spotify account and an internet connection. SpotDesk works with Free and Premium accounts on Windows, macOS and Linux.
 
-## Requirements
+## Install SpotDesk
 
-- A Spotify account, Free or Premium.
-- A 64-bit Linux, macOS or Windows computer with OpenGL 2.0 support.
-- Rust 1.98 or newer, if you build from source.
-- On Linux: the X11 or Wayland development libraries and an OpenGL driver. `nix develop` supplies the whole toolchain if you use Nix.
+Open the [downloads page](https://github.com/TharukRenuja/SpotDesk/releases), choose a beta release and download the build that matches your computer. Follow any installation notes on that release.
 
-Premium is only needed for Native (Soloist), Spotify's own player. Free accounts use Spotify's Web Player.
+| Your computer | What to do |
+| --- | --- |
+| Windows | Use the installer, or extract the portable ZIP into a folder and open SpotDesk from there. |
+| macOS | Open the disk image and drag SpotDesk into Applications. |
+| Linux | Choose a package for your distribution, or use the AppImage. You may need to mark an AppImage as executable in its file properties before opening it. |
 
-## Build from source
+The beta's Windows and macOS builds may trigger a system security prompt. Only open a build you downloaded from the project's releases page. See [installation help](troubleshooting.md#my-computer-blocks-the-app) if the system blocks it.
 
-```sh
-git clone https://github.com/TharukRenuja/SpotDesk
-cd SpotDesk
-cargo build --release --locked
-./target/release/spotdesk
-```
+Building it yourself? Follow [Build from source](../CONTRIBUTING.md#build-from-source).
 
-You can also install it into Cargo's binary directory:
+## Sign in
 
-```sh
-cargo install --git https://github.com/TharukRenuja/SpotDesk --locked
-```
+1. Open SpotDesk and choose **Sign in with Spotify**.
+2. Finish signing in on Spotify's page in the window that opens.
+3. Wait for SpotDesk to confirm your account. The sign-in window closes when it is ready.
 
-The first build takes several minutes because the dependency tree is large. Later builds reuse the cache.
+If you prefer to use a session cookie, choose **Enter cookies instead** and follow the instructions beside that option. A session cookie gives access to your Spotify account: keep it private and never send it to someone else.
 
-## First run
+If sign-in gets stuck, follow [sign-in help](troubleshooting.md#sign-in-does-not-finish).
 
-SpotDesk opens a sign-in window. Pick one of two ways in.
+## Connect playback
 
-### Sign in with Spotify
+**Free account:** SpotDesk prepares Web playback automatically. You'll need a compatible browser installed on your computer. If setup fails, choose **Retry** and check [Web playback help](troubleshooting.md#web-playback-will-not-connect).
 
-1. Choose **Sign in with Spotify**.
-2. Finish Spotify's sign-in in the window that opens.
-3. SpotDesk verifies the account, saves the credentials and closes that window. If saving fails, the window stays open so you can copy the message.
+**Premium account:** choose **Native** or **Web**, then press its connection button. Native needs a personal Soloist key; Web is an alternative if you do not have one. [Choosing playback](playback.md#choosing-a-player) explains what each option needs.
 
-If the window never appears, check that the installed `spotdesk-engine` (or legacy `spotcore-qt-engine`) matches SpotCore v0.2.5 and lists `--verified-login` in its `--help` output. Updating SpotDesk’s Rust dependency does not update a separately installed Qt helper.
+For first-time Native setup, keep Spotify's phone or desktop app open on the same account and network. Select **SpotDesk** in Spotify's device picker when it appears, then leave Spotify open until the connection is confirmed.
 
-### Use an sp_dc cookie
+## Make it yours
 
-1. Choose **Enter cookies instead**. The button becomes a password field with an inline Proceed action.
-2. Paste the `sp_dc` cookie from a signed-in Spotify web session.
-3. Choose **Proceed**, or press Enter. SpotDesk shows “Verifying your session cookie…” while checking it.
+Choose a theme, accent colour and text size in the appearance preview. You can change them later in Settings, along with fonts and mini-player skins.
 
-Hover the cookie button or click its info icon for browser-specific instructions on finding `sp_dc`. Treat the cookie like a password. SpotDesk stores it in your system credential store, never in plain settings JSON. Cookies expire; sign in again to replace one.
+Choose **Start listening** to finish setup and open your library. Music starts when you choose something to play.
 
-## Choose a player
+## Come back or add another account
 
-After sign-in, Free accounts connect Web playback automatically and move to appearance setup. There is no playback choice screen for Free accounts. A failed connection offers Retry. Premium accounts see **Choose playback**, with Native (Soloist) recommended and Web playback available as an alternative. The two playback cards have Native and Web icons. Select a mode and use **Connect Native** or **Connect Web** in the footer. Native requires a personal Soloist key, or a previously saved key. During download, open Spotify’s mobile or desktop app with the same account on the same network so it is ready. When SpotDesk appears in Spotify’s device picker, select it and leave Spotify open while the connection is verified. The choice is remembered per account and can be changed later in the account menu or in Settings.
+SpotDesk remembers your accounts and reconnects when you open it. To add another one, open the account menu and choose **Add account**. You can switch between saved accounts from the same menu.
 
-Setup uses a centered dark panel over the current Sleeves wall. Free accounts have three steps (sign-in, appearance and completion), while Premium accounts have four, including playback selection. The live poster appears while the 720p video loads. Video uses the integrated VP9 decoder with native acceleration on Windows and macOS when available and a built-in software fallback. No extra player or codec installation is required. Reduced motion keeps the poster visible. **Make it yours** uses the same bundled-theme and accent selectors as Settings, with a separate icon control for Light, Dark and System colour modes. Custom accent selection reveals the colour picker. Themes that fix their colour mode or accent disable those overrides. A noninteractive miniature app previews the sidebar, sample tracks and player bar, reflecting the selected appearance and interface size. Album artwork accent uses local sample artwork in this preview and makes no Spotify requests. The setup screen keeps its neutral style. These choices apply to the app when setup finishes. Interface-size changes apply immediately. The final **Welcome aboard** screen shows the account avatar with a brief confetti burst, the account name and playback readiness. Reduced motion replaces the burst with static accents. **Start listening** opens the library. Finishing setup does not start or transfer playback.
+If an account needs you to sign in again, use the sign-in button next to it. Switching accounts does not automatically start music or move playback to another device.
 
-The steps are explained in [Playback](playback.md#choosing-a-player).
+## Next steps
 
-## Later launches
-
-Saved accounts restore automatically, and each one keeps its own credentials, browser profile and player settings. Home shows cached content while the account reconnects. If the saved session cannot be restored, the sign-in screen offers **Retry** and **Sign out**.
-
-## Try the interface without an account
-
-Demo mode fills the app with fixed sample data for screenshots and interface checks:
-
-```sh
-cargo run --features demo -- --demo
-```
-
-Demo mode does not authenticate or control Spotify playback. It may download public artwork for the sample content.
-
-## Where to go next
-
-- [Using SpotDesk](using-spotdesk.md) explains the interface.
-- [Troubleshooting](troubleshooting.md) covers sign-in and playback failures.
-- [Privacy](privacy.md) lists the files SpotDesk keeps and the services it contacts.
-
-During Native connection, Cancel stops only the connection attempt and keeps your account signed in. Native is recommended only on supported platforms. Setup reports download percentage when Spotify supplies a total size, then shows starting, pairing and verification stages. Detailed startup errors are under Technical details. If playback disconnects before setup finishes, use Reconnect playback on the final screen. Cookie input stays masked and available after a failed verification; successful sign-in or explicit cancellation clears it.
+- [Find music, organise playlists and use the queue](using-spotdesk.md)
+- [Play on another device or change quality](playback.md)
+- [Choose fonts, colours and skins](appearance.md)
+- [Get help with a problem](troubleshooting.md)

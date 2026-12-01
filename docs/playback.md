@@ -1,58 +1,66 @@
-# Playback
+# Playing music
 
-SpotDesk plays Spotify audio with Spotify's own components. It never decrypts audio, removes ads, or changes what your account is allowed to play.
-
-## Two local players
-
-| Player | What it is | Who can use it |
-| --- | --- | --- |
-| **Web Player** (`Engine`) | Spotify's Web Player in a browser host, with Spotify's DRM | Free and Premium |
-| **Soloist** (`Native`) | Spotify's own player for third-party apps | Premium only |
-
-Both players appear in Spotify Connect as this computer, so other Spotify apps can see and control them. Only one local player runs for the active account.
-
-Web playback needs a compatible browser engine with Widevine and AAC support on your system. SpotDesk uses the engine SpotCore finds; it does not bundle a browser or Widevine. If none is available, the app reports the failure and you can still control another Spotify device.
-
-Soloist is downloaded by SpotCore from Spotify when you enable it. It is Spotify's separate software, under Spotify's own terms, and it is not part of this repository.
+Choose where to listen, control what plays next and adjust the options your account supports.
 
 ## Choosing a player
 
-The first sign-in offers the choice:
+| Option | Best to know before choosing |
+| --- | --- |
+| **Web** | Works with Free and Premium accounts. Needs a compatible browser installed on your computer. |
+| **Native** | A Premium option that uses Spotify's own Soloist player. Requires a personal Soloist key and a supported computer. |
 
-- **Premium:** **Choose playback** offers Native and Web cards. For Native, enter your personal Soloist API key, or use a saved key, then choose **Connect Native** in the footer. The key’s info icon links to Spotify’s [Soloist documentation](https://developer.spotify.com/documentation/soloist). Select Web and choose **Connect Web** to use the Web Player instead.
-- **Free:** the Web Player is prepared automatically.
+Free accounts connect through Web automatically during setup. Premium accounts can select either option and press **Connect Web** or **Connect Native**.
 
-While Native playback downloads, open Spotify’s mobile or desktop app. When **SpotDesk** appears in its device picker, select it and keep Spotify open while setup verifies the connection. Later launches reuse the saved session. An interrupted setup resumes on the next launch.
+### Web playback
 
-Change the player later per account: open the account menu, edit the active account, and pick **Engine** or **Native**. Native is locked for accounts that are not Premium. Switching to Native asks for a Soloist key if the account does not have one saved.
+SpotDesk uses an installed browser to play Spotify music. That browser needs to support Spotify's protected playback. SpotDesk does not include a browser of its own.
 
-## Controls
+If SpotDesk finds a browser but cannot play music through it, follow [Web playback help](troubleshooting.md#web-playback-will-not-connect). There is also an optional Qt helper for advanced installations; it is not required if a compatible browser works.
 
-The player bar controls play, pause, previous, next, seek, shuffle, repeat and volume. The device picker moves playback to another Spotify Connect target, including phones, speakers and TVs. Controls are enabled only when the current account, content and target allow them.
+### Native playback
 
-For podcast episodes and audiobook chapters, the bar shows playback speed, **−15** and **+15** second buttons in place of shuffle and repeat. Speed changes apply to the playing device, including a remote one. Music keeps its usual controls.
+Native uses Spotify's own player, downloaded during setup. It needs Spotify Premium and a personal Soloist key. The key instructions are linked from the Native setup screen and in [Spotify's Soloist documentation](https://developer.spotify.com/documentation/soloist). If you do not have a key, choose Web instead.
 
-Media keys and the system tray control the local player. Closing the window keeps playback running by default; **Keep music playing when the window closes** in Settings changes that.
+Keep Spotify's mobile or desktop app open on the same account and network during the first connection. When **SpotDesk** appears in Spotify's device picker, select it and leave Spotify open until setup finishes.
 
-## Settings
+Native is available on supported Linux systems, Windows x86_64 and Apple Silicon Macs. Intel Macs use Web. SpotDesk only recommends Native when it is supported on your computer.
 
-**Settings → Playback & Storage** shows streaming quality and, for supported Premium Native receivers, the receiver equalizer. Quality choices come from the active account and receiver. A change is saved only after Spotify confirms it. A lossless quality preference or eligibility flag does not prove that the current stream is lossless.
+### Change your choice later
 
-The mini player's bitrate display uses the last reported Web stream bitrate when available. Otherwise it derives a nominal display value from the confirmed quality preset: Low 24, Normal 96, High 256 and Very high 320 kbps. These preset values are display conventions, not measurements of the delivered codec or bitrate. Automatic, unknown and lossless presets have no fixed fallback bitrate. Rates for another device and unreported sample rates stay blank. Pending or failed quality changes do not replace the last confirmed display.
+Open the account menu, edit the account's playback choice and select a player. **Engine** in the account settings means Web playback. Each saved account keeps its own choice.
 
-**Settings → General** includes the Connect device name and Autoplay. A name change requires **Apply and restart playback**. Autoplay controls SpotDesk's continuation when a locally started list ends; it does not change another receiver's preferences. Closing the window and start-at-login options also live here.
+## Listen on another device
 
-SpotCore owns decoding, output selection and audio buffering. SpotDesk does not offer the old in-process normalization, gapless, output-buffer, audio-cache-limit or local-files controls. Editing their legacy JSON fields does not configure SpotCore. Artwork and other app caches remain available under Storage.
+Open the device picker in the player bar and select your phone, speaker or another available Spotify device. If the device is missing, open Spotify on it with the same account and try again.
 
-Custom proxy changes are not applied to the Spotify SDK: the app reports that limitation. SpotDesk's own HTTP requests, such as artwork and update checks, use its proxy configuration.
+The controls follow the device that is playing. Some devices or accounts do not allow every action, so unavailable controls may be disabled.
 
-## What playback cannot do
+## Everyday controls
 
-- Play offline, download tracks for later, or remove ads.
-- Bypass an account's entitlements or Spotify's copy protection.
-- Guarantee lossless delivery from a quality setting alone.
-- Play local audio files, including Spotify's Local Files playlist.
-- Join a Jam directly through SpotDesk; use Spotify’s own app.
-- Override a Jam host’s permissions. Queue and playback controls follow the permissions Spotify reports.
+Use the player bar to play, pause, skip, seek, shuffle, repeat and adjust volume. Your keyboard's media keys also work.
 
-Platform limits are listed in [The SpotCore backend](spotcore.md#platforms).
+For podcasts and audiobook chapters, the player shows speed controls and **−15** / **+15** second buttons when the content and device support them.
+
+Closing the window keeps music playing by default. To change this, open **Settings → General** and turn off **Keep music playing when the window closes**. Use **Quit** from the tray or menu-bar icon to close SpotDesk completely.
+
+## Quality and equalizer
+
+Open **Settings → Playback & Storage** to see the quality choices available to your account and player. SpotDesk waits for Spotify to confirm a change before saving it.
+
+Supported Premium Native players also offer an equalizer here. Choose a preset or adjust the bands yourself. The equalizer drawn by an old mini-player skin is separate and does not control the Native player's sound.
+
+A quality selection is a preference, not a guarantee of the format Spotify delivers. The mini player shows a reported bitrate when available, or an estimate for the confirmed quality setting. Automatic, lossless and unknown settings may leave the number blank.
+
+## Device name and Autoplay
+
+In **Settings → General**, change **Device name** to choose how this computer appears in Spotify Connect. Choose **Apply and restart playback** to use the new name.
+
+**Autoplay** lets SpotDesk continue with similar music when a list it started finishes. It does not change another device's own autoplay preferences.
+
+## A few limits
+
+SpotDesk needs an internet connection. It does not download songs for offline listening, play local audio files or remove ads. Music and audiobooks remain subject to your Spotify account and region.
+
+You can host a Jam where Spotify allows it. To join someone else's Jam, use Spotify's own app. A guest cannot override the host's permissions.
+
+If music will not start or a connection keeps failing, use [playback troubleshooting](troubleshooting.md#playback-does-not-start).

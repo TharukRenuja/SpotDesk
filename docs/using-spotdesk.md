@@ -20,8 +20,9 @@ Home gathers what Spotify recommends for the account. Shelves appear as their da
 - **Your top mixes**: artist, genre and decade mixes.
 - **New releases**: new albums, EPs and singles from artists you follow.
 - **Recently played** and **Your podcasts**.
-Your top artists and songs are available on the Stats page.
 - **Recommended for you**: songs picked from what you play.
+
+Open **Stats** to see your top artists and songs.
 
 Cards open their playlist, album or artist page. The play button on a card starts it.
 
@@ -58,7 +59,7 @@ Album pages list the track list and let you save the album or queue it whole. Ar
 
 ### Profiles
 
-Click the account avatar, then your name, to open your native profile. It shows your public playlists, top artists and top tracks, and the profiles you follow. **Edit profile** changes the display name and photo. Other people's profiles can be followed or reported from the same page.
+Click the account avatar, then your name, to open your profile. It shows your public playlists, top artists and top tracks, and the profiles you follow. **Edit profile** changes the display name and photo. Other people's profiles can be followed or reported from the same page.
 
 ### Radio
 
@@ -73,9 +74,9 @@ Main actions:
 - **Add to queue** appends a song after the ones you queued.
 - **Play next** puts it at the front of **Playing next**.
 - Drag rows to reorder them, and right-click to remove one.
-- **Clear queue** removes the displayed upcoming rows when Spotify supplies editable occurrence IDs, keeping the current song.
+- **Clear queue** removes upcoming tracks while keeping the current song. Some devices or shared sessions may not allow it.
 
-The full contract, including what each view can and cannot edit, is in [Queue contract](queue.md).
+Queue editing follows the device that is playing. If an action is disabled, let the queue finish updating and check that you have permission to control that device.
 
 ## Lyrics
 
@@ -87,16 +88,16 @@ The account menu lists saved accounts, the active one first. From there you can:
 
 - Switch account. Playback does not start or move automatically.
 - **Add account** to sign in to another Spotify account.
-- Edit a saved account's player. Each account can use **Engine** (the Web Player) or **Native** (Soloist), and Native is offered only for Premium accounts.
+- Edit a saved account's player. Each account keeps its own [playback choice](playback.md#choosing-a-player); Native is a Premium option.
 - Sign out or remove a saved account.
 
 ## Jam
 
-On eligible Premium accounts, a Jam can be hosted from the queue panel. **Invite** copies a link or shows a QR code, participants are listed with their avatars, and **End** closes the session. Joining someone else's Jam as a guest is not supported by the SDK; use Spotify's own app for that.
+On eligible Premium accounts, a Jam can be hosted from the queue panel. **Invite** copies a link or shows a QR code, participants are listed with their avatars, and **End** closes the session. To join someone else's Jam, use Spotify's own app.
 
 ## Listening activity
 
-**Listening activity** in the account menu shows what the people you follow are playing. When Spotify's feed is unavailable the panel falls back to the older friend list, which can be less current.
+**Listening activity** in the account menu shows what the people you follow are playing. What appears depends on what Spotify shares, and activity may take time to update.
 
 ## Mini player
 
@@ -133,4 +134,4 @@ On macOS, use **Cmd** in place of **Ctrl**, except for **Home**, which is **Cmd+
 
 ## Notifications and errors
 
-Errors appear as a short toast above the player bar, and persistent problems stay in a banner until dismissed. The top bar shows a spinner while a background request is waiting, including when Spotify asks the app to slow down.
+Errors appear as a short message above the player bar, and persistent problems stay in a banner until dismissed. The top bar shows a spinner while a background request is waiting, including when Spotify asks the app to slow down.

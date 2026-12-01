@@ -13,6 +13,22 @@ What SpotDesk is for:
 
 An account's tier decides which playback surface works. Spotify limits some of them, and the app reports the limit rather than hiding the feature. The library, the queue, Connect and the customisation work for every account.
 
+## Build from source
+
+Release downloads and everyday setup are covered in [Getting started](docs/getting-started.md). These instructions are for building or developing SpotDesk yourself.
+
+Use Rust 1.98 or newer. On Linux, install the X11 or Wayland development libraries and an OpenGL driver; the Ubuntu CI runners use `libxkbcommon-dev`, `libwayland-dev` and `libgl1-mesa-dev`. `nix develop` provides the development environment on a Nix host.
+
+```sh
+git clone --branch main https://github.com/TharukRenuja/SpotDesk
+cd SpotDesk
+cargo build --release --locked
+```
+
+Run `./target/release/spotdesk` on Linux or macOS, or `.\target\release\spotdesk.exe` in Windows PowerShell. To install through Cargo instead, use `cargo install --git https://github.com/TharukRenuja/SpotDesk --branch main --locked`.
+
+To inspect the interface with sample data, run `cargo run --locked --features demo -- --demo`. Demo mode does not sign in or control Spotify playback, but it can download public artwork. The [settings and files reference](docs/_reference/settings-and-files.md#demo-mode) covers screenshot options. Keep visual review evidence in a pull request; documentation images must be referenced by the documentation.
+
 ## Boundaries
 
 Some limits come from Spotify or from the libraries underneath:
@@ -85,7 +101,7 @@ cargo test --locked --all-features --doc
 RUSTDOCFLAGS='-D warnings' cargo doc --locked --all-features --no-deps
 ```
 
-Linux needs the windowing development libraries listed in the [README](README.md#run-it), and `nix develop` provides the full environment. The command compatibility test also needs `dbus-run-session`, so it uses a private bus.
+Linux needs the windowing development libraries listed under [Build from source](#build-from-source), and `nix develop` provides the full environment. The command compatibility test also needs `dbus-run-session`, so it uses a private bus.
 
 Credential-storage changes also need a native store round trip, with the desktop keyring unlocked:
 

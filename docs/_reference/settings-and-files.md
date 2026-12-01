@@ -1,758 +1,99 @@
 ---
 title: Settings & Files
-description: Configuration, credential and cache locations, and what is safe to delete.
+description: Current file locations, settings compatibility and developer commands.
 nav_order: 0
 ---
 
+# Settings and files reference
+
+For everyday help, start with [Privacy](../privacy.md), [Appearance](../appearance.md) or [Troubleshooting](../troubleshooting.md). This page describes the current SpotCore-backed app for contributors and advanced users.
+
 ## Where things live
 
-Linux media controls use `playerctl --player=spotdesk`.
+SpotDesk separates configuration, durable state and disposable caches. Default locations are:
 
-SpotDesk follows each platform's conventions. On Linux:
+| Platform | Configuration | State | Cache |
+| --- | --- | --- | --- |
+| Linux | `~/.config/spotdesk/` | `~/.local/state/spotdesk/` | `~/.cache/spotdesk/` |
+| macOS | `~/Library/Application Support/SpotDesk/` | `~/Library/Application Support/SpotDesk/` | `~/Library/Caches/SpotDesk/` |
+| Windows | `%APPDATA%\SpotDesk\config\` | `%LOCALAPPDATA%\SpotDesk\data\` | `%LOCALAPPDATA%\SpotDesk\cache\` |
 
-| What | Where | Safe to delete? |
+Linux XDG variables can override the defaults. On Windows and macOS, older SpotDesk folders are migrated where possible; if migration fails, SpotDesk retains the previous paths. Startup logs identify the locations actually selected. See `src/paths.rs` for discovery and migration rules.
+
+| Data | Relative location | Notes |
 | --- | --- | --- |
-| Settings | `~/.config/spotdesk/settings.json` | Yes, you lose preferences |
-| Winamp and Windows Media Player skins | `~/.config/spotdesk/skins/` | Yes, you add them again |
-| MilkDrop presets | `~/.config/spotdesk/milkdrop/` | Yes, you fetch them again |
-| Spotify grants (available since 0.8.0) | System credential store | Use Sign out in Settings |
-| Credential revocation markers (available since 0.8.0) | `~/.local/state/spotdesk/credential-storage/` | Keep after a failed sign-out deletion |
-| Legacy shared Web API grant | `~/.local/state/spotdesk/shared_web_api_token.json` | Removed after migration or sign-out |
-| Legacy personal Web API grant | `~/.local/state/spotdesk/personal_web_api_token.json` | Removed after migration or sign-out |
-| Legacy playback credential | `~/.local/state/spotdesk/credentials/` | Removed after migration or sign-out |
-| Proxy password | System credential store | Clear the password and apply the manual proxy settings |
-| Legacy proxy password | `~/.local/state/spotdesk/proxy_password` | Removed after protected migration |
-| Last session | `~/.local/state/spotdesk/session.json` | Yes |
-| Play history | `~/.local/state/spotdesk/history.json` | Yes |
-| Audio cache | `~/.cache/spotdesk/audio/` | Always |
-| Artwork cache | `~/.cache/spotdesk/art/` | Always |
-| Lyrics cache | `~/.cache/spotdesk/lyrics/` | Always |
-| Skin previews | `~/.cache/spotdesk/skin-previews/` | Always, they are drawn again |
-| Account-scoped playlist page cache | `~/.cache/spotdesk/playlists/<account-id>/` | Always |
-| Account-scoped playlist list | `~/.cache/spotdesk/library/` | Always |
-| Account-scoped Home shelves | `~/.cache/spotdesk/home/` | Always |
-| Last run's log | `~/.local/state/spotdesk/spotdesk.log` | Always |
-| Crash log | `~/.local/state/spotdesk/panic.log` | Always |
+| App preferences | `config/settings.json` | Active app preferences; no Spotify password or session cookie |
+| Per-account UI preferences | `state/accounts-ui/` | Includes account-scoped player preferences |
+| Per-account history | `state/accounts-history/` | Local listening history; `history.json` is an older migration source |
+| Saved app session | `state/session.json` | Session and resume state |
+| Spotify integration data | `state/spotcore/` | Account and player state, browser profiles and integration metadata |
+| Skins | `config/skins/` | Installed Winamp and Windows Media Player skins |
+| Themes | `config/themes/` | Bundled and custom theme files |
+| App caches | `cache/` | Artwork, lyrics, account library data, skin previews and the welcome-screen wall |
+| Logs | `state/spotdesk.log`, `state/panic.log` | Review for private information before sharing |
 
-Starting with your computer (Settings > Playback on this computer) is kept
-where each system keeps it, not in `settings.json`:
-
-| Platform | Where |
-| --- | --- |
-| Linux | `~/.config/autostart/spotdesk.desktop` (`$XDG_CONFIG_HOME/autostart`), which runs `spotdesk`, with `--start-hidden` for the tray |
-| Flatpak | Registered through the background portal; SpotDesk keeps a copy of what it asked for in `~/.var/app/io.github.tharukrenuja.spotdesk/config/autostart/spotdesk.desktop` |
-| macOS 13 and later | Login Items: SpotDesk itself to open with the window, or the `io.github.tharukrenuja.spotdesk.autostart` agent inside the app, which opens it with `--start-hidden` |
-| Windows | The `SpotDesk` value under `HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Run` |
-
-Deleting the entry turns it off. Uninstalling SpotDesk does not remove the
-Linux or Windows entry; choose **Off** first.
-
-Settings > Storage shows the current file sizes of the artwork cache, audio
-cache and local play history beside their names, in decimal units (1 MB is
-1,000,000 bytes). Sizes are checked in the background while this section is
-visible and refreshed about every five seconds, including after clearing.
-Play history measures the selected account's file, matching the displayed path.
-Missing files show 0 B; metadata or directory-traversal errors show Unavailable.
-File contents are not read to measure usage, so a file without read permission
-can still have a size when its metadata is accessible. Artwork counts the files
-its Clear artwork button removes; audio includes nested cache folders.
-Symbolic links are skipped. These are file sizes, so filesystem allocation,
-compression and files still open during playback can affect the disk space
-actually freed. Clear history saves an empty history file rather than deleting
-the file. Sign-in credentials are managed by the system and have no file-size
-estimate here.
-
-**Clear audio** removes cached audio in the background, including when signed
-out or audio caching is disabled. It keeps the cache folder, sign-in, volume,
-history and playback settings. The button shows Clearing while it works and
-the size refreshes when it finishes, including after an error. During an engine
-reconnection, retry once playback is ready. An active cache removes files
-through librespot so its size accounting stays correct; unrecognized files are
-left in place, the rest is still cleared, and a message says how many stayed.
-Playback keeps responding during a clear, and a connection that starts during
-one waits for it to finish. Files still open for playback may keep disk space
-until closed, and ongoing playback can populate the cache again.
-
-Clearing caches never signs you out. Sign-out from Settings covers the shared
-and personal Web API grants and the independent playback credential. It also
-removes the cached library of every account: playlist pages, the playlist
-list, Home shelves and Liked Songs metadata. The audio, artwork and lyrics
-caches stay, since they belong to no account.
-
-The following credential storage is available since 0.8.0.
-
-Durable grants use **Secret Service on Linux**, **Keychain on macOS**, and
-**Credential Manager on Windows**, under the service name
-`io.github.tharukrenuja.spotdesk`. Entries are separated by application state
-location and grant type; Web grants carry their Client ID and must verify as
-the same account. Playback and receiver activation require that account too.
-Non-secret settings and session data remain readable JSON. Native credential
-protection reduces exposure from copying ordinary application files. It does
-not protect a usable session from arbitrary code running as the same user;
-Linux protection also depends on the desktop keyring's configuration.
-
-On Linux, enable and unlock a Secret Service provider such as GNOME Keyring or
-KWallet to remember a new sign-in. Flatpak is allowed to talk to
-`org.freedesktop.secrets` for this purpose. An unavailable or locked store
-produces an error without blocking the interface. A new sign-in can still be
-used for this session, with no new plaintext fallback file.
-
-On Windows, grants are saved with Enterprise persistence, which survives a
-restart. Since 0.13.2, if Credential Manager refuses that, or keeps the grant
-only until you sign out of Windows, SpotDesk saves it again with Local
-persistence, which also survives a restart. Failures are logged with their
-Windows error code, never with the grant.
-
-Since 0.13.4, SpotDesk on Windows also keeps a copy of each grant in
-`credential-storage\` in the data folder, encrypted with the Windows Data
-Protection API so that only your Windows account can read it. Every save
-writes both, and sign-out deletes both. The copy is read only when Credential
-Manager refuses the grant or no longer has it, as on machines where the
-entries disappear during a restart. Grants saved by earlier versions gain
-their copy the next time SpotDesk starts.
-
-On upgrade, each legacy grant is written to the protected store and read back
-before its old file is removed. Valid grants migrate without signing in again.
-If Spotify rejects a saved refresh grant, only that grant is forgotten so the
-next launch cannot keep restoring it. If migration fails, SpotDesk reports it and
-keeps the original so migration can be retried. That grant can still serve the
-current session. A successfully migrated grant is never replaced by a stale
-legacy copy. Librespot's reusable grant stays in memory until SpotDesk saves
-it through this same store. Volume and disposable audio caches are independent.
-
-Sign-out invalidates pending authorization, refresh, and playback connections,
-and cancels pending Spotify requests so their results cannot undo a new sign-in.
-It records non-secret revocation markers before deleting the protected entries
-and all legacy token files, including temporary copies. A locked store or
-filesystem failure is reported. Revocation markers prevent a failed protected
-entry deletion from restoring the session on restart; keep these markers when
-a deletion failed. Changing the personal Client ID clears that app's old
-grant. Signing out keeps the Client ID, so the next sign-in needs no setup.
-Since 0.14.2 Settings no longer removes the Client ID: it is what the
-session signs in with. A shared grant saved by an earlier version is kept
-under its own entry with the Client ID it was issued to.
-
-Version 0.7.1 and earlier use the legacy unencrypted files listed above. Their
-Web API writer requests owner-only permissions for newly created Unix files;
-Windows uses inherited permissions. Librespot's old writer uses the system's
-file defaults. Keep these legacy files, their temporary copies, the
-`credentials/` directory, and credential-store exports out of issue attachments
-and diagnostic uploads.
-
-Since 0.9.0, proxy passwords use a separate protected entry under the same service name.
-They belong to the configured host, port, and username. Editing any of these
-fields clears the old password; changing only HTTP/SOCKS5 mode keeps it. Off,
-System, and Spotify sign-out retain the saved manual proxy password. Clear the
-password and apply the manual settings to forget it. A revocation marker keeps
-a failed protected deletion from restoring that password.
-
-Older proxy passwords, whether in `settings.json` or the separate state file,
-are migrated and read back before their plaintext copies are removed. If that
-fails, the originals remain available for retry. Settings changes stay in
-memory until migration succeeds, so a save cannot erase the only password or
-associate it with a different proxy address. SpotDesk reports this condition.
-Newly entered passwords have no plaintext fallback. Settings store the confirmed
-proxy mode, host, port, and username, never an unapplied draft or password.
-
-Progress through a playlist is periodically cached as a contiguous prefix.
-When the playlist has not changed on Spotify, reopening it resumes from that
-prefix instead of requesting the same pages again. SpotDesk validates the
-cache against Spotify's playlist snapshot and reported song count before
-showing it. A cache with a mismatched count is replaced by live rows even if
-its snapshot matches, so stale cached songs cannot choose the playback order.
-Successful playlist edits keep that loaded prefix and save it under Spotify's
-new snapshot after all pending writes have succeeded. Pending edits remain
-visible immediately, but are not saved as confirmed playlist rows. A failed
-write reloads the playlist to reconcile the edit.
-
-In 0.8.0, playlist checkpoints began streaming their JSON to a temporary
-file on a background file worker. Saving a large playlist no longer needed a
-second complete JSON buffer in memory. That update kept the cache format and
-checkpoint order unchanged, and a failed write left the previous cache in place.
-
-Since 0.9.0, reading a playlist cache also uses
-a small buffer on a background file worker. The full JSON file no longer
-stays in memory alongside the loaded songs. Existing caches remain readable;
-missing or invalid caches are ignored and fetched again as before.
-
-Playlist checkpoints now keep new rows in a separate append-only data file.
-An atomically replaced manifest records the committed byte length, row count,
-snapshot, and next Spotify offset. A failed append leaves the previous
-checkpoint readable; a later write discards the unfinished tail. Older JSON
-caches remain readable and are retained when a new checkpoint is written.
-Reloads, edits, and changes to previously loaded rows write a fresh data file
-instead of appending to the old prefix. A small lock file in the account cache
-directory coordinates reads and writes; reopening the cache removes row files
-left without a manifest reference by an interrupted replacement.
-
-Since 0.10.0, the artwork loader shares downloaded image bytes with
-the background cache writer instead of making a separate copy. Visible library
-cards and collection covers request 640-pixel artwork for sharper HiDPI output;
-compact rows and softened placeholders keep using 64-pixel thumbnails. Up to 64
-softened 256-pixel covers may be retained in addition to the existing artwork
-budget, and their downloaded image bytes are released after decoding. A failed
-cache write does not prevent the downloaded image from being displayed.
-Softened previews reuse egui's decoded artwork after its encoded bytes have
-been released, without repeatedly reading the disk cache or downloading again.
-
-The following Liked Songs caching behavior is available since 0.9.0.
-
-Liked Songs metadata is stored separately under `liked-songs/` in the cache
-directory, one JSON file per account. Only the verified account's rows are
-shown. Fresh cached pages are reused for 15 minutes; older pages refresh in
-the background. Refreshing keeps the last usable rows until their replacement
-is ready, and a failed refresh leaves those rows visible. The refresh control
-requests current data immediately. Partial caches resume from their next page.
-Like and Unlike change the rows immediately, and confirmed edits survive a
-restart even if Spotify's next read still reports the old state. This cache
-contains metadata, not offline audio, and can be deleted without signing out.
-Signing out deletes it.
-
-Device-picker choices are kept in `session.json` as the last 32 selected
-preference keys and their Spotify account ID. Signed-in outputs use device IDs;
-waiting Cast receivers use an opaque hash of their transfer ID, address and port
-so same-named endpoints do not share preferences. This separate Cast preference
-resets when its endpoint changes and is not proof of authenticity.
-The keys order available outputs by frequency and recency. This history stores
-no raw network address, adds no
-background request, and is cleared on sign-out. Older session files without
-it remain readable.
-
-The last good playlist folder tree is kept in `session.json`, scoped to the
-account that supplied it. This keeps folders visible when local playback is
-temporarily unavailable. Live session data is still required for edit grants.
-
-The library's playlist list is stored under `library/` in the cache
-directory, one JSON file per account. It is shown as soon as the account is
-verified, while the list is read from Spotify again. Spotify gives the
-complete list only to the playback session and to a shared grant from before
-0.14.2, so on a busy day this keeps the sidebar usable while they wait out
-Spotify's limits. The new list
-replaces the shown one once all its pages have arrived. A failed read keeps
-the shown list; a rate limited, network or server failure is also read again
-a minute later, while other refusals wait for the next reload. Offline, the
-list is read again as soon as the network is back.
-Playlists created or deleted in the meantime stay that way. The list is
-saved again only when Spotify has confirmed every change in it. This cache
-contains metadata only and can be deleted at any time.
-
-Home's Recently played, Your top artists, Top tracks, Made for you, Your top
-mixes, New releases and Your podcasts shelves are stored the same way under `home/`. They are shown when
-the account is verified and replaced shelf by shelf as Spotify answers. A
-shelf Spotify turns away keeps what it showed, and Home is read again once
-the network is back. Each shelf is saved as soon as its new answer arrives;
-Made for you once all its searches have answered.
-
-Since 0.8.0, memory caches retain the open page,
-the playing context, and a limited set of recently used playlist, album,
-artist, and show pages. Older pages reload when revisited, using the saved
-playlist prefix when its snapshot still matches. Pending playlist edits and
-their rows stay in memory until the write and its snapshot are confirmed,
-even if this temporarily exceeds the usual page limit. Track metadata is
-limited to 800 cached tracks; navigation and periodic cleanup trim old entries.
-
-The session remembers separate positions for the main window and the Winamp
-mini player, and the main window's size and whether it was maximized. Sizes
-and positions are in logical pixels, so they do not change with the interface
-zoom. Each window is created at its remembered place rather than moved there
-afterwards. The shade modes are kept in `settings.json`. Wayland compositors
-may ignore saved positions. A window that opens on no connected monitor (a
-display unplugged since) moves to the middle of the primary one on Windows
-and X11; on macOS, a position whose title bar would be on no screen is not
-used.
-
-Since 0.8.0, a main window left maximized or full
-screen reopens that way, and comes back that way from the mini player. The
-remembered size and position describe an ordinary window and are not applied
-to one that already fills the screen, because sizing or moving such a window
-restores it down.
-
-Since 0.9.0, a closing main window keeps its own geometry until
-the native window closes. An extra closing frame cannot resize it to the
-mini player and overwrite its saved size or maximized state.
-
-Since 0.8.0, album and playlist scrollbars reserve the full track count
-as soon as Spotify reports it. Dragging to an unloaded section shows placeholders and requests
-that section directly. Loaded windows stay in memory while the page is retained;
-returning to one does not download it again. Unavailable entries keep their row
-positions. Playlist edits and refreshes invalidate other cached windows because
-their server positions may have changed. Only contiguous playlist prefixes are
-saved on disk.
-
-Since 0.10.0, large playlist pages no longer show a **Go to song**
-control; drag the scrollbar to reach a distant song instead. Filtering or
-sorting returns to the beginning and loads remaining pages as needed, since
-local search and ordering require the track metadata. A failed window stops
-automatic requests and shows a Retry button in the reserved row space.
-
-Since 0.8.0, Flatpak also preserves the fallback
-state directory used when `XDG_STATE_HOME` is unset. Session state, history,
-logs, and credential revocation markers survive a full quit and relaunch under
-`~/.var/app/io.github.tharukrenuja.spotdesk/.local/state/spotdesk/`. Configuration
-and caches remain under the app's `config/` and `cache/` directories. State
-already lost on quitting an older release cannot be recovered.
-
-On macOS, settings, state, and the logs are in
-`~/Library/Application Support/io.github.tharukrenuja.spotdesk` and the caches in
-`~/Library/Caches/io.github.tharukrenuja.spotdesk`. On Windows, settings are in
-`%APPDATA%\tharukrenuja\spotdesk\config`, state and the logs in
-`%LOCALAPPDATA%\tharukrenuja\spotdesk\data`, and the caches in
-`%LOCALAPPDATA%\tharukrenuja\spotdesk\cache`. The main window's size and
-interface memory are in `app.ron`, in `%LOCALAPPDATA%\tharukrenuja\spotdesk\data` on Windows.
+The `config`, `state` and `cache` prefixes describe the three selected roots, not necessarily subdirectories of one folder. Do not treat the whole state directory as a cache. Credential storage is managed separately through the operating system's credential store; use the app's account controls for sign-out and removal.
 
 ### Portable copies
 
-Since 0.13.4, SpotDesk started from the Windows ZIP keeps its files in a
-`spotdesk-data` folder next to `spotdesk.exe`, instead of the folders
-above. It knows it is the ZIP copy by the `spotdesk-portable.txt` file beside
-it.
-
-| What | Where |
-| --- | --- |
-| Settings, skins, MilkDrop presets, themes | `spotdesk-data\config\` |
-| State, history, logs, `app.ron`, credential markers and the encrypted grant copies | `spotdesk-data\state\` |
-| Caches | `spotdesk-data\cache\` |
-
-The first time it starts without that folder, it copies (never moves) your
-settings and state from the folders above, so a ZIP copy you ran before keeps
-your preferences and sign-in. Caches are not copied; SpotDesk fills them
-again. The installed SpotDesk keeps its own files, and from then on the two
-never share settings, history or caches. The copy is made in
-`spotdesk-data.partial` and renamed when complete, so a copy interrupted by
-a crash or power cut is made again at the next start.
-
-`app.ron` is in that folder too. A portable copy that has none
-yet starts from a copy of `%APPDATA%\spotdesk\data\app.ron`, so the window
-opens as you left it. That file stays where it is, because the installed
-SpotDesk uses it; without an installed copy you can delete it.
-
-If SpotDesk cannot write next to its executable, for example in
-`Program Files` or on read-only media, it uses the folders above and says why
-in the log. Updates replace only `spotdesk.exe`, so `spotdesk-data` stays as
-it is through updates and their rollback. To start a portable copy afresh,
-quit it and delete `spotdesk-data`; the next start copies from the folders
-above again.
-
-Spotify sign-ins themselves are saved in Windows Credential Manager, which
-belongs to your Windows account, not to a folder, with an encrypted copy in
-`state\credential-storage\` that only your Windows account can read. A
-portable folder made from your installed copy's state starts signed in: at
-its first start it saves the installed copy's sign-ins again under entries of
-its own, and from then on the two are separate, so signing out of one leaves
-the other signed in. The folder records which entries are its own in
-`state\credential-profile`, so it keeps its sign-in when you move it to
-another folder or drive. On another computer or another Windows account,
-neither Credential Manager nor the encrypted copy can give the sign-in back,
-so sign in again there.
-
-The Linux `.tar.gz` also carries a `spotdesk-portable.txt`, but only so the
-updater may replace the executable. SpotDesk from it keeps the folders above:
-set `XDG_CONFIG_HOME`, `XDG_STATE_HOME` and `XDG_CACHE_HOME` to move them.
-
-The running copy keeps its single-instance files in a private directory:
-`$XDG_RUNTIME_DIR/spotdesk` on Linux (inside Flatpak, the app's own runtime
-directory), a `spotdesk` folder in your private temporary directory
-(`$TMPDIR`) on macOS, and an `instance` folder in the state directory on
-Windows. A portable copy has its own, `instance\scope-portable-<id>` in the
-installed state directory, with one `<id>` per portable folder, so it runs
-beside the installed copy and other portable copies instead of handing your
-launches to them. This is the one thing a portable copy keeps outside its
-folder, because the folder may sit on a drive other users can read. It holds
-nothing of yours. `instance.lock` marks the running copy; the system releases it when
-SpotDesk quits or crashes. `instance.sock` (Linux and macOS) is the socket
-a second launch and the `spotdesk` command reach it through, which only your
-user can open. On Windows, `instance.key` holds the loopback port and a
-random token that every request must carry. SpotDesk writes them on each
-start; nothing in them needs keeping.
+A Windows portable copy keeps its own configuration, state and caches under `spotdesk-data` beside the executable. The first portable launch can adopt settings and state from the installed copy. The app reports its chosen paths in the startup log. Keep the folder if you want that portable copy's preferences and session to survive an upgrade.
 
 ## settings.json
 
-Settings are stored in one readable JSON file and written atomically. Its
-main fields are:
+The settings file is JSON with defaults for absent fields. Older files remain readable. Make a backup and close SpotDesk before editing it by hand, so a running copy does not overwrite the change.
 
-| Field | Default | Meaning |
-| --- | --- | --- |
-| `device_name` | `SpotDesk` | Name on Spotify Connect |
-| `bitrate` | `320` | 96, 160, or 320 kbps |
-| `normalisation` | `false` | Volume normalisation |
-| `autoplay` | `true` | Keep playing similar music at the end |
-| `gapless` | `true` | Gapless playback |
-| `audio_device` | `null` | The output local playback uses, by the id of a device **Audio output** in the device picker lists: PipeWire's or PulseAudio's node name or an ALSA PCM on Linux, the WASAPI endpoint id on Windows, the CoreAudio UID on macOS. `null` is the system default. A device that is not there plays through the default. A name saved by 0.13.3 or earlier opens the output that still has it and is replaced by its id once music plays there; any other name plays through the default and is kept until another choice. The `audio_backend` older versions saved is ignored and no longer written |
-| `audio_cache_mb` | `1024` | On-disk audio cache budget |
-| `local_files_folder` | `null` | Folder, with its subfolders, that a playlist's local files play from |
-| `theme` | `system` | Follow the system appearance by default; explicit `dark` and `light` choices remain available |
-| `language` | `system` | Since 0.10.0: the interface language. `system` follows the operating system's preferred languages and falls back to English; a tag such as `es`, `de-DE`, `pt-BR` or `zh-Hant` selects that language. An unknown tag follows the system |
-| `custom_theme` | `null` | Selected JSON filename from the `themes` folder |
-| `custom_theme_cache` | absent | Last accepted custom palette; preserves appearance if its file is missing or invalid |
-| `system_theme_cache` | absent | Last accepted Omarchy palette for Follow system; retained across restarts |
-| `theme_pair` | absent | The themes Follow system uses in light and dark mode: `{"light": {"filename": "Catppuccin Latte.json", "palette": {...}}, "dark": {...}}`. Each `palette` is the last accepted copy of that file's colours. A missing side, or the whole field, is SpotDesk's own Light or Dark; it is written only once you choose one |
-| `accent_from_art` | `true` | Tint backgrounds with album art, and colour the player bar visualizer with the cover's colours. Separate from accent selection |
-| `accent_source` | `"theme"` | Accent source: `"theme"`, `"custom"`, or `"artwork"`. Older settings retain theme accents |
-| `custom_accent` | absent | Last chosen custom RGB colour as `[red, green, blue]`; retained when switching accent sources |
-| `lyrics_follow_accent` | `true` | Highlight fullscreen lyrics and playback controls with the app accent; hides the separate selector when enabled |
-| `lyrics_accent_source` | `"theme"` | Independent fullscreen lyrics and playback control accent: `"green"`, `"theme"`, `"custom"`, or `"artwork"` |
-| `lyrics_custom_accent` | absent | Last custom fullscreen lyrics RGB colour, preserved while following the app accent |
-| `player_bar_vis` | `off` | Since 0.11.0: what moves behind the player bar while a song plays on this computer: `off`, `spectrum` or `waveform` |
-| `player_bar_vis_click` | `true` | Allow clicks on empty player bar space to cycle visualizer modes |
-| `visualizer_fps` | `60` | Frame rate of the player bar and mini player visualizers; `0` is uncapped. Half that out of focus, at most 30 while the system saves energy, none while the window is hidden. MilkDrop uses `milkdrop_fps` |
-| `library_sort` | `{}` | Per-section Library order overrides, since 0.8.0: `library`, `recently_played`, `name`, `recently_added`, `local`, or `spotify`, where supported |
-| `library_by_you` | `false` | Show only playlists owned by the signed-in account, alongside Liked Songs; applies only to the Playlists shelf |
-| `sidebar_order` | `[]` | Saved local playlist arrangement, including an unpinned Liked Songs, retained when another sort is selected |
-| `pinned_contexts` | `[]` | Local Library pin order; Liked Songs uses `spotdesk:liked-songs`, a local key never sent to Spotify |
-| `liked_songs_pinned` | `true` | Keep Liked Songs in the pin block; older settings place it first until moved |
-| `sidebar_compact` | `false` | Names only in the library sidebar, no covers |
-| `sidebar_grid` | `false` | Library entries as responsive cover cards instead of rows |
-| `tracklist_compact` | `false` | One-line track rows without covers |
-| `middle_click_autoscroll` | `false` | Linux only: middle-click a list to autoscroll it. Windows always autoscrolls and macOS never does |
-| `winamp_window` | `false` | The window is the Winamp mini player |
-| `winamp_show_taskbar` | `true` | Windows since 0.8.0, and Linux X11 sessions: show the Winamp window's taskbar button; the main window always keeps its button. Wayland and macOS ignore it |
-| `custom_titlebar` | `false` | Windows and Linux: draw SpotDesk's own title bar and window buttons instead of the desktop's |
-| `skin` | `Spotifast Wide` | File or folder name in the skins folder, or `Spotifast Tall` or `Spotifast Wide`; blank uses the built-in Winamp skin |
-| `random_skin` | `false` | Since 0.11.0: pick a different skin (built-in or installed) each time the mini player opens; `skin` holds the one picked |
-| `skin_scale` | by display | Screen pixels per skin pixel, 1 to 4 |
-| `winamp_on_top` | `false` | Keep the mini player above other windows |
-| `vis` | `bars` | The mini player's visualiser: `bars`, `scope`, or `off` |
-| `playlist_open` | `false` | The playlist window is open under the mini player |
-| `playlist_height` | `174` | The playlist window's height in skin pixels |
-| `eq_open` | `false` | The equalizer window is open under the mini player |
-| `eq_on` | `false` | The equalizer shapes local playback |
-| `eq_preamp_db` | `0` | The preamp, in decibels, -12 to 12 |
-| `eq_bands_db` | ten zeros | The bands from 60 Hz to 16 kHz, in decibels, -12 to 12 |
-| `eq_user_presets` | `[]` | Equalizer presets you saved, each with a `name`, its `preamp_db` and its ten `bands_db`, listed after the built-in presets |
-| `balance` | `0` | Left to right, -1 to 1, for local playback |
-| `mono` | `false` | Play both channels the same |
-| `playlist_shaded` | `false` | The playlist window is rolled up to its title bar |
-| `winamp_shaded` | `false` | The main window is rolled up to its title bar |
-| `milkdrop_open` | `false` | The MilkDrop window is open |
-| `milkdrop_seconds` | `10` | How long each MilkDrop preset plays, never less than its 2.7-second fade. A new value applies to the preset playing |
-| `milkdrop_fps` | `60` | MilkDrop frame rate; `0` is uncapped. At most 30 while the system saves energy |
-| `milkdrop_screen_hz` | `0` | Last refresh rate reported by MilkDrop's window |
-| `milkdrop_fullscreen` | `false` | The MilkDrop window fills the screen |
-| `milkdrop_panel_height` | `232` | The MilkDrop panel's height in the mini player, in skin pixels |
-| `lyrics_milkdrop` | `false` | MilkDrop rather than the cover's art behind full screen lyrics |
-| `milkdrop_size` | `640, 480` | The MilkDrop window's size in points |
-| `keep_playing_in_background` | `true` | Close to tray |
-| `tray_icon` | `colour` | Linux and Windows: the tray icon in `colour`, or in `white` or `black` to match the panel or taskbar. macOS ignores it: the menu bar draws its icon black or white to match itself |
-| `mac_notch_widget` | `false` | Show interactive Now Playing widget when hovering over the MacBook notch (macOS only) |
-| `mac_show_in_dock` | `true` | macOS only: show SpotDesk in the Dock and Cmd+Tab. `false` keeps it in the menu bar only; the menu-bar icon always stays |
-| `check_for_updates` | `true` | Ask GitHub once a day for a newer release |
-| `web_client_id` | none | The Client ID you got by registering SpotDesk, which it signs in with |
-| `personal_app_nudge_at` | none | Legacy daily-reminder timestamp, retained for older releases |
-| `personal_app_intro_seen` | `false` | Whether the Premium personal-app introduction was dismissed or followed (available since 0.8.0) |
-| `slow_app_banner` | none | When the "Spotify is being slow" banner last appeared (`shown_at`) and how many times it was closed (`dismissals`; at 3 it stops). Kept by the app, not a preference |
-| `proxy_mode` | `system` | `off`, `system`, `http`, or `socks`. Older files without this field stay on `system` |
-| `proxy_host` | none | Host of a manual HTTP or SOCKS5 proxy. Ignored when the mode is `off` or `system` |
-| `proxy_port` | none | Port of a manual HTTP or SOCKS5 proxy |
-| `proxy_username` | none | Optional proxy login for Web requests; authenticated local playback proxying is not supported |
+Active app preferences include appearance, fonts, shortcuts, library arrangement, window behaviour, skin selection, device name and Autoplay. Account-specific playback preferences are restored for the active account; editing the global file alone is not a reliable way to change another saved account's player.
+
+The confirmed streaming-quality preference is `engine_quality`. It is separate from the inherited `bitrate` setting and is saved only after Spotify confirms a requested change. Quality choices follow the current account and player. Native quality is read from receiver preferences; a quality selection alone does not prove the delivered audio format.
+
+The following inherited in-process settings are accepted when reading older files but omitted on the next save: `bitrate`, `normalisation`, `gapless`, `audio_device`, `audio_buffer_ms`, `audio_cache`, `audio_cache_mb` and `local_files_folder`. They do not configure SpotCore's decoder, output or caching. Valid app preferences are preserved. Old skin EQ and balance preferences describe those skin controls; they do not control the Native receiver's equalizer.
+
+The mini player prefers a reported Web stream bitrate. Otherwise it uses nominal display values for the confirmed quality flag: Low 24, Normal 96, High 256 and Very high 320 kbps. These are display conventions, not guaranteed codec rates. Automatic, unknown and lossless flags have no fixed fallback; unreported sample rates and rates for unrelated playback devices remain blank. Pending quality requests do not replace confirmed information.
+
+Legacy personal Spotify app-registration fields are retained only for compatibility and do not configure current SpotCore sign-in. Do not put session cookies or keys in `settings.json`.
+
+Custom Spotify proxy changes currently require SDK support and report an error instead of claiming success. The app's own HTTP requests use its proxy configuration. See `src/settings.rs` and `src/sdk_runtime.rs` before changing proxy persistence or runtime behaviour.
 
 ## Command line
 
+Run `spotdesk --help` for the commands supported by your build. Running `spotdesk` without a command opens the app. Control commands are forwarded to the running instance.
+
+```sh
+spotdesk play-pause
+spotdesk next
+spotdesk volume 50
+spotdesk now-playing
 ```
-spotdesk [OPTIONS] [LINK]
 
-  LINK                  A Spotify link to open: spotify:track:…, or an
-                        open.spotify.com address
-  --device-name <NAME>  Spotify Connect name for this session
-  --start-hidden        Start in the tray, without a window
-  -v, --verbose         More logs from librespot and the API client
-```
-
-`--start-hidden` is what **Start with your computer > In the tray** runs at
-login. Without the tray, or with **Keep music playing when the window closes**
-off, the window opens anyway. A link, or a restart after an update, opens the
-window too. When SpotDesk is already running, it stays as it is.
-
-A link goes to the running SpotDesk when there is one, which then opens
-the page and brings its window forward; otherwise the app starts on it. The
-desktop's handler for `spotify:` links runs exactly this.
-
-Attach `spotdesk.log` from the state directory to bug reports. It contains
-the last run's output, including extra lines from `spotdesk -v`. After a
-crash, attach `panic.log` too.
+On Linux, desktop media integration uses the `spotdesk` player identity; for example, `playerctl --player=spotdesk play-pause`. Use the app's **Keyboard shortcuts** dialog for current shortcuts rather than inferring bindings from command names.
 
 ## Demo mode
 
-Builds made with `cargo build --features demo` accept `--demo`, which loads
-sample data for screenshots and interface work. Demo mode never writes
-settings.
+Build with `--features demo`, then pass `--demo` to use sample data without authenticating or controlling Spotify playback. Public sample artwork can still download.
 
-`--demo-page` opens a page, such as `home`, `playlist:pl1`, or `artist:art0`,
-and `--demo-show` adds surfaces on top of it: a comma separated list of
-`queue`, `playing-next`, `devices`, `home-loading`, `audio-outputs`, `shortcuts`, `premium`, `create`, `duplicate`, `light`, `system-light`, `system-dark`,
-`focus`, `winamp`, `playlist`, `eq`, `eq-shade`, `compact`, `update`, `personal-app`, `slow-banner`, `audio-key-banner`,
-`collection-loading`, `shuffle-selected`, `shuffle-started`, `library-list`,
-`library-list-narrow`, `library-list-wide`, `library-grid`, `library-grid-narrow`,
-`library-grid-wide`, `eq-user-presets`, `start-in-tray`, `rtl`, `player-bar-spectrum`, `player-bar-waveform`,
-`lyrics-fullscreen-view`, `lyrics-fullscreen-instrumental`, `signed-out`, `connecting`,
-`waiting-for-browser`, `sign-in-returning`, `sign-in-malformed`, `sign-in-shared-retired`,
-`sign-in-unknown-client`, `sign-in-not-allowed`, `shared-grant`, and `own-app`. The Library variants show the list or cover grid with
-a normal, narrow, or wide sidebar and collapsed artwork for matching captures.
-`shuffle-selected` and `shuffle-started` capture the selected-mode and
-playback-started outcomes of a collection Shuffle click. `update` shows a sample
-update badge for checking its layout. `personal-app` shows the introduction to
-registering SpotDesk for a listener on a shared grant, and `slow-banner` the
-banner suggesting it when Spotify slows the shared sign-in down. `audio-key-banner` shows the banner for a song
-whose audio key Spotify refused. `audio-outputs` opens the device picker with sample audio
-outputs to choose from, as SpotDesk's own output lists them.
-`signed-out` and `connecting` show the sign-in card, with the steps for
-registering SpotDesk, before and while the session connects;
-`waiting-for-browser` shows it while the browser is open.
-`sign-in-returning` shows it for a listener with a Client ID saved,
-`sign-in-malformed` with one that cannot be a Client ID, and
-`sign-in-shared-retired`, `sign-in-unknown-client` and `sign-in-not-allowed`
-after each way Spotify can turn a sign-in down. `shared-grant` shows
-Settings for a listener still on a shared grant from before 0.14.2, and
-`own-app` for one using their own Client ID.
-`system-light` and `system-dark` choose Follow system on a desktop that is
-light or dark (on Linux), to show the light and dark mode themes; with an
-explicit `--demo-data` directory, its `config/settings.json` and
-`config/themes` supply them.
-`player-bar-spectrum` and `player-bar-waveform` play a fixed, music-like
-sound on this computer with that player bar visualizer on.
-`lyrics-fullscreen-view` and `lyrics-fullscreen-instrumental` draw full-screen
-lyrics, with words or without, at the window's own size.
-`eq-user-presets` saves a sample equalizer preset and puts it in use.
-`start-in-tray` shows **Start with your computer** set to **In the tray**;
-demo mode never reads or changes the real login entry.
-`rtl` gives the first songs of `playlist:pl1` invented Hebrew and Arabic
-titles, some mixed with English, numbers, and brackets.
-`collection-loading` keeps known collection metadata and placeholder artwork
-visible while replacing the page content, with unfinished controls disabled.
-`home-loading` shows Home while its shelves are still loading.
-`--demo-language <TAG>` shows the interface in one of the bundled languages,
-such as `es` or `ja`, in place of the saved setting and the system's language.
-
-`--demo-shot <PATH>` writes the window to a PNG and exits, which is useful for
-making deterministic screenshots for these pages:
-
-```
-cargo run --release --features demo -- \
-  --demo-shot docs/screenshot.png --demo-page playlist:pl1 --demo-show queue
+```sh
+cargo run --locked --features demo -- --demo
+cargo run --locked --features demo -- --demo --demo-page playlist:pl1 --demo-show queue --demo-size 1280x800 --demo-shot /tmp/spotdesk-demo.png
 ```
 
-The image uses the current window size. `--demo-size WIDTHxHEIGHT` sets that
-size in logical pixels for a shot (for example `760x800` or `1240x800`).
-`--demo-shot-delay <MS>` sets how long to wait for cover art before taking it.
-`--demo-click X,Y` clicks there before the shot, to show an open menu.
-`--demo-drag X,Y:X,Y` shows a drag in progress: the pointer presses at the
-first point, in logical pixels, and is still held down at the second when the
-shot is taken.
-Since 0.8.0, demo windows ignore saved window geometry and do not
-read or save the normal window's framework state. Existing built-in appearance
-settings still apply. `--demo-data <DIRECTORY>` keeps demo caches and logs under
-that directory's `cache` and `state` folders, with settings read from `config`.
-Custom palettes and their cache are used only with an explicit `--demo-data`
-directory; the ordinary demo does not scan your real themes folder.
+`--demo-shot` saves the app's rendered window and exits. `--demo-shot-delay` gives artwork time to load. `--demo-data` selects a separate data directory. Consult `--help` for the available pages, UI states and capture options. Keep demo captures clearly labelled; the sample artwork is not the named songs' actual album artwork.
 
 ## Home shelves
 
-Since 0.8.0, you can hide **Made for you** and **Recommended for you**
-from Home independently. Quit SpotDesk before editing `settings.json`, then
-restart it. Add this field to hide both:
-
-```json
-"home": {
-  "made_for_you": { "visible": false },
-  "recommendations": { "visible": false }
-}
-```
-
-Set either `visible` value to `true` to show that shelf again. Omitted
-preferences keep both shelves visible. **Your top mixes** comes from the same
-personalized read as Made for you, so `made_for_you` hides it too. Other Home
-sections keep their normal order and contents. This changes what is displayed; hidden shelves still
-refresh in the background.
-
-**Recommended for you** is seeded with your top songs. Until Spotify has top
-songs for your account, which takes some listening, Home leaves the shelf out.
+Home shows recommendations and collections available for the current account. Preferences can hide supported shelves; availability and failed requests are separate from visibility. Stats owns the top-artist and top-song views. See `src/home_feed.rs` and the Home state in `src/model.rs` when changing caching or request behaviour.
 
 ## Custom themes
 
-Since 0.11.0, SpotDesk puts eight palettes in the `themes` folder beside
-`settings.json` the first time it starts: Catppuccin, Catppuccin Latte,
-Nord, Ristretto, Rose Pine, Rose Pine Dawn, Rose Pine Moon and Tokyo
-Night. They are ordinary palette files: read them to see how a theme is
-written, change them, or delete the ones you do not want. SpotDesk never
-rewrites them, and a deleted one stays deleted; `.installed-palettes` in
-the folder records which it has already put there.
-
-To make your own, add JSON files to the `themes` folder.
-Run `spotdesk reload-themes` if the app is already open, then select it
-under **Settings → Appearance → Theme**, where it is listed by its filename
-without `.json`.
-The default is **Follow system**. It uses your desktop’s light/dark appearance,
-or the current Omarchy palette on an Omarchy desktop. On Linux,
-the light/dark appearance comes from the desktop portal's `color-scheme`
-setting (GNOME, KDE and Flatpak), and since 0.10.0, the app follows
-it when it changes. Saved Dark,
-Light and custom choices are preserved when updating. The picker starts with
-**Follow system**, **Light**, and **Dark**, then a separator. **Omarchy** comes
-next when the integration is available, followed by the other local palettes.
-Themes support semantic colours and optional shared-control styling.
-A matching `.style` companion can change shapes, padding, menu sizing and shared
-font scaling/family; arbitrary font files are not supported.
-See [Theme system](theme-system.md) for the styling inventory and semantic roles.
-
-While **Follow system** is selected, two more pickers appear below the Theme
-row: **Light mode theme** and **Dark mode theme**. Each starts with
-SpotDesk's own **Light** or **Dark**, then lists the palettes whose `base`
-matches: only light palettes for light mode and only dark ones for dark
-mode, because the base also decides whether the standard controls are drawn
-light or dark, and they follow the system. SpotDesk then shows one or the
-other as your system switches between light and dark, while it stays open
-and without interrupting playback. Your choices are kept when you pick a
-single theme and come back when you choose Follow system again. On an
-Omarchy desktop, Follow system uses the Omarchy palette instead, which
-already follows your desktop theme, so the two pickers are not shown.
-**How to make a theme**, beside the picker, opens this section. The
-**Open themes folder** icon button beside the picker creates the folder if
-needed and opens it in your file
-manager, using the same button style as the Winamp skins folder.
-After adding or editing a JSON file on macOS or Windows, run
-`spotdesk reload-themes` to refresh the list and the selected palette without
-restarting playback. Since 0.10.2, SpotDesk on Linux notices changes to the
-themes folder by itself.
-Choosing a built-in theme clears the custom selection.
-Since 0.11.0, whenever the colours change (a theme picked here, Omarchy
-switching themes, or the system going light or dark), the new colours open
-from the middle of the window outwards, as Omarchy's own theme change does.
-
-For example, `themes/gruvbox.json`:
-
-```json
-{
-  "base": "dark",
-  "colors": {
-    "window": "#282828",
-    "panel": "#1d2021",
-    "surface": "#32302f",
-    "text": "#ebdbb2",
-    "accent": "#b8bb26"
-  }
-}
-```
-
-`base` is `dark` (the default) or `light`. Omitted colors inherit that palette.
-Supported colors are `window`, `panel`, `surface`, `surface_hover`,
-`surface_active`, `outline`, `text`, `secondary`, `dim`, `accent`,
-`accent_hover`, `on_accent`, `danger`, `warning`, `overlay`, `shadow`, and
-`tint` and `player_bar`. Semantic overrides also support `primary`,
-`primary_hover`, `primary_pressed`, `on_primary`, `success`, `info`, `focus`,
-`control_knob`, `on_image`, and `artwork_background`. `warn` aliases `warning`.
-Omitted semantic overrides inherit compatible defaults; existing themes need no
-changes. Values must be `#RRGGBB` or `#RRGGBBAA`.
-
-`tint` is the colour the top of a page fades from when album art does not
-colour it: with **Tint backgrounds with album art** off, or on a page without a cover.
-Its alpha is the strength, so `#00000018` is a faint dark wash and `#ffffff20`
-a faint light one. Leave it out for a plain page.
-
-Files are read in the background at launch and when `spotdesk reload-themes`
-is called. The command updates the selected palette without interrupting
-playback, changing your selection or showing the window. It does not start a
-stopped app. Repeated requests are combined while a scan is running. On Linux,
-filesystem notifications for the themes folder and Omarchy's current theme
-start the same reload, with no polling timer. Use regular UTF-8 `.json` files, not symbolic links or
-subdirectories. Each file is limited to 64 KiB. Keep at most 128 JSON files and
-512 total entries in the themes folder; the saved selection is still checked
-when a folder exceeds these limits.
-
-Invalid files are skipped with a warning in the log. SpotDesk remembers the
-last accepted custom palette in `settings.json`. If the selected file is
-removed or becomes invalid, that appearance stays in place, including after
-a restart, and the Theme row explains the problem. The same holds for the
-light and dark mode themes: a file that disappears, or whose `base` changes
-to the other one, keeps its last accepted colours, and its row explains. Other preferences are
-preserved. A custom selection without any usable cached colors uses the
-built-in choice. Choosing Dark, Light or Follow system clears the custom
-selection and its cache, but keeps the light and dark mode themes. Editing or deleting the optional cache does not
-reset unrelated settings.
-
-A custom palette's `base` controls both its inherited colors and the light or
-dark styling of standard controls. Album-art tinting remains an independent
-setting; turn it off for fixed colors throughout. Palettes apply to the main
-window; Winamp skins remain separate. This first format controls colors only.
+Use the separate [theme-system reference](theme-system.md) for file formats, semantic colours, style companions, mode pairs, reload behaviour and examples. The folder button beside the appearance picker opens the current themes directory.
 
 ### Follow an Omarchy theme
 
-Since 0.8.0, native Linux packages include the Omarchy integration.
-The first normal launch on an Omarchy desktop installs its template and
-theme-change hook in your user configuration, in the background. No copy
-commands or desktop restart are needed. A palette for the current theme is
-prepared without reapplying your desktop theme. New installations use
-**Follow system**, so Omarchy colours apply automatically on the first launch
-and track later theme changes. An existing explicit Dark, Light or custom
-choice stays selected. Choose **Follow system** or **Omarchy** under
-**Settings → Appearance → Theme** to follow Omarchy instead.
-
-Since 0.10.2, portable archives and Cargo builds follow Omarchy too: SpotDesk
-reads the palette Omarchy rendered for it, or renders the template itself from
-the current theme's colours, and picks up theme changes without the hook.
-
-Setup never replaces an existing template, hook or palette, and never changes
-your selected theme. Other users are set up independently when they launch the
-app. Demo mode, portable archives and Cargo builds do not install the template
-or hook. A package uninstall removes the shared integration assets; your user
-configuration remains, like the rest of your preferences.
-
-For a manual installation, the repository includes an
-[Omarchy template](https://github.com/TharukRenuja/SpotDesk/blob/main/contrib/omarchy/spotdesk.json.tpl)
-and a [theme-change hook](https://github.com/TharukRenuja/SpotDesk/blob/main/contrib/omarchy/spotdesk-theme).
-Omarchy resolves its light/dark mode and colors through its
-[template system](https://omarchy.org/manual/making-your-own-theme/).
-The hook copies the result atomically into `themes/omarchy.json`, then asks a
-running SpotDesk to reload it. It does not change your desktop theme or your
-SpotDesk selection itself.
-
-For portable or Cargo installations, install the two files from a checkout:
-
-```sh
-mkdir -p ~/.config/omarchy/themed
-install -m 644 contrib/omarchy/spotdesk.json.tpl ~/.config/omarchy/themed/
-omarchy hook install theme-set contrib/omarchy/spotdesk-theme
-```
-
-Apply a theme through Omarchy's theme picker, then select **Omarchy** in
-SpotDesk's **Settings → Appearance → Theme** once. Later Omarchy changes update
-that palette while music keeps playing. Turn off album-art tinting if every
-page should keep the theme's fixed colors.
-
-The hook uses Omarchy's current theme at
-`~/.local/state/omarchy/current/theme` and SpotDesk's existing
-`${XDG_CONFIG_HOME:-~/.config}/spotdesk/themes` directory. The shipped hook
-is updated automatically if its contents have not been customized. A custom profile can set
-`SPOTDESK_THEMES_DIR` in the installed hook; this example uses the native
-`spotdesk` command, not a Flatpak launcher. Themes without `colors.toml` need
-their own `spotdesk.json` file. Missing or invalid palettes leave the last
-accepted appearance in place.
-
-To stop following Omarchy, choose Dark, Light or another custom theme in SpotDesk.
-For a manual installation, remove only
-`~/.config/omarchy/hooks/theme-set.d/spotdesk-theme` and
-`~/.config/omarchy/themed/spotdesk.json.tpl`. Other hooks remain in place.
-Packaged launches recreate missing integration files. To disable the hook
-while keeping the package installed, leave that hook file empty instead;
-existing user files are preserved. Selecting Dark or Light is sufficient to stop following Omarchy's colors.
+Where Omarchy integration is available, Follow system can use its palette. Custom theme files and edited templates are preserved; the theme-system reference describes the integration and reload rules.
 
 ## Spotify Soloist
 
-**Settings → Spotify Soloist** offers the optional Spotify player. The
-`soloist_enabled` preference defaults to false. Its personal key lives in the
-system credential store, never in settings. Under the state directory,
-`soloist/builds/` holds downloaded executables, license notices and build
-records; `soloist/accounts/` holds private, account-scoped pairing state and a
-bounded audio cache. `soloist/instance-id` holds a random installation identity
-so computers with the same account and directory layout get distinct player
-names. Turning Soloist off keeps these for next time. Sign-out
-deletes its key and pairing state. See [Soloist setup](/soloist/) for platform
-support, expiry renewal, networking and audio limitations.
-
-Settings search also matches current playback diagnostic errors and expands the
-diagnostics section to show matching details.
-
-Connection failures remain visible and searchable in General settings, with the
-existing retry action, even when legacy built-in playback controls are hidden.
+Native playback uses Spotify's separate Soloist software through SpotCore. Premium, a personal key and a supported platform are required. SpotCore owns download and startup; SpotDesk owns setup progress, retries and user-facing recovery. See [SpotCore integration](../spotcore.md) for current capabilities and helper identity.
 
 ## Web advertisement volume
 
-`mute_ads` defaults to `false` for new and existing settings files. The Playback & Storage switch is shown in Web mode. Detection uses the current local playback item’s advertisement flag or `spotify:ad:` URI, never a guessed track title. The app retains the prior volume in memory, sends a zero-volume command targeted to its own Web receiver, and restores that level after the ad break or when disabled. Automatic zero-volume echoes do not overwrite the normal saved volume. Manual volume changes cancel restoration for that ad break. Native playback and other receivers are excluded; account/request identity checks reject stale writes and replies. No ads are skipped or removed. The SDK dependency is unchanged.
+Where available, muting advertisement audio changes volume; it does not remove advertisements or bypass account restrictions. It is separate from the old in-process audio settings. Follow confirmed receiver state and restore the previous volume rather than guessing at a new level.
