@@ -1,0 +1,6 @@
+wall-vp9.webm is a synthetic, silent 1280×720 VP9 profile-0 WebM with three frames at 15 fps. It is test data, not the downloaded Sleeves wall.
+
+Generated once with:
+ffmpeg -f lavfi -i testsrc2=size=1280x720:rate=15 -frames:v 3 -an -c:v libvpx-vp9 -threads 1 -crf 40 -b:v 0 -pix_fmt yuv420p wall-vp9.webm
+
+Tests decode this committed fixture in-process; FFmpeg is not needed to run them.

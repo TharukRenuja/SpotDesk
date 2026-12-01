@@ -1,0 +1,22 @@
+{
+  "base": "dark",
+  "colors": {
+    "window": "#191919",
+    "panel": "#191919",
+    "surface": "#292929",
+    "surface_hover": "#333333",
+    "surface_active": "#404040",
+    "outline": "#303030",
+    "text": "#FFFFFF",
+    "secondary": "#B3B3B3",
+    "dim": "#929292",
+    "accent": "#1ED760",
+    "accent_hover": "#3BE477",
+    "on_accent": "#000000",
+    "danger": "#FF737E",
+    "warning": "#F5C451",
+    "overlay": "#282828",
+    "shadow": "#00000090",
+    "player_bar": "#000000"
+  }
+}

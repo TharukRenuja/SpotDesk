@@ -1,0 +1,5827 @@
+# Polish translation of the SpotDesk navigation pilot.
+# Distributed under the same MIT license as SpotDesk.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: SpotDesk\n"
+"Report-Msgid-Bugs-To: https://github.com/TharukRenuja/SpotDesk/issues/new?"
+"template=translation.yml\n"
+"POT-Creation-Date: 2026-12-01 15:49+0530\n"
+"PO-Revision-Date: 2026-09-09 13:30+0000\n"
+"Last-Translator: SpotDesk contributors\n"
+"Language-Team: Polish\n"
+"Language: pl\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=(n == 1 ? 0 : n % 10 >= 2 && n % 10 <= 4 && "
+"(n % 100 < 12 || n % 100 > 14) ? 1 : 2);\n"
+
+#. Translators: The play button on a Library card. {name} is the playlist, album, artist, or podcast.
+#: src/ui/sidebar.rs:182
+#, rust-format
+msgid "Pause {name}"
+msgstr "Wstrzymaj {name}"
+
+#. Translators: The play button on a Library card. {name} is the playlist, album, artist, or podcast.
+#: src/ui/sidebar.rs:185
+#, rust-format
+msgid "Play {name}"
+msgstr "Odtwórz {name}"
+
+#: src/ui/sidebar.rs:339 src/app.rs:5352 src/app.rs:33630
+#: src/ui/collection.rs:2567 src/ui/collection.rs:2794 src/ui/profile.rs:44
+msgid "Playlist"
+msgstr "Playlista"
+
+#: src/ui/sidebar.rs:349 src/ui/friends.rs:346 src/app.rs:5326 src/app.rs:33635
+#: src/ui/collection.rs:2787 src/ui/home.rs:307 src/ui/keys.rs:352
+#: src/ui/winamp/playlist.rs:658
+msgid "Liked Songs"
+msgstr "Polubione utwory"
+
+#: src/ui/sidebar.rs:390
+msgid "Library order"
+msgstr "Kolejność biblioteki"
+
+#: src/ui/sidebar.rs:393 src/ui/home.rs:737 src/ui/home.rs:747
+#: src/ui/home.rs:774
+msgid "Recently played"
+msgstr "Ostatnio odtwarzane"
+
+#: src/ui/sidebar.rs:395
+msgid "Alphabetical"
+msgstr ""
+
+#: src/ui/sidebar.rs:398
+msgid "Recently added"
+msgstr "Ostatnio dodane"
+
+#: src/ui/sidebar.rs:400
+msgid "Local custom order"
+msgstr "Własna kolejność lokalna"
+
+#: src/ui/sidebar.rs:403
+msgid "Spotify custom order"
+msgstr "Własna kolejność Spotify"
+
+#: src/ui/sidebar.rs:932
+msgid "Folder"
+msgstr "Folder"
+
+#. Translators: {owner} is the name of the playlist's owner.
+#: src/ui/sidebar.rs:1115 src/ui/search.rs:670
+#, rust-format
+msgid "Playlist • {owner}"
+msgstr "Playlista • {owner}"
+
+#: src/ui/sidebar.rs:1224 src/ui/sidebar.rs:1235 src/ui/dialogs.rs:900
+msgid "Create"
+msgstr "Utwórz"
+
+#: src/ui/sidebar.rs:1301 src/ui/sidebar.rs:1333
+msgid "Your Library"
+msgstr ""
+
+#: src/ui/sidebar.rs:1310
+msgid "Collapse Your Library"
+msgstr ""
+
+#: src/ui/sidebar.rs:1335
+msgid "Library"
+msgstr "Biblioteka"
+
+#: src/ui/sidebar.rs:1367
+msgid "Restore Your Library"
+msgstr ""
+
+#: src/ui/sidebar.rs:1369
+msgid "Expand Your Library"
+msgstr ""
+
+#: src/ui/sidebar.rs:1401
+msgid "Clear library search"
+msgstr ""
+
+#: src/ui/sidebar.rs:1403 src/ui/sidebar.rs:1534
+msgid "Search Your Library"
+msgstr "Przeszukaj bibliotekę"
+
+#: src/ui/sidebar.rs:1424
+msgid "Show as list"
+msgstr "Wyświetl jako listę"
+
+#: src/ui/sidebar.rs:1426
+msgid "Show as grid"
+msgstr "Wyświetl jako siatkę"
+
+#: src/ui/sidebar.rs:1484 src/ui/sidebar.rs:1838
+msgid "Search in Your Library"
+msgstr "Przeszukaj swoją bibliotekę"
+
+#: src/ui/sidebar.rs:1509
+msgid "Close library search"
+msgstr ""
+
+#: src/ui/sidebar.rs:1556 src/ui/sidebar.rs:1652 src/ui/sidebar.rs:1895
+#: src/app.rs:12524 src/model.rs:1379 src/ui/search.rs:1144
+msgid "Playlists"
+msgstr "Playlisty"
+
+#. Translators: Library filter for playlists created by the signed-in user.
+#: src/ui/sidebar.rs:1558 src/ui/sidebar.rs:1683 src/ui/sidebar.rs:1918
+msgid "By You"
+msgstr "Twoje"
+
+#: src/ui/sidebar.rs:1560 src/ui/sidebar.rs:1684
+msgid "By Spotify"
+msgstr ""
+
+#: src/ui/sidebar.rs:1633
+msgid "Show all library items"
+msgstr ""
+
+#: src/ui/sidebar.rs:1653 src/ui/sidebar.rs:1896 src/model.rs:1378
+#: src/model.rs:1519 src/ui/library.rs:20 src/ui/search.rs:1067
+msgid "Albums"
+msgstr "Albumy"
+
+#: src/ui/sidebar.rs:1654 src/ui/sidebar.rs:1897 src/model.rs:1377
+#: src/ui/library.rs:25 src/ui/search.rs:979
+msgid "Artists"
+msgstr "Wykonawcy"
+
+#: src/ui/sidebar.rs:1655 src/ui/sidebar.rs:1898 src/model.rs:1380
+#: src/ui/library.rs:30 src/ui/search.rs:1200
+msgid "Podcasts"
+msgstr "Podcasty"
+
+#: src/ui/sidebar.rs:1656 src/ui/sidebar.rs:1899
+msgid "Audiobooks"
+msgstr ""
+
+#: src/ui/sidebar.rs:1734 src/i18n.rs:269 src/i18n.rs:272 src/ui/keys.rs:348
+#: src/ui/topbar.rs:259
+msgid "Home"
+msgstr "Start"
+
+#: src/ui/sidebar.rs:1745 src/app.rs:12550 src/ui/keys.rs:331
+msgid "Search"
+msgstr "Szukaj"
+
+#: src/ui/sidebar.rs:1779 src/ui/sidebar.rs:1796
+msgid "Open Your Library"
+msgstr ""
+
+#: src/ui/sidebar.rs:2091 src/ui/widgets.rs:1321 src/app.rs:5387
+#: src/ui/artist.rs:324 src/ui/artist.rs:516 src/ui/stats.rs:298
+#: src/ui/library.rs:104 src/ui/search.rs:601 src/ui/search.rs:942
+#: src/ui/winamp/playlist.rs:751 src/ui/profile.rs:42
+msgid "Artist"
+msgstr "Wykonawca"
+
+#: src/ui/sidebar.rs:2138 src/app.rs:5406 src/ui/show.rs:207
+msgid "Podcast"
+msgstr "Podcast"
+
+#: src/ui/sidebar.rs:2140
+#, rust-format
+msgid "Audiobook • {publisher}"
+msgstr ""
+
+#. Translators: {publisher} is the podcast's publisher.
+#: src/ui/sidebar.rs:2143 src/ui/search.rs:699
+#, rust-format
+msgid "Podcast • {publisher}"
+msgstr "Podcast • {publisher}"
+
+#: src/ui/sidebar.rs:2221
+msgid "Nothing here yet."
+msgstr "Na razie nic tu nie ma."
+
+#: src/ui/sidebar.rs:2223
+msgid "No matches."
+msgstr "Brak wyników."
+
+#: src/ui/sidebar.rs:2918
+msgid "Sort by recently played"
+msgstr "Sortuj według ostatnio odtwarzanych"
+
+#: src/ui/sidebar.rs:2939 src/ui/player_bar.rs:1086 src/ui/widgets.rs:1727
+#: src/ui/artist.rs:600 src/ui/collection.rs:425 src/ui/stats.rs:724
+#: src/ui/new_releases.rs:118 src/ui/prerelease.rs:369 src/ui/search.rs:858
+#: src/ui/show.rs:459
+msgid "Play"
+msgstr "Odtwórz"
+
+#: src/ui/sidebar.rs:2958
+msgid "Unpin"
+msgstr "Odepnij"
+
+#: src/ui/sidebar.rs:2960
+msgid "Pin to top"
+msgstr "Przypnij na górze"
+
+#. Translators: Keep {count} exactly as written. It becomes the number of liked songs.
+#: src/i18n.rs:190
+#, rust-format
+msgid "Playlist • {count} song"
+msgid_plural "Playlist • {count} songs"
+msgstr[0] "Playlista • {count} utwór"
+msgstr[1] "Playlista • {count} utwory"
+msgstr[2] "Playlista • {count} utworów"
+
+#. Translators: Keep {count} exactly as written. It becomes a number of songs.
+#. Translators: Keep {count} exactly as written. It becomes the number of selected songs.
+#. Translators: {count} is a number of songs.
+#: src/i18n.rs:201 src/ui/widgets.rs:770 src/ui/collection.rs:2889
+#, rust-format
+msgid "{count} song"
+msgid_plural "{count} songs"
+msgstr[0] "{count} utwór"
+msgstr[1] "{count} utwory"
+msgstr[2] "{count} utworów"
+
+#. Translators: Keep {count} exactly as written. It becomes a number of playlists.
+#: src/i18n.rs:212
+#, rust-format
+msgid "{count} playlist"
+msgid_plural "{count} playlists"
+msgstr[0] "{count} playlista"
+msgstr[1] "{count} playlisty"
+msgstr[2] "{count} playlist"
+
+#. Translators: Keep {count} exactly as written. It becomes the number of playlists a folder holds.
+#: src/i18n.rs:223
+#, rust-format
+msgid "Folder • {count} playlist"
+msgid_plural "Folder • {count} playlists"
+msgstr[0] "Folder • {count} playlista"
+msgstr[1] "Folder • {count} playlisty"
+msgstr[2] "Folder • {count} playlist"
+
+#: src/i18n.rs:233
+#, rust-format
+msgid "{name}, folder, collapsed"
+msgstr "{name}, folder, zwinięty"
+
+#: src/i18n.rs:235
+#, rust-format
+msgid "{name}, folder, expanded"
+msgstr "{name}, folder, rozwinięty"
+
+#: src/ui/player_bar.rs:84
+msgid "Click to change the visualizer"
+msgstr "Kliknij, aby zmienić wizualizację"
+
+#: src/ui/player_bar.rs:461 src/ui/lyrics.rs:215 src/ui/lyrics.rs:829
+msgid "Nothing playing"
+msgstr "Nic nie jest odtwarzane"
+
+#: src/ui/player_bar.rs:467 src/app.rs:14423
+msgid "Pick a song, album, or playlist"
+msgstr "Wybierz utwór, album lub playlistę"
+
+#: src/ui/player_bar.rs:630 src/ui/widgets.rs:843
+msgid "Add to playlist"
+msgstr "Dodaj do playlisty"
+
+#: src/ui/player_bar.rs:637 src/ui/widgets.rs:791 src/ui/widgets.rs:1047
+#: src/ui/widgets.rs:2440
+msgid "Save to Liked Songs"
+msgstr "Zapisz w Polubionych utworach"
+
+#: src/ui/player_bar.rs:694 src/ui/widgets.rs:788 src/ui/widgets.rs:1044
+#: src/ui/widgets.rs:2438
+msgid "Remove from Liked Songs"
+msgstr "Usuń z Polubionych utworów"
+
+#: src/ui/player_bar.rs:723
+msgid "The host doesn’t allow changing playback"
+msgstr ""
+
+#: src/ui/player_bar.rs:793 src/ui/player_bar.rs:1437 src/ui/player_bar.rs:1502
+msgid "Playback speed"
+msgstr ""
+
+#: src/ui/player_bar.rs:855 src/ui/player_bar.rs:1065 src/ui/widgets.rs:3468
+#: src/ui/widgets.rs:3542 src/ui/widgets.rs:3570 src/app.rs:19891
+#: src/ui/collection.rs:1201
+msgid "Loading…"
+msgstr "Wczytywanie…"
+
+#: src/ui/player_bar.rs:1027 src/ui/collection.rs:499
+#: src/ui/new_releases.rs:149
+msgid "Shuffle"
+msgstr "Odtwarzanie losowe"
+
+#: src/ui/player_bar.rs:1049
+msgid "Previous"
+msgstr "Poprzedni"
+
+#: src/ui/player_bar.rs:1084 src/ui/friends.rs:250 src/ui/collection.rs:423
+msgid "Pause"
+msgstr "Wstrzymaj"
+
+#: src/ui/player_bar.rs:1111
+msgid "Next"
+msgstr "Następny"
+
+#: src/ui/player_bar.rs:1119
+msgid "Repeat"
+msgstr "Powtarzaj"
+
+#: src/ui/player_bar.rs:1120
+msgid "Repeat one"
+msgstr "Powtarzaj jeden utwór"
+
+#: src/ui/player_bar.rs:1121
+msgid "Repeat off"
+msgstr "Wyłącz powtarzanie"
+
+#: src/ui/player_bar.rs:1201
+msgid "Playback position (%)"
+msgstr "Pozycja odtwarzania (%)"
+
+#: src/ui/player_bar.rs:1237
+#, rust-format
+msgid "Chapter {number}"
+msgstr ""
+
+#: src/ui/player_bar.rs:1310
+msgid "Volume (%)"
+msgstr "Głośność (%)"
+
+#: src/ui/player_bar.rs:1340
+msgid "Unmute"
+msgstr "Włącz dźwięk"
+
+#: src/ui/player_bar.rs:1342
+msgid "Mute"
+msgstr "Wycisz"
+
+#: src/ui/player_bar.rs:1385 src/ui/devices.rs:241
+msgid "Connect to a device"
+msgstr "Połącz z urządzeniem"
+
+#: src/ui/player_bar.rs:1409 src/ui/queue.rs:33 src/ui/queue.rs:68
+msgid "Queue"
+msgstr "Kolejka"
+
+#: src/ui/player_bar.rs:1518
+msgid "Mini player (Ctrl+M)"
+msgstr "Miniodtwarzacz (Ctrl+M)"
+
+#: src/ui/player_bar.rs:1519
+msgid "Mini player (Cmd+Shift+M)"
+msgstr "Miniodtwarzacz (Cmd+Shift+M)"
+
+#: src/ui/player_bar.rs:1540 src/ui/lyrics.rs:147
+msgid "Lyrics"
+msgstr "Tekst"
+
+#: src/ui/queue.rs:44
+msgid "Recent"
+msgstr "Ostatnie"
+
+#: src/ui/queue.rs:132 src/ui/queue.rs:281 src/ui/lyrics.rs:158
+#: src/ui/friends.rs:66 src/ui/dialogs.rs:272 src/ui/dialogs.rs:278
+#: src/ui/dialogs.rs:506 src/ui/login.rs:52 src/ui/mod.rs:801 src/window.rs:35
+#: src/ui/jam.rs:154
+msgid "Close"
+msgstr "Zamknij"
+
+#: src/ui/queue.rs:343
+msgid "Save as a playlist"
+msgstr "Zapisz jako playlistę"
+
+#: src/ui/queue.rs:372
+msgid "The host controls what’s playing."
+msgstr ""
+
+#: src/ui/queue.rs:374
+msgid "Waiting for the queue to finish updating."
+msgstr ""
+
+#: src/ui/queue.rs:380
+msgid "Clear queue"
+msgstr "Wyczyść kolejkę"
+
+#: src/ui/queue.rs:412
+msgid "Reordering this queue is not supported on the current playback device."
+msgstr ""
+
+#: src/ui/queue.rs:436
+msgid ""
+"Spotify's queue is reconnecting. It will refresh automatically; you can also "
+"retry now."
+msgstr ""
+
+#: src/ui/queue.rs:474
+msgid "Playing from"
+msgstr "Odtwarzanie z"
+
+#: src/ui/queue.rs:494
+msgid "Now playing"
+msgstr "Teraz odtwarzane"
+
+#: src/ui/queue.rs:539
+msgid "Nothing queued"
+msgstr "Kolejka jest pusta"
+
+#: src/ui/queue.rs:540
+msgid "Queued songs appear here."
+msgstr "Tutaj pojawią się utwory dodane do kolejki."
+
+#: src/ui/queue.rs:555
+msgid "Playing next"
+msgstr "Następne z kolejki"
+
+#: src/ui/queue.rs:621 src/ui/queue.rs:769
+msgid "The queue changed during the drag. Try again after it refreshes."
+msgstr ""
+
+#: src/ui/queue.rs:685
+msgid "Next up"
+msgstr "Dalej"
+
+#: src/ui/queue.rs:831 src/ui/queue.rs:864 src/ui/widgets.rs:3604
+#: src/ui/settings.rs:1013 src/ui/collection.rs:1581 src/ui/dialogs.rs:639
+#: src/ui/home.rs:151 src/ui/stats.rs:529 src/ui/stats.rs:576
+#: src/ui/login.rs:546 src/ui/login.rs:843 src/ui/mod.rs:926
+#: src/ui/prerelease.rs:287 src/ui/search.rs:254 src/ui/search.rs:364
+msgid "Retry"
+msgstr "Ponów"
+
+#: src/ui/queue.rs:846
+msgid "No recent plays"
+msgstr "Brak ostatnich odtworzeń"
+
+#: src/ui/queue.rs:847
+msgid "Played songs appear here."
+msgstr "Tutaj pojawią się odtworzone utwory."
+
+#: src/ui/queue.rs:926 src/ui/search.rs:398
+msgid "Load more"
+msgstr "Wczytaj więcej"
+
+#: src/ui/lyrics.rs:23
+msgid "Lyrics aren’t available for audiobooks."
+msgstr ""
+
+#: src/ui/lyrics.rs:26
+msgid "Lyrics aren’t available for podcast episodes."
+msgstr ""
+
+#: src/ui/lyrics.rs:30
+msgid "Lyrics aren’t available for podcasts or audiobooks."
+msgstr ""
+
+#: src/ui/lyrics.rs:32
+msgid "No lyrics found for this track."
+msgstr "Nie znaleziono tekstu tego utworu."
+
+#: src/ui/lyrics.rs:170 src/ui/keys.rs:292
+msgid "Full screen lyrics"
+msgstr "Tekst na pełnym ekranie"
+
+#: src/ui/lyrics.rs:182 src/ui/lyrics.rs:774
+msgctxt "lyrics"
+msgid "Follow"
+msgstr "Śledź"
+
+#: src/ui/lyrics.rs:216 src/ui/lyrics.rs:830
+msgid "Play a song to see its lyrics."
+msgstr "Odtwórz utwór, aby zobaczyć jego tekst."
+
+#: src/ui/lyrics.rs:225 src/ui/lyrics.rs:282 src/ui/lyrics.rs:564
+#: src/ui/lyrics.rs:577 src/ui/lyrics.rs:839 src/ui/lyrics.rs:870
+msgid "No lyrics"
+msgstr "Brak tekstu"
+
+#: src/ui/lyrics.rs:237 src/ui/lyrics.rs:254 src/ui/artist.rs:382
+#: src/ui/artist.rs:407 src/ui/collection.rs:985 src/ui/collection.rs:2030
+#: src/ui/collection.rs:2274 src/ui/collection.rs:2297
+#: src/ui/collection.rs:2361 src/ui/collection.rs:2478
+#: src/ui/collection.rs:2501 src/ui/collection.rs:2767 src/ui/home.rs:26
+#: src/ui/library.rs:265 src/ui/show.rs:86 src/ui/show.rs:132
+#: src/ui/show.rs:159
+msgid "You're offline"
+msgstr "Jesteś offline"
+
+#: src/ui/lyrics.rs:240 src/ui/lyrics.rs:257 src/ui/artist.rs:385
+#: src/ui/artist.rs:410 src/ui/collection.rs:988 src/ui/collection.rs:2033
+#: src/ui/collection.rs:2277 src/ui/collection.rs:2300
+#: src/ui/collection.rs:2364 src/ui/collection.rs:2481
+#: src/ui/collection.rs:2504 src/ui/collection.rs:2770 src/ui/home.rs:35
+#: src/ui/library.rs:268 src/ui/show.rs:89 src/ui/show.rs:135
+#: src/ui/show.rs:162
+msgid "SpotDesk will reconnect automatically when your connection returns."
+msgstr ""
+"SpotDesk automatycznie połączy się ponownie po przywróceniu połączenia."
+
+#. Translators: Keep {error} unchanged. It is the original failure detail.
+#: src/ui/lyrics.rs:265 src/ui/lyrics.rs:569 src/ui/lyrics.rs:853
+#, rust-format
+msgid "Couldn't fetch the lyrics: {error}"
+msgstr "Nie udało się pobrać tekstu: {error}"
+
+#: src/ui/lyrics.rs:271 src/ui/lyrics.rs:600 src/ui/lyrics.rs:859
+#: src/ui/settings.rs:424 src/ui/settings.rs:1255 src/ui/login.rs:632
+#: src/ui/login.rs:1299
+msgid "Try again"
+msgstr "Spróbuj ponownie"
+
+#: src/ui/lyrics.rs:292 src/ui/lyrics.rs:561 src/ui/lyrics.rs:880
+msgid "Instrumental"
+msgstr "Instrumentalny"
+
+#: src/ui/lyrics.rs:293 src/ui/lyrics.rs:562 src/ui/lyrics.rs:881
+msgid "This track is instrumental."
+msgstr ""
+
+#: src/ui/lyrics.rs:761
+msgid "Leave full screen (Esc)"
+msgstr "Wyjdź z pełnego ekranu (Esc)"
+
+#: src/ui/friends.rs:54 src/ui/topbar.rs:498
+msgid "Friends Activity"
+msgstr ""
+
+#: src/ui/friends.rs:104
+msgid "Connect Spotify to see listening activity."
+msgstr "Połącz Spotify, aby zobaczyć aktywność słuchania."
+
+#: src/ui/friends.rs:130
+msgid "Invite friends to your Jam and listen together from anywhere."
+msgstr ""
+
+#: src/ui/friends.rs:140 src/ui/devices.rs:264
+msgid "Start a Jam"
+msgstr ""
+
+#: src/ui/friends.rs:171
+msgid "No listening activity"
+msgstr "Brak aktywności słuchania"
+
+#: src/ui/friends.rs:174
+msgid "What the people you follow play on Spotify shows here."
+msgstr "Tu pojawia się to, czego słuchają na Spotify obserwowane osoby."
+
+#: src/ui/friends.rs:252
+#, rust-format
+msgid "Play {song}"
+msgstr "Odtwórz {song}"
+
+#: src/ui/friends.rs:281
+msgid "Listening now"
+msgstr "Słucha teraz"
+
+#: src/ui/widgets.rs:807 src/ui/widgets.rs:1080 src/ui/widgets.rs:1752
+msgid "Add to queue"
+msgstr "Dodaj do kolejki"
+
+#: src/ui/widgets.rs:825 src/ui/widgets.rs:1186 src/ui/keys.rs:306
+msgid "Remove from this playlist"
+msgstr "Usuń z tej playlisty"
+
+#: src/ui/widgets.rs:927
+msgid "Filter playlists"
+msgstr "Filtruj playlisty"
+
+#: src/ui/widgets.rs:938 src/ui/dialogs.rs:780
+msgid "New playlist"
+msgstr "Nowa playlista"
+
+#: src/ui/widgets.rs:969
+msgid "No editable playlists"
+msgstr "Brak playlist do edycji"
+
+#: src/ui/widgets.rs:971
+msgid "No matching playlists"
+msgstr "Brak pasujących playlist"
+
+#: src/ui/widgets.rs:1056
+msgid "Remove from Your Episodes"
+msgstr ""
+
+#: src/ui/widgets.rs:1058
+msgid "Save to Your Episodes"
+msgstr ""
+
+#: src/ui/widgets.rs:1095
+msgid "Remove from queue"
+msgstr "Usuń z kolejki"
+
+#: src/ui/widgets.rs:1119
+msgid "Include in your taste profile"
+msgstr ""
+
+#: src/ui/widgets.rs:1120
+msgid "Exclude from your taste profile"
+msgstr ""
+
+#: src/ui/widgets.rs:1121
+msgid "Taste profile unavailable"
+msgstr ""
+
+#: src/ui/widgets.rs:1160
+msgid "Move up"
+msgstr "Przesuń w górę"
+
+#: src/ui/widgets.rs:1173
+msgid "Move down"
+msgstr "Przesuń w dół"
+
+#: src/ui/widgets.rs:1207
+msgid "Show in this playlist"
+msgstr "Pokaż na tej playliście"
+
+#: src/ui/widgets.rs:1209
+msgid "Hide in this playlist"
+msgstr "Ukryj na tej playliście"
+
+#: src/ui/widgets.rs:1226
+msgid "Go to song radio"
+msgstr "Przejdź do radia utworu"
+
+#: src/ui/widgets.rs:1243 src/ui/widgets.rs:1250
+msgid "Go to artist"
+msgstr "Przejdź do wykonawcy"
+
+#: src/ui/widgets.rs:1268
+msgid "Go to album"
+msgstr "Przejdź do albumu"
+
+#: src/ui/widgets.rs:1278
+msgid "View credits"
+msgstr ""
+
+#: src/ui/widgets.rs:1288
+msgid "See Episode Description"
+msgstr ""
+
+#: src/ui/widgets.rs:1303
+msgid "Share"
+msgstr ""
+
+#: src/ui/widgets.rs:1315
+msgid "Copy details"
+msgstr "Kopiuj szczegóły"
+
+#: src/ui/widgets.rs:1318
+msgid "Song title"
+msgstr "Tytuł utworu"
+
+#: src/ui/widgets.rs:1330
+msgid "Artist and song title"
+msgstr "Wykonawca i tytuł utworu"
+
+#: src/ui/widgets.rs:1377 src/ui/dialogs.rs:1030
+msgid "Edit details"
+msgstr "Edytuj szczegóły"
+
+#: src/ui/widgets.rs:1396 src/ui/widgets.rs:1776
+msgid "Go to playlist radio"
+msgstr "Przejdź do radia playlisty"
+
+#: src/ui/widgets.rs:1406 src/ui/dialogs.rs:319
+msgid "Delete"
+msgstr "Usuń"
+
+#: src/ui/widgets.rs:1546
+msgid "Filter folders"
+msgstr ""
+
+#: src/ui/widgets.rs:1619 src/ui/widgets.rs:1647 src/ui/widgets.rs:1704
+#: src/ui/widgets.rs:2514 src/ui/stats.rs:778 src/ui/show.rs:544
+msgid "More"
+msgstr "Więcej"
+
+#: src/ui/widgets.rs:1688 src/ui/prerelease.rs:271 src/ui/jam.rs:139
+msgid "Copy link"
+msgstr "Kopiuj link"
+
+#: src/ui/widgets.rs:1741
+msgid "Shuffle play"
+msgstr "Odtwarzaj losowo"
+
+#: src/ui/widgets.rs:1762
+msgctxt "artist"
+msgid "Unfollow"
+msgstr "Przestań obserwować"
+
+#: src/ui/widgets.rs:1763 src/ui/artist.rs:618
+msgctxt "artist"
+msgid "Follow"
+msgstr "Obserwuj"
+
+#: src/ui/widgets.rs:1764 src/ui/collection.rs:2616 src/ui/collection.rs:2638
+#: src/ui/show.rs:259
+msgid "Remove from Your Library"
+msgstr "Usuń z Twojej biblioteki"
+
+#: src/ui/widgets.rs:1765 src/ui/collection.rs:2615
+msgid "Add to Your Library"
+msgstr "Dodaj do Twojej biblioteki"
+
+#: src/ui/widgets.rs:1777
+msgid "Go to album radio"
+msgstr "Przejdź do radia albumu"
+
+#: src/ui/widgets.rs:1778
+msgid "Go to artist radio"
+msgstr "Przejdź do radia wykonawcy"
+
+#: src/ui/widgets.rs:2479
+#, rust-format
+msgid "Added by {name}"
+msgstr ""
+
+#. Translators: The label beside the pointer while songs are dragged. {name} is the first song's name and {count} how many more songs are dragged with it.
+#: src/ui/widgets.rs:2670
+#, rust-format
+msgid "{name} + {count} more"
+msgid_plural "{name} + {count} more"
+msgstr[0] "{name} + {count} inny"
+msgstr[1] "{name} + {count} inne"
+msgstr[2] "{name} + {count} innych"
+
+#. Translators: {column} is a column heading of a song list, such as Title.
+#: src/ui/widgets.rs:2817
+#, rust-format
+msgid "Sort by {column}"
+msgstr "Sortuj według: {column}"
+
+#: src/ui/widgets.rs:2867
+msgid "Sort by playlist order"
+msgstr "Sortuj według kolejności playlisty"
+
+#: src/ui/widgets.rs:2902
+msgid "Original order, reversed"
+msgstr "Oryginalna kolejność, odwrócona"
+
+#: src/ui/widgets.rs:2915
+msgctxt "column heading"
+msgid "TITLE"
+msgstr "TYTUŁ"
+
+#: src/ui/widgets.rs:2927
+msgctxt "column heading"
+msgid "ALBUM"
+msgstr "ALBUM"
+
+#: src/ui/widgets.rs:2936
+msgctxt "column heading"
+msgid "ADDED BY"
+msgstr "DODANE PRZEZ"
+
+#: src/ui/widgets.rs:2945
+msgctxt "column heading"
+msgid "DATE ADDED"
+msgstr "DATA DODANIA"
+
+#: src/ui/widgets.rs:2954
+msgctxt "column heading"
+msgid "PLAYS"
+msgstr "ODTWORZENIA"
+
+#: src/ui/widgets.rs:2975 src/ui/widgets.rs:3005
+msgid "Sort by duration"
+msgstr "Sortuj według czasu trwania"
+
+#: src/ui/widgets.rs:3581 src/app.rs:20118 src/app.rs:20132
+msgid "Network connection error. Check your connection."
+msgstr "Błąd połączenia sieciowego. Sprawdź połączenie."
+
+#: src/ui/widgets.rs:4023
+msgid "Cut"
+msgstr "Wytnij"
+
+#: src/ui/widgets.rs:4028
+msgid "Copy"
+msgstr "Kopiuj"
+
+#: src/ui/widgets.rs:4033
+msgid "Paste"
+msgstr "Wklej"
+
+#: src/ui/widgets.rs:4050
+msgid "Select all"
+msgstr "Zaznacz wszystko"
+
+#: src/ui/widgets.rs:4076
+msgid "Filter"
+msgstr "Filtruj"
+
+#: src/ui/widgets.rs:4120 src/ui/widgets.rs:4347
+msgid "Clear"
+msgstr "Wyczyść"
+
+#. Translators: {name} is replaced by the author's name, shown as a link.
+#: src/ui/widgets.rs:4406
+#, rust-format
+msgid "Built with love by {name}"
+msgstr "Stworzone z miłością przez {name}"
+
+#: src/ui/widgets.rs:4587
+msgid "Host"
+msgstr "Host"
+
+#: src/ui/widgets.rs:4604
+msgid "Port"
+msgstr "Port"
+
+#: src/ui/widgets.rs:4622
+msgid "Username"
+msgstr "Nazwa użytkownika"
+
+#: src/ui/widgets.rs:4633
+msgid "Password"
+msgstr "Hasło"
+
+#: src/ui/widgets.rs:4651
+msgid ""
+"Proxy login applies to Web requests. Local playback uses this proxy only "
+"without a login."
+msgstr ""
+"Logowanie do proxy dotyczy żądań internetowych. Lokalne odtwarzanie używa "
+"tego proxy tylko bez logowania."
+
+#: src/ui/widgets.rs:4655
+msgid ""
+"Spotify hostnames are resolved by the proxy. Local playback connects "
+"directly."
+msgstr ""
+"Nazwy hostów Spotify są rozwiązywane przez proxy. Lokalne odtwarzanie łączy "
+"się bezpośrednio."
+
+#: src/app.rs:1249
+msgid "Restoring proxy settings"
+msgstr "Przywracanie ustawień proxy"
+
+#: src/app.rs:1882
+msgid "Couldn't change how SpotDesk starts with your computer."
+msgstr "Nie udało się zmienić sposobu uruchamiania SpotDesk z komputerem."
+
+#: src/app.rs:2280
+msgid ""
+"You’re listening in a Jam. Add tracks to the queue, or leave the Jam to play "
+"something else."
+msgstr ""
+
+#: src/app.rs:2376
+msgid "Starting Soloist…"
+msgstr "Uruchamianie Soloist…"
+
+#: src/app.rs:2377
+msgid "Downloading Soloist from Spotify…"
+msgstr "Pobieranie Soloist ze Spotify…"
+
+#: src/app.rs:2378
+msgid "Verifying Soloist…"
+msgstr "Weryfikowanie Soloist…"
+
+#: src/app.rs:2380 src/ui/settings.rs:421 src/ui/settings.rs:1241
+msgid "Connecting to Spotify…"
+msgstr "Łączenie ze Spotify…"
+
+#. Translators: {size} includes its unit, such as 12.5 MB.
+#: src/app.rs:3327
+#, rust-format
+msgid "Cleared {size} of audio"
+msgstr "Wyczyszczono {size} danych audio"
+
+#. Translators: Files in the audio cache that SpotDesk did not put there, such as .DS_Store. They were not deleted.
+#: src/app.rs:3337
+#, rust-format
+msgid "{count} unrecognized file was left in place."
+msgid_plural "{count} unrecognized files were left in place."
+msgstr[0] "Pozostawiono {count} nierozpoznany plik."
+msgstr[1] "Pozostawiono {count} nierozpoznane pliki."
+msgstr[2] "Pozostawiono {count} nierozpoznanych plików."
+
+#: src/app.rs:3350 src/app.rs:8904
+msgid "Playback is reconnecting. Try again once it is ready."
+msgstr ""
+"Odtwarzanie łączy się ponownie. Spróbuj jeszcze raz, gdy będzie gotowe."
+
+#: src/app.rs:3355
+msgid "The audio cache folder is a symbolic link."
+msgstr "Folder pamięci podręcznej audio jest dowiązaniem symbolicznym."
+
+#. Translators: {error} describes a filesystem or playback error.
+#: src/app.rs:3362
+#, rust-format
+msgid "Couldn't clear audio cache: {error}"
+msgstr "Nie udało się wyczyścić pamięci podręcznej audio: {error}"
+
+#: src/app.rs:3405 src/app.rs:9602
+msgid "Queue cleared"
+msgstr "Kolejka wyczyszczona"
+
+#: src/app.rs:3418
+msgid ""
+"The queue changed while you were editing. Refreshing it; try again when it "
+"updates."
+msgstr ""
+
+#: src/app.rs:3473 src/app.rs:15218
+#, rust-format
+msgid "Couldn't update the queue: {error}"
+msgstr ""
+
+#. Translators: {name} is the name of a speaker or other playback device.
+#: src/app.rs:3527
+#, rust-format
+msgid "{name} is ready"
+msgstr "Urządzenie {name} jest gotowe"
+
+#. Translators: {error} is a sentence saying why the proxy password could not be stored.
+#: src/app.rs:3581
+#, rust-format
+msgid ""
+"{error} The original settings file is kept intact; changed preferences are "
+"not saved yet."
+msgstr ""
+"{error} Oryginalny plik ustawień pozostaje nienaruszony; zmienione "
+"preferencje nie są jeszcze zapisane."
+
+#: src/app.rs:3603
+msgid "Spotify is limiting Jam requests. Refreshing will resume automatically."
+msgstr ""
+
+#: src/app.rs:3623 src/app.rs:3637 src/app.rs:13304
+msgid "You’re already in this Jam"
+msgstr ""
+
+#: src/app.rs:3669
+msgid "Spotify has not confirmed that you joined. Please try again."
+msgstr ""
+
+#: src/app.rs:3680
+msgid "Spotify has not confirmed that you left or ended the Jam."
+msgstr ""
+
+#: src/app.rs:3795
+msgid "Jam started"
+msgstr ""
+
+#: src/app.rs:3798
+msgid "You joined the Jam"
+msgstr ""
+
+#: src/app.rs:3801
+msgid "You left the Jam"
+msgstr ""
+
+#: src/app.rs:3804 src/app.rs:3836
+msgid "The Jam has ended"
+msgstr ""
+
+#: src/app.rs:3807
+msgid "Removed a participant from the Jam"
+msgstr ""
+
+#: src/app.rs:3810
+msgid "Only you can change what’s playing"
+msgstr ""
+
+#: src/app.rs:3813
+msgid "Everyone can change what’s playing"
+msgstr ""
+
+#: src/app.rs:3816
+msgid "Everyone can change the volume"
+msgstr ""
+
+#: src/app.rs:3819
+msgid "Only you can change the volume"
+msgstr ""
+
+#: src/app.rs:3834
+msgid "You’re no longer in the Jam"
+msgstr ""
+
+#: src/app.rs:3847
+msgid "The host turned off changing what’s playing"
+msgstr ""
+
+#: src/app.rs:3852
+msgid "The host lets everyone change what’s playing"
+msgstr ""
+
+#: src/app.rs:3913
+msgid "You’ve already joined this Blend."
+msgstr ""
+
+#: src/app.rs:3942
+msgid "Invitation accepted. Your library has been refreshed."
+msgstr ""
+
+#: src/app.rs:3960
+msgid ""
+"The join request timed out. It may have succeeded; refresh your library "
+"before trying again."
+msgstr ""
+
+#: src/app.rs:3962
+msgid ""
+"Could not join. The invitation may have expired, or this account may not "
+"have permission."
+msgstr ""
+
+#: src/app.rs:4020
+#, rust-format
+msgid "Cannot open this Spotify link: {error}"
+msgstr ""
+
+#. Translators: {version} is a version number such as 1.4.0.
+#: src/app.rs:4293
+#, rust-format
+msgid "SpotDesk {version} is available"
+msgstr "Dostępna jest wersja SpotDesk {version}"
+
+#: src/app.rs:4310
+msgid "SpotDesk is up to date"
+msgstr "SpotDesk jest aktualny"
+
+#. Translators: {error} is an error message.
+#: src/app.rs:4318
+#, rust-format
+msgid "Couldn't check for updates: {error}"
+msgstr "Nie udało się sprawdzić aktualizacji: {error}"
+
+#: src/app.rs:4392
+msgid ""
+"Soloist could not download its renewal. It will retry tomorrow; the current "
+"build is still installed."
+msgstr ""
+"Soloist nie mógł pobrać nowej wersji. Spróbuje ponownie jutro; obecna wersja "
+"pozostaje zainstalowana."
+
+#: src/app.rs:4649
+msgid "Ready to play"
+msgstr ""
+
+#: src/app.rs:4710
+msgid "Opening your browser to connect Spotify"
+msgstr "Otwieranie przeglądarki, aby połączyć Spotify"
+
+#: src/app.rs:4712
+msgid "Opening your browser to set up local playback"
+msgstr "Otwieranie przeglądarki, aby skonfigurować lokalne odtwarzanie"
+
+#: src/app.rs:5204
+msgid "Spotify audio disconnected. Reconnecting local playback"
+msgstr "Dźwięk Spotify rozłączony. Ponowne łączenie lokalnego odtwarzania"
+
+#: src/app.rs:5334 src/app/radio.rs:191 src/ui/radio.rs:35 src/ui/radio.rs:76
+msgid "Radio"
+msgstr "Radio"
+
+#: src/app.rs:5368 src/api/models.rs:299 src/ui/artist.rs:433
+#: src/ui/stats.rs:299 src/ui/prerelease.rs:78
+msgid "Album"
+msgstr "Album"
+
+#. Translators: {folder} is a folder path and {error} is an error message.
+#: src/app.rs:6170
+#, rust-format
+msgid "Couldn't open {folder}: {error}"
+msgstr "Nie udało się otworzyć {folder}: {error}"
+
+#. Translators: {skin} is the name of a Winamp skin.
+#: src/app.rs:6445
+#, rust-format
+msgid "Added {skin} skin"
+msgstr "Dodano skórkę {skin}"
+
+#: src/app.rs:6546
+msgid "Proxy applied. Restarting local playback."
+msgstr "Zastosowano proxy. Ponowne uruchamianie lokalnego odtwarzania."
+
+#: src/app.rs:6548
+msgid "Proxy settings applied"
+msgstr "Zastosowano ustawienia proxy"
+
+#. Translators: {error} is an error message.
+#: src/app.rs:6555
+#, rust-format
+msgid ""
+"Proxy could not be applied: {error}. Previous connection settings are still "
+"in use."
+msgstr ""
+"Nie udało się zastosować proxy: {error}. Nadal używane są poprzednie "
+"ustawienia połączenia."
+
+#: src/app.rs:8648
+msgid ""
+"Spotify hasn't confirmed your playlist changes yet. Try refreshing again."
+msgstr ""
+"Spotify nie potwierdził jeszcze zmian w Twojej playliście. Odśwież ponownie."
+
+#. Translators: Keep {date} unchanged. It is a date in YYYY-MM-DD form.
+#: src/app.rs:9632 src/app.rs:33620
+#, rust-format
+msgid "Queue {date}"
+msgstr "Kolejka {date}"
+
+#: src/app.rs:10459
+#, rust-format
+msgid "Couldn't change playback speed: {error}"
+msgstr ""
+
+#: src/app.rs:10577
+msgid "Your Spotify sign-in expired. Please sign in again."
+msgstr "Twoje logowanie do Spotify wygasło. Zaloguj się ponownie."
+
+#. Translators: {error} is an error message.
+#: src/app.rs:10584
+#, rust-format
+msgid "Couldn't load your profile: {error}"
+msgstr "Nie udało się wczytać Twojego profilu: {error}"
+
+#. Translators: {error} is an error message.
+#: src/app.rs:10649
+#, rust-format
+msgid "Couldn't list devices: {error}"
+msgstr "Nie udało się wyświetlić urządzeń: {error}"
+
+#: src/app.rs:10768
+msgid "Spotify did not confirm the shuffle change"
+msgstr ""
+
+#: src/app.rs:10801
+msgid "Spotify did not confirm the repeat change"
+msgstr ""
+
+#: src/app.rs:10912
+msgid "Couldn't refresh the queue. Keeping the last queue and retrying."
+msgstr ""
+
+#: src/app.rs:11403
+msgid "Spotify returned no browse categories. Please retry."
+msgstr ""
+
+#. Translators: {error} is an error message.
+#: src/app.rs:11611
+#, rust-format
+msgid "Couldn't load more playlists: {error}"
+msgstr "Nie udało się wczytać więcej playlist: {error}"
+
+#. Translators: {name} is a playlist name.
+#: src/app.rs:11948
+#, rust-format
+msgid "Created {name}"
+msgstr "Utworzono {name}"
+
+#. Translators: {error} is an error message.
+#: src/app.rs:11991
+#, rust-format
+msgid "Couldn't create the playlist: {error}"
+msgstr "Nie udało się utworzyć playlisty: {error}"
+
+#: src/app.rs:12046
+msgid "Playlist cover updated"
+msgstr "Zaktualizowano okładkę playlisty"
+
+#: src/app.rs:12087
+msgid "Playlist updated"
+msgstr "Zaktualizowano playlistę"
+
+#. Translators: {error} is an error message.
+#: src/app.rs:12097 src/app.rs:12217
+#, rust-format
+msgid "Couldn't update the playlist: {error}"
+msgstr "Nie udało się zaktualizować playlisty: {error}"
+
+#. Translators: {error} is an error message.
+#: src/app.rs:12173
+#, rust-format
+msgid "Playlist change failed: {error}"
+msgstr "Nie udało się zmienić playlisty: {error}"
+
+#: src/app.rs:12201
+msgid "Added to Your Library"
+msgstr "Dodano do Twojej biblioteki"
+
+#: src/app.rs:12203 src/app.rs:12428
+msgid "Removed from Your Library"
+msgstr "Usunięto z Twojej biblioteki"
+
+#: src/app.rs:12421
+msgid "Added to Liked Songs"
+msgstr "Dodano do Polubionych utworów"
+
+#: src/app.rs:12423
+msgid "Removed from Liked Songs"
+msgstr "Usunięto z Polubionych utworów"
+
+#: src/app.rs:12425
+msgid "Following artist"
+msgstr "Obserwujesz wykonawcę"
+
+#: src/app.rs:12426
+msgid "Unfollowed artist"
+msgstr "Nie obserwujesz już wykonawcy"
+
+#: src/app.rs:12427
+msgid "Saved to Your Library"
+msgstr "Zapisano w Twojej bibliotece"
+
+#. Translators: {error} is an error message.
+#: src/app.rs:12442
+#, rust-format
+msgid "Couldn't update your library: {error}"
+msgstr "Nie udało się zaktualizować Twojej biblioteki: {error}"
+
+#. Translators: {query} is the words someone searched for.
+#: src/app.rs:12494
+#, rust-format
+msgid "Nothing on Spotify matches “{query}”"
+msgstr "Nic na Spotify nie pasuje do „{query}”"
+
+#. Translators: {query} is the words someone searched for; {error} is an error message.
+#: src/app.rs:12502
+#, rust-format
+msgid "Couldn't search for “{query}”: {error}"
+msgstr "Nie udało się wyszukać „{query}”: {error}"
+
+#. Translators: {error} is an error message.
+#: src/app.rs:12834
+#, rust-format
+msgid "Cannot open this song: {error}"
+msgstr "Nie można otworzyć tego utworu: {error}"
+
+#: src/app.rs:12870
+msgid "This episode's podcast is not on Spotify"
+msgstr "Podcastu z tym odcinkiem nie ma w Spotify"
+
+#: src/app.rs:12880
+#, rust-format
+msgid "Cannot open this episode: {error}"
+msgstr "Nie można otworzyć tego odcinka: {error}"
+
+#: src/app.rs:12898
+#, rust-format
+msgid "Could not change ad volume: {error}"
+msgstr ""
+
+#: src/app.rs:12979
+msgid "Choose a device from the devices menu first."
+msgstr "Najpierw wybierz urządzenie z menu urządzeń."
+
+#. Translators: {error} is an error message.
+#: src/app.rs:13006
+#, rust-format
+msgid "Couldn't switch device: {error}"
+msgstr "Nie udało się przełączyć urządzenia: {error}"
+
+#. Translators: {error} is an error message.
+#: src/app.rs:13017 src/app.rs:13043
+#, rust-format
+msgid "Couldn't add to queue: {error}"
+msgstr "Nie udało się dodać do kolejki: {error}"
+
+#: src/app.rs:13261
+msgid "This song's album is not on Spotify"
+msgstr "Albumu z tym utworem nie ma w Spotify"
+
+#: src/app.rs:13293 src/app.rs:16655
+msgid "SpotDesk cannot open this kind of Spotify link"
+msgstr "SpotDesk nie może otworzyć tego rodzaju linku Spotify"
+
+#: src/app.rs:13559
+msgid "Nothing is playing. Pick something first"
+msgstr "Nic nie jest odtwarzane. Najpierw coś wybierz"
+
+#: src/app.rs:14002
+msgid "Choose a device, or enable playback on this computer"
+msgstr "Wybierz urządzenie lub włącz odtwarzanie na tym komputerze"
+
+#: src/app.rs:14406 src/app.rs:14411
+msgid "Pick something to play"
+msgstr "Wybierz coś do odtworzenia"
+
+#. Translators: {name} is an album name.
+#: src/app.rs:15042
+#, rust-format
+msgid "Loading {name} to queue…"
+msgstr "Dodawanie {name} do kolejki…"
+
+#: src/app.rs:15061
+msgid "Playback device changed. Add the album to queue again"
+msgstr "Zmieniono urządzenie odtwarzania. Dodaj album do kolejki ponownie"
+
+#: src/app.rs:15070 src/app.rs:15088 src/app.rs:15097
+msgid "Couldn't load the album's songs in order. Try again"
+msgstr "Nie udało się wczytać utworów z albumu w kolejności. Spróbuj ponownie"
+
+#. Translators: {name} is an album name and {error} is an error message.
+#: src/app.rs:15077
+#, rust-format
+msgid "Couldn't add {name} to queue: {error}"
+msgstr "Nie udało się dodać {name} do kolejki: {error}"
+
+#: src/app.rs:15139
+msgid "This album has no playable songs to queue"
+msgstr "Ten album nie ma utworów, które można dodać do kolejki"
+
+#. Translators: {count} is a number of songs and {name} is an album name.
+#: src/app.rs:15148
+#, rust-format
+msgid "{count} song from {name} added to queue"
+msgid_plural "{count} songs from {name} added to queue"
+msgstr[0] "Dodano do kolejki {count} utwór z {name}"
+msgstr[1] "Dodano do kolejki {count} utwory z {name}"
+msgstr[2] "Dodano do kolejki {count} utworów z {name}"
+
+#. Translators: {count} is a number of songs.
+#: src/app.rs:15200
+#, rust-format
+msgid "{count} song added to queue"
+msgid_plural "{count} songs added to queue"
+msgstr[0] "Dodano do kolejki {count} utwór"
+msgstr[1] "Dodano do kolejki {count} utwory"
+msgstr[2] "Dodano do kolejki {count} utworów"
+
+#. Translators: {name} is a song, episode, album, or playlist name.
+#: src/app.rs:15259
+#, rust-format
+msgid "{name} added to queue"
+msgstr "Dodano do kolejki: {name}"
+
+#: src/app.rs:15889
+msgid "The clipboard has no Spotify song links"
+msgstr "Schowek nie zawiera linków do utworów Spotify"
+
+#. Translators: {count} is the number of pasted links that failed.
+#: src/app.rs:15970
+#, rust-format
+msgid "{count} pasted link could not be added"
+msgid_plural "{count} pasted links could not be added"
+msgstr[0] "Nie udało się dodać {count} wklejonego linku"
+msgstr[1] "Nie udało się dodać {count} wklejonych linków"
+msgstr[2] "Nie udało się dodać {count} wklejonych linków"
+
+#: src/app.rs:16097 src/ui/devices.rs:134 src/ui/devices.rs:398
+msgid "Leave the Jam to choose another playback device."
+msgstr ""
+
+#: src/app.rs:17538
+msgid "Spotify doesn't let apps remove a playlist description, so it was kept"
+msgstr ""
+"Spotify nie pozwala aplikacjom usuwać opisu playlisty, więc został zachowany"
+
+#: src/app.rs:17602 src/app.rs:17621
+msgid "Link copied"
+msgstr "Skopiowano link"
+
+#: src/app.rs:17608
+msgid "Copied"
+msgstr "Skopiowano"
+
+#. Translators: {count} is a number of song links, always more than one.
+#: src/app.rs:17625
+#, rust-format
+msgid "{count} link copied"
+msgid_plural "{count} links copied"
+msgstr[0] "Skopiowano {count} link"
+msgstr[1] "Skopiowano {count} linki"
+msgstr[2] "Skopiowano {count} linków"
+
+#: src/app.rs:18187
+msgid ""
+"Spotify doesn't let apps reorder your playlists, so this order is saved on "
+"this computer"
+msgstr ""
+"Spotify nie pozwala aplikacjom zmieniać kolejności Twoich playlist, więc ta "
+"kolejność jest zapisana na tym komputerze"
+
+#: src/app.rs:18502
+msgid "Play history cleared"
+msgstr "Wyczyszczono historię odtwarzania"
+
+#. Translators: {size} is a size in megabytes, such as 12.5.
+#: src/app.rs:18521
+#, rust-format
+msgid "Cleared {size} MB of artwork"
+msgstr "Zwolniono {size} MB okładek"
+
+#. Translators: {error} is an error message.
+#: src/app.rs:18527
+#, rust-format
+msgid "Couldn't clear artwork: {error}"
+msgstr "Nie udało się wyczyścić okładek: {error}"
+
+#: src/app.rs:20048
+msgid "Couldn't start playback"
+msgstr "Nie udało się rozpocząć odtwarzania"
+
+#: src/app.rs:20049
+msgid "Couldn't pause"
+msgstr "Nie udało się wstrzymać"
+
+#: src/app.rs:20050
+msgid "Couldn't skip"
+msgstr "Nie udało się przejść dalej"
+
+#: src/app.rs:20051
+msgid "Couldn't go back"
+msgstr "Nie udało się cofnąć"
+
+#: src/app.rs:20052
+msgid "Couldn't seek"
+msgstr "Nie udało się przewinąć"
+
+#: src/app.rs:20054
+msgid "Couldn't change the volume"
+msgstr "Nie udało się zmienić głośności"
+
+#: src/app.rs:20057
+msgid "Couldn't change shuffle"
+msgstr "Nie udało się zmienić odtwarzania losowego"
+
+#: src/app.rs:20059
+msgid "Couldn't change repeat"
+msgstr "Nie udało się zmienić powtarzania"
+
+#: src/app.rs:20102 src/ui/mod.rs:577
+msgid "Spotify won't let this computer play this song right now."
+msgstr "Spotify nie pozwala teraz odtworzyć tego utworu na tym komputerze."
+
+#: src/app.rs:20109
+msgid ""
+"No audio output device was found. Connect or enable one, then press play "
+"again."
+msgstr ""
+"Nie znaleziono urządzenia wyjścia dźwięku. Podłącz lub włącz jakieś "
+"urządzenie, a potem ponownie naciśnij Odtwórz."
+
+#: src/app.rs:20123
+msgid ""
+"Spotify doesn't make this playlist's songs available to third-party apps."
+msgstr "Spotify nie udostępnia utworów z tej playlisty aplikacjom innych firm."
+
+#: src/app.rs:20254
+msgid "Spotify sign-in expired. Sign in again, then retry the cover upload."
+msgstr ""
+"Logowanie do Spotify wygasło. Zaloguj się ponownie, a potem ponów "
+"przesyłanie okładki."
+
+#: src/app.rs:20259
+msgid ""
+"Spotify refused this cover. Check that you own the playlist, then sign in "
+"again to grant image upload permission. If you use your own Client ID, "
+"authorize it again in Settings too."
+msgstr ""
+"Spotify odrzucił tę okładkę. Sprawdź, czy playlista należy do Ciebie, a "
+"potem zaloguj się ponownie, aby przyznać uprawnienie do przesyłania obrazów. "
+"Jeśli używasz własnego Client ID, autoryzuj go ponownie także w Ustawieniach."
+
+#: src/app.rs:20263
+msgid "Spotify rejected the image size. Choose a smaller image."
+msgstr "Spotify odrzucił rozmiar obrazu. Wybierz mniejszy obraz."
+
+#. Translators: {error} is an error message.
+#: src/app.rs:20266
+#, rust-format
+msgid "Couldn't upload the cover: {error}. Try again."
+msgstr "Nie udało się przesłać okładki: {error}. Spróbuj ponownie."
+
+#. Translators: Keep {track} unchanged. It is the name of the song,
+#. playlist, album, or artist the radio is based on, not translated.
+#: src/app.rs:33640 src/app/radio.rs:38
+#, rust-format
+msgid "{track} Radio"
+msgstr "Radio utworu {track}"
+
+#: src/ui/settings.rs:388
+msgid ""
+"Play the local files your playlists list from a folder on this computer."
+msgstr "Odtwarzaj pliki lokalne z playlist z folderu na tym komputerze."
+
+#. Translators: {count} is a number of songs, {folder} a folder on this computer.
+#: src/ui/settings.rs:397
+#, rust-format
+msgid "{count} song in {folder}"
+msgid_plural "{count} songs in {folder}"
+msgstr[0] "{count} utwór w {folder}"
+msgstr[1] "{count} utwory w {folder}"
+msgstr[2] "{count} utworów w {folder}"
+
+#. Translators: {folder} is a folder on this computer.
+#: src/ui/settings.rs:404
+#, rust-format
+msgid "Looking for songs in {folder}…"
+msgstr "Szukanie utworów w {folder}…"
+
+#: src/ui/settings.rs:415
+msgid "Connected"
+msgstr "Połączono"
+
+#: src/ui/settings.rs:417 src/ui/settings.rs:1236
+msgid "Finish authorizing in your browser."
+msgstr "Dokończ autoryzację w przeglądarce."
+
+#: src/ui/settings.rs:422
+msgid "Waiting for network…"
+msgstr "Oczekiwanie na sieć…"
+
+#: src/ui/settings.rs:423
+msgid "Authorize"
+msgstr "Autoryzuj"
+
+#: src/ui/settings.rs:514
+msgid "Colour spectrum"
+msgstr ""
+
+#: src/ui/settings.rs:557
+msgid "Hue"
+msgstr ""
+
+#: src/ui/settings.rs:594
+msgid "SpotDesk"
+msgstr ""
+
+#: src/ui/settings.rs:625 src/ui/login.rs:947
+msgid "Theme"
+msgstr "Motyw"
+
+#: src/ui/settings.rs:641
+msgid "Classic"
+msgstr ""
+
+#: src/ui/settings.rs:673 src/ui/login.rs:969
+msgid "This theme uses its own accent colors."
+msgstr ""
+
+#: src/ui/settings.rs:687
+msgid "Choose lyrics accent colour"
+msgstr ""
+
+#: src/ui/settings.rs:689
+msgid "Choose accent colour"
+msgstr ""
+
+#: src/ui/settings.rs:732
+msgid "Color"
+msgstr ""
+
+#: src/ui/settings.rs:771
+msgid "Automatic"
+msgstr ""
+
+#: src/ui/settings.rs:772
+msgid "Low"
+msgstr ""
+
+#: src/ui/settings.rs:773
+msgid "Normal"
+msgstr ""
+
+#: src/ui/settings.rs:774
+msgid "High"
+msgstr ""
+
+#: src/ui/settings.rs:775
+msgid "Very high"
+msgstr ""
+
+#: src/ui/settings.rs:776
+msgid "Lossless"
+msgstr ""
+
+#: src/ui/settings.rs:777
+msgid "Hi-Res Lossless"
+msgstr ""
+
+#: src/ui/settings.rs:778
+msgid "Unknown"
+msgstr ""
+
+#: src/ui/settings.rs:788
+msgid "Flat"
+msgstr ""
+
+#: src/ui/settings.rs:789
+msgid "Acoustic"
+msgstr ""
+
+#: src/ui/settings.rs:790
+msgid "Bass booster"
+msgstr ""
+
+#: src/ui/settings.rs:791
+msgid "Bass reducer"
+msgstr ""
+
+#: src/ui/settings.rs:792
+msgid "Classical"
+msgstr ""
+
+#: src/ui/settings.rs:793
+msgid "Dance"
+msgstr ""
+
+#: src/ui/settings.rs:794
+msgid "Deep"
+msgstr ""
+
+#: src/ui/settings.rs:795
+msgid "Electronic"
+msgstr ""
+
+#: src/ui/settings.rs:796
+msgid "HipHop"
+msgstr ""
+
+#: src/ui/settings.rs:797
+msgid "Jazz"
+msgstr ""
+
+#: src/ui/settings.rs:798
+msgid "Latin"
+msgstr ""
+
+#: src/ui/settings.rs:799
+msgid "Loudness"
+msgstr ""
+
+#: src/ui/settings.rs:800
+msgid "Lounge"
+msgstr ""
+
+#: src/ui/settings.rs:801
+msgid "Piano"
+msgstr ""
+
+#: src/ui/settings.rs:802
+msgid "Pop"
+msgstr ""
+
+#: src/ui/settings.rs:803
+msgid "RnB"
+msgstr ""
+
+#: src/ui/settings.rs:804
+msgid "Rock"
+msgstr ""
+
+#: src/ui/settings.rs:805
+msgid "Small speakers"
+msgstr ""
+
+#: src/ui/settings.rs:806
+msgid "Spoken word"
+msgstr ""
+
+#: src/ui/settings.rs:807
+msgid "Treble booster"
+msgstr ""
+
+#: src/ui/settings.rs:808
+msgid "Treble reducer"
+msgstr ""
+
+#: src/ui/settings.rs:809
+msgid "Vocal booster"
+msgstr ""
+
+#: src/ui/settings.rs:831
+msgid ""
+"Shape bass, mids and treble with a preset, or drag the points to adjust each "
+"frequency."
+msgstr ""
+
+#: src/ui/settings.rs:838 src/ui/settings.rs:849 src/ui/settings.rs:1280
+msgid "Equalizer"
+msgstr "Korektor"
+
+#: src/ui/settings.rs:860
+msgid "Manual"
+msgstr ""
+
+#: src/ui/settings.rs:877
+msgid "Presets"
+msgstr "Presety"
+
+#: src/ui/settings.rs:1042
+msgid "Streaming quality"
+msgstr ""
+
+#: src/ui/settings.rs:1046
+msgid ""
+"Choose from the quality preferences supported by this account and player. "
+"Spotify determines the actual audio quality."
+msgstr ""
+
+#: src/ui/settings.rs:1051
+msgid ""
+"Saved for this account's Engine player and restored when it reconnects. "
+"Spotify determines the actual audio quality."
+msgstr ""
+
+#: src/ui/settings.rs:1060
+msgid "Not reported"
+msgstr ""
+
+#: src/ui/settings.rs:1133 src/ui/keys.rs:365 src/ui/topbar.rs:808
+msgid "Settings"
+msgstr "Ustawienia"
+
+#: src/ui/settings.rs:1144
+msgid "Search settings"
+msgstr "Szukaj w ustawieniach"
+
+#: src/ui/settings.rs:1160
+msgid "Mini Player"
+msgstr ""
+
+#: src/ui/settings.rs:1200
+msgid "Open folder"
+msgstr "Otwórz folder"
+
+#: src/ui/settings.rs:1230
+msgctxt "playback status"
+msgid "Ready"
+msgstr "Gotowe"
+
+#: src/ui/settings.rs:1231
+msgid "This computer is a Spotify Connect device."
+msgstr "Ten komputer jest urządzeniem Spotify Connect."
+
+#: src/ui/settings.rs:1235
+msgctxt "playback status"
+msgid "Setting up"
+msgstr "Konfigurowanie"
+
+#: src/ui/settings.rs:1240
+msgctxt "playback status"
+msgid "Connecting"
+msgstr "Łączenie"
+
+#: src/ui/settings.rs:1245
+msgctxt "playback status"
+msgid "Waiting for network"
+msgstr "Oczekiwanie na sieć"
+
+#: src/ui/settings.rs:1248
+msgid "Waiting for network connectivity to resume playback."
+msgstr "Oczekiwanie na połączenie sieciowe, aby wznowić odtwarzanie."
+
+#: src/ui/settings.rs:1253
+msgctxt "playback status"
+msgid "Unavailable"
+msgstr "Niedostępne"
+
+#: src/ui/settings.rs:1258
+msgctxt "playback status"
+msgid "Not set up"
+msgstr "Nieskonfigurowane"
+
+#: src/ui/settings.rs:1261
+msgid "Sign in with your Spotify session cookie to prepare playback."
+msgstr ""
+
+#: src/ui/settings.rs:1263
+msgid "Enable playback here"
+msgstr "Włącz odtwarzanie tutaj"
+
+#: src/ui/settings.rs:1299 src/ui/settings.rs:1308 src/ui/settings.rs:1316
+msgid "Mute ads"
+msgstr ""
+
+#: src/ui/settings.rs:1304
+msgid "Advertisements"
+msgstr ""
+
+#: src/ui/settings.rs:1311
+msgid ""
+"Set the engine volume to zero during detected ads, then restore it when "
+"music resumes."
+msgstr ""
+
+#: src/ui/settings.rs:1329
+msgid "Playback on this computer"
+msgstr "Odtwarzanie na tym komputerze"
+
+#: src/ui/settings.rs:1331
+msgid "General"
+msgstr ""
+
+#: src/ui/settings.rs:1333
+msgid "Normalize volume"
+msgstr "Normalizuj głośność"
+
+#: src/ui/settings.rs:1334
+msgid "Autoplay"
+msgstr "Autoodtwarzanie"
+
+#: src/ui/settings.rs:1335
+msgid "Gapless playback"
+msgstr "Odtwarzanie bez przerw"
+
+#: src/ui/settings.rs:1336
+msgid "Keep music playing when the window closes"
+msgstr "Odtwarzaj dalej po zamknięciu okna"
+
+#: src/ui/settings.rs:1337
+msgid "Automatic update checks"
+msgstr "Automatyczne sprawdzanie aktualizacji"
+
+#: src/ui/settings.rs:1338
+msgid "Audio cache"
+msgstr "Pamięć podręczna dźwięku"
+
+#: src/ui/settings.rs:1339
+msgid "Apply and restart playback"
+msgstr "Zastosuj i uruchom odtwarzanie ponownie"
+
+#: src/ui/settings.rs:1340
+msgid "Restart local playback to apply these settings."
+msgstr "Uruchom ponownie lokalne odtwarzanie, aby zastosować te ustawienia."
+
+#: src/ui/settings.rs:1341
+msgid "Download updates automatically"
+msgstr "Pobieraj aktualizacje automatycznie"
+
+#: src/ui/settings.rs:1342
+msgid "Show in Dock"
+msgstr "Pokazuj w Docku"
+
+#: src/ui/settings.rs:1343
+msgid "Start with your computer"
+msgstr "Uruchamiaj z komputerem"
+
+#. Translators: {status} is a playback state such as Ready or Not set up.
+#: src/ui/settings.rs:1357
+#, rust-format
+msgid "Status: {status}"
+msgstr "Stan: {status}"
+
+#: src/ui/settings.rs:1361
+msgid "Device name"
+msgstr "Nazwa urządzenia"
+
+#: src/ui/settings.rs:1362
+msgid "How this computer appears in Spotify Connect."
+msgstr "Jak ten komputer jest widoczny w Spotify Connect."
+
+#: src/ui/settings.rs:1365
+msgid "Audio quality"
+msgstr "Jakość dźwięku"
+
+#: src/ui/settings.rs:1366
+msgid "Higher bitrates use more data and cache space."
+msgstr ""
+"Wyższe bitrate’y zużywają więcej danych i miejsca w pamięci podręcznej."
+
+#: src/ui/settings.rs:1370
+msgid "Keep loud and quiet tracks at a similar level."
+msgstr "Utrzymuje głośne i ciche utwory na podobnym poziomie."
+
+#: src/ui/settings.rs:1374
+msgid "Keep playing similar songs when your music ends."
+msgstr "Odtwarzaj podobne utwory, gdy skończy się Twoja muzyka."
+
+#: src/ui/settings.rs:1378
+msgid "Play tracks without silence between them."
+msgstr "Odtwarza utwory bez ciszy między nimi."
+
+#: src/ui/settings.rs:1385
+msgid ""
+"SpotDesk hides to the system tray. Quit from the tray menu or with Ctrl+Q."
+msgstr ""
+"SpotDesk chowa się do zasobnika systemowego. Zamknij go z menu zasobnika lub "
+"skrótem Ctrl+Q."
+
+#: src/ui/settings.rs:1390
+msgid ""
+"SpotDesk hides to the menu bar. Quit from its menu-bar icon or with Cmd+Q."
+msgstr ""
+"SpotDesk chowa się na pasek menu. Zamknij go ikoną na pasku menu lub skrótem "
+"Cmd+Q."
+
+#: src/ui/settings.rs:1397
+msgid "Checks GitHub once a day. No personal data is sent."
+msgstr "Sprawdza GitHub raz dziennie. Żadne dane osobowe nie są wysyłane."
+
+#: src/ui/settings.rs:1400
+msgid "Output buffer"
+msgstr "Bufor wyjścia"
+
+#: src/ui/settings.rs:1403
+msgid ""
+"More buffering can prevent clicks on busy computers. Less buffering makes "
+"controls respond sooner."
+msgstr ""
+"Większy bufor może zapobiec trzaskom na obciążonych komputerach. Mniejszy "
+"bufor sprawia, że sterowanie reaguje szybciej."
+
+#: src/ui/settings.rs:1409
+msgid "Save downloaded audio for later playback."
+msgstr "Zapisuj pobrany dźwięk do późniejszego odtwarzania."
+
+#: src/ui/settings.rs:1412
+msgid "Playback settings applied"
+msgstr "Zastosowano ustawienia odtwarzania"
+
+#: src/ui/settings.rs:1417
+msgid "Downloads in the background. You choose when to restart."
+msgstr "Pobierane w tle. Ty decydujesz, kiedy uruchomić ponownie."
+
+#: src/ui/settings.rs:1421 src/ui/settings.rs:1676
+msgid "MacBook notch widget"
+msgstr "Widżet wycięcia w MacBooku"
+
+#: src/ui/settings.rs:1424
+msgid "Show interactive Now Playing widget when hovering over the notch."
+msgstr ""
+"Pokaż interaktywny widżet Teraz odtwarzane po najechaniu kursorem na "
+"wycięcie."
+
+#: src/ui/settings.rs:1428
+msgid "Local files"
+msgstr "Pliki lokalne"
+
+#: src/ui/settings.rs:1433
+msgid ""
+"When off, SpotDesk lives in the menu bar and leaves Cmd+Tab. Open it from "
+"its menu-bar icon."
+msgstr ""
+"Po wyłączeniu SpotDesk działa tylko na pasku menu i nie pojawia się w "
+"Cmd+Tab. Otwórz go ikoną na pasku menu."
+
+#: src/ui/settings.rs:1439
+msgid "Tray icon"
+msgstr "Ikona w zasobniku"
+
+#: src/ui/settings.rs:1440
+msgid "White or black can match your panel or taskbar."
+msgstr "Biała lub czarna pasuje do panelu lub paska zadań."
+
+#: src/ui/settings.rs:1469
+msgid "Reconnect"
+msgstr "Połącz ponownie"
+
+#: src/ui/settings.rs:1501
+msgid "Normal · 96 kbps"
+msgstr "Normalna · 96 kb/s"
+
+#: src/ui/settings.rs:1502
+msgid "High · 160 kbps"
+msgstr "Wysoka · 160 kb/s"
+
+#: src/ui/settings.rs:1503
+msgid "Very high · 320 kbps"
+msgstr "Bardzo wysoka · 320 kb/s"
+
+#: src/ui/settings.rs:1608
+msgctxt "tray icon"
+msgid "Colour"
+msgstr "Kolorowa"
+
+#: src/ui/settings.rs:1609
+msgctxt "tray icon"
+msgid "White"
+msgstr "Biała"
+
+#: src/ui/settings.rs:1610
+msgctxt "tray icon"
+msgid "Black"
+msgstr "Czarna"
+
+#: src/ui/settings.rs:1701
+msgid "Choose folder"
+msgstr "Wybierz folder"
+
+#: src/ui/settings.rs:1702 src/ui/dialogs.rs:321 src/ui/jam.rs:183
+msgid "Remove"
+msgstr "Usuń"
+
+#: src/ui/settings.rs:1792
+msgid "Playback settings applied."
+msgstr "Zastosowano ustawienia odtwarzania."
+
+#: src/ui/settings.rs:1807
+msgid "Appearance"
+msgstr "Wygląd"
+
+#: src/ui/settings.rs:1808
+msgid "Open themes folder"
+msgstr "Otwórz folder motywów"
+
+#: src/ui/settings.rs:1809
+msgid "Tint backgrounds with album art"
+msgstr ""
+
+#: src/ui/settings.rs:1810
+msgid "Compact library sidebar"
+msgstr "Kompaktowy pasek biblioteki"
+
+#: src/ui/settings.rs:1811
+msgid "Compact track list"
+msgstr "Kompaktowa lista utworów"
+
+#: src/ui/settings.rs:1812
+msgid "Middle-click autoscroll"
+msgstr "Autoprzewijanie środkowym przyciskiem"
+
+#: src/ui/settings.rs:1813
+msgid "Custom title bar"
+msgstr "Własny pasek tytułu"
+
+#: src/ui/settings.rs:1815
+msgid "Player bar visualizer"
+msgstr "Wizualizacja na pasku odtwarzacza"
+
+#: src/ui/settings.rs:1816
+msgid "Click player bar to change visualizer"
+msgstr "Kliknij pasek odtwarzania, aby zmienić wizualizację"
+
+#: src/ui/settings.rs:1832
+msgid "Follow system uses your Omarchy colours."
+msgstr "Zgodnie z systemem używa Twoich kolorów Omarchy."
+
+#: src/ui/settings.rs:1836
+msgid "Follow system uses your desktop's light or dark appearance."
+msgstr "Zgodnie z systemem używa jasnego lub ciemnego wyglądu Twojego pulpitu."
+
+#: src/ui/settings.rs:1841 src/ui/settings.rs:3031
+msgid "Language"
+msgstr "Język"
+
+#: src/ui/settings.rs:1844
+msgid ""
+"System follows your computer's language. Untranslated text stays in English."
+msgstr ""
+"System używa języka Twojego komputera. Nieprzetłumaczony tekst pozostaje po "
+"angielsku."
+
+#: src/ui/settings.rs:1851
+msgid ""
+"Tint page headers and the player background. Separate from the accent colour."
+msgstr ""
+
+#: src/ui/settings.rs:1856
+msgid "Show names without covers in the sidebar."
+msgstr "Pokazuj nazwy bez okładek na pasku bocznym."
+
+#: src/ui/settings.rs:1860
+msgid "Show each track on one line without a cover."
+msgstr "Pokazuj każdy utwór w jednym wierszu, bez okładki."
+
+#: src/ui/settings.rs:1863
+msgid "Interface zoom"
+msgstr "Powiększenie interfejsu"
+
+#: src/ui/settings.rs:1867
+msgid "Ctrl+Plus and Ctrl+Minus work anywhere; Ctrl+0 resets."
+msgstr "Ctrl+Plus i Ctrl+Minus działają wszędzie; Ctrl+0 przywraca domyślne."
+
+#: src/ui/settings.rs:1871
+msgid "Cmd+Plus and Cmd+Minus work anywhere; Cmd+0 resets."
+msgstr "Cmd+Plus i Cmd+Minus działają wszędzie; Cmd+0 przywraca domyślne."
+
+#: src/ui/settings.rs:1880
+msgid ""
+"Middle-click a list, then move the pointer to scroll it. Off by default, "
+"because a middle click usually pastes on Linux."
+msgstr ""
+"Kliknij listę środkowym przyciskiem, a potem przesuń wskaźnik, aby ją "
+"przewijać. Domyślnie wyłączone, bo w Linuksie środkowy przycisk zwykle "
+"wkleja."
+
+#: src/ui/settings.rs:1888
+msgid ""
+"Draw SpotDesk's own title bar and window buttons instead of the desktop's."
+msgstr ""
+"Rysuj własny pasek tytułu i przyciski okna SpotDesk zamiast tych ze "
+"środowiska graficznego."
+
+#: src/ui/settings.rs:1896
+msgid ""
+"Show the song moving behind the player bar's controls while it plays here."
+msgstr ""
+"Pokazuje ruch utworu za przyciskami paska odtwarzacza, gdy gra na tym "
+"komputerze."
+
+#: src/ui/settings.rs:1901
+msgid "Allow clicks on empty player bar space to cycle the visualizer."
+msgstr ""
+"Zezwalaj na przełączanie wizualizacji kliknięciem pustego miejsca na pasku "
+"odtwarzania."
+
+#: src/ui/settings.rs:1904
+msgid "Frame rate"
+msgstr "Liczba klatek na sekundę"
+
+#: src/ui/settings.rs:1907
+msgid ""
+"How often the player bar and mini player visualizers draw. Lower rates use "
+"fewer resources. MilkDrop has its own."
+msgstr ""
+"Jak często rysują wizualizacje paska odtwarzacza i miniodtwarzacza. Niższe "
+"wartości zużywają mniej zasobów. MilkDrop ma własne ustawienie."
+
+#: src/ui/settings.rs:1910 src/ui/settings.rs:1992 src/ui/login.rs:950
+msgid "Colour mode"
+msgstr ""
+
+#: src/ui/settings.rs:1910
+msgid "Use light mode, dark mode, or follow your computer."
+msgstr ""
+
+#: src/ui/settings.rs:1912 src/ui/login.rs:953
+msgid "Accent colour"
+msgstr ""
+
+#: src/ui/settings.rs:1913
+msgid ""
+"Use default green, the theme accent, a custom colour, or the current album "
+"artwork."
+msgstr ""
+
+#: src/ui/settings.rs:1914 src/ui/settings.rs:2024
+msgid "Fullscreen lyrics: follow app accent"
+msgstr ""
+
+#: src/ui/settings.rs:1915
+msgid ""
+"Use the app accent for highlighted lyrics. Turn off to choose a separate "
+"text colour."
+msgstr ""
+
+#: src/ui/settings.rs:1916
+msgid "Fullscreen lyrics accent"
+msgstr ""
+
+#: src/ui/settings.rs:1917
+msgid "Choose the highlighted text colour for fullscreen lyrics only."
+msgstr ""
+
+#: src/ui/settings.rs:1919 src/ui/settings.rs:3147
+msgid "Font"
+msgstr ""
+
+#: src/ui/settings.rs:1920
+msgid "Choose an installed font. Changes preview throughout the app."
+msgstr ""
+
+#: src/ui/settings.rs:1976 src/settings.rs:275
+msgid "Follow system"
+msgstr "Zgodnie z systemem"
+
+#: src/ui/settings.rs:1977
+msgid "Light"
+msgstr ""
+
+#: src/ui/settings.rs:1978
+msgid "Dark"
+msgstr ""
+
+#: src/ui/settings.rs:2044
+msgid "Default"
+msgstr ""
+
+#: src/ui/settings.rs:2100
+msgid "Off"
+msgstr "Wyłączona"
+
+#: src/ui/settings.rs:2101
+msgid "Spectrum"
+msgstr "Widmo"
+
+#: src/ui/settings.rs:2102
+msgid "Waveform"
+msgstr "Przebieg fali"
+
+#: src/ui/settings.rs:2298 src/ui/keys.rs:362
+msgid "Mini player"
+msgstr "Miniodtwarzacz"
+
+#: src/ui/settings.rs:2299 src/ui/winamp/mod.rs:743 src/ui/winamp/mod.rs:881
+msgid "Always on top"
+msgstr "Zawsze na wierzchu"
+
+#: src/ui/settings.rs:2300
+msgid "Show the mini player in taskbar"
+msgstr "Pokazuj miniodtwarzacz na pasku zadań"
+
+#: src/ui/settings.rs:2301
+msgid "Random skin"
+msgstr "Losowa skórka"
+
+#: src/ui/settings.rs:2302
+msgid "Winamp"
+msgstr "Winamp"
+
+#: src/ui/settings.rs:2303
+msgid "Windows Media Player"
+msgstr "Windows Media Player"
+
+#: src/ui/settings.rs:2315
+msgid "Show the mini player"
+msgstr "Pokaż miniodtwarzacz"
+
+#: src/ui/settings.rs:2319
+msgid ""
+"Use a Winamp or Windows Media Player skin. Press Ctrl+M to return. Drop a "
+"skin on either window to add it."
+msgstr ""
+"Użyj skórki Winamp lub Windows Media Player. Naciśnij Ctrl+M, aby wrócić. "
+"Upuść skórkę na jedno z okien, aby ją dodać."
+
+#: src/ui/settings.rs:2323
+msgid ""
+"Use a Winamp or Windows Media Player skin. Press Cmd+Shift+M to return. Drop "
+"a skin on either window to add it."
+msgstr ""
+"Użyj skórki Winamp lub Windows Media Player. Naciśnij Cmd+Shift+M, aby "
+"wrócić. Upuść skórkę na jedno z okien, aby ją dodać."
+
+#: src/ui/settings.rs:2334 src/ui/settings.rs:2448
+msgid "Classic .wsz skins. Find more at the Winamp Skin Museum."
+msgstr "Klasyczne skórki .wsz. Więcej znajdziesz w Winamp Skin Museum."
+
+#: src/ui/settings.rs:2345 src/ui/settings.rs:2505 src/ui/settings.rs:2525
+msgid ""
+"Windows Media Player .wmz skins. Find more in the Internet Archive's "
+"collection."
+msgstr ""
+"Skórki .wmz programu Windows Media Player. Więcej znajdziesz w kolekcji "
+"Internet Archive."
+
+#: src/ui/settings.rs:2352
+msgid "Pick another skin each time the mini player opens."
+msgstr "Wybiera inną skórkę przy każdym otwarciu miniodtwarzacza."
+
+#: src/ui/settings.rs:2355 src/ui/winamp/mod.rs:730
+msgid "Size"
+msgstr "Rozmiar"
+
+#: src/ui/settings.rs:2356
+msgid "Whole-number scaling keeps skin pixels sharp."
+msgstr "Skalowanie o liczby całkowite zachowuje ostrość pikseli skórki."
+
+#: src/ui/settings.rs:2361
+msgid "Keep the mini player above everything else."
+msgstr "Trzyma miniodtwarzacz nad wszystkim innym."
+
+#: src/ui/settings.rs:2367 src/ui/winamp/mod.rs:753
+msgid "Show in taskbar"
+msgstr "Pokazuj na pasku zadań"
+
+#: src/ui/settings.rs:2370
+msgid ""
+"Keep a taskbar button for the mini player. The tray icon stays available "
+"when hidden."
+msgstr ""
+"Zachowaj przycisk miniodtwarzacza na pasku zadań. Po jego ukryciu ikona w "
+"zasobniku pozostaje dostępna."
+
+#: src/ui/settings.rs:2375
+msgid "Skins folder"
+msgstr "Folder skórek"
+
+#: src/ui/settings.rs:2378
+msgid "Winamp and Windows Media Player skins are both kept here."
+msgstr "Skórki Winampa i Windows Media Player są przechowywane tutaj."
+
+#: src/ui/settings.rs:2388
+msgid "Switch to it"
+msgstr "Przełącz na nią"
+
+#: src/ui/settings.rs:2421
+msgid "Skin Museum"
+msgstr "Skin Museum"
+
+#: src/ui/settings.rs:2479
+msgid "Windows Media Player Skins Collection"
+msgstr "Kolekcja skórek Windows Media Player"
+
+#: src/ui/settings.rs:2494
+#, rust-format
+msgid "Installed skins are in {folder}. None of this kind yet."
+msgstr "Zainstalowane skórki są w {folder}. Na razie brak skórek tego rodzaju."
+
+#: src/ui/settings.rs:2605
+msgid "Storage"
+msgstr "Pamięć"
+
+#: src/ui/settings.rs:2615
+msgid "Artwork cache"
+msgstr "Pamięć podręczna okładek"
+
+#. Translators: {folder} is the path of a cache folder.
+#: src/ui/settings.rs:2617 src/ui/settings.rs:2623
+#, rust-format
+msgid "Stored in {folder}"
+msgstr "Zapisane w {folder}"
+
+#: src/ui/settings.rs:2628
+msgid "Play history"
+msgstr "Historia odtwarzania"
+
+#. Translators: {file} is the path of the play history file.
+#: src/ui/settings.rs:2632
+#, rust-format
+msgid "Tracks played here are stored in {file}. This file is never uploaded."
+msgstr ""
+"Utwory odtwarzane tutaj są zapisywane w {file}. Ten plik nigdy nie jest "
+"wysyłany."
+
+#: src/ui/settings.rs:2645 src/ui/settings.rs:2747
+msgid "Checking…"
+msgstr "Sprawdzanie…"
+
+#: src/ui/settings.rs:2647 src/ui/collection.rs:1193 src/ui/collection.rs:1220
+msgid "Unavailable"
+msgstr "Niedostępne"
+
+#: src/ui/settings.rs:2657
+msgid "Clear artwork"
+msgstr "Wyczyść okładki"
+
+#: src/ui/settings.rs:2667
+msgid "Clearing…"
+msgstr "Czyszczenie…"
+
+#: src/ui/settings.rs:2669
+msgid "Clear audio"
+msgstr "Wyczyść audio"
+
+#: src/ui/settings.rs:2686
+msgid "Clear history"
+msgstr "Wyczyść historię"
+
+#: src/ui/settings.rs:2731 src/ui/show.rs:54
+msgid "About"
+msgstr "O programie"
+
+#: src/ui/settings.rs:2732
+msgid "Your Spotify. Your way."
+msgstr ""
+
+#: src/ui/settings.rs:2735
+msgid ""
+"SpotDesk is an unofficial Spotify desktop client and is not affiliated with "
+"Spotify. Manage your Spotify library your way and customize SpotDesk to suit "
+"you."
+msgstr ""
+
+#: src/ui/settings.rs:2739
+msgid ""
+"SpotDesk is an enhanced fork of Spotifast, originally developed by Carmine "
+"Paolino (crmne) and contributors. It builds upon their work with SpotCore-"
+"powered playback and services. Special thanks to the original developers and "
+"contributors for their work."
+msgstr ""
+
+#: src/ui/settings.rs:2743
+msgid "Built with Rust, egui, fastframe and powered by SpotCore."
+msgstr ""
+
+#: src/ui/settings.rs:2745
+msgid "Made with ❤️ by Tharuk Renuja."
+msgstr ""
+
+#: src/ui/settings.rs:2746
+msgid "Check for updates"
+msgstr "Sprawdź aktualizacje"
+
+#: src/ui/settings.rs:2748
+msgid "Source code"
+msgstr "Kod źródłowy"
+
+#. Translators: {query} is the text typed into the settings search field.
+#: src/ui/settings.rs:2869
+#, rust-format
+msgid "No settings for “{query}”"
+msgstr "Brak ustawień dla „{query}”"
+
+#: src/ui/settings.rs:2870
+msgid "Try fewer words, or check the spelling."
+msgstr "Spróbuj użyć mniej słów lub sprawdź pisownię."
+
+#: src/ui/settings.rs:2903
+msgctxt "start with your computer"
+msgid "Off"
+msgstr "Wyłączone"
+
+#: src/ui/settings.rs:2904
+msgid "With the window"
+msgstr "Z oknem"
+
+#: src/ui/settings.rs:2908
+msgid "In the menu bar"
+msgstr "Na pasku menu"
+
+#: src/ui/settings.rs:2910
+msgid "In the tray"
+msgstr "W zasobniku"
+
+#: src/ui/settings.rs:2929
+msgid "Allow SpotDesk in System Settings, General, Login Items."
+msgstr ""
+"Zezwól na SpotDesk w Ustawieniach systemowych, Ogólne, Rzeczy otwierane "
+"podczas logowania."
+
+#: src/ui/settings.rs:2935
+msgid ""
+"Starting in the menu bar needs Keep music playing when the window closes. "
+"Until then, the window opens."
+msgstr ""
+"Uruchamianie na pasku menu wymaga opcji „Odtwarzaj dalej po zamknięciu "
+"okna”. Do tego czasu otwiera się okno."
+
+#: src/ui/settings.rs:2940
+msgid ""
+"Starting in the tray needs Keep music playing when the window closes. Until "
+"then, the window opens."
+msgstr ""
+"Uruchamianie w zasobniku wymaga opcji „Odtwarzaj dalej po zamknięciu okna”. "
+"Do tego czasu otwiera się okno."
+
+#: src/ui/settings.rs:2946
+msgid "Open SpotDesk when you log in, with its window or in the menu bar."
+msgstr "Otwieraj SpotDesk po zalogowaniu, z oknem lub na pasku menu."
+
+#: src/ui/settings.rs:2951
+msgid "Open SpotDesk when you log in, with its window or in the tray."
+msgstr "Otwieraj SpotDesk po zalogowaniu, z oknem lub w zasobniku."
+
+#: src/ui/settings.rs:3004
+msgctxt "language"
+msgid "System"
+msgstr "System"
+
+#: src/ui/settings.rs:3103
+msgid "Search fonts"
+msgstr ""
+
+#: src/ui/settings.rs:3115
+msgid "No matching fonts."
+msgstr ""
+
+#: src/ui/settings.rs:3138
+msgid "Finding installed fonts…"
+msgstr ""
+
+#: src/ui/settings.rs:3153
+msgid "Loading font…"
+msgstr ""
+
+#: src/ui/settings.rs:3157
+msgid "Font unavailable. Using SpotDesk."
+msgstr ""
+
+#: src/api/models.rs:296
+msgid "Single"
+msgstr "Singiel"
+
+#: src/api/models.rs:297
+msgid "Compilation"
+msgstr "Kompilacja"
+
+#: src/api/models.rs:298 src/model.rs:1522
+msgid "Appears On"
+msgstr "Występuje na"
+
+#: src/model.rs:1116
+msgid "Last 4 weeks"
+msgstr "Ostatnie 4 tygodnie"
+
+#: src/model.rs:1117
+msgid "Last 6 months"
+msgstr "Ostatnie 6 miesięcy"
+
+#: src/model.rs:1118 src/model.rs:1175
+msgid "All Time"
+msgstr ""
+
+#: src/model.rs:1127
+msgid "Calculated from your listening over approximately the last 4 weeks."
+msgstr "Obliczone na podstawie słuchania z mniej więcej ostatnich 4 tygodni."
+
+#: src/model.rs:1131
+msgid "Calculated from your listening over approximately the last 6 months."
+msgstr "Obliczone na podstawie słuchania z mniej więcej ostatnich 6 miesięcy."
+
+#: src/model.rs:1135
+msgid "Calculated from several years of listening history."
+msgstr "Obliczone na podstawie kilku lat historii słuchania."
+
+#: src/model.rs:1176
+msgid "Past 24 hours"
+msgstr ""
+
+#: src/model.rs:1177
+msgid "Past week"
+msgstr ""
+
+#: src/model.rs:1178
+msgid "Past month"
+msgstr ""
+
+#: src/model.rs:1179
+msgid "Past year"
+msgstr "Ostatni rok"
+
+#: src/model.rs:1375 src/model.rs:1518
+msgctxt "filter"
+msgid "All"
+msgstr "Wszystko"
+
+#: src/model.rs:1376 src/ui/search.rs:893
+msgid "Songs"
+msgstr "Utwory"
+
+#: src/model.rs:1381 src/ui/library.rs:35 src/ui/search.rs:733
+msgid "Episodes"
+msgstr "Odcinki"
+
+#: src/model.rs:1520
+msgid "Singles & EPs"
+msgstr "Single i EP"
+
+#: src/model.rs:1521
+msgid "Compilations"
+msgstr "Kompilacje"
+
+#: src/settings.rs:273
+msgctxt "theme"
+msgid "Dark"
+msgstr "Ciemny"
+
+#: src/settings.rs:274
+msgctxt "theme"
+msgid "Light"
+msgstr "Jasny"
+
+#: src/settings.rs:301
+msgctxt "proxy"
+msgid "Off"
+msgstr "Wyłączone"
+
+#: src/settings.rs:302
+msgctxt "proxy"
+msgid "System"
+msgstr "Systemowe"
+
+#: src/theme.rs:579
+msgid "Loading local themes…"
+msgstr "Wczytywanie lokalnych motywów…"
+
+#: src/theme.rs:582
+msgid ""
+"The selected theme is unavailable. Keeping the last usable appearance. See "
+"the log for details."
+msgstr ""
+"Wybrany motyw jest niedostępny. Zachowano ostatni działający wygląd. "
+"Szczegóły znajdziesz w dzienniku."
+
+#: src/theme.rs:586
+msgid "The themes folder could not be read. See the log for details."
+msgstr ""
+"Nie udało się odczytać folderu motywów. Szczegóły znajdziesz w dzienniku."
+
+#: src/theme.rs:590
+msgid ""
+"The themes folder has more than 512 entries. Keep fewer files there to list "
+"the custom palettes."
+msgstr ""
+"Folder motywów zawiera ponad 512 elementów. Zostaw w nim mniej plików, aby "
+"wyświetlić własne palety."
+
+#: src/theme.rs:594
+msgid ""
+"Only 128 custom palettes can be listed. Keep fewer JSON files in the themes "
+"folder to see the rest."
+msgstr ""
+"Można wyświetlić tylko 128 własnych palet. Zostaw mniej plików JSON w "
+"folderze motywów, aby zobaczyć resztę."
+
+#: src/theme.rs:598
+msgid ""
+"The Omarchy palette could not be loaded. Keeping the last usable appearance. "
+"See the log for details."
+msgstr ""
+"Nie udało się wczytać palety Omarchy. Zachowano ostatni działający wygląd. "
+"Szczegóły znajdziesz w dzienniku."
+
+#: src/theme.rs:602
+msgid ""
+"Custom themes could not be loaded. Run spotifast reload-themes to try again."
+msgstr ""
+"Nie udało się wczytać własnych motywów. Uruchom spotifast reload-themes, aby "
+"spróbować ponownie."
+
+#: src/ui/artist.rs:43
+msgid "Popular"
+msgstr "Popularne"
+
+#: src/ui/artist.rs:100
+msgid "Show less"
+msgstr "Pokaż mniej"
+
+#: src/ui/artist.rs:102
+msgid "See more"
+msgstr "Pokaż więcej"
+
+#: src/ui/artist.rs:113
+msgid "No popular songs to show."
+msgstr "Brak popularnych utworów do wyświetlenia."
+
+#: src/ui/artist.rs:139
+msgid "Discography"
+msgstr "Dyskografia"
+
+#: src/ui/artist.rs:278
+msgid "Nothing in this category."
+msgstr "Brak elementów w tej kategorii."
+
+#: src/ui/artist.rs:325
+msgid "Fans also like"
+msgstr "Fani lubią też"
+
+#: src/ui/artist.rs:430
+msgid "Release countdown"
+msgstr "Odliczanie do premiery"
+
+#. Translators: {count} is the number of people who listened
+#. to an artist in the last 28 days, as Spotify counts them.
+#: src/ui/artist.rs:541
+#, rust-format
+msgid "{count} monthly listener"
+msgid_plural "{count} monthly listeners"
+msgstr[0] "{count} słuchacz w miesiącu"
+msgstr[1] "{count} słuchacze w miesiącu"
+msgstr[2] "{count} słuchaczy w miesiącu"
+
+#. Translators: {count} is the number of people who follow an artist.
+#: src/ui/artist.rs:554 src/ui/profile.rs:98
+#, rust-format
+msgid "{count} follower"
+msgid_plural "{count} followers"
+msgstr[0] "{count} obserwujący"
+msgstr[1] "{count} obserwujących"
+msgstr[2] "{count} obserwujących"
+
+#: src/ui/artist.rs:589 src/ui/collection.rs:407 src/ui/show.rs:232
+#: src/ui/show.rs:444
+msgid "Starting…"
+msgstr "Uruchamianie…"
+
+#: src/ui/artist.rs:616
+msgctxt "artist"
+msgid "Following"
+msgstr "Obserwujesz"
+
+#: src/ui/collection.rs:125
+msgid "Enlarge cover"
+msgstr "Powiększ okładkę"
+
+#: src/ui/collection.rs:495
+msgid "Smart Shuffle"
+msgstr ""
+
+#: src/ui/collection.rs:497 src/ui/new_releases.rs:147
+msgid "Shuffle off"
+msgstr "Wyłącz odtwarzanie losowe"
+
+#: src/ui/collection.rs:547
+msgid "Save as playlist"
+msgstr "Zapisz jako playlistę"
+
+#: src/ui/collection.rs:602 src/ui/stats.rs:184
+msgid "Sort"
+msgstr ""
+
+#: src/ui/collection.rs:1199
+msgid "You're offline. Reconnect to load more songs."
+msgstr "Jesteś offline. Połącz się ponownie, aby wczytać więcej utworów."
+
+#: src/ui/collection.rs:1356 src/ui/stats.rs:591
+msgid "Nothing here yet"
+msgstr "Na razie nic tu nie ma"
+
+#: src/ui/collection.rs:1357
+msgid "Added songs appear here."
+msgstr "Tutaj pojawią się dodane utwory."
+
+#: src/ui/collection.rs:2085
+#, rust-format
+msgid "{count} audiobook"
+msgid_plural "{count} audiobooks"
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
+
+#: src/ui/collection.rs:2088 src/ui/show.rs:186
+#, rust-format
+msgid "{count} episode"
+msgid_plural "{count} episodes"
+msgstr[0] "{count} odcinek"
+msgstr[1] "{count} odcinki"
+msgstr[2] "{count} odcinków"
+
+#: src/ui/collection.rs:2565
+msgid "Public Playlist"
+msgstr "Playlista publiczna"
+
+#: src/ui/collection.rs:2637
+msgid "Save to Your Library"
+msgstr "Zapisz w Twojej bibliotece"
+
+#. Translators: {count} is the number of people who saved a playlist.
+#: src/ui/collection.rs:2901
+#, rust-format
+msgid "{count} save"
+msgid_plural "{count} saves"
+msgstr[0] "{count} zapisanie"
+msgstr[1] "{count} zapisania"
+msgstr[2] "{count} zapisań"
+
+#. Translators: {count} is a number of songs and {duration} their total
+#. length, such as "2 hr 13 min".
+#: src/ui/collection.rs:2914
+#, rust-format
+msgid "{count} song, {duration}"
+msgid_plural "{count} songs, {duration}"
+msgstr[0] "{count} utwór, {duration}"
+msgstr[1] "{count} utwory, {duration}"
+msgstr[2] "{count} utworów, {duration}"
+
+#. Translators: {first} and {second} are names of people who added songs.
+#: src/ui/collection.rs:2985
+#, rust-format
+msgid "{first} and {second}"
+msgstr ""
+
+#. Translators: {count} is how many other people added songs to the playlist.
+#: src/ui/collection.rs:2992
+#, rust-format
+msgid "{name} and {count} other"
+msgid_plural "{name} and {count} others"
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
+
+#: src/ui/devices.rs:166 src/ui/login.rs:630 src/ui/login.rs:654
+msgid "Connecting…"
+msgstr "Łączenie…"
+
+#: src/ui/devices.rs:168
+msgid "On your network, click to connect"
+msgstr "W Twojej sieci, kliknij, aby połączyć"
+
+#: src/ui/devices.rs:254
+msgid "Refresh"
+msgstr "Odśwież"
+
+#: src/ui/devices.rs:363
+msgid "No devices found. Open Spotify on another device, then refresh."
+msgstr "Nie znaleziono urządzeń. Otwórz Spotify na innym urządzeniu i odśwież."
+
+#: src/ui/devices.rs:382
+msgid "This computer"
+msgstr "Ten komputer"
+
+#. Translators: {name} is the name this computer uses in Spotify Connect.
+#: src/ui/devices.rs:385
+#, rust-format
+msgid "{name} (this computer)"
+msgstr "{name} (ten komputer)"
+
+#: src/ui/devices.rs:428
+msgid "Listening on this device"
+msgstr "Słuchasz na tym urządzeniu"
+
+#: src/ui/devices.rs:430
+msgid "Restricted"
+msgstr "Ograniczone"
+
+#: src/ui/devices.rs:432
+msgid "Play here"
+msgstr "Odtwarzaj tutaj"
+
+#: src/ui/dialogs.rs:58 src/ui/dialogs.rs:89 src/ui/dialogs.rs:210
+#: src/ui/dialogs.rs:221 src/ui/dialogs.rs:241 src/ui/dialogs.rs:329
+#: src/ui/dialogs.rs:372 src/ui/dialogs.rs:907 src/ui/dialogs.rs:998
+#: src/ui/dialogs.rs:1167 src/ui/login.rs:323 src/ui/login.rs:885
+msgid "Cancel"
+msgstr "Anuluj"
+
+#: src/ui/dialogs.rs:68
+msgid "Join a Blend"
+msgstr ""
+
+#: src/ui/dialogs.rs:69
+msgid "Join collaborative playlist"
+msgstr ""
+
+#: src/ui/dialogs.rs:76
+#, rust-format
+msgid "{name} is inviting you to a Blend."
+msgstr ""
+
+#: src/ui/dialogs.rs:78
+msgid ""
+"Accepting this invitation adds the shared playlist to this account's library."
+msgstr ""
+
+#: src/ui/dialogs.rs:79
+#, rust-format
+msgid "Join using {account}?"
+msgstr ""
+
+#: src/ui/dialogs.rs:81
+msgid "Loading invitation…"
+msgstr ""
+
+#: src/ui/dialogs.rs:86
+msgid "Joining…"
+msgstr ""
+
+#: src/ui/dialogs.rs:91
+msgid "Join"
+msgstr ""
+
+#: src/ui/dialogs.rs:229
+msgid "End this Jam?"
+msgstr ""
+
+#: src/ui/dialogs.rs:233
+msgid ""
+"Everyone listening will be disconnected and will have to join a new Jam."
+msgstr ""
+
+#: src/ui/dialogs.rs:242
+msgid "End Jam"
+msgstr ""
+
+#: src/ui/dialogs.rs:270
+msgid "No description available"
+msgstr ""
+
+#: src/ui/dialogs.rs:275
+msgid "Spotify sign-in"
+msgstr ""
+
+#: src/ui/dialogs.rs:277
+msgid ""
+"SpotDesk manages sign-in through SpotCore. A personal Spotify application is "
+"no longer required."
+msgstr ""
+
+#: src/ui/dialogs.rs:289
+msgid "Delete playlist?"
+msgstr "Usunąć playlistę?"
+
+#: src/ui/dialogs.rs:291
+msgid "Remove from Your Library?"
+msgstr "Usunąć z Twojej biblioteki?"
+
+#. Translators: {name} is a playlist name.
+#: src/ui/dialogs.rs:299
+#, rust-format
+msgid "Delete “{name}”? You can recover it from Spotify for 90 days."
+msgstr "Usunąć „{name}”? Możesz ją odzyskać w Spotify przez 90 dni."
+
+#. Translators: {name} is a playlist name.
+#: src/ui/dialogs.rs:302
+#, rust-format
+msgid "“{name}” will no longer appear in Your Library."
+msgstr "„{name}” nie będzie już widoczna w Twojej bibliotece."
+
+#: src/ui/dialogs.rs:345
+msgid "Songs already in this playlist"
+msgstr "Utwory już są na tej playliście"
+
+#: src/ui/dialogs.rs:347
+msgid "Song already in this playlist"
+msgstr "Utwór już jest na tej playliście"
+
+#: src/ui/dialogs.rs:364
+msgid "Add anyway"
+msgstr "Dodaj mimo to"
+
+#: src/ui/dialogs.rs:378 src/ui/keys.rs:375 src/ui/topbar.rs:482
+msgid "Keyboard shortcuts"
+msgstr "Skróty klawiszowe"
+
+#: src/ui/dialogs.rs:421
+msgid "Done"
+msgstr "Gotowe"
+
+#: src/ui/dialogs.rs:429
+msgid "This account cannot play music here"
+msgstr "To konto nie może tutaj odtwarzać muzyki"
+
+#: src/ui/dialogs.rs:438
+msgid ""
+"Playback needs Spotify Premium. Free accounts can browse and search, but "
+"cannot play music through SpotDesk."
+msgstr ""
+"Odtwarzanie wymaga Spotify Premium. Konta Free mogą przeglądać i wyszukiwać, "
+"ale nie mogą odtwarzać muzyki w SpotDesk."
+
+#: src/ui/dialogs.rs:447
+msgid "OK"
+msgstr "OK"
+
+#: src/ui/dialogs.rs:490
+msgid "Credits"
+msgstr ""
+
+#: src/ui/dialogs.rs:542
+msgid "No credits available"
+msgstr ""
+
+#: src/ui/dialogs.rs:628
+msgid "Sources"
+msgstr ""
+
+#: src/ui/dialogs.rs:682
+#, rust-format
+msgid "This song is already in “{playlist}”. Add it again?"
+msgstr "Ten utwór już jest na playliście „{playlist}”. Dodać go ponownie?"
+
+#: src/ui/dialogs.rs:689
+#, rust-format
+msgid "This song is already in “{playlist}”. Add them anyway?"
+msgstr "Ten utwór już jest na playliście „{playlist}”. Dodać je mimo to?"
+
+#. Translators: {name} is a song name and {playlist} a playlist name.
+#: src/ui/dialogs.rs:694
+#, rust-format
+msgid "“{name}” is already in “{playlist}”. Add it again?"
+msgstr "„{name}” już jest na playliście „{playlist}”. Dodać ponownie?"
+
+#: src/ui/dialogs.rs:702
+#, rust-format
+msgid "“{name}” is already in “{playlist}”. Add them anyway?"
+msgstr "„{name}” już jest na playliście „{playlist}”. Dodać je mimo to?"
+
+#: src/ui/dialogs.rs:711
+#, rust-format
+msgid "“{first}” and “{second}” are already in “{playlist}”. Add them anyway?"
+msgstr ""
+"„{first}” i „{second}” już są na playliście „{playlist}”. Dodać je mimo to?"
+
+#. Translators: {first} and {second} are song names, {count} is how many more songs are already in the playlist, and {playlist} is a playlist name.
+#: src/ui/dialogs.rs:720
+#, rust-format
+msgid ""
+"“{first}”, “{second}”, and {count} more are already in “{playlist}”. Add "
+"them anyway?"
+msgid_plural ""
+"“{first}”, “{second}”, and {count} more are already in “{playlist}”. Add "
+"them anyway?"
+msgstr[0] ""
+"„{first}”, „{second}” i {count} inny utwór już są na playliście "
+"„{playlist}”. Dodać je mimo to?"
+msgstr[1] ""
+"„{first}”, „{second}” i {count} inne utwory już są na playliście "
+"„{playlist}”. Dodać je mimo to?"
+msgstr[2] ""
+"„{first}”, „{second}” i {count} innych utworów już są na playliście "
+"„{playlist}”. Dodać je mimo to?"
+
+#: src/ui/dialogs.rs:812 src/ui/dialogs.rs:1070
+msgid "Change cover"
+msgstr "Zmień okładkę"
+
+#: src/ui/dialogs.rs:822 src/ui/dialogs.rs:965 src/ui/dialogs.rs:1084
+#: src/ui/stats.rs:297
+msgid "Name"
+msgstr "Nazwa"
+
+#: src/ui/dialogs.rs:832
+msgid "My playlist"
+msgstr "Moja playlista"
+
+#: src/ui/dialogs.rs:848 src/ui/dialogs.rs:1115
+msgid "Optional description"
+msgstr "Opcjonalny opis"
+
+#: src/ui/dialogs.rs:861 src/ui/dialogs.rs:870 src/ui/dialogs.rs:1132
+#: src/ui/dialogs.rs:1141
+msgid "Public playlist"
+msgstr "Playlista publiczna"
+
+#: src/ui/dialogs.rs:884
+#, rust-format
+msgid "{count} song will be added."
+msgid_plural "{count} songs will be added."
+msgstr[0] "Zostanie dodany {count} utwór."
+msgstr[1] "Zostaną dodane {count} utwory."
+msgstr[2] "Zostanie dodanych {count} utworów."
+
+#: src/ui/dialogs.rs:931 src/ui/profile.rs:134
+msgid "Edit profile"
+msgstr ""
+
+#: src/ui/dialogs.rs:957
+msgid "Change photo"
+msgstr ""
+
+#: src/ui/dialogs.rs:975
+msgid "Display name"
+msgstr ""
+
+#: src/ui/dialogs.rs:991 src/ui/dialogs.rs:1157
+msgid "Save"
+msgstr "Zapisz"
+
+#: src/ui/dialogs.rs:1046
+msgid "Selected playlist cover"
+msgstr "Wybrana okładka playlisty"
+
+#: src/ui/dialogs.rs:1053
+msgid "Current playlist cover"
+msgstr "Bieżąca okładka playlisty"
+
+#: src/ui/dialogs.rs:1062
+msgid "Uploading cover…"
+msgstr "Przesyłanie okładki…"
+
+#: src/ui/dialogs.rs:1064
+msgid "Choosing cover…"
+msgstr "Wybieranie okładki…"
+
+#: src/ui/dialogs.rs:1094
+msgid "Playlist name"
+msgstr "Nazwa playlisty"
+
+#: src/ui/dialogs.rs:1100
+msgid "Description"
+msgstr "Opis"
+
+#: src/ui/home.rs:102
+msgid "Music"
+msgstr ""
+
+#: src/ui/home.rs:181 src/ui/home.rs:612
+msgid "Show all"
+msgstr ""
+
+#: src/ui/home.rs:561
+msgid "Made for you"
+msgstr "Stworzone dla Ciebie"
+
+#: src/ui/home.rs:590
+msgid "Your top mixes"
+msgstr "Twoje najczęściej słuchane miksy"
+
+#: src/ui/home.rs:611 src/ui/new_releases.rs:25
+msgid "New releases"
+msgstr "Nowości"
+
+#. Translators: {owner} is the name of the playlist's owner.
+#: src/ui/home.rs:684 src/ui/search.rs:1098
+#, rust-format
+msgid "By {owner}"
+msgstr "Autor: {owner}"
+
+#: src/ui/home.rs:914
+msgid "Your podcasts"
+msgstr "Twoje podcasty"
+
+#. Translators: {time} is the time left in an episode, such as 12 min; {show} is the podcast's name.
+#: src/ui/home.rs:920
+#, rust-format
+msgid "{time} left • {show}"
+msgstr "Pozostało {time} • {show}"
+
+#. Translators: {show} is the podcast's name.
+#: src/ui/home.rs:929
+#, rust-format
+msgid "New • {show}"
+msgstr "Nowość • {show}"
+
+#: src/ui/stats.rs:19
+msgid "Top songs"
+msgstr ""
+
+#: src/ui/stats.rs:20
+msgid "Top artists"
+msgstr ""
+
+#: src/ui/stats.rs:21
+msgid "Recents"
+msgstr ""
+
+#: src/ui/stats.rs:39 src/ui/stats.rs:101 src/ui/topbar.rs:473
+msgid "History & Stats"
+msgstr ""
+
+#: src/ui/stats.rs:56
+msgid "Recent listening and activity from Spotify."
+msgstr ""
+
+#: src/ui/stats.rs:58
+msgid "Spotify affinity rankings, not play counts."
+msgstr ""
+
+#: src/ui/stats.rs:132
+msgid "Liked songs only"
+msgstr ""
+
+#: src/ui/stats.rs:156
+msgid "Search artists"
+msgstr ""
+
+#: src/ui/stats.rs:158
+msgid "Search songs, artists or albums"
+msgstr ""
+
+#: src/ui/stats.rs:295
+msgid "By date"
+msgstr ""
+
+#: src/ui/stats.rs:296
+msgid "By Rank"
+msgstr ""
+
+#: src/ui/stats.rs:300
+msgid "Duration"
+msgstr ""
+
+#: src/ui/stats.rs:356
+msgid "No matching songs"
+msgstr ""
+
+#: src/ui/stats.rs:558
+msgid "Today"
+msgstr ""
+
+#: src/ui/stats.rs:564
+msgid "Yesterday"
+msgstr ""
+
+#: src/ui/keys.rs:268
+msgctxt "key"
+msgid "Space"
+msgstr "Spacja"
+
+#: src/ui/keys.rs:269
+msgid "Play or pause"
+msgstr "Odtwórz lub wstrzymaj"
+
+#: src/ui/keys.rs:273
+msgid "Previous or next"
+msgstr "Poprzedni lub następny"
+
+#: src/ui/keys.rs:277
+msgid "Seek 10 seconds"
+msgstr "Przewiń o 10 sekund"
+
+#: src/ui/keys.rs:281
+msgid "Volume up or down"
+msgstr "Głośniej lub ciszej"
+
+#: src/ui/keys.rs:283
+msgid "Mute or unmute"
+msgstr "Wycisz lub włącz dźwięk"
+
+#: src/ui/keys.rs:286
+msgid "Like or unlike the playing song"
+msgstr "Polub odtwarzany utwór lub cofnij polubienie"
+
+#: src/ui/keys.rs:288
+msgid "Toggle shuffle"
+msgstr "Włącz lub wyłącz odtwarzanie losowe"
+
+#: src/ui/keys.rs:289
+msgid "Cycle repeat"
+msgstr "Zmień tryb powtarzania"
+
+#: src/ui/keys.rs:290
+msgid "Show the queue"
+msgstr "Pokaż kolejkę"
+
+#: src/ui/keys.rs:291
+msgid "Show the lyrics"
+msgstr "Pokaż tekst"
+
+#: src/ui/keys.rs:293
+msgid "Lyrics: leave full screen"
+msgstr "Tekst: wyjdź z pełnego ekranu"
+
+#: src/ui/keys.rs:296
+msgid "Song list: extend or shrink the selection"
+msgstr "Lista utworów: rozszerz lub zmniejsz zaznaczenie"
+
+#: src/ui/keys.rs:300
+msgid "Song list: add the selected songs to the queue"
+msgstr "Lista utworów: dodaj zaznaczone utwory do kolejki"
+
+#: src/ui/keys.rs:304
+msgid "Song list: play the selected songs next"
+msgstr "Lista utworów: odtwórz zaznaczone utwory jako następne"
+
+#: src/ui/keys.rs:309
+msgid "Song list: select all"
+msgstr "Lista utworów: zaznacz wszystko"
+
+#: src/ui/keys.rs:313
+msgid "Song list: copy the selected songs' links"
+msgstr "Lista utworów: kopiuj linki zaznaczonych utworów"
+
+#: src/ui/keys.rs:317
+msgid "Playlist: cut the selected songs"
+msgstr "Playlista: wytnij zaznaczone utwory"
+
+#: src/ui/keys.rs:321
+msgid "Playlist: add the pasted song links"
+msgstr "Playlista: dodaj wklejone linki do utworów"
+
+#. Translators: Keep the key names. Only the word "or" is translated.
+#: src/ui/keys.rs:326
+msgid "Cmd+F  or  /"
+msgstr "Cmd+F  lub  /"
+
+#. Translators: Keep the key names. Only the word "or" is translated.
+#: src/ui/keys.rs:329
+msgid "Ctrl+F  or  /"
+msgstr "Ctrl+F  lub  /"
+
+#: src/ui/keys.rs:335
+msgid "Show or hide the sidebar"
+msgstr "Pokaż lub ukryj pasek boczny"
+
+#: src/ui/keys.rs:337
+msgid "Back or forward"
+msgstr "Wstecz lub dalej"
+
+#: src/ui/keys.rs:340
+msgid "Scroll the page"
+msgstr "Przewiń stronę"
+
+#: src/ui/keys.rs:344
+msgid "Top or bottom of the page"
+msgstr "Początek lub koniec strony"
+
+#: src/ui/keys.rs:356
+msgid "Go to the playing artist"
+msgstr "Przejdź do odtwarzanego wykonawcy"
+
+#: src/ui/keys.rs:360
+msgid "Go to the playing album"
+msgstr "Przejdź do odtwarzanego albumu"
+
+#. Translators: Keep the key names. Only the word "or" is translated.
+#: src/ui/keys.rs:370
+msgid "Cmd+/ or ?"
+msgstr "Cmd+/ lub ?"
+
+#. Translators: Keep the key names. Only the word "or" is translated.
+#: src/ui/keys.rs:373
+msgid "Ctrl+/ or ?"
+msgstr "Ctrl+/ lub ?"
+
+#: src/ui/keys.rs:379
+msgid "Close the window"
+msgstr "Zamknij okno"
+
+#: src/ui/keys.rs:381 src/ui/winamp/mod.rs:769
+msgid "Quit"
+msgstr "Zakończ"
+
+#: src/ui/library.rs:21
+msgid "No saved albums"
+msgstr "Brak zapisanych albumów"
+
+#: src/ui/library.rs:22
+msgid "Saved albums appear here."
+msgstr "Tutaj pojawią się zapisane albumy."
+
+#: src/ui/library.rs:26
+msgid "No followed artists"
+msgstr "Brak obserwowanych wykonawców"
+
+#: src/ui/library.rs:27
+msgid "Followed artists appear here."
+msgstr "Tutaj pojawią się obserwowani wykonawcy."
+
+#: src/ui/library.rs:31
+msgid "No podcasts yet"
+msgstr "Na razie brak podcastów"
+
+#: src/ui/library.rs:32
+msgid "Followed podcasts appear here."
+msgstr "Tutaj pojawią się obserwowane podcasty."
+
+#: src/ui/library.rs:36
+msgid "No saved episodes"
+msgstr "Brak zapisanych odcinków"
+
+#: src/ui/library.rs:37
+msgid "Saved episodes appear here."
+msgstr "Tutaj pojawią się zapisane odcinki."
+
+#: src/ui/new_releases.rs:34
+msgid "The latest releases from artists you follow, newest first."
+msgstr "Najnowsze wydania obserwowanych wykonawców, od najnowszych."
+
+#: src/ui/new_releases.rs:59
+msgid "No new releases"
+msgstr "Brak nowości"
+
+#: src/ui/new_releases.rs:62
+msgid "New albums and singles from artists you follow will appear here."
+msgstr "Tutaj pojawią się nowe albumy i single obserwowanych wykonawców."
+
+#: src/ui/login.rs:79 src/ui/login.rs:747 src/ui/login.rs:838
+#: src/ui/login.rs:1001 src/ui/login.rs:1236
+msgid "Continue"
+msgstr ""
+
+#: src/ui/login.rs:87
+msgid "Switching accounts stops the current account’s playback."
+msgstr ""
+
+#: src/ui/login.rs:90
+msgid "Your current account stays connected."
+msgstr ""
+
+#: src/ui/login.rs:94 src/ui/login.rs:1130 src/ui/login.rs:1141
+#: src/ui/topbar.rs:241
+msgid "Back"
+msgstr "Wstecz"
+
+#: src/ui/login.rs:96
+msgid "Keep listening"
+msgstr ""
+
+#: src/ui/login.rs:99
+msgid "Confirm switch"
+msgstr ""
+
+#: src/ui/login.rs:101
+msgid "Switch now"
+msgstr ""
+
+#: src/ui/login.rs:152
+msgid "Sign in in a separate Spotify window."
+msgstr ""
+
+#: src/ui/login.rs:157
+msgid "Your current account and playback stay connected."
+msgstr ""
+
+#: src/ui/login.rs:162
+msgid "Or use a Spotify session cookie to add your account."
+msgstr ""
+
+#: src/ui/login.rs:274
+msgid ""
+"1. Sign in at open.spotify.com in your browser.\n"
+"2. Open Developer Tools (F12, or Cmd+Option+I on macOS).\n"
+"3. In Application (Chrome, Edge or Brave) or Storage (Firefox), open Cookies "
+"and select open.spotify.com.\n"
+"4. Copy the value of sp_dc and paste it here.\n"
+"\n"
+"Treat this cookie like a password. Never share it. SpotDesk saves it in your "
+"system credential store."
+msgstr ""
+
+#: src/ui/login.rs:292
+msgid "How to get your session cookie"
+msgstr ""
+
+#: src/ui/login.rs:340
+msgid "Sign in with Spotify"
+msgstr "Zaloguj się przez Spotify"
+
+#: src/ui/login.rs:354
+msgid "Enter cookies instead"
+msgstr ""
+
+#: src/ui/login.rs:368 src/ui/login.rs:387
+msgid "Spotify session cookie"
+msgstr ""
+
+#: src/ui/login.rs:381
+msgid "Paste sp_dc cookie"
+msgstr ""
+
+#: src/ui/login.rs:401
+msgid "Proceed"
+msgstr ""
+
+#: src/ui/login.rs:502
+msgid "Setup complete"
+msgstr ""
+
+#: src/ui/login.rs:506
+#, rust-format
+msgid "Step {step} of {total}"
+msgstr ""
+
+#: src/ui/login.rs:511
+msgid "Sign in"
+msgstr ""
+
+#: src/ui/login.rs:535
+msgid "Couldn't restore your session"
+msgstr ""
+
+#: src/ui/login.rs:536
+msgid ""
+"SpotDesk could not reconnect to your account and player. Try again, or check "
+"the technical details."
+msgstr ""
+
+#: src/ui/login.rs:538 src/ui/login.rs:680 src/ui/login.rs:909
+#: src/ui/mod.rs:944
+msgid "Technical details"
+msgstr ""
+
+#: src/ui/login.rs:549
+msgid "Sign out"
+msgstr "Wyloguj się"
+
+#: src/ui/login.rs:634
+msgid "Log in"
+msgstr ""
+
+#: src/ui/login.rs:677
+msgid "Couldn’t connect to this account. Try again."
+msgstr ""
+
+#: src/ui/login.rs:699
+#, rust-format
+msgid "Welcome to {app}"
+msgstr ""
+
+#: src/ui/login.rs:723
+msgid ""
+"A focused, flexible desktop experience for Spotify.\n"
+"Sign in to get started."
+msgstr ""
+
+#: src/ui/login.rs:736
+msgid "Add another account"
+msgstr ""
+
+#: src/ui/login.rs:810
+msgid "Playback needs attention"
+msgstr ""
+
+#: src/ui/login.rs:827
+msgid "Connecting your account"
+msgstr ""
+
+#: src/ui/login.rs:828
+msgid "Setting up Spotify Web playback."
+msgstr ""
+
+#: src/ui/login.rs:833
+msgid "Connecting playback…"
+msgstr ""
+
+#: src/ui/login.rs:849
+msgid "Choose playback"
+msgstr ""
+
+#: src/ui/login.rs:866
+msgid "Downloading Native playback…"
+msgstr ""
+
+#: src/ui/login.rs:881
+msgid ""
+"Open Spotify’s mobile or desktop app using this account on the same network. "
+"Select SpotDesk from the device picker when it appears, and keep Spotify "
+"open while we verify pairing."
+msgstr ""
+
+#: src/ui/login.rs:934
+msgid "Make it yours"
+msgstr ""
+
+#: src/ui/login.rs:937
+msgid "Choose your look. You can change these settings later."
+msgstr ""
+
+#: src/ui/login.rs:973
+msgid "Interface size"
+msgstr ""
+
+#: src/ui/login.rs:1010
+msgid "Welcome aboard"
+msgstr ""
+
+#: src/ui/login.rs:1044
+msgid "Native playback is ready"
+msgstr ""
+
+#: src/ui/login.rs:1049
+msgid "Web playback is ready"
+msgstr ""
+
+#: src/ui/login.rs:1071
+msgid "Playback is not connected yet"
+msgstr ""
+
+#: src/ui/login.rs:1134 src/ui/login.rs:1151
+msgid "Skip"
+msgstr ""
+
+#: src/ui/login.rs:1212
+msgid "Recommended for Premium"
+msgstr ""
+
+#: src/ui/login.rs:1218
+msgid "No API key needed"
+msgstr ""
+
+#: src/ui/login.rs:1220
+msgid "Unavailable on this computer"
+msgstr ""
+
+#: src/ui/login.rs:1234
+msgid "Playback is connected."
+msgstr ""
+
+#: src/ui/login.rs:1241
+msgid ""
+"Native playback needs Spotify Premium and a Soloist API key issued by "
+"Spotify. Your Spotify password is not an API key."
+msgstr ""
+
+#: src/ui/login.rs:1243
+msgid "How to get a Soloist API key"
+msgstr ""
+
+#: src/ui/login.rs:1248
+msgid "If you don’t have a key, choose Web playback. No API key is needed."
+msgstr ""
+
+#: src/ui/login.rs:1251 src/ui/login.rs:1267
+msgid "Soloist API key"
+msgstr ""
+
+#: src/ui/login.rs:1252
+msgid ""
+"Use the API key issued for your Soloist integration. Your key is saved in "
+"the system credential store."
+msgstr ""
+
+#: src/ui/login.rs:1256
+msgid "Soloist documentation"
+msgstr ""
+
+#: src/ui/login.rs:1296
+msgid ""
+"Native playback is unavailable on this platform. Choose Web playback to "
+"continue."
+msgstr ""
+
+#: src/ui/login.rs:1301
+msgid "Connect Native"
+msgstr ""
+
+#: src/ui/login.rs:1307
+msgid "Play with Spotify’s Web Player. No API key is needed."
+msgstr ""
+
+#: src/ui/login.rs:1309
+msgid "Connect Web"
+msgstr ""
+
+#: src/ui/login.rs:1312
+msgid "Playback requirements"
+msgstr ""
+
+#: src/ui/login.rs:1315
+msgid "Qt playback helper detected."
+msgstr ""
+
+#: src/ui/login.rs:1318
+msgid "Chromium browser detected."
+msgstr ""
+
+#: src/ui/login.rs:1321
+msgid "Widevine detected."
+msgstr ""
+
+#: src/ui/login.rs:1325
+msgid ""
+"Web playback needs Widevine. Connecting checks for missing requirements."
+msgstr ""
+
+#: src/ui/login.rs:1424
+msgid "This theme has a fixed colour mode."
+msgstr ""
+
+#: src/ui/login.rs:1512
+msgid "Your library"
+msgstr ""
+
+#: src/ui/login.rs:1581
+msgid "First light"
+msgstr ""
+
+#: src/ui/login.rs:1825 src/ui/login.rs:1904
+msgid "Playback Mode"
+msgstr ""
+
+#: src/ui/mod.rs:555
+msgid "Spotify is taking longer than usual."
+msgstr ""
+
+#: src/ui/mod.rs:558
+msgid ""
+"Wait a moment, then try again. A personal Spotify application is not "
+"required."
+msgstr ""
+
+#: src/ui/mod.rs:581
+msgid ""
+"Spotify refused the key that unlocks the audio. SpotDesk can't fix that, but "
+"it sometimes clears up on its own. You can still play on your phone or "
+"another Spotify device."
+msgstr ""
+"Spotify odmówił klucza, który odblokowuje dźwięk. SpotDesk nie może tego "
+"naprawić, ale czasem samo przechodzi. Nadal możesz słuchać na telefonie lub "
+"innym urządzeniu ze Spotify."
+
+#: src/ui/mod.rs:586
+msgid "Play on another device"
+msgstr "Odtwórz na innym urządzeniu"
+
+#: src/ui/mod.rs:590
+msgid "Why?"
+msgstr "Dlaczego?"
+
+#: src/ui/mod.rs:639
+msgid "Close banner"
+msgstr "Zamknij baner"
+
+#: src/ui/mod.rs:798
+msgid "Minimize"
+msgstr "Minimalizuj"
+
+#: src/ui/mod.rs:799
+msgid "Maximize"
+msgstr "Maksymalizuj"
+
+#: src/ui/mod.rs:800
+msgid "Restore"
+msgstr "Przywróć"
+
+#: src/ui/mod.rs:829
+msgid "Couldn't restore session. Try again."
+msgstr ""
+
+#: src/ui/mod.rs:833
+msgid "Couldn't restore playback. Try again."
+msgstr ""
+
+#: src/ui/mod.rs:837
+msgid "Restoring playback…"
+msgstr ""
+
+#: src/ui/mod.rs:841
+msgid "Restoring session…"
+msgstr ""
+
+#: src/ui/prerelease.rs:135
+msgid "Releases"
+msgstr "Premiera"
+
+#: src/ui/prerelease.rs:199
+msgid "Saving…"
+msgstr "Zapisywanie…"
+
+#: src/ui/prerelease.rs:201
+msgid "Pre-saved"
+msgstr "Zapisano przed premierą"
+
+#: src/ui/prerelease.rs:203
+msgid "Pre-save"
+msgstr "Zapisz przed premierą"
+
+#: src/ui/prerelease.rs:231
+msgid "Pre-save on Spotify"
+msgstr "Zapisz przed premierą w Spotify"
+
+#: src/ui/prerelease.rs:275
+msgid "Open in Spotify"
+msgstr "Otwórz w Spotify"
+
+#: src/ui/prerelease.rs:294
+msgid "Track list preview"
+msgstr "Podgląd listy utworów"
+
+#: src/ui/prerelease.rs:324
+msgid "Plays"
+msgstr "Odtworzenia"
+
+#: src/ui/prerelease.rs:386 src/ui/prerelease.rs:393
+#, rust-format
+msgid "Track {number}"
+msgstr "Utwór {number}"
+
+#: src/ui/prerelease.rs:524
+msgid "days"
+msgstr "dni"
+
+#: src/ui/prerelease.rs:525
+msgid "hours"
+msgstr "godzin"
+
+#: src/ui/prerelease.rs:526
+msgid "minutes"
+msgstr "minut"
+
+#: src/ui/prerelease.rs:527
+msgid "seconds"
+msgstr "sekund"
+
+#: src/ui/radio.rs:101
+msgid "Radio comes from playback on this computer. Turn it on in Settings."
+msgstr ""
+"Radio pochodzi z odtwarzania na tym komputerze. Włącz je w Ustawieniach."
+
+#: src/ui/radio.rs:195
+msgid "Based on this playlist"
+msgstr "Na podstawie tej playlisty"
+
+#: src/ui/radio.rs:196
+msgid "Based on this album"
+msgstr "Na podstawie tego albumu"
+
+#: src/ui/radio.rs:197
+msgid "Based on this artist"
+msgstr "Na podstawie tego wykonawcy"
+
+#: src/ui/radio.rs:198
+msgid "Based on this song"
+msgstr "Na podstawie tego utworu"
+
+#. Translators: {first} is an artist name.
+#: src/ui/radio.rs:217
+#, rust-format
+msgid "With {first}"
+msgstr "Z udziałem: {first}"
+
+#. Translators: {first} and {second} are artist names.
+#: src/ui/radio.rs:220
+#, rust-format
+msgid "With {first} and {second}"
+msgstr "Z udziałem: {first} i {second}"
+
+#. Translators: {first}, {second} and {third} are artist names.
+#: src/ui/radio.rs:226
+#, rust-format
+msgid "With {first}, {second} and {third}"
+msgstr "Z udziałem: {first}, {second} i {third}"
+
+#. Translators: {first}, {second} and {third} are artist names; more follow.
+#: src/ui/radio.rs:233
+#, rust-format
+msgid "With {first}, {second}, {third} and more"
+msgstr "Z udziałem: {first}, {second}, {third} i innych"
+
+#. Translators: {query} is the text the user searched for.
+#: src/ui/search.rs:71
+#, rust-format
+msgid "No results for “{query}”"
+msgstr "Brak wyników dla „{query}”"
+
+#: src/ui/search.rs:73
+msgid "Check the spelling, or try fewer words."
+msgstr "Sprawdź pisownię lub spróbuj użyć mniej słów."
+
+#: src/ui/search.rs:100
+msgid "Recent searches"
+msgstr "Ostatnie wyszukiwania"
+
+#: src/ui/search.rs:110
+msgid "Scroll right"
+msgstr "Przewiń w prawo"
+
+#: src/ui/search.rs:126
+msgid "Scroll left"
+msgstr "Przewiń w lewo"
+
+#: src/ui/search.rs:231
+msgid "Browse all"
+msgstr ""
+
+#: src/ui/search.rs:242
+msgid "Connect to Spotify to discover music."
+msgstr ""
+
+#: src/ui/search.rs:593
+msgid "Top result"
+msgstr "Najlepszy wynik"
+
+#. Translators: {artists} is the album's artist names.
+#: src/ui/search.rs:644
+#, rust-format
+msgid "Album • {artists}"
+msgstr "Album • {artists}"
+
+#. Translators: Precedes the song's artist names, which follow as links.
+#: src/ui/search.rs:814
+msgid "Song • "
+msgstr "Utwór •"
+
+#: src/ui/show.rs:40
+msgid "Content unavailable"
+msgstr ""
+
+#: src/ui/show.rs:43
+msgid "Spotify does not offer this content for this account."
+msgstr ""
+
+#: src/ui/show.rs:73
+msgid "Chapters"
+msgstr ""
+
+#: src/ui/show.rs:75
+msgid "All episodes"
+msgstr "Wszystkie odcinki"
+
+#: src/ui/show.rs:184
+#, rust-format
+msgid "{count} chapter"
+msgid_plural "{count} chapters"
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
+
+#: src/ui/show.rs:205 src/ui/show.rs:363
+msgid "Audiobook"
+msgstr ""
+
+#: src/ui/show.rs:243
+msgid "Play latest episode"
+msgstr "Odtwórz najnowszy odcinek"
+
+#: src/ui/show.rs:265
+msgid "Follow podcast"
+msgstr "Obserwuj podcast"
+
+#: src/ui/show.rs:365
+msgid "Chapter"
+msgstr ""
+
+#: src/ui/show.rs:367
+msgid "Episode"
+msgstr ""
+
+#. Translators: {duration} is the time left in an episode, such as "12 min".
+#: src/ui/show.rs:491
+#, rust-format
+msgid "{duration} left"
+msgstr "Pozostało {duration}"
+
+#: src/ui/show.rs:497
+msgid "Duration unavailable"
+msgstr ""
+
+#: src/ui/show.rs:516
+msgid "Played"
+msgstr "Odtworzono"
+
+#: src/ui/topbar.rs:252
+msgid "Forward"
+msgstr "Dalej"
+
+#. Translators: {device} is the name of the device playing the music.
+#: src/ui/topbar.rs:278
+#, rust-format
+msgid "Playing on {device}"
+msgstr "Odtwarzanie na urządzeniu {device}"
+
+#: src/ui/topbar.rs:280
+msgid "Playing on another device"
+msgstr "Odtwarzanie na innym urządzeniu"
+
+#: src/ui/topbar.rs:289
+msgid "Update ready"
+msgstr "Aktualizacja gotowa"
+
+#: src/ui/topbar.rs:292 src/ui/update.rs:74
+msgid "Downloading update…"
+msgstr "Pobieranie aktualizacji…"
+
+#. Translators: {version} is a version number such as 1.2.0.
+#: src/ui/topbar.rs:296
+#, rust-format
+msgid "Update to {version}"
+msgstr "Zaktualizuj do {version}"
+
+#: src/ui/topbar.rs:346
+msgid "What do you want to play?"
+msgstr "Czego chcesz posłuchać?"
+
+#: src/ui/topbar.rs:395
+msgid "Account"
+msgstr "Konto"
+
+#: src/ui/topbar.rs:525
+msgid ""
+"SpotDesk is offline. Reconnecting automatically when connection returns."
+msgstr ""
+"SpotDesk jest offline. Automatycznie połączy się ponownie po przywróceniu "
+"połączenia."
+
+#: src/ui/topbar.rs:533
+msgid "Updating your library…"
+msgstr "Aktualizowanie biblioteki…"
+
+#: src/ui/topbar.rs:534
+msgid "Checking for updates…"
+msgstr "Sprawdzanie aktualizacji…"
+
+#: src/ui/topbar.rs:535
+msgid "Waiting for Spotify…"
+msgstr "Czekanie na Spotify…"
+
+#. Translators: {version} is a version number such as 1.2.0.
+#: src/ui/topbar.rs:569
+#, rust-format
+msgid "Version {version} is available."
+msgstr "Dostępna jest wersja {version}."
+
+#: src/ui/update.rs:19
+msgid "Update SpotDesk"
+msgstr "Zaktualizuj SpotDesk"
+
+#: src/ui/update.rs:51
+msgid "Close update"
+msgstr "Zamknij aktualizację"
+
+#: src/ui/update.rs:65
+msgid "Release notes"
+msgstr "Informacje o wersji"
+
+#: src/ui/update.rs:72
+msgid "Checking download…"
+msgstr "Sprawdzanie pobranego pliku…"
+
+#. Translators: {received} and {total} are sizes in megabytes, such as 12.5.
+#: src/ui/update.rs:90
+#, rust-format
+msgid "{received} of {total} MB"
+msgstr "{received} z {total} MB"
+
+#: src/ui/update.rs:106
+msgid "Ready to install"
+msgstr "Gotowa do instalacji"
+
+#: src/ui/update.rs:115
+msgid "Music playing on this computer will stop when SpotDesk restarts."
+msgstr ""
+"Muzyka odtwarzana na tym komputerze zatrzyma się po ponownym uruchomieniu "
+"SpotDesk."
+
+#: src/ui/update.rs:122
+msgid "Restart to update"
+msgstr "Uruchom ponownie, aby zaktualizować"
+
+#: src/ui/update.rs:129
+msgid "Preparing to restart…"
+msgstr "Przygotowywanie do ponownego uruchomienia…"
+
+#: src/ui/update.rs:160
+msgid "Download from GitHub"
+msgstr "Pobierz z GitHuba"
+
+#: src/ui/update.rs:165
+msgid "Retry download"
+msgstr "Ponów pobieranie"
+
+#: src/ui/update.rs:167
+msgid "Download update"
+msgstr "Pobierz aktualizację"
+
+#: src/ui/winamp/equalizer.rs:59
+msgid "Roll the equalizer up"
+msgstr "Zwiń korektor"
+
+#: src/ui/winamp/equalizer.rs:223
+msgid "Roll the equalizer down"
+msgstr "Rozwiń korektor"
+
+#: src/ui/winamp/mod.rs:453 src/ui/winamp/mod.rs:501 src/ui/winamp/mod.rs:671
+msgid "Back to the big window (Ctrl+M)"
+msgstr "Wróć do dużego okna (Ctrl+M)"
+
+#: src/ui/winamp/mod.rs:454 src/ui/winamp/mod.rs:499 src/ui/winamp/mod.rs:669
+msgid "Back to the big window (Cmd+Shift+M)"
+msgstr "Wróć do dużego okna (Cmd+Shift+M)"
+
+#: src/ui/winamp/mod.rs:533
+msgid "Roll the window down"
+msgstr "Rozwiń okno"
+
+#: src/ui/winamp/mod.rs:703
+msgid "Roll the window up"
+msgstr "Zwiń okno"
+
+#: src/ui/winamp/mod.rs:760
+msgid "Choose a skin"
+msgstr "Wybierz skórkę"
+
+#: src/ui/winamp/mod.rs:766
+msgid "Big window"
+msgstr "Duże okno"
+
+#: src/ui/winamp/mod.rs:899 src/ui/winamp/playlist.rs:740
+#: src/ui/winamp/playlist.rs:745
+msgid "Song info"
+msgstr "Informacje o utworze"
+
+#: src/ui/winamp/mod.rs:924
+msgid "Size: 1x, 2x, 3x, 4x"
+msgstr "Rozmiar: 1x, 2x, 3x, 4x"
+
+#: src/ui/winamp/mod.rs:939
+msgid "Visualisation"
+msgstr "Wizualizacja"
+
+#: src/ui/winamp/mod.rs:943
+msgid "Spectrum analyser"
+msgstr "Analizator widma"
+
+#: src/ui/winamp/mod.rs:944
+msgid "Oscilloscope"
+msgstr "Oscyloskop"
+
+#. Translators: The visualiser choice that shows no visualisation.
+#: src/ui/winamp/mod.rs:946
+msgctxt "visualiser"
+msgid "Nothing"
+msgstr "Brak"
+
+#: src/ui/winamp/mod.rs:1079
+msgid "Play in mono"
+msgstr "Odtwarzaj w mono"
+
+#: src/ui/winamp/mod.rs:1087
+msgid "Play in stereo"
+msgstr "Odtwarzaj w stereo"
+
+#. Translators: {percent} is a number from 0 to 100, followed by a percent sign.
+#: src/ui/winamp/mod.rs:1178
+#, rust-format
+msgid "Balance: {percent}% left"
+msgstr "Balans: {percent}% w lewo"
+
+#. Translators: {percent} is a number from 0 to 100, followed by a percent sign.
+#: src/ui/winamp/mod.rs:1183
+#, rust-format
+msgid "Balance: {percent}% right"
+msgstr "Balans: {percent}% w prawo"
+
+#: src/ui/winamp/mod.rs:1186
+msgid "Balance: center"
+msgstr "Balans: środek"
+
+#. Translators: {percent} is a number from 0 to 100, followed by a percent sign.
+#: src/ui/winamp/mod.rs:1191
+#, rust-format
+msgid "Volume: {percent}%"
+msgstr "Głośność: {percent}%"
+
+#. Translators: {position} and {duration} are times such as 2:12, {percent} a number from 0 to 100.
+#: src/ui/winamp/mod.rs:1207
+#, rust-format
+msgid "Seek to: {position}/{duration} ({percent}%)"
+msgstr "Przewiń do: {position}/{duration} ({percent}%)"
+
+#: src/ui/winamp/mod.rs:1537
+msgid "Open the big window"
+msgstr "Otwórz duże okno"
+
+#: src/ui/winamp/playlist.rs:652
+msgid "Search Spotify"
+msgstr "Szukaj w Spotify"
+
+#: src/ui/winamp/playlist.rs:676
+msgid "Remove selected"
+msgstr "Usuń zaznaczone"
+
+#: src/ui/winamp/playlist.rs:680
+msgid "You can only change this computer's queue."
+msgstr "Możesz zmienić tylko kolejkę tego komputera."
+
+#: src/ui/winamp/playlist.rs:693
+msgid "Remove all"
+msgstr "Usuń wszystko"
+
+#: src/ui/winamp/playlist.rs:696
+msgid "You can only clear this computer's queue."
+msgstr "Możesz wyczyścić tylko kolejkę tego komputera."
+
+#. Translators: Selects every song in the list.
+#: src/ui/winamp/playlist.rs:707
+msgctxt "selection"
+msgid "All"
+msgstr "Wszystkie"
+
+#. Translators: Clears the selection of songs in the list.
+#: src/ui/winamp/playlist.rs:709
+msgctxt "selection"
+msgid "None"
+msgstr "Żadne"
+
+#. Translators: Selects the songs that are not selected, and clears the rest.
+#: src/ui/winamp/playlist.rs:711
+msgctxt "selection"
+msgid "Invert"
+msgstr "Odwróć"
+
+#: src/ui/winamp/playlist.rs:772
+msgid "Load list"
+msgstr "Wczytaj listę"
+
+#: src/ui/winamp/playlist.rs:781
+msgid "No playlists yet"
+msgstr "Na razie brak playlist"
+
+#: src/ui/winamp/playlist.rs:801
+msgid "Save list"
+msgstr "Zapisz listę"
+
+#: src/ui/winamp/playlist.rs:803
+msgid "Save the queue as a new playlist"
+msgstr "Zapisz kolejkę jako nową playlistę"
+
+#. Translators: A length of time, abbreviated. Keep {hours} and {minutes}.
+#: src/util.rs:34 src/util.rs:53
+#, rust-format
+msgid "{hours} hr {minutes} min"
+msgstr "{hours} godz. {minutes} min"
+
+#. Translators: A length of time, abbreviated. Keep {minutes} and {seconds}.
+#: src/util.rs:39
+#, rust-format
+msgid "{minutes} min {seconds} sec"
+msgstr "{minutes} min {seconds} s"
+
+#. Translators: A length of time, abbreviated. Keep {seconds}.
+#: src/util.rs:44
+#, rust-format
+msgid "{seconds} sec"
+msgstr "{seconds} s"
+
+#. Translators: A length of time, abbreviated. Keep {minutes}.
+#: src/util.rs:58
+#, rust-format
+msgid "{minutes} min"
+msgstr "{minutes} min"
+
+#: src/util.rs:83
+msgctxt "month"
+msgid "Jan"
+msgstr "sty"
+
+#: src/util.rs:84
+msgctxt "month"
+msgid "Feb"
+msgstr "lut"
+
+#: src/util.rs:85
+msgctxt "month"
+msgid "Mar"
+msgstr "mar"
+
+#: src/util.rs:86
+msgctxt "month"
+msgid "Apr"
+msgstr "kwi"
+
+#: src/util.rs:87
+msgctxt "month"
+msgid "May"
+msgstr "maj"
+
+#: src/util.rs:88
+msgctxt "month"
+msgid "Jun"
+msgstr "cze"
+
+#: src/util.rs:89
+msgctxt "month"
+msgid "Jul"
+msgstr "lip"
+
+#: src/util.rs:90
+msgctxt "month"
+msgid "Aug"
+msgstr "sie"
+
+#: src/util.rs:91
+msgctxt "month"
+msgid "Sep"
+msgstr "wrz"
+
+#: src/util.rs:92
+msgctxt "month"
+msgid "Oct"
+msgstr "paź"
+
+#: src/util.rs:93
+msgctxt "month"
+msgid "Nov"
+msgstr "lis"
+
+#: src/util.rs:94
+msgctxt "month"
+msgid "Dec"
+msgstr "gru"
+
+#. Translators: A date. {month} is an abbreviated month name; reorder as your language writes dates.
+#: src/util.rs:100
+#, rust-format
+msgid "{month} {day}, {year}"
+msgstr "{day} {month} {year}"
+
+#. Translators: A month and year. {month} is an abbreviated month name.
+#: src/util.rs:103
+#, rust-format
+msgid "{month} {year}"
+msgstr "{month} {year}"
+
+#. Translators: How long ago a song was added. Keep {count}.
+#: src/util.rs:142
+#, rust-format
+msgid "{count} second ago"
+msgid_plural "{count} seconds ago"
+msgstr[0] "{count} sekundę temu"
+msgstr[1] "{count} sekundy temu"
+msgstr[2] "{count} sekund temu"
+
+#. Translators: How long ago a song was added. Keep {count}.
+#: src/util.rs:152
+#, rust-format
+msgid "{count} minute ago"
+msgid_plural "{count} minutes ago"
+msgstr[0] "{count} minutę temu"
+msgstr[1] "{count} minuty temu"
+msgstr[2] "{count} minut temu"
+
+#. Translators: How long ago a song was added. Keep {count}.
+#: src/util.rs:162
+#, rust-format
+msgid "{count} hour ago"
+msgid_plural "{count} hours ago"
+msgstr[0] "{count} godzinę temu"
+msgstr[1] "{count} godziny temu"
+msgstr[2] "{count} godzin temu"
+
+#. Translators: How long ago a song was added. Keep {count}.
+#: src/util.rs:170
+#, rust-format
+msgid "{count} day ago"
+msgid_plural "{count} days ago"
+msgstr[0] "{count} dzień temu"
+msgstr[1] "{count} dni temu"
+msgstr[2] "{count} dni temu"
+
+#. Translators: How long ago a song was added. Keep {count}.
+#: src/util.rs:177
+#, rust-format
+msgid "{count} week ago"
+msgid_plural "{count} weeks ago"
+msgstr[0] "{count} tydzień temu"
+msgstr[1] "{count} tygodnie temu"
+msgstr[2] "{count} tygodni temu"
+
+#: src/util.rs:333
+msgid "Good morning"
+msgstr "Dzień dobry"
+
+#: src/util.rs:334
+msgid "Good afternoon"
+msgstr "Dzień dobry"
+
+#: src/util.rs:335
+msgid "Good evening"
+msgstr "Dobry wieczór"
+
+#: src/window.rs:12
+msgid "On Wayland, use your desktop's Keep Above shortcut or window rule."
+msgstr ""
+"W Wayland użyj skrótu lub reguły okna „Zawsze na wierzchu” w swoim "
+"środowisku."
+
+#: src/window.rs:31
+msgid "SpotDesk cannot open its window"
+msgstr "SpotDesk nie może otworzyć okna"
+
+#: src/window.rs:34
+msgid "Open page"
+msgstr "Otwórz stronę"
+
+#: src/window.rs:51
+msgid ""
+"On Windows on ARM, the OpenGL that SpotDesk draws with comes from "
+"Microsoft's OpenCL, OpenGL & Vulkan Compatibility Pack. Open its Microsoft "
+"Store page to install or repair it?"
+msgstr ""
+"W systemie Windows na ARM OpenGL, którego SpotDesk używa do rysowania, "
+"pochodzi z pakietu OpenCL, OpenGL & Vulkan Compatibility Pack firmy "
+"Microsoft. Otworzyć jego stronę w Microsoft Store, aby go zainstalować lub "
+"naprawić?"
+
+#. Translators: Keep {url} exactly as written. It becomes the address
+#. of the SpotDesk download page.
+#: src/window.rs:58
+#, rust-format
+msgid ""
+"SpotDesk needs a graphics driver with OpenGL 2.0 or newer, and this PC or "
+"virtual machine does not provide one. Install the graphics driver, or turn "
+"on GPU acceleration for the virtual machine. Open {url} to read more?"
+msgstr ""
+"SpotDesk potrzebuje sterownika graficznego z OpenGL 2.0 lub nowszym, a ten "
+"komputer lub ta maszyna wirtualna go nie zapewnia. Zainstaluj sterownik "
+"graficzny albo włącz akcelerację GPU maszyny wirtualnej. Otworzyć {url}, aby "
+"dowiedzieć się więcej?"
+
+#: src/ui/profile.rs:19
+msgid "Spotify did not provide this section."
+msgstr ""
+
+#: src/ui/profile.rs:26
+msgid "Nothing to show."
+msgstr ""
+
+#: src/ui/profile.rs:40 src/ui/profile.rs:123
+msgid "Profile"
+msgstr ""
+
+#: src/ui/profile.rs:82
+msgid "You're offline. Connect to Spotify to load this profile."
+msgstr ""
+
+#: src/ui/profile.rs:105
+#, rust-format
+msgid "{count} following"
+msgstr ""
+
+#: src/ui/profile.rs:144
+msgid ""
+"Following is unavailable for this profile. Spotify may restrict following, "
+"or its follow status could not be loaded."
+msgstr ""
+
+#: src/ui/profile.rs:154 src/ui/profile.rs:307
+msgid "Following"
+msgstr ""
+
+#: src/ui/profile.rs:156
+msgid "Follow"
+msgstr ""
+
+#: src/ui/profile.rs:180
+msgid "Profile options"
+msgstr ""
+
+#: src/ui/profile.rs:192
+msgid "Account settings"
+msgstr ""
+
+#: src/ui/profile.rs:202
+msgid "Report profile"
+msgstr ""
+
+#: src/ui/profile.rs:212
+msgid "Copy link to profile"
+msgstr ""
+
+#: src/ui/profile.rs:231 src/ui/profile.rs:242
+msgid "Only visible to you"
+msgstr ""
+
+#: src/ui/profile.rs:236
+msgid "Top artists this month"
+msgstr ""
+
+#: src/ui/profile.rs:241
+msgid "Top tracks this month"
+msgstr ""
+
+#: src/ui/profile.rs:284
+msgid "Public playlists"
+msgstr ""
+
+#: src/ui/profile.rs:292
+msgid "Recently played artists"
+msgstr ""
+
+#: src/ui/profile.rs:300
+msgid "Followers"
+msgstr ""
+
+#: src/ui/jam.rs:17 src/ui/jam.rs:23 src/ui/jam.rs:383
+#, rust-format
+msgid "{name}’s Jam"
+msgstr ""
+
+#: src/ui/jam.rs:18 src/ui/jam.rs:383
+msgid "Jam"
+msgstr ""
+
+#: src/ui/jam.rs:24
+msgid "Your Jam"
+msgstr ""
+
+#: src/ui/jam.rs:42
+msgid "Leave"
+msgstr ""
+
+#: src/ui/jam.rs:53
+msgid "Invite"
+msgstr ""
+
+#: src/ui/jam.rs:62
+msgid "End"
+msgstr ""
+
+#: src/ui/jam.rs:103
+msgid "Expand or collapse Jam details"
+msgstr ""
+
+#: src/ui/jam.rs:177
+msgid "No participant details available"
+msgstr ""
+
+#: src/ui/jam.rs:268
+msgid "Share the link or scan the QR code in Spotify."
+msgstr ""
+
+#: src/ui/jam.rs:297
+msgid "Let others change what’s playing"
+msgstr ""
+
+#: src/ui/jam.rs:324
+msgid "Let others change the volume"
+msgstr ""
+
+#: src/ui/jam.rs:378
+msgid "This invite isn’t active"
+msgstr ""
+
+#: src/ui/jam.rs:380
+msgid ""
+"The Jam may have ended, or the invite has expired. Ask the host for a new "
+"one."
+msgstr ""
+
+#: src/ui/jam.rs:382
+msgid "You’re invited to"
+msgstr ""
+
+#: src/ui/jam.rs:390
+msgid "Listener details unavailable"
+msgstr ""
+
+#: src/ui/jam.rs:390
+#, rust-format
+msgid "{count} listening"
+msgstr ""
+
+#: src/ui/jam.rs:394
+msgid "On SpotDesk"
+msgstr ""
+
+#: src/ui/jam.rs:396
+msgid "On Host’s Device"
+msgstr ""
+
+#: src/ui/jam.rs:409
+msgid "Not Now"
+msgstr ""
+
+#: src/ui/jam.rs:480
+msgid "Premium"
+msgstr ""
+
+#: src/ui/jam.rs:555 src/ui/jam.rs:590
+msgid "Participants"
+msgstr ""
+
+#~ msgid "Not now"
+#~ msgstr "Nie teraz"
+
+#~ msgid "Spotify is being slow on the shared sign-in."
+#~ msgstr "Spotify działa wolno przy wspólnym logowaniu."
+
+#~ msgid ""
+#~ "SpotDesk no longer offers the shared sign-in, and Spotify can stop "
+#~ "accepting it at any time. Register SpotDesk and you won't have to wait."
+#~ msgstr ""
+#~ "SpotDesk nie oferuje już wspólnego logowania, a Spotify może w każdej "
+#~ "chwili przestać je akceptować. Zarejestruj SpotDesk, a nie trzeba będzie "
+#~ "czekać."
+
+#~ msgid "Register SpotDesk"
+#~ msgstr "Zarejestruj SpotDesk"
+
+#~ msgid "Start listening"
+#~ msgstr "Zacznij słuchać"
+
+#~ msgid "Downloading Soloist…"
+#~ msgstr "Pobieranie Soloist…"
+
+#~ msgid "This device's volume can't be changed from SpotDesk"
+#~ msgstr "Głośności tego urządzenia nie można zmienić w SpotDesk"
+
+#, rust-format
+#~ msgid "Play {title}, {subtitle}"
+#~ msgstr "Odtwórz {title}, {subtitle}"
+
+#~ msgid "No playable songs in this view"
+#~ msgstr "Brak utworów do odtworzenia w tym widoku"
+
+#~ msgid "Your top songs"
+#~ msgstr "Twoje najczęściej słuchane utwory"
+
+#~ msgid "Your top artists"
+#~ msgstr "Twoi najczęściej słuchani wykonawcy"
+
+#~ msgid "Show more top songs"
+#~ msgstr "Pokaż więcej utworów"
+
+#~ msgid "Recommended for you"
+#~ msgstr "Polecane dla Ciebie"
+
+#~ msgid "Show sidebar (Ctrl+B)"
+#~ msgstr "Pokaż pasek boczny (Ctrl+B)"
+
+#~ msgid "Show sidebar (Cmd+B)"
+#~ msgstr "Pokaż pasek boczny (Cmd+B)"
+
+#~ msgid "Hide sidebar (Ctrl+B)"
+#~ msgstr "Ukryj pasek boczny (Ctrl+B)"
+
+#~ msgid "Hide sidebar (Cmd+B)"
+#~ msgstr "Ukryj pasek boczny (Cmd+B)"
+
+#~ msgid "How to make a theme"
+#~ msgstr "Jak stworzyć motyw"
+
+#~ msgid "Listening activity"
+#~ msgstr "Aktywność słuchania"
+
+#~ msgid "Light mode theme"
+#~ msgstr "Motyw trybu jasnego"
+
+#~ msgid ""
+#~ "Used while your computer is in light mode. Only light themes are listed."
+#~ msgstr ""
+#~ "Używany, gdy komputer jest w trybie jasnym. Wyświetlane są tylko jasne "
+#~ "motywy."
+
+#~ msgid "Dark mode theme"
+#~ msgstr "Motyw trybu ciemnego"
+
+#~ msgid ""
+#~ "Used while your computer is in dark mode. Only dark themes are listed."
+#~ msgstr ""
+#~ "Używany, gdy komputer jest w trybie ciemnym. Wyświetlane są tylko ciemne "
+#~ "motywy."
+
+#~ msgid "Create a playlist"
+#~ msgstr "Utwórz playlistę"
+
+#~ msgid "No timed lyrics for this track."
+#~ msgstr "Brak zsynchronizowanego tekstu tego utworu."
+
+#~ msgid "Play next"
+#~ msgstr "Odtwórz następnie"
+
+#~ msgid "Save episode"
+#~ msgstr "Zapisz odcinek"
+
+#~ msgid "Go to podcast"
+#~ msgstr "Przejdź do podcastu"
+
+#, rust-format
+#~ msgid "Spotify connection: {error}"
+#~ msgstr "Połączenie ze Spotify: {error}"
+
+#, rust-format
+#~ msgid "Local playback: {error}"
+#~ msgstr "Lokalne odtwarzanie: {error}"
+
+#, rust-format
+#~ msgid "Added {count} MilkDrop preset"
+#~ msgid_plural "Added {count} MilkDrop presets"
+#~ msgstr[0] "Dodano {count} preset MilkDrop"
+#~ msgstr[1] "Dodano {count} presety MilkDrop"
+#~ msgstr[2] "Dodano {count} presetów MilkDrop"
+
+#, rust-format
+#~ msgid "Couldn't fetch presets: {error}"
+#~ msgstr "Nie udało się pobrać presetów: {error}"
+
+#~ msgid "Restarting local playback"
+#~ msgstr "Ponowne uruchamianie lokalnego odtwarzania"
+
+#~ msgid "Local playback needs Spotify Premium"
+#~ msgstr "Lokalne odtwarzanie wymaga Spotify Premium"
+
+#~ msgid "Downloading MilkDrop preset packs"
+#~ msgstr "Pobieranie pakietów presetów MilkDrop"
+
+#, rust-format
+#~ msgid "Downloading {name} presets"
+#~ msgstr "Pobieranie presetów {name}"
+
+#~ msgid "Preset name"
+#~ msgstr "Nazwa ustawienia"
+
+#~ msgid "Save preset"
+#~ msgstr "Zapisz ustawienie"
+
+#, rust-format
+#~ msgid "Delete “{name}”"
+#~ msgstr "Usuń „{name}”"
+
+#~ msgid "Spotify Soloist"
+#~ msgstr "Spotify Soloist"
+
+#~ msgid "Playback lossless setup key download updates"
+#~ msgstr "Odtwarzanie bezstratne konfiguracja klucz pobieranie aktualizacje"
+
+#~ msgid "Spotify registration"
+#~ msgstr "Rejestracja w Spotify"
+
+#~ msgid ""
+#~ "You're still on the shared sign-in SpotDesk used before, which Spotify "
+#~ "can stop accepting at any time. Register SpotDesk to keep listening."
+#~ msgstr ""
+#~ "Nadal korzystasz ze wspólnego logowania, którego SpotDesk używał "
+#~ "wcześniej, a Spotify może w każdej chwili przestać je akceptować. "
+#~ "Zarejestruj SpotDesk, aby dalej słuchać."
+
+#~ msgid "SpotDesk connects with the Client ID you registered with Spotify."
+#~ msgstr "SpotDesk łączy się za pomocą Client ID zarejestrowanego w Spotify."
+
+#~ msgid "It takes about two minutes in Spotify's developer dashboard."
+#~ msgstr "To zajmie około dwóch minut w panelu dewelopera Spotify."
+
+#~ msgid "SpotDesk registered"
+#~ msgstr "SpotDesk zarejestrowany"
+
+#~ msgid ""
+#~ "Supported requests use your Client ID. Other requests use the shared sign-"
+#~ "in."
+#~ msgstr ""
+#~ "Obsługiwane żądania używają Twojego Client ID. Pozostałe używają "
+#~ "wspólnego logowania."
+
+#~ msgid "SpotDesk uses your Client ID for Spotify's Web API."
+#~ msgstr "SpotDesk używa Twojego Client ID do Web API Spotify."
+
+#~ msgid "Authorize your Client ID"
+#~ msgstr "Autoryzuj swój Client ID"
+
+#~ msgid "Spotify opens in your browser to verify the account."
+#~ msgstr "Spotify otworzy się w przeglądarce, aby zweryfikować konto."
+
+#~ msgid "Spotify Free, local playback needs Premium"
+#~ msgstr "Spotify Free, lokalne odtwarzanie wymaga Premium"
+
+#, rust-format
+#~ msgid "Connected as {username}"
+#~ msgstr "Połączono jako {username}"
+
+#~ msgid "Client ID"
+#~ msgstr "Client ID"
+
+#~ msgid "Setup guide"
+#~ msgstr "Przewodnik konfiguracji"
+
+#~ msgid "Requires Spotify Premium and a one-time browser sign-in."
+#~ msgstr "Wymaga Spotify Premium i jednorazowego logowania w przeglądarce."
+
+#~ msgid "Application"
+#~ msgstr "Aplikacja"
+
+#~ msgid "Colour from album art"
+#~ msgstr "Kolor z okładki albumu"
+
+#~ msgid "Use the current cover's colour on pages and the player bar."
+#~ msgstr "Używaj koloru bieżącej okładki na stronach i pasku odtwarzacza."
+
+#~ msgid "Proxy"
+#~ msgstr "Proxy"
+
+#~ msgid "Mode, host, port, username and password"
+#~ msgstr "Tryb, host, port, nazwa użytkownika i hasło"
+
+#~ msgid "Off, System, HTTP or SOCKS5 proxy for network requests."
+#~ msgstr "Wyłączone, systemowe, HTTP lub SOCKS5 proxy dla żądań sieciowych."
+
+#~ msgctxt "proxy"
+#~ msgid "Mode"
+#~ msgstr "Tryb"
+
+#~ msgid ""
+#~ "Off ignores environment variables. System uses them, and the OS proxy on "
+#~ "macOS and Windows."
+#~ msgstr ""
+#~ "Wyłączone ignoruje zmienne środowiskowe. System ich używa, a w macOS i "
+#~ "Windows także proxy systemu."
+
+#~ msgid "Apply settings"
+#~ msgstr "Zastosuj ustawienia"
+
+#~ msgid "Not using a proxy."
+#~ msgstr "Proxy nie jest używane."
+
+#~ msgid "Using the system proxy."
+#~ msgstr "Używane jest proxy systemowe."
+
+#~ msgid "MilkDrop window"
+#~ msgstr "Okno MilkDrop"
+
+#~ msgid ""
+#~ "A projectM visualiser for local playback. Open it here, from the top bar, "
+#~ "with Ctrl+Shift+K, or from the mini player's V menu. Press ? or F1 for "
+#~ "its shortcuts."
+#~ msgstr ""
+#~ "Wizualizacja projectM dla lokalnego odtwarzania. Otwórz ją tutaj, z "
+#~ "górnego paska, skrótem Ctrl+Shift+K lub z menu V miniodtwarzacza. "
+#~ "Naciśnij ? lub F1, aby zobaczyć jej skróty."
+
+#~ msgid ""
+#~ "A projectM visualiser for local playback. Open it here, from the top bar, "
+#~ "with Cmd+Shift+K, or from the mini player's V menu. Press ? or F1 for its "
+#~ "shortcuts."
+#~ msgstr ""
+#~ "Wizualizacja projectM dla lokalnego odtwarzania. Otwórz ją tutaj, z "
+#~ "górnego paska, skrótem Cmd+Shift+K lub z menu V miniodtwarzacza. "
+#~ "Naciśnij ? lub F1, aby zobaczyć jej skróty."
+
+#, rust-format
+#~ msgid ""
+#~ "None yet in {folder}. Add .milk files here. SpotDesk downloads presets "
+#~ "when MilkDrop first opens with an empty folder."
+#~ msgstr ""
+#~ "Na razie brak presetów w {folder}. Dodaj tu pliki .milk. SpotDesk pobiera "
+#~ "presety, gdy MilkDrop po raz pierwszy otworzy się z pustym folderem."
+
+#, rust-format
+#~ msgid ""
+#~ "One preset in {folder}. Add .milk files here. SpotDesk downloads presets "
+#~ "when MilkDrop first opens with an empty folder."
+#~ msgstr ""
+#~ "Jeden preset w {folder}. Dodaj tu pliki .milk. SpotDesk pobiera presety, "
+#~ "gdy MilkDrop po raz pierwszy otworzy się z pustym folderem."
+
+#, rust-format
+#~ msgid ""
+#~ "{count} preset in {folder}. Add .milk files here. SpotDesk downloads "
+#~ "presets when MilkDrop first opens with an empty folder."
+#~ msgid_plural ""
+#~ "{count} presets in {folder}. Add .milk files here. SpotDesk downloads "
+#~ "presets when MilkDrop first opens with an empty folder."
+#~ msgstr[0] ""
+#~ "{count} preset w {folder}. Dodaj tu pliki .milk. SpotDesk pobiera "
+#~ "presety, gdy MilkDrop po raz pierwszy otworzy się z pustym folderem."
+#~ msgstr[1] ""
+#~ "{count} presety w {folder}. Dodaj tu pliki .milk. SpotDesk pobiera "
+#~ "presety, gdy MilkDrop po raz pierwszy otworzy się z pustym folderem."
+#~ msgstr[2] ""
+#~ "{count} presetów w {folder}. Dodaj tu pliki .milk. SpotDesk pobiera "
+#~ "presety, gdy MilkDrop po raz pierwszy otworzy się z pustym folderem."
+
+#~ msgid "Time per preset"
+#~ msgstr "Czas na preset"
+
+#~ msgid "How long each preset plays before the next fades in."
+#~ msgstr "Jak długo gra każdy preset, zanim płynnie pojawi się następny."
+
+#~ msgid "Lower rates use fewer resources. Uncapped draws as fast as possible."
+#~ msgstr ""
+#~ "Niższe wartości zużywają mniej zasobów. Bez limitu rysuje tak szybko, jak "
+#~ "to możliwe."
+
+#, rust-format
+#~ msgid ""
+#~ "Your screen refreshes at {hz} Hz. Higher rates do not add visible frames. "
+#~ "Uncapped draws as fast as possible."
+#~ msgstr ""
+#~ "Twój ekran odświeża się z częstotliwością {hz} Hz. Wyższe wartości nie "
+#~ "dodają widocznych klatek. Bez limitu rysuje tak szybko, jak to możliwe."
+
+#~ msgid "Resolution"
+#~ msgstr "Rozdzielczość"
+
+#~ msgid "Half and Quarter use fewer resources and scale the image back up."
+#~ msgstr "Połowa i Ćwierć zużywają mniej zasobów i skalują obraz z powrotem."
+
+#~ msgid "Get presets"
+#~ msgstr "Pobierz presety"
+
+#~ msgid "Fetching..."
+#~ msgstr "Pobieranie..."
+
+#, rust-format
+#~ msgid "Get {pack}"
+#~ msgstr "Pobierz {pack}"
+
+#~ msgctxt "resolution"
+#~ msgid "Full"
+#~ msgstr "Pełna"
+
+#~ msgctxt "resolution"
+#~ msgid "Half"
+#~ msgstr "Połowa"
+
+#~ msgctxt "resolution"
+#~ msgid "Quarter"
+#~ msgstr "Ćwierć"
+
+#~ msgid ""
+#~ "A ten-band equalizer for playback on this computer. It does not affect "
+#~ "other devices."
+#~ msgstr ""
+#~ "Dziesięciopasmowy korektor dla odtwarzania na tym komputerze. Nie wpływa "
+#~ "na inne urządzenia."
+
+#~ msgid "Preamp"
+#~ msgstr "Przedwzmacniacz"
+
+#~ msgid "Bands"
+#~ msgstr "Pasma"
+
+#~ msgctxt "equalizer"
+#~ msgid "Pre"
+#~ msgstr "Pre"
+
+#~ msgid "Sign-in"
+#~ msgstr "Logowanie"
+
+#~ msgid "Sign-ins are saved in the system credential store when available."
+#~ msgstr ""
+#~ "Dane logowania są zapisywane w systemowym magazynie poświadczeń, jeśli "
+#~ "jest dostępny."
+
+#~ msgid "Built with Rust, egui, and librespot. Not affiliated with Spotify."
+#~ msgstr "Zbudowano w Rust, egui i librespot. Niepowiązane ze Spotify."
+
+#~ msgid "Use the built-in player"
+#~ msgstr "Użyj wbudowanego odtwarzacza"
+
+#, rust-format
+#~ msgid "Step {step} of {steps}"
+#~ msgstr "Krok {step} z {steps}"
+
+#~ msgid "Listen with Spotify Soloist"
+#~ msgstr "Słuchaj przez Spotify Soloist"
+
+#~ msgid ""
+#~ "Spotify's own player, running on this computer. SpotDesk sets it up and "
+#~ "keeps it updated."
+#~ msgstr ""
+#~ "Własny odtwarzacz Spotify, działający na tym komputerze. SpotDesk go "
+#~ "konfiguruje i aktualizuje."
+
+#~ msgid "Get your personal key from Spotify."
+#~ msgstr "Odbierz swój osobisty klucz ze Spotify."
+
+#~ msgid "SpotDesk downloads the player."
+#~ msgstr "SpotDesk pobierze odtwarzacz."
+
+#~ msgid "Choose it once in the Spotify app."
+#~ msgstr "Wybierz go raz w aplikacji Spotify."
+
+#~ msgid "Set up Soloist"
+#~ msgstr "Skonfiguruj Soloist"
+
+#~ msgid "Requires Spotify Premium."
+#~ msgstr "Wymaga Spotify Premium."
+
+#~ msgid "Setup, privacy and limitations"
+#~ msgstr "Konfiguracja, prywatność i ograniczenia"
+
+#~ msgid "Get your Soloist key"
+#~ msgstr "Odbierz klucz Soloist"
+
+#~ msgid ""
+#~ "Spotify gives each Premium account its own key. SpotDesk keeps it in your "
+#~ "system's credential store."
+#~ msgstr ""
+#~ "Spotify przydziela każdemu kontu Premium osobny klucz. SpotDesk "
+#~ "przechowuje go w magazynie poświadczeń systemu."
+
+#~ msgid "Copy your key from Spotify's Soloist page."
+#~ msgstr "Skopiuj swój klucz ze strony Soloist w Spotify."
+
+#~ msgid "Paste it here."
+#~ msgstr "Wklej go tutaj."
+
+#~ msgid "Soloist key"
+#~ msgstr "Klucz Soloist"
+
+#~ msgid "Download Soloist"
+#~ msgstr "Pobierz Soloist"
+
+#~ msgid "Starting Soloist"
+#~ msgstr "Uruchamianie Soloist"
+
+#~ msgid "Checking your key and starting Spotify's player."
+#~ msgstr "Sprawdzanie klucza i uruchamianie odtwarzacza Spotify."
+
+#~ msgid ""
+#~ "This is taking longer than usual. Spotify may be busy, so it's safe to "
+#~ "wait."
+#~ msgstr ""
+#~ "Trwa to dłużej niż zwykle. Spotify może być zajęte, możesz spokojnie "
+#~ "poczekać."
+
+#~ msgid "Downloading Soloist"
+#~ msgstr "Pobieranie Soloist"
+
+#~ msgid "Directly from Spotify, to this computer."
+#~ msgstr "Bezpośrednio ze Spotify na ten komputer."
+
+#~ msgid "Choose Soloist in Spotify"
+#~ msgstr "Wybierz Soloist w Spotify"
+
+#~ msgid "You only do this once, on the same network."
+#~ msgstr "Wystarczy to zrobić raz, w tej samej sieci."
+
+#~ msgid "Open the Spotify desktop app, on the same account."
+#~ msgstr "Otwórz aplikację komputerową Spotify na tym samym koncie."
+
+#~ msgid "Play a song. Soloist often only appears while one plays."
+#~ msgstr ""
+#~ "Odtwórz utwór. Soloist często pojawia się tylko podczas odtwarzania."
+
+#~ msgid "Open its list of devices and choose:"
+#~ msgstr "Otwórz listę urządzeń i wybierz:"
+
+#~ msgid "Soloist isn't in the list"
+#~ msgstr "Soloist nie ma na liście"
+
+#~ msgid ""
+#~ "Phones and the web player may not list it until it has been chosen once. "
+#~ "Start with the desktop app, on this computer."
+#~ msgstr ""
+#~ "Telefony i odtwarzacz internetowy mogą go nie pokazywać, dopóki nie "
+#~ "zostanie raz wybrany. Zacznij od aplikacji komputerowej na tym komputerze."
+
+#~ msgid ""
+#~ "A firewall, VPN or guest Wi-Fi can hide it. Allow Soloist on your local "
+#~ "network, or pair once over your phone's hotspot."
+#~ msgstr ""
+#~ "Może go ukrywać zapora, VPN lub Wi-Fi dla gości. Zezwól na Soloist w "
+#~ "sieci lokalnej albo sparuj go raz przez hotspot w telefonie."
+
+#~ msgid "More help in the guide"
+#~ msgstr "Więcej pomocy w przewodniku"
+
+#~ msgid "Almost there"
+#~ msgstr "Prawie gotowe"
+
+#~ msgid "Soloist is connected. Spotify is confirming it's on your account."
+#~ msgstr ""
+#~ "Soloist jest połączony. Spotify potwierdza, że należy do Twojego konta."
+
+#~ msgid ""
+#~ "Spotify is slow to answer. Playing a song on Soloist from the Spotify app "
+#~ "can help."
+#~ msgstr ""
+#~ "Spotify odpowiada powoli. Może pomóc odtworzenie utworu na Soloist z "
+#~ "aplikacji Spotify."
+
+#~ msgid "Ready to listen"
+#~ msgstr "Gotowe do słuchania"
+
+#~ msgid "Soloist will play your music on this computer."
+#~ msgstr "Soloist będzie odtwarzać Twoją muzykę na tym komputerze."
+
+#~ msgid "Soloist didn't start"
+#~ msgstr "Soloist się nie uruchomił"
+
+#~ msgid "Enter a different key"
+#~ msgstr "Wpisz inny klucz"
+
+#~ msgid "Connect in Spotify"
+#~ msgstr "Połącz w Spotify"
+
+#~ msgid "Reconnecting Soloist…"
+#~ msgstr "Ponowne łączenie Soloist…"
+
+#~ msgid "Keep browsing. A song you choose now starts when it's back."
+#~ msgstr ""
+#~ "Przeglądaj dalej. Wybrany teraz utwór zacznie się, gdy Soloist wróci."
+
+#~ msgid "Soloist isn't running"
+#~ msgstr "Soloist nie działa"
+
+#~ msgid "Soloist needs your key"
+#~ msgstr "Soloist potrzebuje Twojego klucza"
+
+#~ msgid "SpotDesk can't find the key you saved."
+#~ msgstr "SpotDesk nie może znaleźć zapisanego klucza."
+
+#~ msgid "Add your key"
+#~ msgstr "Dodaj klucz"
+
+#~ msgid "Soloist needs to connect again"
+#~ msgstr "Soloist musi połączyć się ponownie"
+
+#~ msgid ""
+#~ "Spotify signed it out on this computer. Choose it once more in Spotify."
+#~ msgstr ""
+#~ "Spotify wylogowało go na tym komputerze. Wybierz go ponownie w Spotify."
+
+#~ msgid "Spotify hasn't listed Soloist yet"
+#~ msgstr "Spotify jeszcze nie pokazuje Soloist"
+
+#~ msgid ""
+#~ "Soloist is running. Playing a song on it from the Spotify app usually "
+#~ "helps."
+#~ msgstr ""
+#~ "Soloist działa. Zwykle pomaga odtworzenie na nim utworu z aplikacji "
+#~ "Spotify."
+
+#~ msgid "Spotify's own player, running on this computer. Requires Premium."
+#~ msgstr ""
+#~ "Własny odtwarzacz Spotify, działający na tym komputerze. Wymaga Premium."
+
+#~ msgid "Status"
+#~ msgstr "Stan"
+
+#~ msgid "Version"
+#~ msgstr "Wersja"
+
+#~ msgid "Spotify manages it. Soloist doesn't report the format it plays."
+#~ msgstr "Zarządza nią Spotify. Soloist nie podaje odtwarzanego formatu."
+
+#~ msgid "Spotify access"
+#~ msgstr "Dostęp do Spotify"
+
+#~ msgid "Made for you, listening activity and Spotify lyrics."
+#~ msgstr "Przygotowane dla Ciebie, aktywność słuchania i teksty ze Spotify."
+
+#~ msgid "Turn off Soloist"
+#~ msgstr "Wyłącz Soloist"
+
+#~ msgid "Go back to the built-in player. Your key stays saved."
+#~ msgstr "Wróć do wbudowanego odtwarzacza. Twój klucz pozostanie zapisany."
+
+#~ msgid "Ready on this computer."
+#~ msgstr "Gotowy na tym komputerze."
+
+#, rust-format
+#~ msgid "{version}, good until {date}. Updates automatically."
+#~ msgstr "{version}, ważna do {date}. Aktualizuje się automatycznie."
+
+#~ msgid "Update ready. It will install when Soloist is inactive."
+#~ msgstr ""
+#~ "Aktualizacja gotowa. Zostanie zainstalowana, gdy Soloist będzie "
+#~ "nieaktywny."
+
+#~ msgid "Turn off"
+#~ msgstr "Wyłącz"
+
+#~ msgid ""
+#~ "Spotify has not published Soloist for this platform. The built-in player "
+#~ "remains available."
+#~ msgstr ""
+#~ "Spotify nie udostępniło Soloist na tę platformę. Wbudowany odtwarzacz "
+#~ "pozostaje dostępny."
+
+#~ msgid "Spotify hasn't confirmed your sign-in yet. Try again in a moment."
+#~ msgstr ""
+#~ "Spotify jeszcze nie potwierdziło logowania. Spróbuj ponownie za chwilę."
+
+#~ msgid "That doesn't look like a Soloist key."
+#~ msgstr "To nie wygląda na klucz Soloist."
+
+#~ msgid ""
+#~ "SpotDesk couldn't reach your saved key. Unlock the system credential "
+#~ "store and try again."
+#~ msgstr ""
+#~ "SpotDesk nie może uzyskać dostępu do zapisanego klucza. Odblokuj "
+#~ "systemowy magazyn poświadczeń i spróbuj ponownie."
+
+#~ msgid ""
+#~ "SpotDesk couldn't download Soloist. Check your connection and try again."
+#~ msgstr ""
+#~ "SpotDesk nie mógł pobrać Soloist. Sprawdź połączenie i spróbuj ponownie."
+
+#~ msgid ""
+#~ "Soloist stopped while starting. Check your key and this computer's audio "
+#~ "service."
+#~ msgstr ""
+#~ "Soloist zatrzymał się podczas uruchamiania. Sprawdź klucz i usługę "
+#~ "dźwięku na tym komputerze."
+
+#~ msgid "Soloist took too long to start."
+#~ msgstr "Uruchamianie Soloist trwało zbyt długo."
+
+#~ msgid "Soloist stopped unexpectedly."
+#~ msgstr "Soloist nieoczekiwanie się zatrzymał."
+
+#~ msgid "Soloist keeps losing its connection."
+#~ msgstr "Soloist ciągle traci połączenie."
+
+#~ msgid "Soloist lost its audio output."
+#~ msgstr "Soloist stracił wyjście dźwięku."
+
+#~ msgid ""
+#~ "This Soloist build has expired, and Spotify hasn't published a new one "
+#~ "yet."
+#~ msgstr ""
+#~ "Ta kompilacja Soloist wygasła, a Spotify nie opublikowało jeszcze nowej."
+
+#~ msgid "Uncapped"
+#~ msgstr "Bez limitu"
+
+#, rust-format
+#~ msgid "{rate} fps, your screen"
+#~ msgstr "{rate} kl./s, Twój ekran"
+
+#~ msgid "Refreshing…"
+#~ msgstr "Odświeżanie…"
+
+#~ msgid "Collaborative Playlist"
+#~ msgstr "Playlista wspólna"
+
+#, rust-format
+#~ msgid "with {name}"
+#~ msgstr "z udziałem {name}"
+
+#, rust-format
+#~ msgid "with {first} and {second}"
+#~ msgstr "z udziałem {first} i {second}"
+
+#, rust-format
+#~ msgid "and {count} other"
+#~ msgid_plural "and {count} others"
+#~ msgstr[0] "i {count} inna osoba"
+#~ msgstr[1] "i {count} inne osoby"
+#~ msgstr[2] "i {count} innych osób"
+
+#~ msgid "Setting up…"
+#~ msgstr "Konfigurowanie…"
+
+#~ msgid "Set up playback here"
+#~ msgstr "Skonfiguruj odtwarzanie tutaj"
+
+#~ msgid "System default"
+#~ msgstr "Domyślne systemowe"
+
+#~ msgid "Audio output"
+#~ msgstr "Wyjście dźwięku"
+
+#~ msgid "Couldn't list this computer's audio outputs."
+#~ msgstr "Nie udało się wyświetlić wyjść audio tego komputera."
+
+#~ msgid "Finding audio outputs…"
+#~ msgstr "Wyszukiwanie wyjść audio…"
+
+#~ msgid "Register SpotDesk with Spotify"
+#~ msgstr "Zarejestruj SpotDesk w Spotify"
+
+#~ msgid ""
+#~ "You're on the shared sign-in SpotDesk used before. SpotDesk no longer "
+#~ "offers it, and Spotify can stop accepting it at any time. Register "
+#~ "SpotDesk so nothing stops your music. It takes about two minutes."
+#~ msgstr ""
+#~ "Korzystasz ze wspólnego logowania, którego SpotDesk używał wcześniej. "
+#~ "SpotDesk już go nie oferuje, a Spotify może w każdej chwili przestać je "
+#~ "akceptować. Zarejestruj SpotDesk, aby nic nie przerwało Twojej muzyki. To "
+#~ "zajmie około dwóch minut."
+
+#~ msgid "Upload cover"
+#~ msgstr "Prześlij okładkę"
+
+#~ msgid "Full screen lyrics: MilkDrop behind the words"
+#~ msgstr "Tekst na pełnym ekranie: MilkDrop za słowami"
+
+#~ msgid "Full screen lyrics: next or previous preset"
+#~ msgstr "Tekst na pełnym ekranie: następny lub poprzedni preset"
+
+#~ msgid "MilkDrop, under the mini player"
+#~ msgstr "MilkDrop pod miniodtwarzaczem"
+
+#~ msgid "F  or  double-click"
+#~ msgstr "F  lub  dwuklik"
+
+#~ msgid "MilkDrop: fill the screen"
+#~ msgstr "MilkDrop: wypełnij ekran"
+
+#~ msgid "MilkDrop: next preset"
+#~ msgstr "MilkDrop: następny preset"
+
+#~ msgid "MilkDrop: previous preset"
+#~ msgstr "MilkDrop: poprzedni preset"
+
+#~ msgid "MilkDrop: keep this preset"
+#~ msgstr "MilkDrop: zachowaj ten preset"
+
+#~ msgid "MilkDrop: leave full screen, or close"
+#~ msgstr "MilkDrop: wyjdź z pełnego ekranu lub zamknij"
+
+#, rust-format
+#~ msgid "SpotDesk {version} • not affiliated with Spotify"
+#~ msgstr "SpotDesk {version} • niepowiązany ze Spotify"
+
+#~ msgid ""
+#~ "That doesn't look like a Client ID. It is 32 letters and digits, shown on "
+#~ "Spotify's page for your registration."
+#~ msgstr ""
+#~ "To nie wygląda na Client ID. Składa się on z 32 liter i cyfr i widnieje "
+#~ "na stronie Twojej rejestracji w Spotify."
+
+#~ msgid ""
+#~ "Spotify doesn't know this Client ID. Copy it again from Spotify's "
+#~ "developer dashboard."
+#~ msgstr ""
+#~ "Spotify nie zna tego Client ID. Skopiuj go ponownie z panelu dewelopera "
+#~ "Spotify."
+
+#~ msgid ""
+#~ "Spotify didn't let this account use this Client ID. Sign in with the "
+#~ "Spotify account that registered it, which needs Premium."
+#~ msgstr ""
+#~ "Spotify nie pozwolił temu kontu używać tego Client ID. Zaloguj się na "
+#~ "konto Spotify, które go zarejestrowało i które musi mieć Premium."
+
+#~ msgid ""
+#~ "Spotify no longer accepts the shared sign-in SpotDesk used before. "
+#~ "Register SpotDesk to keep listening."
+#~ msgstr ""
+#~ "Spotify nie akceptuje już wspólnego logowania, którego SpotDesk używał "
+#~ "wcześniej. Zarejestruj SpotDesk, aby dalej słuchać."
+
+#~ msgid "A native Spotify client."
+#~ msgstr "Natywny klient Spotify."
+
+#~ msgid "Waiting for Spotify in your browser…"
+#~ msgstr "Czekanie na Spotify w przeglądarce…"
+
+#~ msgid "Didn't open? Open the sign-in page again"
+#~ msgstr "Nic się nie otworzyło? Otwórz ponownie stronę logowania"
+
+#, rust-format
+#~ msgid ""
+#~ "If Spotify says “Invalid redirect URI”, add {uri} to your registration "
+#~ "exactly, save, and sign in again."
+#~ msgstr ""
+#~ "Jeśli Spotify pokaże „Invalid redirect URI”, dodaj {uri} do swojej "
+#~ "rejestracji dokładnie w tej postaci, zapisz i zaloguj się ponownie."
+
+#~ msgid ""
+#~ "Sign in through your browser. SpotDesk never sees your password. Local "
+#~ "playback needs Spotify Premium."
+#~ msgstr ""
+#~ "Zaloguj się w przeglądarce. SpotDesk nigdy nie widzi Twojego hasła. "
+#~ "Lokalne odtwarzanie wymaga Spotify Premium."
+
+#~ msgid "How to register SpotDesk"
+#~ msgstr "Jak zarejestrować SpotDesk"
+
+#~ msgid "Proxy Settings"
+#~ msgstr "Ustawienia proxy"
+
+#~ msgid ""
+#~ "A Client ID is 32 letters and digits. Copy it from Spotify's developer "
+#~ "dashboard."
+#~ msgstr ""
+#~ "Client ID składa się z 32 liter i cyfr. Skopiuj go z panelu dewelopera "
+#~ "Spotify."
+
+#~ msgid ""
+#~ "Spotify asks you to register SpotDesk once, on an account with Premium. "
+#~ "It takes about two minutes and gives you a Client ID."
+#~ msgstr ""
+#~ "Spotify wymaga jednorazowej rejestracji SpotDesk na koncie z Premium. To "
+#~ "zajmie około dwóch minut, a otrzymasz Client ID."
+
+#~ msgid "Open Spotify's developer dashboard."
+#~ msgstr "Otwórz panel dewelopera Spotify."
+
+#~ msgid ""
+#~ "Click Create app, Spotify's name for this registration. Any name will do."
+#~ msgstr ""
+#~ "Kliknij „Create app”, bo tak Spotify nazywa tę rejestrację. Nazwa może "
+#~ "być dowolna."
+
+#~ msgid "Under Redirect URIs, add exactly:"
+#~ msgstr "W polu „Redirect URIs” dodaj dokładnie:"
+
+#~ msgid "Tick Web API, accept the terms, and save."
+#~ msgstr "Zaznacz „Web API”, zaakceptuj warunki i zapisz."
+
+#~ msgid "Paste the Client ID into the field and sign in."
+#~ msgstr "Wklej Client ID w pole i zaloguj się."
+
+#~ msgctxt "column"
+#~ msgid "Title"
+#~ msgstr "Tytuł"
+
+#~ msgid "Connect to the internet to search songs, artists, and playlists."
+#~ msgstr ""
+#~ "Połącz się z internetem, aby wyszukiwać utwory, wykonawców i playlisty."
+
+#~ msgid "Find songs, artists, albums, playlists, and podcasts."
+#~ msgstr "Znajdź utwory, wykonawców, albumy, playlisty i podcasty."
+
+#~ msgid "MilkDrop visualiser (Ctrl+Shift+K)"
+#~ msgstr "Wizualizacja MilkDrop (Ctrl+Shift+K)"
+
+#~ msgid "MilkDrop visualiser (Cmd+Shift+K)"
+#~ msgstr "Wizualizacja MilkDrop (Cmd+Shift+K)"
+
+#~ msgid "3. Pair once in Spotify"
+#~ msgstr "3. Sparuj raz w Spotify"
+
+#~ msgid "Soloist needs attention"
+#~ msgstr "Soloist wymaga uwagi"
+
+#~ msgid ""
+#~ "Windows Media Player .wmz skins. Drop one on either window to add it."
+#~ msgstr ""
+#~ "Skórki .wmz programu Windows Media Player. Upuść jedną na jedno z okien, "
+#~ "aby ją dodać."
+
+#~ msgid ""
+#~ "This skin has no equalizer or playlist window, and its scripts do not run."
+#~ msgstr ""
+#~ "Ta skórka nie ma okna korektora ani listy odtwarzania, a jej skrypty się "
+#~ "nie uruchamiają."
+
+#~ msgid "Spotify's official player for listening outside the Spotify app."
+#~ msgstr ""
+#~ "Oficjalny odtwarzacz Spotify do słuchania muzyki poza aplikacją Spotify."
+
+#~ msgid "Requires Spotify Premium. SpotDesk handles downloads and updates."
+#~ msgstr ""
+#~ "Wymaga Spotify Premium. SpotDesk zajmuje się pobieraniem i aktualizacjami."
+
+#~ msgid ""
+#~ "Open Spotify with the same account and network.\n"
+#~ "In its device picker, choose:"
+#~ msgstr ""
+#~ "Otwórz Spotify na tym samym koncie i w tej samej sieci.\n"
+#~ "Na liście urządzeń wybierz:"
+
+#~ msgid "Enabled on this computer"
+#~ msgstr "Włączony na tym komputerze"
+
+#~ msgid "Updates automatically."
+#~ msgstr "Aktualizuje się automatycznie."
+
+#~ msgid "Spotify's player, with lossless support. Requires Premium."
+#~ msgstr "Odtwarzacz Spotify z obsługą dźwięku bezstratnego. Wymaga Premium."
+
+#~ msgid "Sign in to Spotify before setting up Soloist."
+#~ msgstr "Zaloguj się do Spotify przed konfiguracją Soloist."
+
+#~ msgid "1. Get your Soloist key from Spotify"
+#~ msgstr "1. Pobierz swój klucz Soloist ze Spotify"
+
+#~ msgid "Paste your personal Soloist key"
+#~ msgstr "Wklej osobisty klucz Soloist"
+
+#~ msgid "Retry with saved key"
+#~ msgstr "Spróbuj ponownie z zapisanym kluczem"
+
+#~ msgid "2. Download and enable Soloist"
+#~ msgstr "2. Pobierz i włącz Soloist"
+
+#~ msgid "Enable with saved key"
+#~ msgstr "Włącz z zapisanym kluczem"
+
+#~ msgid ""
+#~ "Open Spotify with the same account and network. In its device picker, "
+#~ "choose:"
+#~ msgstr ""
+#~ "Otwórz Spotify na tym samym koncie i w tej samej sieci. Z listy urządzeń "
+#~ "wybierz:"
+
+#~ msgid "Spotify manages audio quality."
+#~ msgstr "Spotify zarządza jakością dźwięku."
+
+#~ msgid "Winamp mini player"
+#~ msgstr "Miniodtwarzacz Winamp"
+
+#~ msgid "Winamp mini player (Ctrl+M)"
+#~ msgstr "Miniodtwarzacz Winamp (Ctrl+M)"
+
+#~ msgid "Winamp mini player (Cmd+Shift+M)"
+#~ msgstr "Miniodtwarzacz Winamp (Cmd+Shift+M)"
+
+#~ msgid ""
+#~ "Spotify refused this cover. Check that you own the playlist, then sign in "
+#~ "again to grant image upload permission. If using a personal app, "
+#~ "reconnect it in Settings too."
+#~ msgstr ""
+#~ "Spotify odrzucił tę okładkę. Sprawdź, czy playlista należy do Ciebie, a "
+#~ "potem zaloguj się ponownie, aby przyznać uprawnienie do przesyłania "
+#~ "obrazów. Jeśli używasz osobistej aplikacji, połącz ją ponownie także w "
+#~ "Ustawieniach."
+
+#~ msgid "Personal Spotify app"
+#~ msgstr "Osobista aplikacja Spotify"
+
+#~ msgid ""
+#~ "You're still signed in through the shared app SpotDesk used before, which "
+#~ "Spotify can stop accepting at any time. Set up your own app to keep "
+#~ "listening."
+#~ msgstr ""
+#~ "Nadal logujesz się przez wspólną aplikację, której SpotDesk używał "
+#~ "wcześniej, a Spotify może w każdej chwili przestać ją akceptować. "
+#~ "Skonfiguruj własną aplikację, aby dalej słuchać."
+
+#~ msgid "SpotDesk signs in through your own free Spotify app."
+#~ msgstr "SpotDesk loguje się przez Twoją własną, darmową aplikację Spotify."
+
+#~ msgid "Create an app"
+#~ msgstr "Utwórz aplikację"
+
+#~ msgid "Create one for free in Spotify's developer dashboard."
+#~ msgstr "Utwórz ją za darmo w panelu dewelopera Spotify."
+
+#~ msgid "Personal app ready"
+#~ msgstr "Osobista aplikacja gotowa"
+
+#~ msgid "Supported requests use your app. Other requests use the shared app."
+#~ msgstr ""
+#~ "Obsługiwane żądania używają Twojej aplikacji. Pozostałe używają wspólnej "
+#~ "aplikacji."
+
+#~ msgid "SpotDesk uses your app for Spotify's Web API."
+#~ msgstr "SpotDesk używa Twojej aplikacji do Web API Spotify."
+
+#~ msgid "Authorize your personal app"
+#~ msgstr "Autoryzuj swoją osobistą aplikację"
+
+#~ msgid "Move to your own Spotify app"
+#~ msgstr "Przejdź na własną aplikację Spotify"
+
+#~ msgid ""
+#~ "You're signed in through the shared app SpotDesk used before. SpotDesk no "
+#~ "longer offers it, and Spotify can stop accepting it at any time. Set up "
+#~ "your own free Spotify app so nothing stops your music. It takes a few "
+#~ "minutes."
+#~ msgstr ""
+#~ "Logujesz się przez wspólną aplikację, której SpotDesk używał wcześniej. "
+#~ "SpotDesk już jej nie oferuje, a Spotify może w każdej chwili przestać ją "
+#~ "akceptować. Skonfiguruj własną, darmową aplikację Spotify, aby nic nie "
+#~ "przerwało Twojej muzyki. To zajmie kilka minut."
+
+#~ msgid "Set up personal app"
+#~ msgstr "Skonfiguruj osobistą aplikację"
+
+#~ msgid ""
+#~ "That doesn't look like a Client ID. It is 32 letters and digits, shown on "
+#~ "your app's page in the dashboard."
+#~ msgstr ""
+#~ "To nie wygląda na Client ID. Składa się on z 32 liter i cyfr i widnieje "
+#~ "na stronie Twojej aplikacji w panelu."
+
+#~ msgid ""
+#~ "Spotify doesn't know this Client ID. Copy it again from your app's page "
+#~ "in the dashboard."
+#~ msgstr ""
+#~ "Spotify nie zna tego Client ID. Skopiuj go ponownie ze strony Twojej "
+#~ "aplikacji w panelu."
+
+#~ msgid ""
+#~ "Spotify didn't let this account use the app. Sign in with the Spotify "
+#~ "account that created it, which needs Premium."
+#~ msgstr ""
+#~ "Spotify nie pozwolił temu kontu używać aplikacji. Zaloguj się na konto "
+#~ "Spotify, które ją utworzyło i które musi mieć Premium."
+
+#~ msgid ""
+#~ "Spotify no longer accepts the shared sign-in SpotDesk used before. Set up "
+#~ "your own Spotify app to keep listening."
+#~ msgstr ""
+#~ "Spotify nie akceptuje już wspólnego logowania, którego SpotDesk używał "
+#~ "wcześniej. Skonfiguruj własną aplikację Spotify, aby dalej słuchać."
+
+#~ msgid "How to set up your Spotify app"
+#~ msgstr "Jak skonfigurować aplikację Spotify"
+
+#~ msgid "A Client ID is 32 letters and digits. Copy it from your app's page."
+#~ msgstr ""
+#~ "Client ID składa się z 32 liter i cyfr. Skopiuj go ze strony Twojej "
+#~ "aplikacji."
+
+#~ msgid "Set up your Spotify app"
+#~ msgstr "Skonfiguruj aplikację Spotify"
+
+#~ msgid ""
+#~ "SpotDesk signs in through your own free Spotify app. Spotify requires its "
+#~ "owner to have Premium."
+#~ msgstr ""
+#~ "SpotDesk loguje się przez Twoją własną, darmową aplikację Spotify. "
+#~ "Spotify wymaga, aby jej właściciel miał Premium."
+
+#~ msgid "Click Create app. Any name will do."
+#~ msgstr "Kliknij „Create app”. Nazwa może być dowolna."
+
+#~ msgid "Paste the app's Client ID into the field and sign in."
+#~ msgstr "Wklej Client ID aplikacji w pole i zaloguj się."
+
+#~ msgid "Spotify is being slow on the shared app."
+#~ msgstr "Spotify działa wolno we wspólnej aplikacji."
+
+#~ msgid ""
+#~ "SpotDesk no longer offers the shared app, and Spotify can stop accepting "
+#~ "it at any time. Set up your own free Spotify app and you won't have to "
+#~ "wait."
+#~ msgstr ""
+#~ "SpotDesk nie oferuje już wspólnej aplikacji, a Spotify może w każdej "
+#~ "chwili przestać ją akceptować. Skonfiguruj własną, darmową aplikację "
+#~ "Spotify, a nie trzeba będzie czekać."
+
+#~ msgid "Winamp skins"
+#~ msgstr "Skórki Winampa"
+
+#~ msgid "Show Winamp in taskbar"
+#~ msgstr "Pokazuj Winampa na pasku zadań"
+
+#~ msgid ""
+#~ "Use classic Winamp .wsz skins. Press Ctrl+M or click the skin logo to "
+#~ "return. Drop a skin on either window to add it."
+#~ msgstr ""
+#~ "Używaj klasycznych skórek .wsz Winampa. Naciśnij Ctrl+M lub kliknij logo "
+#~ "skórki, aby wrócić. Upuść skórkę na dowolne okno, aby ją dodać."
+
+#~ msgid ""
+#~ "Use classic Winamp .wsz skins. Press Cmd+Shift+M or click the skin logo "
+#~ "to return. Drop a skin on either window to add it."
+#~ msgstr ""
+#~ "Używaj klasycznych skórek .wsz Winampa. Naciśnij Cmd+Shift+M lub kliknij "
+#~ "logo skórki, aby wrócić. Upuść skórkę na dowolne okno, aby ją dodać."
+
+#~ msgid "Skin"
+#~ msgstr "Skórka"
+
+#~ msgid "Keep the Winamp window above everything else."
+#~ msgstr "Utrzymuj okno Winampa nad wszystkimi innymi."
+
+#~ msgid "Installed skins"
+#~ msgstr "Zainstalowane skórki"
+
+#~ msgid "Random"
+#~ msgstr "Losowa"
+
+#~ msgid "Spotify's own player, with lossless support."
+#~ msgstr "Odtwarzacz Spotify z obsługą bezstratnego dźwięku."
+
+#~ msgid ""
+#~ "You'll need Spotify Premium, your personal Soloist key and one pairing in "
+#~ "Spotify. SpotDesk handles the download and updates."
+#~ msgstr ""
+#~ "Potrzebujesz Spotify Premium, osobistego klucza Soloist i jednorazowego "
+#~ "parowania w Spotify. SpotDesk zajmie się pobieraniem i aktualizacjami."
+
+#~ msgid ""
+#~ "For local files and full queue editing, use the built-in player. You can "
+#~ "switch later in Settings."
+#~ msgstr ""
+#~ "Do plików lokalnych i pełnej edycji kolejki użyj wbudowanego odtwarzacza. "
+#~ "Możesz go później zmienić w Ustawieniach."
+
+#~ msgid ""
+#~ "Create a Soloist key in Spotify's developer dashboard. This is separate "
+#~ "from your Web API app's Client ID."
+#~ msgstr ""
+#~ "Utwórz klucz Soloist w panelu deweloperskim Spotify. To osobny klucz, "
+#~ "niezależny od Client ID aplikacji Web API."
+
+#~ msgid ""
+#~ "Soloist makes its own Spotify connections. SpotDesk's proxy settings do "
+#~ "not route its audio traffic."
+#~ msgstr ""
+#~ "Soloist nawiązuje własne połączenia ze Spotify. Ustawienia proxy SpotDesk "
+#~ "nie obejmują jego transmisji audio."
+
+#~ msgid ""
+#~ "Downloads directly from Spotify and saves your key in the system "
+#~ "credential store. By enabling Soloist, you use Spotify's separate "
+#~ "software under its terms."
+#~ msgstr ""
+#~ "Pobiera bezpośrednio ze Spotify i zapisuje klucz w systemowym magazynie "
+#~ "poświadczeń. Włączając Soloist, korzystasz z osobnego oprogramowania "
+#~ "Spotify na jego warunkach."
+
+#~ msgid ""
+#~ "Open Spotify on the same network, using the account signed in here. In "
+#~ "the device picker, choose:"
+#~ msgstr ""
+#~ "Otwórz Spotify w tej samej sieci, używając konta zalogowanego tutaj. Na "
+#~ "liście urządzeń wybierz:"
+
+#~ msgid ""
+#~ "SpotDesk will notice when pairing finishes. Future starts reconnect "
+#~ "automatically."
+#~ msgstr ""
+#~ "SpotDesk wykryje zakończenie parowania. Przy kolejnych uruchomieniach "
+#~ "połączenie zostanie nawiązane automatycznie."
+
+#~ msgid ""
+#~ "If this takes a while, make sure Spotify is signed in to the same account "
+#~ "as SpotDesk, then select this device there."
+#~ msgstr ""
+#~ "Jeśli trwa to długo, sprawdź, czy Spotify używa tego samego konta co "
+#~ "SpotDesk, a następnie wybierz to urządzenie w Spotify."
+
+#~ msgid ""
+#~ "For EQ, visualizers, local files and queue editing, use the built-in "
+#~ "player. You can switch later in Settings."
+#~ msgstr ""
+#~ "Aby korzystać z korektora, wizualizacji, plików lokalnych i edycji "
+#~ "kolejki, wybierz wbudowany odtwarzacz. Możesz to później zmienić w "
+#~ "Ustawieniach."
+
+#~ msgid ""
+#~ "Spotify manages audio quality. EQ, visualizers and local files use the "
+#~ "built-in player."
+#~ msgstr ""
+#~ "Spotify zarządza jakością dźwięku. Korektor, wizualizacje i pliki lokalne "
+#~ "korzystają z wbudowanego odtwarzacza."
+
+#~ msgid "Confirming your Spotify account…"
+#~ msgstr "Potwierdzanie konta Spotify…"
+
+#~ msgid "Details"
+#~ msgstr "Szczegóły"
+
+#~ msgid ""
+#~ "SpotDesk checks daily for a replacement during the last 30 days of each "
+#~ "build. Updates wait until Soloist is inactive."
+#~ msgstr ""
+#~ "Przez ostatnie 30 dni ważności każdej wersji SpotDesk codziennie szuka "
+#~ "nowej. Aktualizacje czekają, aż Soloist będzie nieaktywny."
+
+#~ msgid ""
+#~ "Soloist uses your system audio output. Turn it off to use the built-in "
+#~ "player's EQ, visualizers, local files and queue editing."
+#~ msgstr ""
+#~ "Soloist używa systemowego wyjścia dźwięku. Wyłącz go, aby korzystać z "
+#~ "korektora, wizualizacji, plików lokalnych i edycji kolejki wbudowanego "
+#~ "odtwarzacza."
+
+#~ msgid ""
+#~ "Spotify chooses playback quality. Soloist does not report the delivered "
+#~ "audio format yet."
+#~ msgstr ""
+#~ "Spotify wybiera jakość odtwarzania. Soloist nie podaje jeszcze formatu "
+#~ "otrzymywanego dźwięku."
+
+#~ msgid ""
+#~ "Audio quality, output, EQ and local-file settings below apply to the "
+#~ "built-in player."
+#~ msgstr ""
+#~ "Poniższe ustawienia jakości dźwięku, wyjścia, korektora i plików "
+#~ "lokalnych dotyczą wbudowanego odtwarzacza."
+
+#~ msgid ""
+#~ "Spotify's own player, with support for lossless audio. Requires Premium, "
+#~ "your personal Soloist key, and one pairing in the Spotify app."
+#~ msgstr ""
+#~ "Odtwarzacz Spotify z obsługą bezstratnego dźwięku. Wymaga Premium, "
+#~ "osobistego klucza Soloist i jednorazowego parowania w aplikacji Spotify."
+
+#~ msgid ""
+#~ "Soloist plays through your system audio output. SpotDesk's EQ, "
+#~ "visualizers, local files, and full queue editing are available with the "
+#~ "built-in player."
+#~ msgstr ""
+#~ "Soloist używa systemowego wyjścia audio. Korektor, wizualizacje, pliki "
+#~ "lokalne i pełna edycja kolejki SpotDesk są dostępne we wbudowanym "
+#~ "odtwarzaczu."
+
+#~ msgid "Soloist is ready"
+#~ msgstr "Soloist jest gotowy"
+
+#~ msgid ""
+#~ "A fresh build is downloaded. It will be applied when Soloist is inactive "
+#~ "or SpotDesk restarts."
+#~ msgstr ""
+#~ "Nowa wersja została pobrana. Zostanie zastosowana, gdy Soloist będzie "
+#~ "nieaktywny lub SpotDesk uruchomi się ponownie."
+
+#~ msgid "Soloist setup, privacy and limitations"
+#~ msgstr "Konfiguracja, prywatność i ograniczenia Soloist"
+
+#~ msgid ""
+#~ "Use a personal Development Mode app for a separate API quota. The shared "
+#~ "app stays active."
+#~ msgstr ""
+#~ "Użyj osobistej aplikacji w trybie deweloperskim, aby mieć osobny limit "
+#~ "API. Wspólna aplikacja pozostaje aktywna."
+
+#~ msgid "Remove personal app"
+#~ msgstr "Usuń osobistą aplikację"
+
+#~ msgid "Shared access remains signed in."
+#~ msgstr "Wspólny dostęp pozostaje zalogowany."
+
+#~ msgid "Spotify can be slow on the shared app"
+#~ msgstr "Spotify może działać wolno we wspólnej aplikacji"
+
+#~ msgid ""
+#~ "Everyone using SpotDesk shares one app, and Spotify slows it down when "
+#~ "it's busy. Set up your own personal Spotify app and you won't have to "
+#~ "wait. It's free and takes a few minutes."
+#~ msgstr ""
+#~ "Wszyscy użytkownicy SpotDesk korzystają z jednej wspólnej aplikacji, a "
+#~ "Spotify spowalnia ją, gdy jest duży ruch. Skonfiguruj własną osobistą "
+#~ "aplikację Spotify i nie trzeba będzie czekać. To nic nie kosztuje i "
+#~ "zajmuje kilka minut."
+
+#~ msgid "Use the shared Spotify app instead"
+#~ msgstr "Zamiast tego użyj wspólnej aplikacji Spotify"
+
+#~ msgid ""
+#~ "Set up your own personal Spotify app and you won't have to wait. It's "
+#~ "free and takes a few minutes."
+#~ msgstr ""
+#~ "Skonfiguruj własną osobistą aplikację Spotify i nie trzeba będzie czekać. "
+#~ "To nic nie kosztuje i zajmuje kilka minut."
+
+#~ msgid ""
+#~ "SpotDesk hides to the system tray. Quit from the tray menu or with Cmd+Q."
+#~ msgstr ""
+#~ "SpotDesk chowa się do zasobnika systemowego. Zamknij go z menu zasobnika "
+#~ "lub skrótem Cmd+Q."
+
+#~ msgid "Your most-played tracks from the last four weeks."
+#~ msgstr "Twoje najczęściej odtwarzane utwory z ostatnich czterech tygodni."
+
+#~ msgid "Spend less time waiting for Spotify"
+#~ msgstr "Krócej czekaj na Spotify"
+
+#~ msgid ""
+#~ "SpotDesk's default connection shares Spotify's request limit with other "
+#~ "listeners. When it gets busy, loading music and using playback controls "
+#~ "can take longer."
+#~ msgstr ""
+#~ "Domyślne połączenie SpotDesk dzieli limit żądań Spotify z innymi "
+#~ "słuchaczami. Gdy jest duży ruch, wczytywanie muzyki i sterowanie "
+#~ "odtwarzaniem może trwać dłużej."
+
+#~ msgid ""
+#~ "Your Premium account lets you create a free personal Spotify app. Connect "
+#~ "it here to give supported requests your own allowance. Some pages still "
+#~ "use the shared connection."
+#~ msgstr ""
+#~ "Konto Premium pozwala Ci utworzyć za darmo osobistą aplikację Spotify. "
+#~ "Połącz ją tutaj, aby obsługiwane żądania korzystały z Twojego własnego "
+#~ "limitu. Niektóre strony nadal używają wspólnego połączenia."
+
+#~ msgid ""
+#~ "Setup takes a few minutes. You can also find it later in Settings under "
+#~ "Personal Spotify app."
+#~ msgstr ""
+#~ "Konfiguracja zajmuje kilka minut. Znajdziesz ją też później w "
+#~ "Ustawieniach, w sekcji Osobista aplikacja Spotify."
+
+#~ msgid "Keep shared app"
+#~ msgstr "Zostań przy wspólnej aplikacji"
+
+#~ msgid ""
+#~ "Play the local files your playlists list from a folder on this computer. "
+#~ "Only 44.1 kHz files play."
+#~ msgstr ""
+#~ "Odtwarzaj pliki lokalne z playlist z folderu na tym komputerze. "
+#~ "Odtwarzane są tylko pliki 44,1 kHz."
+
+#~ msgid "PulseAudio also covers PipeWire. Rodio talks to ALSA directly."
+#~ msgstr ""
+#~ "PulseAudio obejmuje też PipeWire. Rodio komunikuje się bezpośrednio z "
+#~ "ALSA."
+
+#~ msgid "Couldn't load this shelf"
+#~ msgstr "Nie udało się wczytać tej sekcji"
+
+#~ msgid "Spotify does not let apps remove one queued song."
+#~ msgstr ""
+#~ "Spotify nie pozwala aplikacjom usuwać pojedynczego utworu z kolejki."
+
+#~ msgid "MacBook notch interactive widget"
+#~ msgstr "Interaktywny widżet wycięcia w MacBooku"
+
+#~ msgid "Enable lyrics motion"
+#~ msgstr "Włącz animacje tekstu"
+
+#~ msgid "Reduce lyrics motion"
+#~ msgstr "Ogranicz animacje tekstu"

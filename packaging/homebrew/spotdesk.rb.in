@@ -1,0 +1,21 @@
+cask "spotdesk" do
+  version "@VERSION@"
+  sha256 "@MACOS_SHA256@"
+
+  url "https://github.com/TharukRenuja/SpotDesk/releases/download/v#{version}/spotdesk-v#{version}-macos-universal.dmg"
+  name "SpotDesk"
+  desc "Native Spotify client"
+  homepage "https://github.com/TharukRenuja/SpotDesk"
+
+  livecheck do
+    url :url
+    strategy :github_latest
+  end
+
+  app "SpotDesk.app"
+
+  zap trash: [
+    "~/Library/Application Support/me.paolino.spotdesk",
+    "~/Library/Caches/me.paolino.spotdesk",
+  ]
+end

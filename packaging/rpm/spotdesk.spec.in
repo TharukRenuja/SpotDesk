@@ -1,0 +1,83 @@
+# Fedora COPR (paolino/spotdesk) builds this from the release's source
+# archive and a vendored crate archive, offline. packaging/rpm/build-srpm.sh
+# renders it and makes the source RPM; see PACKAGING.md, "Fedora COPR".
+# The release profile strips the binary, so there is no debug information to
+# split out.
+%global debug_package %{nil}
+
+Name:           spotdesk
+Version:        @VERSION@
+Release:        1%{?dist}
+Summary:        Native Spotify client
+
+License:        GPL-3.0-only
+URL:            https://github.com/TharukRenuja/SpotDesk
+Source0:        https://github.com/TharukRenuja/SpotDesk/releases/download/v%{version}/spotdesk-v%{version}-source.tar.gz
+# Every crate Cargo.lock names, from `cargo vendor`, with the Cargo
+# configuration that points the build at it.
+Source1:        spotdesk-%{version}-vendor.tar.xz
+
+ExclusiveArch:  x86_64 aarch64
+
+BuildRequires:  rust >= @RUST_VERSION@
+BuildRequires:  cargo
+BuildRequires:  gcc
+BuildRequires:  gcc-c++
+BuildRequires:  pkgconfig(xkbcommon)
+BuildRequires:  pkgconfig(wayland-client)
+BuildRequires:  pkgconfig(gl)
+
+# The window, input and GL libraries are loaded at run time, so ELF
+# dependency generation does not find them. Keep these aligned with the
+# rpm list in native-packages.yaml.
+Requires:       dbus-libs
+Requires:       libglvnd-glx
+Requires:       libglvnd-egl
+Requires:       libxkbcommon
+Requires:       libxkbcommon-x11
+Requires:       libwayland-client
+Requires:       libwayland-cursor
+Requires:       libwayland-egl
+Requires:       libX11
+Requires:       libX11-xcb
+Requires:       libXcursor
+Requires:       libXi
+Requires:       libXrandr
+Requires:       hicolor-icon-theme
+
+%description
+SpotDesk is a small native Spotify client for Linux, macOS and Windows. It
+uses SpotCore for Spotify services and playback, with a Winamp mini player
+and synced lyrics.
+
+%prep
+%autosetup -n spotdesk-%{version}
+tar -xf %{SOURCE1}
+cat vendor-config.toml >> .cargo/config.toml
+
+%build
+cargo build --frozen --release
+
+%check
+# The full test suite builds everything again with the demo feature; COPR
+# checks that the binary it built runs.
+./target/release/spotdesk --version | grep -Fx 'spotdesk %{version}'
+
+%install
+install -Dpm0755 target/release/spotdesk %{buildroot}%{_bindir}/spotdesk
+install -Dpm0644 packaging/applications/spotdesk.desktop %{buildroot}%{_datadir}/applications/spotdesk.desktop
+install -Dpm0644 packaging/icons/spotdesk.png %{buildroot}%{_datadir}/icons/hicolor/512x512/apps/spotdesk.png
+install -Dpm0644 contrib/omarchy/spotdesk.json.tpl %{buildroot}%{_datadir}/spotdesk/omarchy/spotdesk.json.tpl
+install -Dpm0755 contrib/omarchy/spotdesk-theme %{buildroot}%{_datadir}/spotdesk/omarchy/spotdesk-theme
+
+%files
+%license LICENSE THIRD_PARTY_NOTICES.md
+%doc README.md
+%{_bindir}/spotdesk
+%{_datadir}/applications/spotdesk.desktop
+%{_datadir}/icons/hicolor/512x512/apps/spotdesk.png
+%{_datadir}/spotdesk/
+
+%changelog
+* @RPM_DATE@ SpotDesk contributors - @VERSION@-1
+- Update to @VERSION@
