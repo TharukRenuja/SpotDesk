@@ -65,10 +65,10 @@ Saved accounts restore automatically, and each one keeps its own credentials, br
 Demo mode fills the app with fixed sample data for screenshots and interface checks:
 
 ```sh
-cargo run --features demo
+cargo run --features demo -- --demo
 ```
 
-Demo mode never contacts Spotify.
+Demo mode does not authenticate or control Spotify playback. It may download public artwork for the sample content.
 
 ## Where to go next
 

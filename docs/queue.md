@@ -32,24 +32,15 @@ Ads and hidden continuation rows are never shown. Visible duplicates stay separa
 
 ## Removing and reordering
 
-- **Clear queue** empties **Playing next** and leaves **Next up** alone. It is available only while this computer is the player.
+- **Clear queue** removes the shown upcoming rows while keeping the current song. It requires the active receiver and occurrence IDs reported by Spotify.
 - Right-click a row to remove that occurrence. Other copies stay.
-- Drag a row within **Playing next** to reorder it, or drop a song from another view at a position there. This is available only while this computer is the player, because no Spotify API can rewrite another device's queue in place.
-- Drop onto a header or empty space to append instead. Dropping onto **Next up** is not a supported target.
+- Drag a row within **Playing next** to reorder it, or drop a song from another view at a position there. Availability follows the active receiver, occurrence IDs and Jam permissions.
+- Drop onto a header or empty space to append instead. Rows in **Next up** can be edited only when Spotify supplies editable occurrence IDs.
 - A drop that loses its mouse-release event is cleared on the next idle frame, so scrolling keeps working.
 
 ## Availability
 
-Most queue edits target the active playback device:
-
-| Action | This computer playing | Another device playing |
-| --- | :---: | :---: |
-| Add to queue | Yes | Yes |
-| Play next | Yes | No |
-| Remove a queued row | Yes | No |
-| Reorder **Playing next** | Yes | No |
-| Clear **Playing next** | Yes | No |
-| Skip to a row | Yes | No |
+Queue commands follow the active playback receiver, including a supported remote device. Adding songs can use the ordinary append command. Positional insertion, removal, reordering and clearing require an editable queue scope and exact occurrence IDs. A Jam guest also needs the host's permissions. Unsupported or changing queues disable the affected controls rather than guessing which copy to edit.
 
 The app checks the device again before writing, because the target can change between the click and the request. Clearing upcoming rows also requires the shown queue to match the current song. The runtime resolves fresh occurrence IDs on that receiver, refuses a changed current song and checks that the removed occurrences are gone before confirming success. Newly generated continuation rows are not repeatedly cleared.
 
@@ -65,7 +56,6 @@ The manual queue is saved locally. Restarting the app with the last song restore
 
 ## What is not supported
 
-- Clearing every row in **Next up**. It is generated from the context, not stored as a list.
-- Inserting at the front of another device's queue, removing rows from it, or reordering it.
+- Editing a receiver whose queue scope or occurrence IDs are unavailable.
 - Editing ads, hidden continuation rows, or rows without an occurrence ID inside **Next up**.
 - Restoring a queue that Spotify has already replaced on the server. Spotify's current state wins once it is newer than the pending edit.

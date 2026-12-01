@@ -36,22 +36,23 @@ Media keys and the system tray control the local player. Closing the window keep
 
 ## Settings
 
-**Settings → Playback & Storage** holds the playback options:
+**Settings → Playback & Storage** shows streaming quality and, for supported Premium Native receivers, the receiver equalizer. Quality choices come from the active account and receiver. A change is saved only after Spotify confirms it. A lossless quality preference or eligibility flag does not prove that the current stream is lossless.
 
-- **Device name**: how this computer appears in Spotify Connect.
-- **Streaming quality**: a preference for the Web Player. Spotify decides the delivered format and bitrate, so the label is not a guarantee. Quality changes are not offered for Soloist because its API does not report or accept them here.
-- **Normalize volume**, **Autoplay** and **Gapless playback**.
-- **Audio cache**, with **Clear audio** to remove downloaded playlist and track data.
-- **Enable playback here** when the local player is not connected.
+The mini player's bitrate display uses the last reported Web stream bitrate when available. Otherwise it derives a nominal display value from the confirmed quality preset: Low 24, Normal 96, High 256 and Very high 320 kbps. These preset values are display conventions, not measurements of the delivered codec or bitrate. Automatic, unknown and lossless presets have no fixed fallback bitrate. Rates for another device and unreported sample rates stay blank. Pending or failed quality changes do not replace the last confirmed display.
 
-Some options apply only after local playback restarts. The app shows **Apply and restart playback** when that is needed.
+**Settings → General** includes the Connect device name and Autoplay. A name change requires **Apply and restart playback**. Autoplay controls SpotDesk's continuation when a locally started list ends; it does not change another receiver's preferences. Closing the window and start-at-login options also live here.
+
+SpotCore owns decoding, output selection and audio buffering. SpotDesk does not offer the old in-process normalization, gapless, output-buffer, audio-cache-limit or local-files controls. Editing their legacy JSON fields does not configure SpotCore. Artwork and other app caches remain available under Storage.
+
+Custom proxy changes are not applied to the Spotify SDK: the app reports that limitation. SpotDesk's own HTTP requests, such as artwork and update checks, use its proxy configuration.
 
 ## What playback cannot do
 
 - Play offline, download tracks for later, or remove ads.
 - Bypass an account's entitlements or Spotify's copy protection.
-- Report a lossless format. Soloist may carry lossless audio, but its API does not say what was delivered.
+- Guarantee lossless delivery from a quality setting alone.
 - Play local audio files, including Spotify's Local Files playlist.
-- Take over a Jam as a guest. Hosting works; joining does not.
+- Join a Jam directly through SpotDesk; use Spotify’s own app.
+- Override a Jam host’s permissions. Queue and playback controls follow the permissions Spotify reports.
 
 Platform limits are listed in [The SpotCore backend](spotcore.md#platforms).

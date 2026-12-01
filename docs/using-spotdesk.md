@@ -20,7 +20,7 @@ Home gathers what Spotify recommends for the account. Shelves appear as their da
 - **Your top mixes**: artist, genre and decade mixes.
 - **New releases**: new albums, EPs and singles from artists you follow.
 - **Recently played** and **Your podcasts**.
-- **Your top artists** and **Your top songs**.
+Your top artists and songs are available on the Stats page.
 - **Recommended for you**: songs picked from what you play.
 
 Cards open their playlist, album or artist page. The play button on a card starts it.
@@ -73,7 +73,7 @@ Main actions:
 - **Add to queue** appends a song after the ones you queued.
 - **Play next** puts it at the front of **Playing next**.
 - Drag rows to reorder them, and right-click to remove one.
-- **Clear queue** empties only **Playing next**.
+- **Clear queue** removes the displayed upcoming rows when Spotify supplies editable occurrence IDs, keeping the current song.
 
 The full contract, including what each view can and cannot edit, is in [Queue contract](queue.md).
 

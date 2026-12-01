@@ -113,6 +113,7 @@ on executable metadata and signing; they are not guaranteed by the filename.
 Settings remain in SpotDesk's existing platform configuration folder. Empty legacy
 personal-app registration fields are omitted on save; previously saved values
 remain readable and are preserved. Those fields do not configure SpotCore sign-in.
-Unsupported legacy in-process audio controls remain hidden and their saved values
-are retained for compatibility. Streaming quality uses `engine_quality` and the
+Unsupported legacy in-process audio controls remain hidden. Older files remain
+readable, but obsolete decoder/output/cache fields are omitted on the next save.
+Active app preferences, including Autoplay and account-scoped quality, are preserved. Streaming quality uses `engine_quality` and the
 current account/player capabilities rather than the older `bitrate` field.

@@ -4,6 +4,15 @@ description: Play music, arrange playlists, find lyrics, and make SpotDesk your 
 nav_order: 3
 ---
 
+## Beta playback and settings
+
+See [Playback](../playback.md) for quality, receiver EQ and supported controls,
+[Appearance](../appearance.md) for installed fonts and skins, and
+[Privacy](../privacy.md) for current storage paths and settings migration.
+The mini player derives its bitrate display from reported audio information or
+the confirmed quality preset. Legacy `bitrate` and decoder/output fields no
+longer configure playback and are omitted when settings are saved.
+
 ## Library sizes
 
 The Library button at the left of its header collapses the panel to a narrow
@@ -384,9 +393,8 @@ for six seconds the slider keeps your level over such a report. If the volume
 request fails, an error appears and the slider returns to the reported level.
 The seek slider previews on press and seeks on release.
 
-The default local output smooths volume and mute changes over 30 ms. Explicit
-track changes and play/pause/stop use nominal 50 ms fades. Stopping can shorten
-the fade to the queued audio. Natural track transitions remain gapless.
+Spotify's playback engine owns decoding, buffering and track transitions.
+SpotDesk does not apply the inherited in-process fade or gapless settings.
 
 Left and right arrows adjust a focused volume slider by five percentage
 points, or the seek slider by one percent of the song. Screen readers can
@@ -572,27 +580,12 @@ has no place in Spotify's playlist tree. Returning to **Local custom order**
 restores its saved position. Dragging a song onto Liked Songs still saves that
 song, wherever the row sits.
 
-**Player bar visualizer** in **Settings > Appearance** shows the song moving
-behind the player bar's controls: **Spectrum** draws glowing bars from bass
-to treble with peaks that hang and fall, and **Waveform** draws the sound's
-wave as a glowing line. With **Colour from album art** on, both sweep from
-bass to treble across up to four colours read from the cover, its hues first
-and its greys after, so a black and white cover moves in grey; with it off,
-they take the accent colour. It follows the equalizer, not the volume, and moves only while the
-song plays on this computer. It is off by default. Clicking the player
-bar's empty space switches it, as Winamp's visualizer did: off, then
-Spectrum, then Waveform, then off again. **Frame rate** in **Settings >
-Appearance** sets how often it and the mini player's analyser draw: 30, 60
-(the default), the rate of the screen showing the window, or Uncapped,
-which follows the display. They draw at half that rate while SpotDesk's
-window is out of focus, at most 30 frames a second while the system saves
-energy, and not at all while nobody can see the window: minimised, in the
-tray, with the display off or the screen locked. MilkDrop has its own frame
-rate. Disable **Click player bar to change
-visualizer** in **Settings > Appearance** to prevent accidental changes.
+Experimental audio visualizers and MilkDrop are not available in the standard
+SpotDesk beta. Their inherited skin panels and saved appearance preferences do
+not mean that Spotify audio is captured or passed through an in-process EQ.
+Use the supported Native receiver equalizer under Settings > Playback & Storage.
 
-SpotDesk follows the system when it asks for less motion: **Animation
-effects** turned off in Windows, **Reduce motion** on macOS, or GNOME's
+**Reduce motion** on macOS, or GNOME's
 **Animations** turned off. Its animations then show where they end at once:
 the player bar's colour changes without fading, lyrics jump to the sung line,
 and a new theme replaces the old one without the reveal. Spinners still turn.
@@ -903,23 +896,10 @@ window shows the song's cover beside the lyrics, the two centred together,
 and a song without words, such as an instrumental, shows just its cover in
 the middle of the screen.
 
-Press **V** in full screen lyrics, or click anywhere that isn't a line of
-lyrics or a control, to put MilkDrop behind the words instead of the cover's
-art, and do the same again to bring the art back; SpotDesk remembers which you
-chose. **N** and **P** change the preset there. The picture is dimmed as far as
-it takes to keep the words clear, and holds still while the music is paused.
-It uses the presets you have: with none, the art stays. It follows the sound
-after the equalizer and before the volume, like every visualizer.
+Full-screen lyrics use album artwork in the standard beta. Experimental
+MilkDrop backgrounds require a separate supported audio-capture build; a saved
+visualizer preference alone does not enable them.
 
-Click the album art in full screen lyrics to leave MilkDrop alone on the
-screen, edge to edge and at full brightness, even if it was off. Move the mouse
-to see the player's controls for a few seconds; the cursor hides with them.
-Any other click brings everything back as it was, and **Esc** leaves full
-screen. **V**, **N** and **P** still work. A song with no art, or a computer
-with no MilkDrop to show, stays as it is.
-
-Since 0.10.0, quitting while lyrics are full screen no longer leaves
-the next launch stuck in full screen: the window returns to its previous size.
 
 | Dark theme | Light theme |
 | --- | --- |

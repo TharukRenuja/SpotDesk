@@ -9,7 +9,7 @@ SpotDesk has no accounts of its own, no telemetry and no server. Your data stays
 | Settings | `config/settings.json` | Preferences, layout, theme choice, device name |
 | Sign-in state | System credential store | Spotify credentials and the Soloist API key |
 | Account profiles | `state/spotcore/` | Per-account service state, browser profile and player identity |
-| History | `state/history.json` | Local listening history for the Recently played rows |
+| History | `state/accounts-history/` | Per-account listening history; older `history.json` is migration data |
 | Caches | `cache/` | Artwork and metadata, safe to delete |
 | Log | `state/spotdesk.log` | Diagnostics, never credentials |
 | Crash log | `state/panic.log` | Written after a crash |
@@ -17,8 +17,12 @@ SpotDesk has no accounts of its own, no telemetry and no server. Your data stays
 The exact folders follow each platform:
 
 - **Linux:** `~/.config/spotdesk/`, `~/.local/state/spotdesk/` and `~/.cache/spotdesk/`.
-- **macOS:** `~/Library/Application Support/io.github.tharukrenuja.spotdesk/`.
-- **Windows:** `%LOCALAPPDATA%\tharukrenuja\spotdesk\data\`, or a `spotdesk-data` folder beside a portable executable.
+- **macOS:** `~/Library/Application Support/SpotDesk/`.
+- **Windows:** `%APPDATA%\SpotDesk\config\` for settings, with state under `%LOCALAPPDATA%\SpotDesk\data\`, or a `spotdesk-data` folder beside a portable executable.
+
+Older platform folders are migrated when possible; a failed migration retains the previous paths. The startup log records the folders actually in use. Portable copies use their own `spotdesk-data` folder.
+
+`settings.json` stores active app preferences. Obsolete in-process decoder, output, buffer and audio-cache settings are accepted from older files but omitted on save. The account-specific `engine_quality` preference is distinct from the legacy `bitrate` field and is saved only after confirmation. Settings do not contain Spotify credentials.
 
 Deleting settings resets preferences. Signing out removes the account's credentials and player state.
 

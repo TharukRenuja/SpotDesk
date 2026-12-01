@@ -1,8 +1,8 @@
 # SpotDesk
 
-SpotDesk is a native desktop client for Spotify on Linux, macOS and Windows, for Free and Premium accounts. The interface started from [Spotifast](https://github.com/crmne/spotifast) and has been reworked since; Spotify authentication, services and playback come from the [SpotCore SDK](https://github.com/TharukRenuja/SpotCore), pinned to a revision in `Cargo.toml`.
+SpotDesk is a native desktop client for Spotify on Linux, macOS and Windows, for Free and Premium accounts. The interface started from [Spotifast](https://github.com/crmne/spotifast) and has been reworked since; Spotify authentication, services and playback come from the [SpotCore SDK](https://github.com/TharukRenuja/SpotCore), pinned to v0.2.5 in `Cargo.toml`.
 
-![SpotDesk's mini player wearing a classic skin](docs/assets/images/winamp.png)
+![SpotDesk beta with a playlist, library and queue visible](docs/screenshot.png)
 
 ## Run it
 
@@ -30,6 +30,10 @@ Onboarding uses [Sleeves](https://github.com/TharukRenuja/Sleeves)’ daily-upda
 SpotDesk does not play local audio files, remove ads or download tracks. Native playback supports receiver equalizer settings through SpotCore; availability depends on the receiver. Experimental visualizers and MilkDrop are separate from the standard release.
 
 Web playback uses a compatible installed browser or the optional Qt helper; browser runtimes are not bundled. Native playback downloads its receiver through SpotCore when required.
+
+## App views
+
+[Onboarding, appearance settings and the mini player](docs/README.md#app-views) show the current beta with demo data.
 
 ## Documentation
 

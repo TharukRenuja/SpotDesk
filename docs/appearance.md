@@ -15,15 +15,19 @@ One theme carries both a light and a dark palette, so switching modes never chan
 
 The theme picker lists the available palettes:
 
-- **Spotify**, the default dark palette with Spotify green.
+- **SpotDesk**, the app palette, separated from installed themes at the top of the picker.
 - **Windows**, **macOS** and **macOS Settings**, each with light and dark modes.
 - **Omarchy** and other local palettes when that integration is available.
 
 Custom themes live in the themes folder, which **Open themes folder** opens. A theme is a JSON file with a `light` block, a `dark` block, or both. Each block lists the interface colours, and the file may also include a `style` block for shapes, spacing and font scaling. A `.theme` file uses the two-block form; a JSON file with `base` and `colors` describes a single mode.
 
-The easiest way to start is to copy a file already in the folder and edit its hex values. A theme that cannot be read is skipped with a message, and the last working colours stay in place. The **How to make a theme** button opens this section.
+The easiest way to start is to copy a file already in the folder and edit its hex values. A theme that cannot be read is skipped with a message, and the last working colours stay in place.
 
 Omarchy uses the desktop palette’s own panel, selection, menu and shadow shades. An untouched copy of the original generated template is upgraded automatically; edited templates and other custom themes are preserved.
+
+## Fonts
+
+The font picker keeps **SpotDesk** at the top, separated from installed system fonts. Search filters the installed families, and each family previews its own typeface. Selecting a font previews it throughout the app. If a saved font is unavailable, SpotDesk falls back to its bundled font and shows that state. Font choice does not change icon fonts.
 
 ## Accent colour
 
@@ -60,7 +64,7 @@ The mini player can be resized from 1x to 4x, kept above other windows, rolled u
 
 ## What skins do not do
 
-Skins draw their own playlist and controls, and SpotDesk keeps those controls working. A skin can also contain panels for equalizer, spectrum, oscilloscope, MilkDrop or projectM. Those effects are not implemented in SpotDesk, so the panels are drawn but do not change the sound or show a signal. Balance and EQ presets in a skin therefore have no effect.
+Skins draw their own playlist and controls, and SpotDesk keeps those controls working. A skin can also contain legacy equalizer, balance and visualization panels. Its ten-band EQ and balance controls do not configure the Native receiver. Use the supported receiver equalizer in Settings → Playback & Storage instead. Experimental visualizers and MilkDrop are separate from the standard release; they are not a promise that Spotify audio is available to a skin.
 
 SpotDesk does not play local audio files and does not capture Spotify's audio output for visualization.
 
