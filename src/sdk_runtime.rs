@@ -2098,7 +2098,10 @@ pub(crate) async fn run(
                     if let Some(requested) = quality && report.quality != Some(requested) {
                         return Err(spotcore::Error::Backend("Spotify has not confirmed the quality change. Refresh before retrying.".into()));
                     }
-                    Ok(crate::model::StreamingQualityInfo { available, reported: report.quality, lossless: report.lossless_available })
+                    let bitrate_bps = if sdk.playback_mode() == spotcore::PlaybackMode::Web {
+                        sdk.audio_info().await.ok().map(|info| info.bitrate).filter(|rate| *rate > 0)
+                    } else { None };
+                    Ok(crate::model::StreamingQualityInfo { available, reported: report.quality, lossless: report.lossless_available, bitrate_bps })
                 }).await.map_err(|_| "Quality request timed out".to_owned())
                     .and_then(|result| result.map_err(|error| error.to_string()));
                 emit(&events, &waker, Event::StreamingQuality { serial, result });

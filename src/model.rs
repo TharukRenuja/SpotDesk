@@ -625,6 +625,24 @@ pub struct StreamingQualityInfo {
     pub available: Option<Vec<spotcore::AudioQuality>>,
     pub reported: Option<spotcore::AudioQuality>,
     pub lossless: bool,
+    pub bitrate_bps: Option<u64>,
+}
+
+impl StreamingQualityInfo {
+    /// A reported stream rate, or the quality preset's nominal display value.
+    pub fn bitrate_kbps(&self) -> Option<u32> {
+        if let Some(rate) = self.bitrate_bps.filter(|rate| *rate > 0) {
+            return u32::try_from(rate / 1000).ok().filter(|rate| *rate > 0);
+        }
+        use spotcore::AudioQuality::*;
+        match self.reported? {
+            Low => Some(24),
+            Normal => Some(96),
+            High => Some(256),
+            VeryHigh => Some(320),
+            _ => None,
+        }
+    }
 }
 
 #[derive(Clone, Debug)]
@@ -2549,5 +2567,40 @@ mod jam_tests {
         assert_eq!(members[1].name(), "guest");
         assert_eq!(members[1].image(), Some("https://i.scdn.co/guest"));
         assert!(JamState::default().members().is_empty());
+    }
+}
+
+#[cfg(test)]
+mod quality_display_tests {
+    use super::*;
+
+    #[test]
+    fn quality_display_uses_reports_then_confirmed_presets_and_leaves_unknown_blank() {
+        use spotcore::AudioQuality::*;
+        let mut info = StreamingQualityInfo {
+            available: None,
+            reported: Some(High),
+            lossless: false,
+            bitrate_bps: None,
+        };
+        for (quality, expected) in [
+            (Low, Some(24)),
+            (Normal, Some(96)),
+            (High, Some(256)),
+            (VeryHigh, Some(320)),
+            (Auto, None),
+            (Lossless, None),
+            (HiRes, None),
+        ] {
+            info.reported = Some(quality);
+            assert_eq!(info.bitrate_kbps(), expected);
+        }
+        info.reported = Some(High);
+        info.bitrate_bps = Some(128_000);
+        assert_eq!(info.bitrate_kbps(), Some(128));
+        info.bitrate_bps = Some(0);
+        assert_eq!(info.bitrate_kbps(), Some(256));
+        info.reported = None;
+        assert_eq!(info.bitrate_kbps(), None);
     }
 }

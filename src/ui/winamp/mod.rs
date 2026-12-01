@@ -1324,17 +1324,14 @@ fn marquee_pixels(app: &mut App, view: &mut View, text: &str, offset: usize) {
     }
 }
 
-/// The bitrate and sample rate, as far as they are known: the bitrate is
-/// the one chosen for this computer, so a device across the room shows
-/// none.
+/// Unknown rates stay blank; a quality preset is not a sample-rate report.
 fn rates(app: &App, view: &mut View, now: Option<&NowPlaying>) {
-    let Some(now) = now.filter(|now| !stopped(Some(now))) else {
+    if now.is_none_or(|now| stopped(Some(now))) {
         return;
-    };
-    if now.local {
-        view.text(&format!("{:>3}", app.settings.bitrate), layout::KBPS);
     }
-    view.text("44", layout::KHZ);
+    if let Some(rate) = app.mini_player_bitrate_kbps() {
+        view.text(&format!("{rate:>3}"), layout::KBPS);
+    }
 }
 
 fn sliders(app: &mut App, view: &mut View, now: Option<&NowPlaying>) {

@@ -6,7 +6,7 @@ msgstr ""
 "Project-Id-Version: SpotDesk\n"
 "Report-Msgid-Bugs-To: https://github.com/TharukRenuja/SpotDesk/issues/new?"
 "template=translation.yml\n"
-"POT-Creation-Date: 2026-12-01 15:49+0530\n"
+"POT-Creation-Date: 2026-12-01 21:49+0530\n"
 "PO-Revision-Date: 2026-10-02 20:30+0300\n"
 "Last-Translator: Barış Berke Çetin <brsberkectn@gmail.com>\n"
 "Language-Team: Turkish\n"
@@ -28,12 +28,12 @@ msgstr "{name} duraklat"
 msgid "Play {name}"
 msgstr "{name} çal"
 
-#: src/ui/sidebar.rs:339 src/app.rs:5352 src/app.rs:33630
+#: src/ui/sidebar.rs:339 src/app.rs:5352 src/app.rs:33676
 #: src/ui/collection.rs:2567 src/ui/collection.rs:2794 src/ui/profile.rs:44
 msgid "Playlist"
 msgstr "Çalma listesi"
 
-#: src/ui/sidebar.rs:349 src/ui/friends.rs:346 src/app.rs:5326 src/app.rs:33635
+#: src/ui/sidebar.rs:349 src/ui/friends.rs:346 src/app.rs:5326 src/app.rs:33681
 #: src/ui/collection.rs:2787 src/ui/home.rs:307 src/ui/keys.rs:352
 #: src/ui/winamp/playlist.rs:658
 msgid "Liked Songs"
@@ -123,7 +123,7 @@ msgid "Close library search"
 msgstr ""
 
 #: src/ui/sidebar.rs:1556 src/ui/sidebar.rs:1652 src/ui/sidebar.rs:1895
-#: src/app.rs:12524 src/model.rs:1379 src/ui/search.rs:1144
+#: src/app.rs:12536 src/model.rs:1397 src/ui/search.rs:1144
 msgid "Playlists"
 msgstr "Çalma listeleri"
 
@@ -140,17 +140,17 @@ msgstr ""
 msgid "Show all library items"
 msgstr ""
 
-#: src/ui/sidebar.rs:1653 src/ui/sidebar.rs:1896 src/model.rs:1378
-#: src/model.rs:1519 src/ui/library.rs:20 src/ui/search.rs:1067
+#: src/ui/sidebar.rs:1653 src/ui/sidebar.rs:1896 src/model.rs:1396
+#: src/model.rs:1537 src/ui/library.rs:20 src/ui/search.rs:1067
 msgid "Albums"
 msgstr "Albümler"
 
-#: src/ui/sidebar.rs:1654 src/ui/sidebar.rs:1897 src/model.rs:1377
+#: src/ui/sidebar.rs:1654 src/ui/sidebar.rs:1897 src/model.rs:1395
 #: src/ui/library.rs:25 src/ui/search.rs:979
 msgid "Artists"
 msgstr "Sanatçılar"
 
-#: src/ui/sidebar.rs:1655 src/ui/sidebar.rs:1898 src/model.rs:1380
+#: src/ui/sidebar.rs:1655 src/ui/sidebar.rs:1898 src/model.rs:1398
 #: src/ui/library.rs:30 src/ui/search.rs:1200
 msgid "Podcasts"
 msgstr "Podcast'ler"
@@ -164,7 +164,7 @@ msgstr ""
 msgid "Home"
 msgstr "Ana Sayfa"
 
-#: src/ui/sidebar.rs:1745 src/app.rs:12550 src/ui/keys.rs:331
+#: src/ui/sidebar.rs:1745 src/app.rs:12562 src/ui/keys.rs:331
 msgid "Search"
 msgstr "Ara"
 
@@ -273,7 +273,7 @@ msgstr "Görselleştiriciyi değiştirmek için tıklayın"
 msgid "Nothing playing"
 msgstr "Hiçbir şey çalmıyor"
 
-#: src/ui/player_bar.rs:467 src/app.rs:14423
+#: src/ui/player_bar.rs:467 src/app.rs:14435
 msgid "Pick a song, album, or playlist"
 msgstr "Bir şarkı, albüm veya çalma listesi seçin"
 
@@ -300,7 +300,7 @@ msgid "Playback speed"
 msgstr ""
 
 #: src/ui/player_bar.rs:855 src/ui/player_bar.rs:1065 src/ui/widgets.rs:3468
-#: src/ui/widgets.rs:3542 src/ui/widgets.rs:3570 src/app.rs:19891
+#: src/ui/widgets.rs:3542 src/ui/widgets.rs:3570 src/app.rs:19903
 #: src/ui/collection.rs:1201
 msgid "Loading…"
 msgstr "Yükleniyor…"
@@ -784,7 +784,7 @@ msgstr "DİNLENME"
 msgid "Sort by duration"
 msgstr "Süreye göre sırala"
 
-#: src/ui/widgets.rs:3581 src/app.rs:20118 src/app.rs:20132
+#: src/ui/widgets.rs:3581 src/app.rs:20130 src/app.rs:20144
 msgid "Network connection error. Check your connection."
 msgstr "Ağ bağlantısı hatası. Bağlantınızı kontrol edin."
 
@@ -894,7 +894,7 @@ msgid_plural "{count} unrecognized files were left in place."
 msgstr[0] "Tanınmayan {count} dosya yerinde bırakıldı."
 msgstr[1] "Tanınmayan {count} dosya yerinde bırakıldı."
 
-#: src/app.rs:3350 src/app.rs:8904
+#: src/app.rs:3350 src/app.rs:8916
 msgid "Playback is reconnecting. Try again once it is ready."
 msgstr "Oynatma yeniden bağlanıyor. Hazır olduğunda tekrar deneyin."
 
@@ -908,7 +908,7 @@ msgstr "Ses önbelleği klasörü sembolik bir bağlantı."
 msgid "Couldn't clear audio cache: {error}"
 msgstr "Ses önbelleği temizlenemedi: {error}"
 
-#: src/app.rs:3405 src/app.rs:9602
+#: src/app.rs:3405 src/app.rs:9614
 msgid "Queue cleared"
 msgstr "Sıra temizlendi"
 
@@ -918,7 +918,7 @@ msgid ""
 "updates."
 msgstr ""
 
-#: src/app.rs:3473 src/app.rs:15218
+#: src/app.rs:3473 src/app.rs:15230
 #, rust-format
 msgid "Couldn't update the queue: {error}"
 msgstr ""
@@ -943,7 +943,7 @@ msgstr ""
 msgid "Spotify is limiting Jam requests. Refreshing will resume automatically."
 msgstr ""
 
-#: src/app.rs:3623 src/app.rs:3637 src/app.rs:13304
+#: src/app.rs:3623 src/app.rs:3637 src/app.rs:13316
 msgid "You’re already in this Jam"
 msgstr ""
 
@@ -1078,27 +1078,27 @@ msgid "Album"
 msgstr "Albüm"
 
 #. Translators: {folder} is a folder path and {error} is an error message.
-#: src/app.rs:6170
+#: src/app.rs:6179
 #, rust-format
 msgid "Couldn't open {folder}: {error}"
 msgstr "{folder} açılamadı: {error}"
 
 #. Translators: {skin} is the name of a Winamp skin.
-#: src/app.rs:6445
+#: src/app.rs:6457
 #, rust-format
 msgid "Added {skin} skin"
 msgstr "{skin} teması eklendi"
 
-#: src/app.rs:6546
+#: src/app.rs:6558
 msgid "Proxy applied. Restarting local playback."
 msgstr "Proxy uygulandı. Yerel çalma yeniden başlatılıyor."
 
-#: src/app.rs:6548
+#: src/app.rs:6560
 msgid "Proxy settings applied"
 msgstr "Proxy ayarları uygulandı"
 
 #. Translators: {error} is an error message.
-#: src/app.rs:6555
+#: src/app.rs:6567
 #, rust-format
 msgid ""
 "Proxy could not be applied: {error}. Previous connection settings are still "
@@ -1107,7 +1107,7 @@ msgstr ""
 "Proxy uygulanamadı: {error}. Önceki bağlantı ayarları kullanılmaya devam "
 "ediyor."
 
-#: src/app.rs:8648
+#: src/app.rs:8660
 msgid ""
 "Spotify hasn't confirmed your playlist changes yet. Try refreshing again."
 msgstr ""
@@ -1115,214 +1115,214 @@ msgstr ""
 "deneyin."
 
 #. Translators: Keep {date} unchanged. It is a date in YYYY-MM-DD form.
-#: src/app.rs:9632 src/app.rs:33620
+#: src/app.rs:9644 src/app.rs:33666
 #, rust-format
 msgid "Queue {date}"
 msgstr "Sıra {date}"
 
-#: src/app.rs:10459
+#: src/app.rs:10471
 #, rust-format
 msgid "Couldn't change playback speed: {error}"
 msgstr ""
 
-#: src/app.rs:10577
+#: src/app.rs:10589
 msgid "Your Spotify sign-in expired. Please sign in again."
 msgstr "Spotify oturumunuzun süresi doldu. Lütfen yeniden giriş yapın."
 
 #. Translators: {error} is an error message.
-#: src/app.rs:10584
+#: src/app.rs:10596
 #, rust-format
 msgid "Couldn't load your profile: {error}"
 msgstr "Profiliniz yüklenemedi: {error}"
 
 #. Translators: {error} is an error message.
-#: src/app.rs:10649
+#: src/app.rs:10661
 #, rust-format
 msgid "Couldn't list devices: {error}"
 msgstr "Cihazlar listelenemedi: {error}"
 
-#: src/app.rs:10768
+#: src/app.rs:10780
 msgid "Spotify did not confirm the shuffle change"
 msgstr ""
 
-#: src/app.rs:10801
+#: src/app.rs:10813
 msgid "Spotify did not confirm the repeat change"
 msgstr ""
 
-#: src/app.rs:10912
+#: src/app.rs:10924
 msgid "Couldn't refresh the queue. Keeping the last queue and retrying."
 msgstr ""
 
-#: src/app.rs:11403
+#: src/app.rs:11415
 msgid "Spotify returned no browse categories. Please retry."
 msgstr ""
 
 #. Translators: {error} is an error message.
-#: src/app.rs:11611
+#: src/app.rs:11623
 #, rust-format
 msgid "Couldn't load more playlists: {error}"
 msgstr "Daha fazla çalma listesi yüklenemedi: {error}"
 
 #. Translators: {name} is a playlist name.
-#: src/app.rs:11948
+#: src/app.rs:11960
 #, rust-format
 msgid "Created {name}"
 msgstr "{name} oluşturuldu"
 
 #. Translators: {error} is an error message.
-#: src/app.rs:11991
+#: src/app.rs:12003
 #, rust-format
 msgid "Couldn't create the playlist: {error}"
 msgstr "Çalma listesi oluşturulamadı: {error}"
 
-#: src/app.rs:12046
+#: src/app.rs:12058
 msgid "Playlist cover updated"
 msgstr "Çalma listesi kapağı güncellendi"
 
-#: src/app.rs:12087
+#: src/app.rs:12099
 msgid "Playlist updated"
 msgstr "Çalma listesi güncellendi"
 
 #. Translators: {error} is an error message.
-#: src/app.rs:12097 src/app.rs:12217
+#: src/app.rs:12109 src/app.rs:12229
 #, rust-format
 msgid "Couldn't update the playlist: {error}"
 msgstr "Çalma listesi güncellenemedi: {error}"
 
 #. Translators: {error} is an error message.
-#: src/app.rs:12173
+#: src/app.rs:12185
 #, rust-format
 msgid "Playlist change failed: {error}"
 msgstr "Çalma listesi değişikliği başarısız oldu: {error}"
 
-#: src/app.rs:12201
+#: src/app.rs:12213
 msgid "Added to Your Library"
 msgstr "Kitaplığına eklendi"
 
-#: src/app.rs:12203 src/app.rs:12428
+#: src/app.rs:12215 src/app.rs:12440
 msgid "Removed from Your Library"
 msgstr "Kitaplığından kaldırıldı"
 
-#: src/app.rs:12421
+#: src/app.rs:12433
 msgid "Added to Liked Songs"
 msgstr "Beğenilenler'e eklendi"
 
-#: src/app.rs:12423
+#: src/app.rs:12435
 msgid "Removed from Liked Songs"
 msgstr "Beğenilenler'den kaldırıldı"
 
-#: src/app.rs:12425
+#: src/app.rs:12437
 msgid "Following artist"
 msgstr "Sanatçı takip ediliyor"
 
-#: src/app.rs:12426
+#: src/app.rs:12438
 msgid "Unfollowed artist"
 msgstr "Sanatçı takipten çıkarıldı"
 
-#: src/app.rs:12427
+#: src/app.rs:12439
 msgid "Saved to Your Library"
 msgstr "Kitaplığına kaydedildi"
 
 #. Translators: {error} is an error message.
-#: src/app.rs:12442
+#: src/app.rs:12454
 #, rust-format
 msgid "Couldn't update your library: {error}"
 msgstr "Kitaplığınız güncellenemedi: {error}"
 
 #. Translators: {query} is the words someone searched for.
-#: src/app.rs:12494
+#: src/app.rs:12506
 #, rust-format
 msgid "Nothing on Spotify matches “{query}”"
 msgstr "Spotify'da “{query}” ile eşleşen bir şey yok"
 
 #. Translators: {query} is the words someone searched for; {error} is an error message.
-#: src/app.rs:12502
+#: src/app.rs:12514
 #, rust-format
 msgid "Couldn't search for “{query}”: {error}"
 msgstr "“{query}” aranamadı: {error}"
 
 #. Translators: {error} is an error message.
-#: src/app.rs:12834
+#: src/app.rs:12846
 #, rust-format
 msgid "Cannot open this song: {error}"
 msgstr "Bu şarkı açılamıyor: {error}"
 
-#: src/app.rs:12870
+#: src/app.rs:12882
 msgid "This episode's podcast is not on Spotify"
 msgstr "Bu bölümün podcast'i Spotify'da bulunmuyor"
 
-#: src/app.rs:12880
+#: src/app.rs:12892
 #, rust-format
 msgid "Cannot open this episode: {error}"
 msgstr "Bu bölüm açılamıyor: {error}"
 
-#: src/app.rs:12898
+#: src/app.rs:12910
 #, rust-format
 msgid "Could not change ad volume: {error}"
 msgstr ""
 
-#: src/app.rs:12979
+#: src/app.rs:12991
 msgid "Choose a device from the devices menu first."
 msgstr "Önce cihazlar menüsünden bir cihaz seçin."
 
 #. Translators: {error} is an error message.
-#: src/app.rs:13006
+#: src/app.rs:13018
 #, rust-format
 msgid "Couldn't switch device: {error}"
 msgstr "Cihaz değiştirilemedi: {error}"
 
 #. Translators: {error} is an error message.
-#: src/app.rs:13017 src/app.rs:13043
+#: src/app.rs:13029 src/app.rs:13055
 #, rust-format
 msgid "Couldn't add to queue: {error}"
 msgstr "Sıraya eklenemedi: {error}"
 
-#: src/app.rs:13261
+#: src/app.rs:13273
 msgid "This song's album is not on Spotify"
 msgstr "Bu şarkının albümü Spotify'da bulunmuyor"
 
-#: src/app.rs:13293 src/app.rs:16655
+#: src/app.rs:13305 src/app.rs:16667
 msgid "SpotDesk cannot open this kind of Spotify link"
 msgstr "SpotDesk bu tür bir Spotify bağlantısını açamaz"
 
-#: src/app.rs:13559
+#: src/app.rs:13571
 msgid "Nothing is playing. Pick something first"
 msgstr "Hiçbir şey çalmıyor. Önce bir şey seçin"
 
-#: src/app.rs:14002
+#: src/app.rs:14014
 msgid "Choose a device, or enable playback on this computer"
 msgstr "Bir cihaz seçin veya bu bilgisayarda çalmayı etkinleştirin"
 
-#: src/app.rs:14406 src/app.rs:14411
+#: src/app.rs:14418 src/app.rs:14423
 msgid "Pick something to play"
 msgstr "Çalmak için bir şey seçin"
 
 #. Translators: {name} is an album name.
-#: src/app.rs:15042
+#: src/app.rs:15054
 #, rust-format
 msgid "Loading {name} to queue…"
 msgstr "{name} sıraya ekleniyor…"
 
-#: src/app.rs:15061
+#: src/app.rs:15073
 msgid "Playback device changed. Add the album to queue again"
 msgstr "Çalma cihazı değişti. Albümü sıraya tekrar ekleyin"
 
-#: src/app.rs:15070 src/app.rs:15088 src/app.rs:15097
+#: src/app.rs:15082 src/app.rs:15100 src/app.rs:15109
 msgid "Couldn't load the album's songs in order. Try again"
 msgstr "Albümün şarkıları sırayla yüklenemedi. Yeniden deneyin"
 
 #. Translators: {name} is an album name and {error} is an error message.
-#: src/app.rs:15077
+#: src/app.rs:15089
 #, rust-format
 msgid "Couldn't add {name} to queue: {error}"
 msgstr "{name} sıraya eklenemedi: {error}"
 
-#: src/app.rs:15139
+#: src/app.rs:15151
 msgid "This album has no playable songs to queue"
 msgstr "Bu albümde sıraya eklenebilecek çalınabilir şarkı yok"
 
 #. Translators: {count} is a number of songs and {name} is an album name.
-#: src/app.rs:15148
+#: src/app.rs:15160
 #, rust-format
 msgid "{count} song from {name} added to queue"
 msgid_plural "{count} songs from {name} added to queue"
@@ -1330,7 +1330,7 @@ msgstr[0] "{count} şarkı ({name}) sıraya eklendi"
 msgstr[1] "{count} şarkı ({name}) sıraya eklendi"
 
 #. Translators: {count} is a number of songs.
-#: src/app.rs:15200
+#: src/app.rs:15212
 #, rust-format
 msgid "{count} song added to queue"
 msgid_plural "{count} songs added to queue"
@@ -1338,50 +1338,50 @@ msgstr[0] "{count} şarkı sıraya eklendi"
 msgstr[1] "{count} şarkı sıraya eklendi"
 
 #. Translators: {name} is a song, episode, album, or playlist name.
-#: src/app.rs:15259
+#: src/app.rs:15271
 #, rust-format
 msgid "{name} added to queue"
 msgstr "{name} sıraya eklendi"
 
-#: src/app.rs:15889
+#: src/app.rs:15901
 msgid "The clipboard has no Spotify song links"
 msgstr "Panoda Spotify şarkı bağlantısı yok"
 
 #. Translators: {count} is the number of pasted links that failed.
-#: src/app.rs:15970
+#: src/app.rs:15982
 #, rust-format
 msgid "{count} pasted link could not be added"
 msgid_plural "{count} pasted links could not be added"
 msgstr[0] "Yapıştırılan {count} bağlantı eklenemedi"
 msgstr[1] "Yapıştırılan {count} bağlantı eklenemedi"
 
-#: src/app.rs:16097 src/ui/devices.rs:134 src/ui/devices.rs:398
+#: src/app.rs:16109 src/ui/devices.rs:134 src/ui/devices.rs:398
 msgid "Leave the Jam to choose another playback device."
 msgstr ""
 
-#: src/app.rs:17538
+#: src/app.rs:17550
 msgid "Spotify doesn't let apps remove a playlist description, so it was kept"
 msgstr ""
 "Spotify uygulamaların çalma listesi açıklamasını silmesine izin vermiyor, bu "
 "nedenle korundu"
 
-#: src/app.rs:17602 src/app.rs:17621
+#: src/app.rs:17614 src/app.rs:17633
 msgid "Link copied"
 msgstr "Bağlantı kopyalandı"
 
-#: src/app.rs:17608
+#: src/app.rs:17620
 msgid "Copied"
 msgstr "Kopyalandı"
 
 #. Translators: {count} is a number of song links, always more than one.
-#: src/app.rs:17625
+#: src/app.rs:17637
 #, rust-format
 msgid "{count} link copied"
 msgid_plural "{count} links copied"
 msgstr[0] "{count} bağlantı kopyalandı"
 msgstr[1] "{count} bağlantı kopyalandı"
 
-#: src/app.rs:18187
+#: src/app.rs:18199
 msgid ""
 "Spotify doesn't let apps reorder your playlists, so this order is saved on "
 "this computer"
@@ -1389,59 +1389,59 @@ msgstr ""
 "Spotify uygulamaların çalma listelerinizi yeniden sıralamasına izin "
 "vermiyor, bu nedenle bu sıra bu bilgisayara kaydedildi"
 
-#: src/app.rs:18502
+#: src/app.rs:18514
 msgid "Play history cleared"
 msgstr "Çalma geçmişi temizlendi"
 
 #. Translators: {size} is a size in megabytes, such as 12.5.
-#: src/app.rs:18521
+#: src/app.rs:18533
 #, rust-format
 msgid "Cleared {size} MB of artwork"
 msgstr "{size} MB albüm kapağı temizlendi"
 
 #. Translators: {error} is an error message.
-#: src/app.rs:18527
+#: src/app.rs:18539
 #, rust-format
 msgid "Couldn't clear artwork: {error}"
 msgstr "Albüm kapakları temizlenemedi: {error}"
 
-#: src/app.rs:20048
+#: src/app.rs:20060
 msgid "Couldn't start playback"
 msgstr "Çalma başlatılamadı"
 
-#: src/app.rs:20049
+#: src/app.rs:20061
 msgid "Couldn't pause"
 msgstr "Duraklatılamadı"
 
-#: src/app.rs:20050
+#: src/app.rs:20062
 msgid "Couldn't skip"
 msgstr "Atlanamadı"
 
-#: src/app.rs:20051
+#: src/app.rs:20063
 msgid "Couldn't go back"
 msgstr "Geri gidilemedi"
 
-#: src/app.rs:20052
+#: src/app.rs:20064
 msgid "Couldn't seek"
 msgstr "Konum değiştirilemedi"
 
-#: src/app.rs:20054
+#: src/app.rs:20066
 msgid "Couldn't change the volume"
 msgstr "Ses düzeyi değiştirilemedi"
 
-#: src/app.rs:20057
+#: src/app.rs:20069
 msgid "Couldn't change shuffle"
 msgstr "Karışık çalma modu değiştirilemedi"
 
-#: src/app.rs:20059
+#: src/app.rs:20071
 msgid "Couldn't change repeat"
 msgstr "Tekrarlama modu değiştirilemedi"
 
-#: src/app.rs:20102 src/ui/mod.rs:577
+#: src/app.rs:20114 src/ui/mod.rs:577
 msgid "Spotify won't let this computer play this song right now."
 msgstr "Spotify şu anda bu bilgisayarın bu şarkıyı çalmasına izin vermiyor."
 
-#: src/app.rs:20109
+#: src/app.rs:20121
 msgid ""
 "No audio output device was found. Connect or enable one, then press play "
 "again."
@@ -1449,20 +1449,20 @@ msgstr ""
 "Hiçbir ses çıkış cihazı bulunamadı. Bir cihaz bağlayın veya etkinleştirin, "
 "ardından tekrar çala basın."
 
-#: src/app.rs:20123
+#: src/app.rs:20135
 msgid ""
 "Spotify doesn't make this playlist's songs available to third-party apps."
 msgstr ""
 "Spotify bu çalma listesindeki şarkıları üçüncü taraf uygulamaların erişimine "
 "açmıyor."
 
-#: src/app.rs:20254
+#: src/app.rs:20266
 msgid "Spotify sign-in expired. Sign in again, then retry the cover upload."
 msgstr ""
 "Spotify oturumunuzun süresi doldu. Tekrar giriş yapın ve kapak yüklemeyi "
 "yeniden deneyin."
 
-#: src/app.rs:20259
+#: src/app.rs:20271
 msgid ""
 "Spotify refused this cover. Check that you own the playlist, then sign in "
 "again to grant image upload permission. If you use your own Client ID, "
@@ -1472,19 +1472,19 @@ msgstr ""
 "ve görsel yükleme izni vermek için yeniden giriş yapın. Kendi Client ID'nizi "
 "kullanıyorsanız Ayarlar'dan da yeniden yetkilendirin."
 
-#: src/app.rs:20263
+#: src/app.rs:20275
 msgid "Spotify rejected the image size. Choose a smaller image."
 msgstr "Spotify görsel boyutunu reddetti. Daha küçük bir görsel seçin."
 
 #. Translators: {error} is an error message.
-#: src/app.rs:20266
+#: src/app.rs:20278
 #, rust-format
 msgid "Couldn't upload the cover: {error}. Try again."
 msgstr "Kapak yüklenemedi: {error}. Yeniden deneyin."
 
 #. Translators: Keep {track} unchanged. It is the name of the song,
 #. playlist, album, or artist the radio is based on, not translated.
-#: src/app.rs:33640 src/app/radio.rs:38
+#: src/app.rs:33686 src/app/radio.rs:38
 #, rust-format
 msgid "{track} Radio"
 msgstr "{track} Radyosu"
@@ -1922,7 +1922,7 @@ msgstr "Çalma ayarları uygulandı"
 msgid "Downloads in the background. You choose when to restart."
 msgstr "Arka planda indirilir. Yeniden başlatma zamanını siz seçersiniz."
 
-#: src/ui/settings.rs:1421 src/ui/settings.rs:1676
+#: src/ui/settings.rs:1421 src/ui/settings.rs:1675
 msgid "MacBook notch widget"
 msgstr "MacBook çentik araç takımı"
 
@@ -1968,115 +1968,111 @@ msgstr "Yüksek · 160 kbps"
 msgid "Very high · 320 kbps"
 msgstr "Çok yüksek · 320 kbps"
 
-#: src/ui/settings.rs:1608
+#: src/ui/settings.rs:1607
 msgctxt "tray icon"
 msgid "Colour"
 msgstr "Renkli"
 
-#: src/ui/settings.rs:1609
+#: src/ui/settings.rs:1608
 msgctxt "tray icon"
 msgid "White"
 msgstr "Beyaz"
 
-#: src/ui/settings.rs:1610
+#: src/ui/settings.rs:1609
 msgctxt "tray icon"
 msgid "Black"
 msgstr "Siyah"
 
-#: src/ui/settings.rs:1701
+#: src/ui/settings.rs:1700
 msgid "Choose folder"
 msgstr "Klasör seç"
 
-#: src/ui/settings.rs:1702 src/ui/dialogs.rs:321 src/ui/jam.rs:183
+#: src/ui/settings.rs:1701 src/ui/dialogs.rs:321 src/ui/jam.rs:183
 msgid "Remove"
 msgstr "Kaldır"
 
-#: src/ui/settings.rs:1792
-msgid "Playback settings applied."
-msgstr "Çalma ayarları uygulandı."
-
-#: src/ui/settings.rs:1807
+#: src/ui/settings.rs:1798
 msgid "Appearance"
 msgstr "Görünüm"
 
-#: src/ui/settings.rs:1808
+#: src/ui/settings.rs:1799
 msgid "Open themes folder"
 msgstr "Temalar klasörünü aç"
 
-#: src/ui/settings.rs:1809
+#: src/ui/settings.rs:1800
 msgid "Tint backgrounds with album art"
 msgstr ""
 
-#: src/ui/settings.rs:1810
+#: src/ui/settings.rs:1801
 msgid "Compact library sidebar"
 msgstr "Kompakt kitaplık kenar çubuğu"
 
-#: src/ui/settings.rs:1811
+#: src/ui/settings.rs:1802
 msgid "Compact track list"
 msgstr "Kompakt parça listesi"
 
-#: src/ui/settings.rs:1812
+#: src/ui/settings.rs:1803
 msgid "Middle-click autoscroll"
 msgstr "Orta tıklamayla otomatik kaydırma"
 
-#: src/ui/settings.rs:1813
+#: src/ui/settings.rs:1804
 msgid "Custom title bar"
 msgstr "Özel başlık çubuğu"
 
-#: src/ui/settings.rs:1815
+#: src/ui/settings.rs:1806
 msgid "Player bar visualizer"
 msgstr "Çalar çubuğu görselleştiricisi"
 
-#: src/ui/settings.rs:1816
+#: src/ui/settings.rs:1807
 msgid "Click player bar to change visualizer"
 msgstr "Görselleştiriciyi değiştirmek için oynatma çubuğuna tıkla"
 
-#: src/ui/settings.rs:1832
+#: src/ui/settings.rs:1823
 msgid "Follow system uses your Omarchy colours."
 msgstr "Sistemi takip et seçeneği Omarchy renklerinizi kullanır."
 
-#: src/ui/settings.rs:1836
+#: src/ui/settings.rs:1827
 msgid "Follow system uses your desktop's light or dark appearance."
 msgstr ""
 "Sistemi takip et seçeneği masaüstünüzün açık veya koyu görünümünü kullanır."
 
-#: src/ui/settings.rs:1841 src/ui/settings.rs:3031
+#: src/ui/settings.rs:1832 src/ui/settings.rs:3022
 msgid "Language"
 msgstr "Dil"
 
-#: src/ui/settings.rs:1844
+#: src/ui/settings.rs:1835
 msgid ""
 "System follows your computer's language. Untranslated text stays in English."
 msgstr ""
 "Sistem seçeneği bilgisayarınızın dilini takip eder. Çevrilmemiş metinler "
 "İngilizce kalır."
 
-#: src/ui/settings.rs:1851
+#: src/ui/settings.rs:1842
 msgid ""
 "Tint page headers and the player background. Separate from the accent colour."
 msgstr ""
 
-#: src/ui/settings.rs:1856
+#: src/ui/settings.rs:1847
 msgid "Show names without covers in the sidebar."
 msgstr "Kenar çubuğunda adları kapaksız gösterir."
 
-#: src/ui/settings.rs:1860
+#: src/ui/settings.rs:1851
 msgid "Show each track on one line without a cover."
 msgstr "Her parçayı tek bir satırda ve kapaksız gösterir."
 
-#: src/ui/settings.rs:1863
+#: src/ui/settings.rs:1854
 msgid "Interface zoom"
 msgstr "Arayüz yakınlaştırma"
 
-#: src/ui/settings.rs:1867
+#: src/ui/settings.rs:1858
 msgid "Ctrl+Plus and Ctrl+Minus work anywhere; Ctrl+0 resets."
 msgstr "Ctrl+Artı ve Ctrl+Eksi her yerde çalışır; Ctrl+0 sıfırlar."
 
-#: src/ui/settings.rs:1871
+#: src/ui/settings.rs:1862
 msgid "Cmd+Plus and Cmd+Minus work anywhere; Cmd+0 resets."
 msgstr "Cmd+Artı ve Cmd+Eksi her yerde çalışır; Cmd+0 sıfırlar."
 
-#: src/ui/settings.rs:1880
+#: src/ui/settings.rs:1871
 msgid ""
 "Middle-click a list, then move the pointer to scroll it. Off by default, "
 "because a middle click usually pastes on Linux."
@@ -2084,31 +2080,31 @@ msgstr ""
 "Bir listeye orta tıklayın ve kaydırmak için imleci hareket ettirin. Linux'ta "
 "orta tıklama genellikle yapıştırdığı için varsayılan olarak kapalıdır."
 
-#: src/ui/settings.rs:1888
+#: src/ui/settings.rs:1879
 msgid ""
 "Draw SpotDesk's own title bar and window buttons instead of the desktop's."
 msgstr ""
 "Masaüstü ortamının başlık çubuğu ve pencere düğmeleri yerine SpotDesk'in "
 "kendi başlık çubuğunu ve pencere düğmelerini çizer."
 
-#: src/ui/settings.rs:1896
+#: src/ui/settings.rs:1887
 msgid ""
 "Show the song moving behind the player bar's controls while it plays here."
 msgstr ""
 "Şarkı burada çalarken çalar çubuğu kontrollerinin arkasında hareket eden "
 "dalga formunu gösterir."
 
-#: src/ui/settings.rs:1901
+#: src/ui/settings.rs:1892
 msgid "Allow clicks on empty player bar space to cycle the visualizer."
 msgstr ""
 "Oynatma çubuğundaki boş alana tıklayarak görselleştiriciyi değiştirmeye izin "
 "ver."
 
-#: src/ui/settings.rs:1904
+#: src/ui/settings.rs:1895
 msgid "Frame rate"
 msgstr "Kare hızı"
 
-#: src/ui/settings.rs:1907
+#: src/ui/settings.rs:1898
 msgid ""
 "How often the player bar and mini player visualizers draw. Lower rates use "
 "fewer resources. MilkDrop has its own."
@@ -2117,107 +2113,107 @@ msgstr ""
 "Daha düşük kare hızları daha az kaynak kullanır. MilkDrop'un kendi ayarı "
 "vardır."
 
-#: src/ui/settings.rs:1910 src/ui/settings.rs:1992 src/ui/login.rs:950
+#: src/ui/settings.rs:1901 src/ui/settings.rs:1983 src/ui/login.rs:950
 msgid "Colour mode"
 msgstr ""
 
-#: src/ui/settings.rs:1910
+#: src/ui/settings.rs:1901
 msgid "Use light mode, dark mode, or follow your computer."
 msgstr ""
 
-#: src/ui/settings.rs:1912 src/ui/login.rs:953
+#: src/ui/settings.rs:1903 src/ui/login.rs:953
 msgid "Accent colour"
 msgstr ""
 
-#: src/ui/settings.rs:1913
+#: src/ui/settings.rs:1904
 msgid ""
 "Use default green, the theme accent, a custom colour, or the current album "
 "artwork."
 msgstr ""
 
-#: src/ui/settings.rs:1914 src/ui/settings.rs:2024
+#: src/ui/settings.rs:1905 src/ui/settings.rs:2015
 msgid "Fullscreen lyrics: follow app accent"
 msgstr ""
 
-#: src/ui/settings.rs:1915
+#: src/ui/settings.rs:1906
 msgid ""
 "Use the app accent for highlighted lyrics. Turn off to choose a separate "
 "text colour."
 msgstr ""
 
-#: src/ui/settings.rs:1916
+#: src/ui/settings.rs:1907
 msgid "Fullscreen lyrics accent"
 msgstr ""
 
-#: src/ui/settings.rs:1917
+#: src/ui/settings.rs:1908
 msgid "Choose the highlighted text colour for fullscreen lyrics only."
 msgstr ""
 
-#: src/ui/settings.rs:1919 src/ui/settings.rs:3147
+#: src/ui/settings.rs:1910 src/ui/settings.rs:3138
 msgid "Font"
 msgstr ""
 
-#: src/ui/settings.rs:1920
+#: src/ui/settings.rs:1911
 msgid "Choose an installed font. Changes preview throughout the app."
 msgstr ""
 
-#: src/ui/settings.rs:1976 src/settings.rs:275
+#: src/ui/settings.rs:1967 src/settings.rs:275
 msgid "Follow system"
 msgstr "Sistemi takip et"
 
-#: src/ui/settings.rs:1977
+#: src/ui/settings.rs:1968
 msgid "Light"
 msgstr ""
 
-#: src/ui/settings.rs:1978
+#: src/ui/settings.rs:1969
 msgid "Dark"
 msgstr ""
 
-#: src/ui/settings.rs:2044
+#: src/ui/settings.rs:2035
 msgid "Default"
 msgstr ""
 
-#: src/ui/settings.rs:2100
+#: src/ui/settings.rs:2091
 msgid "Off"
 msgstr "Kapalı"
 
-#: src/ui/settings.rs:2101
+#: src/ui/settings.rs:2092
 msgid "Spectrum"
 msgstr "Spektrum"
 
-#: src/ui/settings.rs:2102
+#: src/ui/settings.rs:2093
 msgid "Waveform"
 msgstr "Dalga formu"
 
-#: src/ui/settings.rs:2298 src/ui/keys.rs:362
+#: src/ui/settings.rs:2289 src/ui/keys.rs:362
 msgid "Mini player"
 msgstr "Mini çalar"
 
-#: src/ui/settings.rs:2299 src/ui/winamp/mod.rs:743 src/ui/winamp/mod.rs:881
+#: src/ui/settings.rs:2290 src/ui/winamp/mod.rs:743 src/ui/winamp/mod.rs:881
 msgid "Always on top"
 msgstr "Her zaman üstte"
 
-#: src/ui/settings.rs:2300
+#: src/ui/settings.rs:2291
 msgid "Show the mini player in taskbar"
 msgstr "Mini çaları görev çubuğunda göster"
 
-#: src/ui/settings.rs:2301
+#: src/ui/settings.rs:2292
 msgid "Random skin"
 msgstr "Rastgele tema"
 
-#: src/ui/settings.rs:2302
+#: src/ui/settings.rs:2293
 msgid "Winamp"
 msgstr "Winamp"
 
-#: src/ui/settings.rs:2303
+#: src/ui/settings.rs:2294
 msgid "Windows Media Player"
 msgstr "Windows Media Player"
 
-#: src/ui/settings.rs:2315
+#: src/ui/settings.rs:2306
 msgid "Show the mini player"
 msgstr "Mini çaları göster"
 
-#: src/ui/settings.rs:2319
+#: src/ui/settings.rs:2310
 msgid ""
 "Use a Winamp or Windows Media Player skin. Press Ctrl+M to return. Drop a "
 "skin on either window to add it."
@@ -2225,7 +2221,7 @@ msgstr ""
 "Bir Winamp veya Windows Media Player teması kullanın. Geri dönmek için "
 "Ctrl+M tuşlarına basın. Eklemek için bir temayı pencerelerden birine bırakın."
 
-#: src/ui/settings.rs:2323
+#: src/ui/settings.rs:2314
 msgid ""
 "Use a Winamp or Windows Media Player skin. Press Cmd+Shift+M to return. Drop "
 "a skin on either window to add it."
@@ -2234,12 +2230,12 @@ msgstr ""
 "Cmd+Shift+M tuşlarına basın. Eklemek için bir temayı pencerelerden birine "
 "bırakın."
 
-#: src/ui/settings.rs:2334 src/ui/settings.rs:2448
+#: src/ui/settings.rs:2325 src/ui/settings.rs:2439
 msgid "Classic .wsz skins. Find more at the Winamp Skin Museum."
 msgstr ""
 "Klasik .wsz temaları. Daha fazlasını Winamp Skin Museum'da bulabilirsiniz."
 
-#: src/ui/settings.rs:2345 src/ui/settings.rs:2505 src/ui/settings.rs:2525
+#: src/ui/settings.rs:2336 src/ui/settings.rs:2496 src/ui/settings.rs:2516
 msgid ""
 "Windows Media Player .wmz skins. Find more in the Internet Archive's "
 "collection."
@@ -2247,27 +2243,27 @@ msgstr ""
 "Windows Media Player .wmz kaplamaları. Daha fazlası Internet Archive "
 "koleksiyonunda."
 
-#: src/ui/settings.rs:2352
+#: src/ui/settings.rs:2343
 msgid "Pick another skin each time the mini player opens."
 msgstr "Mini çalar her açıldığında başka bir tema seçer."
 
-#: src/ui/settings.rs:2355 src/ui/winamp/mod.rs:730
+#: src/ui/settings.rs:2346 src/ui/winamp/mod.rs:730
 msgid "Size"
 msgstr "Boyut"
 
-#: src/ui/settings.rs:2356
+#: src/ui/settings.rs:2347
 msgid "Whole-number scaling keeps skin pixels sharp."
 msgstr "Tam sayılı ölçeklendirme tema piksellerini keskin tutar."
 
-#: src/ui/settings.rs:2361
+#: src/ui/settings.rs:2352
 msgid "Keep the mini player above everything else."
 msgstr "Mini çaları diğer her şeyin üstünde tutar."
 
-#: src/ui/settings.rs:2367 src/ui/winamp/mod.rs:753
+#: src/ui/settings.rs:2358 src/ui/winamp/mod.rs:753
 msgid "Show in taskbar"
 msgstr "Görev çubuğunda göster"
 
-#: src/ui/settings.rs:2370
+#: src/ui/settings.rs:2361
 msgid ""
 "Keep a taskbar button for the mini player. The tray icon stays available "
 "when hidden."
@@ -2275,97 +2271,97 @@ msgstr ""
 "Mini çalar için görev çubuğunda bir düğme tutar. Gizlendiğinde sistem "
 "tepsisi simgesi kullanılabilir kalır."
 
-#: src/ui/settings.rs:2375
+#: src/ui/settings.rs:2366
 msgid "Skins folder"
 msgstr "Kaplama klasörü"
 
-#: src/ui/settings.rs:2378
+#: src/ui/settings.rs:2369
 msgid "Winamp and Windows Media Player skins are both kept here."
 msgstr "Winamp ve Windows Media Player kaplamalarının ikisi de burada tutulur."
 
-#: src/ui/settings.rs:2388
+#: src/ui/settings.rs:2379
 msgid "Switch to it"
 msgstr "Bu temaya geç"
 
-#: src/ui/settings.rs:2421
+#: src/ui/settings.rs:2412
 msgid "Skin Museum"
 msgstr "Skin Museum"
 
-#: src/ui/settings.rs:2479
+#: src/ui/settings.rs:2470
 msgid "Windows Media Player Skins Collection"
 msgstr "Windows Media Player Kaplama Koleksiyonu"
 
-#: src/ui/settings.rs:2494
+#: src/ui/settings.rs:2485
 #, rust-format
 msgid "Installed skins are in {folder}. None of this kind yet."
 msgstr "Yüklü temalar {folder} içinde. Bu türden henüz yok."
 
-#: src/ui/settings.rs:2605
+#: src/ui/settings.rs:2596
 msgid "Storage"
 msgstr "Depolama"
 
-#: src/ui/settings.rs:2615
+#: src/ui/settings.rs:2606
 msgid "Artwork cache"
 msgstr "Albüm kapağı önbelleği"
 
 #. Translators: {folder} is the path of a cache folder.
-#: src/ui/settings.rs:2617 src/ui/settings.rs:2623
+#: src/ui/settings.rs:2608 src/ui/settings.rs:2614
 #, rust-format
 msgid "Stored in {folder}"
 msgstr "{folder} konumunda saklanır"
 
-#: src/ui/settings.rs:2628
+#: src/ui/settings.rs:2619
 msgid "Play history"
 msgstr "Çalma geçmişi"
 
 #. Translators: {file} is the path of the play history file.
-#: src/ui/settings.rs:2632
+#: src/ui/settings.rs:2623
 #, rust-format
 msgid "Tracks played here are stored in {file}. This file is never uploaded."
 msgstr ""
 "Burada çalınan parçalar {file} dosyasında saklanır. Bu dosya asla karşıya "
 "yüklenmez."
 
-#: src/ui/settings.rs:2645 src/ui/settings.rs:2747
+#: src/ui/settings.rs:2636 src/ui/settings.rs:2738
 msgid "Checking…"
 msgstr "Denetleniyor…"
 
-#: src/ui/settings.rs:2647 src/ui/collection.rs:1193 src/ui/collection.rs:1220
+#: src/ui/settings.rs:2638 src/ui/collection.rs:1193 src/ui/collection.rs:1220
 msgid "Unavailable"
 msgstr "Kullanılamıyor"
 
-#: src/ui/settings.rs:2657
+#: src/ui/settings.rs:2648
 msgid "Clear artwork"
 msgstr "Kapakları temizle"
 
-#: src/ui/settings.rs:2667
+#: src/ui/settings.rs:2658
 msgid "Clearing…"
 msgstr "Temizleniyor…"
 
-#: src/ui/settings.rs:2669
+#: src/ui/settings.rs:2660
 msgid "Clear audio"
 msgstr "Sesi temizle"
 
-#: src/ui/settings.rs:2686
+#: src/ui/settings.rs:2677
 msgid "Clear history"
 msgstr "Geçmişi temizle"
 
-#: src/ui/settings.rs:2731 src/ui/show.rs:54
+#: src/ui/settings.rs:2722 src/ui/show.rs:54
 msgid "About"
 msgstr "Hakkında"
 
-#: src/ui/settings.rs:2732
+#: src/ui/settings.rs:2723
 msgid "Your Spotify. Your way."
 msgstr ""
 
-#: src/ui/settings.rs:2735
+#: src/ui/settings.rs:2726
 msgid ""
 "SpotDesk is an unofficial Spotify desktop client and is not affiliated with "
 "Spotify. Manage your Spotify library your way and customize SpotDesk to suit "
 "you."
 msgstr ""
 
-#: src/ui/settings.rs:2739
+#: src/ui/settings.rs:2730
 msgid ""
 "SpotDesk is an enhanced fork of Spotifast, originally developed by Carmine "
 "Paolino (crmne) and contributors. It builds upon their work with SpotCore-"
@@ -2373,55 +2369,55 @@ msgid ""
 "contributors for their work."
 msgstr ""
 
-#: src/ui/settings.rs:2743
+#: src/ui/settings.rs:2734
 msgid "Built with Rust, egui, fastframe and powered by SpotCore."
 msgstr ""
 
-#: src/ui/settings.rs:2745
+#: src/ui/settings.rs:2736
 msgid "Made with ❤️ by Tharuk Renuja."
 msgstr ""
 
-#: src/ui/settings.rs:2746
+#: src/ui/settings.rs:2737
 msgid "Check for updates"
 msgstr "Güncellemeleri denetle"
 
-#: src/ui/settings.rs:2748
+#: src/ui/settings.rs:2739
 msgid "Source code"
 msgstr "Kaynak kodu"
 
 #. Translators: {query} is the text typed into the settings search field.
-#: src/ui/settings.rs:2869
+#: src/ui/settings.rs:2860
 #, rust-format
 msgid "No settings for “{query}”"
 msgstr "“{query}” için ayar bulunamadı"
 
-#: src/ui/settings.rs:2870
+#: src/ui/settings.rs:2861
 msgid "Try fewer words, or check the spelling."
 msgstr "Daha az kelime deneyin veya yazımı kontrol edin."
 
-#: src/ui/settings.rs:2903
+#: src/ui/settings.rs:2894
 msgctxt "start with your computer"
 msgid "Off"
 msgstr "Kapalı"
 
-#: src/ui/settings.rs:2904
+#: src/ui/settings.rs:2895
 msgid "With the window"
 msgstr "Pencereyle"
 
-#: src/ui/settings.rs:2908
+#: src/ui/settings.rs:2899
 msgid "In the menu bar"
 msgstr "Menü çubuğunda"
 
-#: src/ui/settings.rs:2910
+#: src/ui/settings.rs:2901
 msgid "In the tray"
 msgstr "Sistem tepsisinde"
 
-#: src/ui/settings.rs:2929
+#: src/ui/settings.rs:2920
 msgid "Allow SpotDesk in System Settings, General, Login Items."
 msgstr ""
 "Sistem Ayarları, Genel, Giriş Öğeleri bölümünden SpotDesk’e izin verin."
 
-#: src/ui/settings.rs:2935
+#: src/ui/settings.rs:2926
 msgid ""
 "Starting in the menu bar needs Keep music playing when the window closes. "
 "Until then, the window opens."
@@ -2429,7 +2425,7 @@ msgstr ""
 "Menü çubuğunda başlamak için “Pencere kapandığında müzik çalmaya devam "
 "etsin” açık olmalı. O zamana kadar pencere açılır."
 
-#: src/ui/settings.rs:2940
+#: src/ui/settings.rs:2931
 msgid ""
 "Starting in the tray needs Keep music playing when the window closes. Until "
 "then, the window opens."
@@ -2437,37 +2433,37 @@ msgstr ""
 "Sistem tepsisinde başlamak için “Pencere kapandığında müzik çalmaya devam "
 "etsin” açık olmalı. O zamana kadar pencere açılır."
 
-#: src/ui/settings.rs:2946
+#: src/ui/settings.rs:2937
 msgid "Open SpotDesk when you log in, with its window or in the menu bar."
 msgstr "Oturum açtığınızda SpotDesk’i penceresiyle veya menü çubuğunda açar."
 
-#: src/ui/settings.rs:2951
+#: src/ui/settings.rs:2942
 msgid "Open SpotDesk when you log in, with its window or in the tray."
 msgstr ""
 "Oturum açtığınızda SpotDesk’i penceresiyle veya sistem tepsisinde açar."
 
-#: src/ui/settings.rs:3004
+#: src/ui/settings.rs:2995
 msgctxt "language"
 msgid "System"
 msgstr "Sistem"
 
-#: src/ui/settings.rs:3103
+#: src/ui/settings.rs:3094
 msgid "Search fonts"
 msgstr ""
 
-#: src/ui/settings.rs:3115
+#: src/ui/settings.rs:3106
 msgid "No matching fonts."
 msgstr ""
 
-#: src/ui/settings.rs:3138
+#: src/ui/settings.rs:3129
 msgid "Finding installed fonts…"
 msgstr ""
 
-#: src/ui/settings.rs:3153
+#: src/ui/settings.rs:3144
 msgid "Loading font…"
 msgstr ""
 
-#: src/ui/settings.rs:3157
+#: src/ui/settings.rs:3148
 msgid "Font unavailable. Using SpotDesk."
 msgstr ""
 
@@ -2479,68 +2475,68 @@ msgstr "Tekli"
 msgid "Compilation"
 msgstr "Derleme"
 
-#: src/api/models.rs:298 src/model.rs:1522
+#: src/api/models.rs:298 src/model.rs:1540
 msgid "Appears On"
 msgstr "Yer Aldığı Albümler"
 
-#: src/model.rs:1116
+#: src/model.rs:1134
 msgid "Last 4 weeks"
 msgstr "Son 4 hafta"
 
-#: src/model.rs:1117
+#: src/model.rs:1135
 msgid "Last 6 months"
 msgstr "Son 6 ay"
 
-#: src/model.rs:1118 src/model.rs:1175
+#: src/model.rs:1136 src/model.rs:1193
 msgid "All Time"
 msgstr ""
 
-#: src/model.rs:1127
+#: src/model.rs:1145
 msgid "Calculated from your listening over approximately the last 4 weeks."
 msgstr "Yaklaşık son 4 haftadaki dinlemelerinizden hesaplanır."
 
-#: src/model.rs:1131
+#: src/model.rs:1149
 msgid "Calculated from your listening over approximately the last 6 months."
 msgstr "Yaklaşık son 6 aydaki dinlemelerinizden hesaplanır."
 
-#: src/model.rs:1135
+#: src/model.rs:1153
 msgid "Calculated from several years of listening history."
 msgstr "Birkaç yıllık dinleme geçmişinizden hesaplanır."
 
-#: src/model.rs:1176
+#: src/model.rs:1194
 msgid "Past 24 hours"
 msgstr ""
 
-#: src/model.rs:1177
+#: src/model.rs:1195
 msgid "Past week"
 msgstr ""
 
-#: src/model.rs:1178
+#: src/model.rs:1196
 msgid "Past month"
 msgstr ""
 
-#: src/model.rs:1179
+#: src/model.rs:1197
 msgid "Past year"
 msgstr "Son 1 yıl"
 
-#: src/model.rs:1375 src/model.rs:1518
+#: src/model.rs:1393 src/model.rs:1536
 msgctxt "filter"
 msgid "All"
 msgstr "Tümü"
 
-#: src/model.rs:1376 src/ui/search.rs:893
+#: src/model.rs:1394 src/ui/search.rs:893
 msgid "Songs"
 msgstr "Şarkılar"
 
-#: src/model.rs:1381 src/ui/library.rs:35 src/ui/search.rs:733
+#: src/model.rs:1399 src/ui/library.rs:35 src/ui/search.rs:733
 msgid "Episodes"
 msgstr "Bölümler"
 
-#: src/model.rs:1520
+#: src/model.rs:1538
 msgid "Singles & EPs"
 msgstr "Tekliler ve EP'ler"
 
-#: src/model.rs:1521
+#: src/model.rs:1539
 msgid "Compilations"
 msgstr "Derlemeler"
 
@@ -4080,7 +4076,7 @@ msgstr "Ses düzeyi: %{percent}"
 msgid "Seek to: {position}/{duration} ({percent}%)"
 msgstr "Konuma sar: {position}/{duration} (%{percent})"
 
-#: src/ui/winamp/mod.rs:1537
+#: src/ui/winamp/mod.rs:1534
 msgid "Open the big window"
 msgstr "Büyük pencereyi aç"
 
@@ -4486,6 +4482,9 @@ msgstr ""
 #: src/ui/jam.rs:555 src/ui/jam.rs:590
 msgid "Participants"
 msgstr ""
+
+#~ msgid "Playback settings applied."
+#~ msgstr "Çalma ayarları uygulandı."
 
 #~ msgid "Not now"
 #~ msgstr "Şimdi değil"

@@ -370,28 +370,29 @@ pub struct Settings {
     pub soloist_enabled: bool,
     /// The Spotify Connect name other devices see.
     pub device_name: String,
-    /// 96, 160, or 320 kbps.
+    /// Legacy in-process decoder preference; read older files, omit on save.
+    #[serde(skip_serializing)]
     pub bitrate: u16,
     pub engine_quality: Option<spotcore::AudioQuality>,
     pub mute_ads: bool,
+    #[serde(skip_serializing)]
     pub normalisation: bool,
     pub autoplay: bool,
+    #[serde(skip_serializing)]
     pub gapless: bool,
-    /// The output local playback uses: the id of a device
-    /// `fastframe_audio::output_devices` lists, or `None` for the system
-    /// default. Files from 0.13.3 and earlier may hold a device's name instead; see
-    /// `crate::sink::Saved`. The `audio_backend` they may also hold is
-    /// ignored: fastframe-audio is the only output.
+    /// Legacy in-process output selection; SpotCore owns the current output.
+    #[serde(skip_serializing)]
     pub audio_device: Option<String>,
-    /// Windows output buffer in milliseconds. Smaller values may click under
-    /// load; larger values delay playback controls.
-    /// See [`crate::sink::DEFAULT_BUFFER_MS`].
+    /// Legacy in-process buffer size; unused by SpotCore.
     #[serde(default = "default_buffer_ms")]
+    #[serde(skip_serializing)]
     pub audio_buffer_ms: u32,
+    #[serde(skip_serializing)]
     pub audio_cache: bool,
+    #[serde(skip_serializing)]
     pub audio_cache_mb: u64,
-    /// The folder, searched with its subfolders, that a playlist's
-    /// `spotify:local:` songs play from; `None` plays none.
+    /// Legacy local-file folder; Spotify playback does not use local files.
+    #[serde(skip_serializing)]
     pub local_files_folder: Option<String>,
     pub theme: ThemeChoice,
     pub onboarding_step: Option<SetupStep>,
@@ -1174,6 +1175,30 @@ mod tests {
         }
     }
     #[test]
+    fn legacy_decoder_preferences_load_but_are_not_written_as_sdk_settings() {
+        let old = serde_json::json!({
+            "bitrate": 160, "normalisation": true, "gapless": false,
+            "audio_device": "old-output", "audio_buffer_ms": 60,
+            "audio_cache": false, "audio_cache_mb": 777,
+            "local_files_folder": "/old/music", "autoplay": false,
+            "volume": 37, "engine_quality": "High"
+        });
+        let settings: Settings = serde_json::from_value(old.clone()).unwrap();
+        assert_eq!(settings.bitrate, 160);
+        assert_eq!(settings.audio_device.as_deref(), Some("old-output"));
+        let saved: serde_json::Value = serde_json::from_str(&settings.encode().unwrap()).unwrap();
+        for key in old.as_object().unwrap().keys() {
+            if !matches!(key.as_str(), "autoplay" | "volume" | "engine_quality") {
+                assert!(saved.get(key).is_none(), "obsolete field {key}");
+            }
+        }
+        let restored: Settings = serde_json::from_value(saved).unwrap();
+        assert!(!restored.autoplay);
+        assert_eq!(restored.volume, 37);
+        assert_eq!(restored.engine_quality, Some(spotcore::AudioQuality::High));
+    }
+
+    #[test]
     fn engine_quality_is_optional_and_round_trips() {
         assert_eq!(
             serde_json::from_str::<super::Settings>("{}")
@@ -1257,7 +1282,7 @@ mod tests {
             let saved: serde_json::Value =
                 serde_json::from_str(&settings.encode().unwrap()).unwrap();
             assert!(saved.get("audio_backend").is_none());
-            assert_eq!(saved["audio_device"], "PipeWire Sound Server");
+            assert!(saved.get("audio_device").is_none());
         }
     }
 

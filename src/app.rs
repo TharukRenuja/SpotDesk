@@ -5792,9 +5792,18 @@ impl App {
         }
     }
 
+    pub fn mini_player_bitrate_kbps(&self) -> Option<u32> {
+        let own_output = self.now_playing().is_some_and(|now| now.local)
+            || (self.sdk_native
+                && self.soloist_device_id.is_some()
+                && self.active_output_id() == self.soloist_device_id.as_deref());
+        own_output
+            .then(|| self.streaming_quality.state.get()?.bitrate_kbps())
+            .flatten()
+    }
+
     fn restore_streaming_quality(&mut self, ctx: &egui::Context) {
-        if self.sdk_native
-            || !self.local_ready
+        if !self.local_ready
             || !self.is_connected()
             || self.offline
             || !self.network_reachable
@@ -5804,15 +5813,15 @@ impl App {
         {
             return;
         }
-        let Some(quality) = self.settings.engine_quality else {
-            return;
-        };
         match &self.streaming_quality.state {
             Loadable::NotLoaded => self.apply(Action::LoadStreamingQuality, ctx),
             Loadable::Loaded(info) => {
                 let reported = info.reported;
                 self.streaming_quality.restore_attempted = true;
-                if reported != Some(quality) {
+                if !self.sdk_native
+                    && let Some(quality) = self.settings.engine_quality
+                    && reported != Some(quality)
+                {
                     self.apply(Action::SetStreamingQuality(quality), ctx);
                 }
             }
@@ -6220,7 +6229,10 @@ impl App {
             position_s: now
                 .as_ref()
                 .map_or(0.0, |now| f64::from(now.position_ms) / 1000.0),
-            bitrate: 320_000,
+            bitrate: self
+                .mini_player_bitrate_kbps()
+                .unwrap_or(0)
+                .saturating_mul(1000),
             // A dragged slider's level is the one shown, wherever it plays.
             volume: self.volume_preview.map_or_else(
                 || {
@@ -20807,6 +20819,34 @@ mod tests {
     }
 
     #[test]
+    fn mini_player_rates_follow_confirmed_quality_only_on_the_owned_output() {
+        let mut app = headless_app();
+        app.local_ready = true;
+        app.local.track = Some(crate::player::LocalTrack {
+            uri: "spotify:track:current".into(),
+            ..Default::default()
+        });
+        app.local.playback = Playback::Playing;
+        app.settings.bitrate = 320;
+        app.settings.engine_quality = Some(spotcore::AudioQuality::VeryHigh);
+        assert_eq!(app.mini_player_bitrate_kbps(), None);
+        app.streaming_quality.state = Loadable::Loaded(crate::model::StreamingQualityInfo {
+            available: None,
+            reported: Some(spotcore::AudioQuality::High),
+            lossless: false,
+            bitrate_bps: None,
+        });
+        assert_eq!(app.mini_player_bitrate_kbps(), Some(256));
+        app.streaming_quality.pending = Some(spotcore::AudioQuality::VeryHigh);
+        assert_eq!(app.mini_player_bitrate_kbps(), Some(256));
+        app.streaming_quality.state.get_mut().unwrap().bitrate_bps = Some(192_000);
+        assert_eq!(app.mini_player_bitrate_kbps(), Some(192));
+        app.local.playback = Playback::Stopped;
+        assert_eq!(app.mini_player_bitrate_kbps(), None);
+        app.backend.shutdown();
+    }
+
+    #[test]
     fn engine_quality_is_saved_after_confirmation_and_restored_once() {
         let mut app = headless_app();
         app.backend.set_offline(true);
@@ -20825,6 +20865,7 @@ mod tests {
             available: None,
             reported: Some(spotcore::AudioQuality::Auto),
             lossless: false,
+            bitrate_bps: None,
         });
         let ctx = egui::Context::default();
         app.apply(
@@ -20838,6 +20879,7 @@ mod tests {
                 available: None,
                 reported: Some(spotcore::AudioQuality::VeryHigh),
                 lossless: false,
+                bitrate_bps: None,
             }),
         }]);
         assert_eq!(
@@ -20853,6 +20895,7 @@ mod tests {
                 available: None,
                 reported: Some(spotcore::AudioQuality::Auto),
                 lossless: false,
+                bitrate_bps: None,
             }),
         }]);
         app.restore_streaming_quality(&ctx);
@@ -20874,7 +20917,7 @@ mod tests {
         app.streaming_quality.reset();
         app.sdk_native = true;
         app.restore_streaming_quality(&ctx);
-        assert!(matches!(app.streaming_quality.state, Loadable::NotLoaded));
+        assert!(matches!(app.streaming_quality.state, Loadable::Loading));
         assert!(app.streaming_quality.pending.is_none());
         app.backend.shutdown();
     }
@@ -20888,6 +20931,7 @@ mod tests {
             available: None,
             reported: Some(spotcore::AudioQuality::High),
             lossless: false,
+            bitrate_bps: None,
         });
         app.apply(
             Action::SetStreamingQuality(spotcore::AudioQuality::VeryHigh),
@@ -20910,6 +20954,7 @@ mod tests {
                 available: None,
                 reported: Some(spotcore::AudioQuality::High),
                 lossless: false,
+                bitrate_bps: None,
             }),
         }]);
         assert!(matches!(app.streaming_quality.state, Loadable::NotLoaded));
@@ -20918,6 +20963,7 @@ mod tests {
             available: None,
             reported: Some(spotcore::AudioQuality::High),
             lossless: false,
+            bitrate_bps: None,
         });
         app.apply(
             Action::SetStreamingQuality(spotcore::AudioQuality::Normal),
@@ -32445,7 +32491,7 @@ mod tests {
         )
         .unwrap();
         app.settings.theme = ThemeChoice::Dark;
-        app.settings.audio_cache_mb = 777;
+        app.settings.volume = 777;
         app.settings.custom_theme = Some("local.json".into());
         assert!(
             !app.custom_themes.loading(),
