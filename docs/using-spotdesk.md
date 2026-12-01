@@ -93,7 +93,9 @@ The account menu lists saved accounts, the active one first. From there you can:
 
 ## Jam
 
-On eligible Premium accounts, a Jam can be hosted from the queue panel. **Invite** copies a link or shows a QR code, participants are listed with their avatars, and **End** closes the session. To join someone else's Jam, use Spotify's own app.
+On eligible Premium accounts, start a Jam from the queue panel. **Invite** copies a link or shows a QR code, participants appear with their avatars, and **End** closes your session.
+
+You can also join a Jam directly in SpotDesk. Open a Jam invitation, choose **On SpotDesk** or **On Host’s Device**, then select **Join Jam**. Listening on SpotDesk requires Premium. As a guest, the controls available to you follow the host's permissions.
 
 ## Listening activity
 
@@ -101,7 +103,7 @@ On eligible Premium accounts, a Jam can be hosted from the queue panel. **Invite
 
 ## Mini player
 
-Press **Ctrl+M** (**Cmd+Shift+M** on macOS), use the shrink button, or choose **Switch to it** in Settings. The mini player stays compact and can wear classic skins. See [Appearance](appearance.md#mini-player-skins).
+Press **Ctrl+M** (**Cmd+Shift+M** on macOS), use the shrink button, or choose **Switch to it** in Settings. The mini player stays compact. Its legacy skin support is kept for backward compatibility with Spotifast; themes are the recommended way to customise SpotDesk. See [Appearance](appearance.md#mini-player-skins).
 
 ## Keyboard shortcuts
 

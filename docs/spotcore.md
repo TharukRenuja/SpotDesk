@@ -57,7 +57,7 @@ Web playback is only as good as the browser engine, DRM and codecs installed on 
 
 ## What the SDK provides
 
-Search, catalogue browsing, Home, saved songs and follows, playlists and covers, folders, profiles, lyrics when Spotify supplies them, queue reads and edits, device discovery and control, podcast episodes, audiobook chapters, playback speed for spoken audio, and Jam hosting on eligible accounts.
+Search, catalogue browsing, Home, saved songs and follows, playlists and covers, folders, profiles, lyrics when Spotify supplies them, queue reads and edits, device discovery and control, podcast episodes, audiobook chapters, playback speed for spoken audio, and direct Jam hosting and joining on eligible accounts.
 
 Capabilities are checked before the app shows a control, because the account, the content and the target device all restrict what is possible.
 
@@ -66,7 +66,6 @@ Capabilities are checked before the app shows a control, because the account, th
 - Play offline or download tracks. Streaming is the only mode.
 - Remove ads, decrypt protected audio or bypass account entitlements.
 - Replace Spotify audio with another source.
-- Join a Jam as a guest through the SDK. Use Spotify's own app.
 - Change Spotify's private data, such as pins shared with the Spotify app.
 - Keep working forever against a private interface Spotify can change. When that happens, the feature waits for an SDK update.
 

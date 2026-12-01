@@ -2,7 +2,7 @@
 
 A Spotify desktop app you can make your own.
 
-Listen, organise your library and shape the app around the way you use it. SpotDesk brings playlists, lyrics, multiple accounts and a skinnable mini player to Windows, macOS and Linux.
+Listen, organise your library and shape the app around the way you use it. SpotDesk brings playlists, lyrics, multiple accounts and a compact mini player to Windows, macOS and Linux.
 
 **[Download SpotDesk](https://github.com/TharukRenuja/SpotDesk/releases)** · [Getting started](docs/getting-started.md) · [Help](docs/README.md)
 
@@ -18,13 +18,14 @@ Build the queue as you listen. Add a song, put something next, or rearrange upco
 
 Choose light or dark colours, try a theme, pick a font from your computer and let the album artwork set the accent. Adjust the layout and text size to suit your screen.
 
-Prefer a smaller player? Switch to the mini player and give it a classic Winamp or Windows Media Player skin. Keep it above your other windows or roll it up when you want more room.
+Themes are the recommended way to customise SpotDesk. Prefer a smaller player? Switch to the mini player and keep it above your other windows or roll it up when you want more room. Legacy Winamp and Windows Media Player skins remain available for backward compatibility with Spotifast.
 
 ## Keep listening
 
 - Follow along with synced lyrics, including a full-screen view.
 - Switch between saved Spotify accounts without signing in every time.
 - Pick a Spotify Connect device and control music on your phone or speakers.
+- Host or join a Jam directly in SpotDesk where your account supports it.
 - Use media keys, keyboard shortcuts and the tray or menu bar while you work.
 - Adjust streaming quality and, on supported Native players, the equalizer.
 

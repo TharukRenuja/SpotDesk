@@ -1,6 +1,6 @@
 # Make SpotDesk yours
 
-Change the colours, choose a font and find a mini-player skin you like. Open **Settings** from the account menu to get started.
+Themes are the recommended way to customise SpotDesk. Change the colours, choose a font and adjust the layout. Open **Settings** from the account menu to get started.
 
 ## Colour mode
 
@@ -33,6 +33,8 @@ Try the compact library and track-list options if you want more items on screen.
 **Reduce motion** keeps appearance changes and other animations still or immediate. It also keeps the welcome-screen background on a still image.
 
 ## Mini player skins
+
+Skins are a legacy feature kept for backward compatibility with Spotifast. We recommend themes for customising SpotDesk; use skins if you want the older mini-player experience.
 
 Switch to the mini player with **Ctrl+M**, or **Cmd+Shift+M** on macOS. You can also use the shrink button or **Switch to it** in Settings.
 

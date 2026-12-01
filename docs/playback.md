@@ -61,6 +61,6 @@ In **Settings → General**, change **Device name** to choose how this computer 
 
 SpotDesk needs an internet connection. It does not download songs for offline listening, play local audio files or remove ads. Music and audiobooks remain subject to your Spotify account and region.
 
-You can host a Jam where Spotify allows it. To join someone else's Jam, use Spotify's own app. A guest cannot override the host's permissions.
+You can host or join a Jam directly in SpotDesk where Spotify allows it. Open a Jam invitation, choose where to listen and select **Join Jam**. Listening **On SpotDesk** requires Premium; **On Host’s Device** lets you join on the host's device. Available controls follow the host's permissions.
 
 If music will not start or a connection keeps failing, use [playback troubleshooting](troubleshooting.md#playback-does-not-start).
