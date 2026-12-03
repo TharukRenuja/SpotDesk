@@ -80,7 +80,7 @@ Queue editing follows the device that is playing. If an action is disabled, let 
 
 ## Lyrics
 
-The lyrics panel follows the playing song when Spotify has synchronized lyrics. Press **L** to toggle it and **F** for full screen. **Esc** leaves full screen. A song without lyrics shows **No lyrics** rather than a guessed version.
+The lyrics panel follows the playing song when Spotify has synchronized lyrics. Press **L** to toggle it and **F** for full screen. **Esc** leaves full screen. A song without lyrics shows **No lyrics** rather than a guessed version. During an ad, the panel shows **Advertisement**.
 
 ## Accounts
 

@@ -1324,14 +1324,50 @@ fn marquee_pixels(app: &mut App, view: &mut View, text: &str, offset: usize) {
     }
 }
 
-/// Unknown rates stay blank; a quality preset is not a sample-rate report.
+/// Dashes mark unavailable measurements; a preset does not imply a sample rate.
 fn rates(app: &App, view: &mut View, now: Option<&NowPlaying>) {
     if now.is_none_or(|now| stopped(Some(now))) {
         return;
     }
-    if let Some(rate) = app.mini_player_bitrate_kbps() {
-        view.text(&format!("{rate:>3}"), layout::KBPS);
-    }
+    let bitrate = app
+        .mini_player_bitrate_kbps()
+        .map(|rate| format!("{rate:>3}"))
+        .unwrap_or_else(|| "---".into());
+    view.text(&bitrate, layout::KBPS);
+    view.text("--", layout::KHZ);
+    let reported = app
+        .streaming_quality
+        .state
+        .get()
+        .and_then(|info| info.bitrate_bps)
+        .is_some_and(|rate| rate > 0);
+    let description = if app.mini_player_bitrate_kbps().is_none() {
+        gettext(app.locale, "Bitrate is not reported by this player.")
+    } else if reported {
+        gettext(app.locale, "Bitrate reported by the player.")
+    } else {
+        gettext(
+            app.locale,
+            "Estimated bitrate for the confirmed quality setting.",
+        )
+    };
+    view.ui
+        .interact(
+            view.rect(layout::KBPS),
+            view.ui.id().with("bitrate-info"),
+            egui::Sense::hover(),
+        )
+        .on_hover_text(description);
+    view.ui
+        .interact(
+            view.rect(layout::KHZ),
+            view.ui.id().with("sample-rate-info"),
+            egui::Sense::hover(),
+        )
+        .on_hover_text(gettext(
+            app.locale,
+            "Sample rate is not reported by this player.",
+        ));
 }
 
 fn sliders(app: &mut App, view: &mut View, now: Option<&NowPlaying>) {

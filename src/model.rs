@@ -680,6 +680,9 @@ pub struct StreamingQuality {
     pub state: Loadable<StreamingQualityInfo>,
     pub pending: Option<spotcore::AudioQuality>,
     pub restore_attempted: bool,
+    pub refreshing: bool,
+    pub checked: Option<Instant>,
+    pub sampled_track: Option<String>,
     pub serial: u64,
 }
 impl StreamingQuality {

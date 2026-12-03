@@ -49,7 +49,7 @@ Open **Settings → Playback & Storage** to see the quality choices available to
 
 Supported Premium Native players also offer an equalizer here. Choose a preset or adjust the bands yourself. The equalizer drawn by an old mini-player skin is separate and does not control the Native player's sound.
 
-A quality selection is a preference, not a guarantee of the format Spotify delivers. The mini player shows a reported bitrate when available, or an estimate for the confirmed quality setting. Automatic, lossless and unknown settings may leave the number blank.
+A quality selection is a preference, not a guarantee of the format Spotify delivers. The mini player shows a reported bitrate when available, or an estimate for the confirmed quality setting. Unavailable bitrate and sample-rate values show dashes; hover them for an explanation.
 
 ## Device name and Autoplay
 

@@ -1034,7 +1034,8 @@ fn streaming_quality(app: &mut App, ui: &mut egui::Ui) {
         .unwrap_or_else(|| crate::model::streaming_quality_options(premium));
     let supported = info.is_some_and(|info| !app.sdk_native || info.available.is_some());
     let mut selected = app.streaming_quality.pending.or(reported);
-    let busy = matches!(app.streaming_quality.state, Loadable::Loading)
+    let busy = app.streaming_quality.refreshing
+        || matches!(app.streaming_quality.state, Loadable::Loading)
         || app.streaming_quality.pending.is_some();
     widgets::setting_row_sized(
         ui,

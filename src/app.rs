@@ -2664,6 +2664,17 @@ impl App {
         Some(PlayableItem::Track(track))
     }
 
+    pub fn advertisement_playing(&self) -> bool {
+        self.now_playing_live().map_or_else(
+            || {
+                self.remote_fresh().is_some_and(|remote| {
+                    remote.state.currently_playing_type.as_deref() == Some("ad")
+                })
+            },
+            |now| now.is_ad,
+        )
+    }
+
     pub fn now_playing(&self) -> Option<NowPlaying> {
         if let Some(now) = &self.frame_now {
             return Some(now.clone());
@@ -3439,6 +3450,7 @@ impl App {
                         continue;
                     }
                     let requested = self.streaming_quality.pending.take();
+                    self.streaming_quality.refreshing = false;
                     self.streaming_quality.state = match result {
                         Ok(info) => {
                             if !self.sdk_native
@@ -5801,12 +5813,25 @@ impl App {
         }
     }
 
+    fn quality_output_active(&self) -> bool {
+        match self.active_output_id() {
+            Some(id) => {
+                self.local_device_id.as_deref() == Some(id)
+                    || (self.sdk_native && self.soloist_device_id.as_deref() == Some(id))
+            }
+            None => self.now_playing_live().is_some_and(|now| now.local),
+        }
+    }
+
+    fn quality_playback(&self) -> Option<(String, bool)> {
+        self.quality_output_active()
+            .then(|| self.now_playing_live())
+            .flatten()
+            .map(|now| (now.uri, now.playing))
+    }
+
     pub fn mini_player_bitrate_kbps(&self) -> Option<u32> {
-        let own_output = self.now_playing().is_some_and(|now| now.local)
-            || (self.sdk_native
-                && self.soloist_device_id.is_some()
-                && self.active_output_id() == self.soloist_device_id.as_deref());
-        own_output
+        self.quality_output_active()
             .then(|| self.streaming_quality.state.get()?.bitrate_kbps())
             .flatten()
     }
@@ -5818,23 +5843,39 @@ impl App {
             || !self.network_reachable
             || self.user_id().is_none()
             || self.account_ui_owner.as_deref() != self.user_id()
-            || self.streaming_quality.restore_attempted
+            || self.streaming_quality.refreshing
+            || self.streaming_quality.pending.is_some()
         {
             return;
         }
-        match &self.streaming_quality.state {
-            Loadable::NotLoaded => self.apply(Action::LoadStreamingQuality, ctx),
-            Loadable::Loaded(info) => {
-                let reported = info.reported;
-                self.streaming_quality.restore_attempted = true;
-                if !self.sdk_native
-                    && let Some(quality) = self.settings.engine_quality
-                    && reported != Some(quality)
-                {
-                    self.apply(Action::SetStreamingQuality(quality), ctx);
-                }
+        if !self.streaming_quality.restore_attempted
+            && let Loadable::Loaded(info) = &self.streaming_quality.state
+        {
+            let reported = info.reported;
+            self.streaming_quality.restore_attempted = true;
+            if !self.sdk_native
+                && let Some(quality) = self.settings.engine_quality
+                && reported != Some(quality)
+            {
+                self.apply(Action::SetStreamingQuality(quality), ctx);
+                return;
             }
-            _ => {}
+        }
+        let interval = Duration::from_secs(30);
+        let due = self
+            .streaming_quality
+            .checked
+            .is_none_or(|at| at.elapsed() >= interval);
+        let playback = self.quality_playback();
+        let playing_here = playback.as_ref().is_some_and(|(_, playing)| *playing);
+        let track_changed =
+            playback.as_ref().map(|(uri, _)| uri) != self.streaming_quality.sampled_track.as_ref();
+        if matches!(self.streaming_quality.state, Loadable::NotLoaded)
+            || (playing_here && (track_changed || due))
+        {
+            self.apply(Action::LoadStreamingQuality, ctx);
+        } else if playing_here && let Some(at) = self.streaming_quality.checked {
+            ctx.request_repaint_after(interval.saturating_sub(at.elapsed()));
         }
     }
 
@@ -16410,13 +16451,19 @@ impl App {
             }
             Action::LoadStreamingQuality => {
                 if !self.local_ready
+                    || self.streaming_quality.refreshing
                     || matches!(self.streaming_quality.state, Loadable::Loading)
                     || self.streaming_quality.pending.is_some()
                 {
                     return;
                 }
                 self.streaming_quality.serial = self.streaming_quality.serial.wrapping_add(1);
-                self.streaming_quality.state = Loadable::Loading;
+                self.streaming_quality.refreshing = true;
+                self.streaming_quality.checked = Some(Instant::now());
+                self.streaming_quality.sampled_track = self.quality_playback().map(|(uri, _)| uri);
+                if !matches!(self.streaming_quality.state, Loadable::Loaded(_)) {
+                    self.streaming_quality.state = Loadable::Loading;
+                }
                 self.backend
                     .send(crate::backend::Command::StreamingQuality {
                         quality: None,
@@ -16438,6 +16485,7 @@ impl App {
                     crate::model::streaming_quality_options(premium)
                 };
                 if !self.local_ready
+                    || self.streaming_quality.refreshing
                     || self.streaming_quality.pending.is_some()
                     || !matches!(self.streaming_quality.state, Loadable::Loaded(_))
                     || !allowed.contains(&quality)
@@ -20852,6 +20900,97 @@ mod tests {
         assert_eq!(app.mini_player_bitrate_kbps(), Some(192));
         app.local.playback = Playback::Stopped;
         assert_eq!(app.mini_player_bitrate_kbps(), None);
+        app.backend.shutdown();
+    }
+
+    #[test]
+    fn owned_receiver_reports_use_device_identity_even_when_the_snapshot_uses_the_remote_path() {
+        let mut app = remote_volume_app();
+        app.sdk_native = true;
+        assert!(!app.now_playing().unwrap().local);
+        app.local_device_id = app.active_output_id().map(str::to_owned);
+        app.local_ready = true;
+        assert!(!app.now_playing().unwrap().local);
+        assert!(app.quality_playback().is_some());
+        app.streaming_quality.state = Loadable::Loaded(crate::model::StreamingQualityInfo {
+            available: None,
+            reported: Some(spotcore::AudioQuality::High),
+            lossless: false,
+            bitrate_bps: Some(256_000),
+        });
+        assert_eq!(app.mini_player_bitrate_kbps(), Some(256));
+        app.local_device_id = Some("different-receiver".into());
+        assert_eq!(app.mini_player_bitrate_kbps(), None);
+        assert!(app.quality_playback().is_none());
+        app.backend.shutdown();
+    }
+
+    #[test]
+    fn quality_report_refreshes_when_playback_starts_and_does_not_flicker_or_poll_each_frame() {
+        let mut app = headless_app();
+        let ctx = egui::Context::default();
+        app.backend.set_offline(true);
+        app.local_ready = true;
+        app.sdk_native = false;
+        app.auth = AuthStatus::Connected {
+            username: "listener".into(),
+        };
+        app.user = Some(User {
+            id: "listener".into(),
+            ..Default::default()
+        });
+        app.account_ui_owner = Some("listener".into());
+        app.restore_streaming_quality(&ctx);
+        let serial = app.streaming_quality.serial;
+        assert!(app.streaming_quality.refreshing);
+        app.handle_backend_events(vec![Event::StreamingQuality {
+            serial,
+            result: Ok(crate::model::StreamingQualityInfo {
+                available: None,
+                reported: None,
+                lossless: false,
+                bitrate_bps: None,
+            }),
+        }]);
+        app.restore_streaming_quality(&ctx);
+        assert_eq!(app.streaming_quality.serial, serial);
+        app.local.track = Some(crate::player::LocalTrack {
+            uri: "spotify:track:first".into(),
+            ..Default::default()
+        });
+        app.local.playback = Playback::Playing;
+        app.restore_streaming_quality(&ctx);
+        assert!(app.streaming_quality.refreshing);
+        assert!(matches!(app.streaming_quality.state, Loadable::Loaded(_)));
+        let serial = app.streaming_quality.serial;
+        app.restore_streaming_quality(&ctx);
+        assert_eq!(app.streaming_quality.serial, serial);
+        app.handle_backend_events(vec![Event::StreamingQuality {
+            serial,
+            result: Ok(crate::model::StreamingQualityInfo {
+                available: None,
+                reported: Some(spotcore::AudioQuality::High),
+                lossless: false,
+                bitrate_bps: Some(256_000),
+            }),
+        }]);
+        assert_eq!(app.mini_player_bitrate_kbps(), Some(256));
+        app.restore_streaming_quality(&ctx);
+        assert_eq!(app.streaming_quality.serial, serial);
+        app.streaming_quality.checked = Some(Instant::now() - Duration::from_secs(31));
+        app.restore_streaming_quality(&ctx);
+        assert!(app.streaming_quality.refreshing);
+        assert_eq!(app.mini_player_bitrate_kbps(), Some(256));
+        let serial = app.streaming_quality.serial;
+        app.handle_backend_events(vec![Event::StreamingQuality {
+            serial,
+            result: Err("temporary failure".into()),
+        }]);
+        app.restore_streaming_quality(&ctx);
+        assert_eq!(
+            app.streaming_quality.serial, serial,
+            "failed reads are throttled"
+        );
         app.backend.shutdown();
     }
 

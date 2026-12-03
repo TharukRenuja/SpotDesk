@@ -48,7 +48,7 @@ The confirmed streaming-quality preference is `engine_quality`. It is separate f
 
 The following inherited in-process settings are accepted when reading older files but omitted on the next save: `bitrate`, `normalisation`, `gapless`, `audio_device`, `audio_buffer_ms`, `audio_cache`, `audio_cache_mb` and `local_files_folder`. They do not configure SpotCore's decoder, output or caching. Valid app preferences are preserved. Old skin EQ and balance preferences describe those skin controls; they do not control the Native receiver's equalizer.
 
-The mini player prefers a reported Web stream bitrate. Otherwise it uses nominal display values for the confirmed quality flag: Low 24, Normal 96, High 256 and Very high 320 kbps. These are display conventions, not guaranteed codec rates. Automatic, unknown and lossless flags have no fixed fallback; unreported sample rates and rates for unrelated playback devices remain blank. Pending quality requests do not replace confirmed information.
+The mini player prefers a reported Web stream bitrate. Otherwise it uses nominal display values for the confirmed quality flag: Low 24, Normal 96, High 256 and Very high 320 kbps. These are display conventions, not guaranteed codec rates. Automatic, unknown and lossless flags have no fixed fallback; unreported sample rates and rates for unrelated playback devices show dashes in classic skins. Reports refresh when playback starts or changes track, and periodically during playback. Pending reads do not replace confirmed information.
 
 Legacy personal Spotify app-registration fields are retained only for compatibility and do not configure current SpotCore sign-in. Do not put session cookies or keys in `settings.json`.
 

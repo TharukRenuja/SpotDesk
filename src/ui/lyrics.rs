@@ -9,15 +9,28 @@ use crate::theme::{self, Icon};
 
 use super::widgets;
 
-fn spoken_audio(app: &App) -> bool {
-    app.now_playing().is_some_and(|now| {
-        now.is_episode
-            || now.uri.starts_with("spotify:episode:")
-            || now.uri.starts_with("spotify:chapter:")
-    })
+fn non_lyric_audio(app: &App) -> bool {
+    app.advertisement_playing()
+        || app.now_playing().is_some_and(|now| {
+            now.is_ad
+                || now.is_episode
+                || now.uri.starts_with("spotify:episode:")
+                || now.uri.starts_with("spotify:chapter:")
+        })
+}
+
+fn no_lyrics_heading(app: &App) -> std::borrow::Cow<'static, str> {
+    if app.advertisement_playing() {
+        gettext(app.locale, "Advertisement")
+    } else {
+        gettext(app.locale, "No lyrics")
+    }
 }
 
 fn no_lyrics_detail(app: &App) -> std::borrow::Cow<'static, str> {
+    if app.advertisement_playing() {
+        return gettext(app.locale, "Lyrics aren’t available during ads.");
+    }
     match app.now_playing() {
         Some(now) if now.uri.starts_with("spotify:chapter:") => {
             gettext(app.locale, "Lyrics aren’t available for audiobooks.")
@@ -207,6 +220,16 @@ pub fn side_panel(app: &mut App, ui: &mut egui::Ui) {
 
 fn contents(app: &mut App, ui: &mut egui::Ui) {
     let palette = app.palette;
+    if non_lyric_audio(app) {
+        centered_empty_state(
+            ui,
+            &palette,
+            Icon::Mic,
+            &no_lyrics_heading(app),
+            &no_lyrics_detail(app),
+        );
+        return;
+    }
     let Some(now) = app.now_playing() else {
         centered_empty_state(
             ui,
@@ -217,16 +240,6 @@ fn contents(app: &mut App, ui: &mut egui::Ui) {
         );
         return;
     };
-    if spoken_audio(app) {
-        centered_empty_state(
-            ui,
-            &palette,
-            Icon::Mic,
-            &gettext(app.locale, "No lyrics"),
-            &no_lyrics_detail(app),
-        );
-        return;
-    }
     let lyrics = match &app.lyrics {
         Loadable::NotLoaded | Loadable::Loading => {
             if !app.network_reachable {
@@ -279,7 +292,7 @@ fn contents(app: &mut App, ui: &mut egui::Ui) {
                 ui,
                 &palette,
                 Icon::Mic,
-                &gettext(app.locale, "No lyrics"),
+                &no_lyrics_heading(app),
                 &no_lyrics_detail(app),
             );
             return;
@@ -521,7 +534,8 @@ fn with_cover(app: &mut App, ui: &mut egui::Ui, rect: Rect, top: f32) {
         pos2(rect.right() - 48.0, rect.bottom()),
     )));
     fullscreen_header(app, &mut header);
-    let words = matches!(&app.lyrics, Loadable::Loaded(Some(lyrics)) if !lyrics.instrumental);
+    let words = !non_lyric_audio(app)
+        && matches!(&app.lyrics, Loadable::Loaded(Some(lyrics)) if !lyrics.instrumental);
     let columns = fullscreen_columns(
         rect,
         top,
@@ -545,7 +559,7 @@ fn with_cover(app: &mut App, ui: &mut egui::Ui, rect: Rect, top: f32) {
         fullscreen_contents(app, &mut content);
         return;
     }
-    if matches!(app.lyrics, Loadable::NotLoaded | Loadable::Loading) && !spoken_audio(app) {
+    if matches!(app.lyrics, Loadable::NotLoaded | Loadable::Loading) && !non_lyric_audio(app) {
         let rect = Rect::from_center_size(
             pos2(column.center().x, column.bottom() - 28.0),
             vec2(36.0, 36.0),
@@ -556,28 +570,26 @@ fn with_cover(app: &mut App, ui: &mut egui::Ui, rect: Rect, top: f32) {
     }
     // Why there are no words, quietly, under the song, or that they
     // are still being fetched.
-    let (heading, detail) = match &app.lyrics {
-        Loadable::Loaded(Some(_)) => (
-            gettext(app.locale, "Instrumental"),
-            gettext(app.locale, "This track is instrumental."),
-        ),
-        Loadable::Loaded(None) => (gettext(app.locale, "No lyrics"), no_lyrics_detail(app)),
-        Loadable::Failed(error) => (
-            gettext(
-                app.locale,
-                // Translators: Keep {error} unchanged. It is the original failure detail.
-                "Couldn't fetch the lyrics: {error}",
-            )
-            .replace("{error}", error)
-            .into(),
-            Default::default(),
-        ),
-        Loadable::NotLoaded | Loadable::Loading => {
-            if spoken_audio(app) {
-                (gettext(app.locale, "No lyrics"), no_lyrics_detail(app))
-            } else {
-                (Default::default(), Default::default())
-            }
+    let (heading, detail) = if non_lyric_audio(app) {
+        (no_lyrics_heading(app), no_lyrics_detail(app))
+    } else {
+        match &app.lyrics {
+            Loadable::Loaded(Some(_)) => (
+                gettext(app.locale, "Instrumental"),
+                gettext(app.locale, "This track is instrumental."),
+            ),
+            Loadable::Loaded(None) => (no_lyrics_heading(app), no_lyrics_detail(app)),
+            Loadable::Failed(error) => (
+                gettext(
+                    app.locale,
+                    // Translators: Keep {error} unchanged. It is the original failure detail.
+                    "Couldn't fetch the lyrics: {error}",
+                )
+                .replace("{error}", error)
+                .into(),
+                Default::default(),
+            ),
+            Loadable::NotLoaded | Loadable::Loading => (Default::default(), Default::default()),
         }
     };
     let heading = ui.painter().text(
@@ -587,7 +599,7 @@ fn with_cover(app: &mut App, ui: &mut egui::Ui, rect: Rect, top: f32) {
         theme::semibold(13.0),
         Color32::from_gray(200),
     );
-    if matches!(app.lyrics, Loadable::Failed(_)) {
+    if !non_lyric_audio(app) && matches!(app.lyrics, Loadable::Failed(_)) {
         let retry = Rect::from_center_size(
             pos2(column.center().x, heading.bottom() + 24.0),
             vec2(column.width(), 32.0),
@@ -821,6 +833,16 @@ fn track_heading(app: &mut App, ui: &mut egui::Ui) {
 
 fn fullscreen_contents(app: &mut App, ui: &mut egui::Ui) {
     let palette = app.palette;
+    if non_lyric_audio(app) {
+        centered_empty_state(
+            ui,
+            &palette,
+            Icon::Mic,
+            &no_lyrics_heading(app),
+            &no_lyrics_detail(app),
+        );
+        return;
+    }
     let Some(now) = app.now_playing() else {
         centered_empty_state(
             ui,
@@ -831,16 +853,6 @@ fn fullscreen_contents(app: &mut App, ui: &mut egui::Ui) {
         );
         return;
     };
-    if spoken_audio(app) {
-        centered_empty_state(
-            ui,
-            &palette,
-            Icon::Mic,
-            &gettext(app.locale, "No lyrics"),
-            &no_lyrics_detail(app),
-        );
-        return;
-    }
     let lyrics = match &app.lyrics {
         Loadable::NotLoaded | Loadable::Loading => {
             centered_loading(ui, &palette);
@@ -867,7 +879,7 @@ fn fullscreen_contents(app: &mut App, ui: &mut egui::Ui) {
                 ui,
                 &palette,
                 Icon::Mic,
-                &gettext(app.locale, "No lyrics"),
+                &no_lyrics_heading(app),
                 &no_lyrics_detail(app),
             );
             return;

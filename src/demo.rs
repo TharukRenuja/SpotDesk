@@ -2857,6 +2857,78 @@ mod tests {
     }
 
     #[test]
+    fn advertisements_show_an_ad_state_in_all_lyrics_layouts_instead_of_stale_words_or_errors() {
+        for width in [640.0, 1280.0] {
+            for state in [
+                Loadable::Loading,
+                Loadable::Loaded(None),
+                Loadable::Loaded(Some(sample_lyrics())),
+                Loadable::Failed("previous song failed".into()),
+            ] {
+                let (ctx, mut app) = accessible_app(&format!("ad-lyrics-{width}"));
+                app.remote.as_mut().unwrap().state.currently_playing_type = Some("ad".into());
+                assert!(app.now_playing().unwrap().is_ad);
+                app.lyrics = state;
+                app.show_queue_panel = false;
+                app.show_lyrics_panel = true;
+                for fullscreen in [false, true] {
+                    app.lyrics_fullscreen = fullscreen.then_some(false);
+                    let mut painted = Vec::new();
+                    for _ in 0..3 {
+                        painted = view_frame_sized(
+                            &ctx,
+                            &mut app,
+                            vec![],
+                            App::frame_ui,
+                            egui::vec2(width, 800.0),
+                        );
+                    }
+                    assert!(
+                        painted.iter().any(|(text, _)| text == "Advertisement"),
+                        "ad state at {width}, fullscreen={fullscreen}"
+                    );
+                    assert!(!painted.iter().any(|(text, _)| text == "No lyrics"
+                        || text.contains("Couldn't fetch")
+                        || text == "Try again"));
+                }
+                app.backend.shutdown();
+            }
+        }
+    }
+
+    #[test]
+    fn an_ad_without_track_metadata_still_has_an_advertisement_lyrics_state() {
+        let (ctx, mut app) = accessible_app("ad-without-track");
+        let remote = app.remote.as_mut().unwrap();
+        remote.state.currently_playing_type = Some("ad".into());
+        remote.state.item = None;
+        app.lyrics = Loadable::Loaded(None);
+        app.show_queue_panel = false;
+        app.show_lyrics_panel = true;
+        assert!(app.advertisement_playing());
+        for fullscreen in [false, true] {
+            app.lyrics_fullscreen = fullscreen.then_some(false);
+            let mut painted = Vec::new();
+            for _ in 0..3 {
+                painted = view_frame_sized(
+                    &ctx,
+                    &mut app,
+                    vec![],
+                    App::frame_ui,
+                    egui::vec2(1280.0, 800.0),
+                );
+            }
+            assert!(painted.iter().any(|(text, _)| text == "Advertisement"));
+            assert!(
+                !painted
+                    .iter()
+                    .any(|(text, _)| text == "No lyrics" || text.contains("No lyrics found"))
+            );
+        }
+        app.backend.shutdown();
+    }
+
+    #[test]
     fn cookie_sign_in_uses_an_inline_form_and_its_own_waiting_message() {
         let (ctx, mut app) = accessible_app("cookie-sign-in");
         app.user = None;
