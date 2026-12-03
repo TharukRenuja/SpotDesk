@@ -206,18 +206,7 @@ impl Catalog {
             .or_else(|| self.legacy.find(filename))
     }
     pub fn picker_themes(&self) -> impl Iterator<Item = &CustomTheme> {
-        self.legacy
-            .picker_themes()
-            .filter(|theme| !self.bundled_alias(theme))
-            .chain(&self.entries)
-    }
-    fn bundled_alias(&self, theme: &CustomTheme) -> bool {
-        super::BUNDLED_THEMES.iter().any(|(name, body)| {
-            *name == theme.filename
-                && super::combined_name(name).is_some_and(|name| self.modes.contains_key(name))
-                && fastframe_theme::parse_palette::<Palette>(body)
-                    .is_ok_and(|palette| palette == theme.palette)
-        })
+        self.legacy.picker_themes().chain(&self.entries)
     }
     pub fn status(&self, selected: Option<&str>) -> Option<fastframe_theme::Status> {
         if self.loading() {

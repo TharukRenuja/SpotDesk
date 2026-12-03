@@ -75,14 +75,13 @@ fn no_file_carries_the_old_name() {
 }
 
 #[test]
-fn existing_preferences_and_custom_connect_names_survive_the_brand_migration() {
+fn obsolete_connect_names_are_ignored_while_other_preferences_survive() {
     use spotdesk::settings::{Settings, ThemeChoice};
 
     let scratch = Scratch::new();
     let path = scratch.0.join("settings.json");
     for name in ["Spotifast", "Living room", "Carmine's laptop"] {
         let saved = Settings {
-            device_name: name.into(),
             theme: ThemeChoice::Light,
             volume: 37,
             pinned_contexts: vec![
@@ -91,14 +90,18 @@ fn existing_preferences_and_custom_connect_names_survive_the_brand_migration() {
             ],
             ..Settings::default()
         };
-        saved.save(&path);
-        let mut expected = saved;
-        if name == "Spotifast" {
-            expected.device_name = "SpotDesk".into();
-        }
-        assert_eq!(Settings::load(&path), expected);
+        let mut legacy = serde_json::to_value(&saved).unwrap();
+        legacy["device_name"] = name.into();
+        std::fs::write(&path, serde_json::to_vec(&legacy).unwrap()).unwrap();
+        let loaded = Settings::load(&path);
+        assert_eq!(loaded, saved);
+        assert!(
+            serde_json::to_value(loaded)
+                .unwrap()
+                .get("device_name")
+                .is_none()
+        );
     }
-    assert_eq!(Settings::default().device_name, "SpotDesk");
 }
 
 #[cfg(target_os = "linux")]

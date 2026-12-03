@@ -1,0 +1,31 @@
+{
+  "style": {
+    "button_radius": 2, "button_padding": [20, 10], "chip_radius": 2, "chip_padding": [16, 8],
+    "input_radius": 2, "search_radius": 2, "control_padding": [12, 8],
+    "menu_radius": 2, "menu_padding": 4, "menu_item_radius": 2, "menu_item_padding": [12, 7], "menu_item_height": 38,
+    "dialog_radius": 2, "dialog_padding": 24, "border_width": 2, "focus_width": 4, "shadow_blur": 0,
+    "icon_size": 18, "font_scale": 1.1, "monospace": false, "allow_accent_override": false
+  },
+  "dark": {
+    "colors": {
+      "window": "#000000", "panel": "#0D0D0D", "surface": "#1A1A1A", "surface_hover": "#333333", "surface_active": "#4D4D4D",
+      "outline": "#FFFFFF", "text": "#FFFFFF", "secondary": "#FFFFFF", "dim": "#D0D0D0",
+      "overlay": "#000000", "shadow": "#000000", "player_bar": "#000000",
+      "accent": "#FFFF00", "accent_hover": "#FFFF80", "on_accent": "#000000",
+      "primary": "#FFFF00", "primary_hover": "#FFFF80", "primary_pressed": "#CCCC00", "on_primary": "#000000",
+      "success": "#00FF66", "info": "#66CCFF", "warning": "#FFB000", "danger": "#FF5C5C",
+      "focus": "#00FFFF", "control_knob": "#FFFFFF", "on_image": "#FFFFFF"
+    }
+  },
+  "light": {
+    "colors": {
+      "window": "#FFFFFF", "panel": "#F2F2F2", "surface": "#E6E6E6", "surface_hover": "#CCCCCC", "surface_active": "#B3B3B3",
+      "outline": "#000000", "text": "#000000", "secondary": "#1A1A1A", "dim": "#333333",
+      "overlay": "#FFFFFF", "shadow": "#00000066", "player_bar": "#E8E8E8",
+      "accent": "#0000C8", "accent_hover": "#3333DD", "on_accent": "#FFFFFF",
+      "primary": "#0000C8", "primary_hover": "#3333DD", "primary_pressed": "#00008A", "on_primary": "#FFFFFF",
+      "success": "#006400", "info": "#0000C8", "warning": "#7A4B00", "danger": "#B00020",
+      "focus": "#0000C8", "control_knob": "#FFFFFF", "on_image": "#FFFFFF"
+    }
+  }
+}

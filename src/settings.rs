@@ -155,6 +155,7 @@ pub fn parse_accent_hex(value: &str) -> Option<[u8; 3]> {
 #[serde(rename_all = "lowercase")]
 pub enum TrayIcon {
     #[default]
+    Automatic,
     Colour,
     White,
     Black,
@@ -368,8 +369,6 @@ fn is_default<T: Default + PartialEq>(value: &T) -> bool {
 pub struct Settings {
     /// Run the optional, separately downloaded Spotify Soloist player.
     pub soloist_enabled: bool,
-    /// The Spotify Connect name other devices see.
-    pub device_name: String,
     /// Legacy in-process decoder preference; read older files, omit on save.
     #[serde(skip_serializing)]
     pub bitrate: u16,
@@ -592,7 +591,6 @@ impl Default for Settings {
     fn default() -> Self {
         Self {
             soloist_enabled: false,
-            device_name: "SpotDesk".to_string(),
             bitrate: 320,
             engine_quality: None,
             mute_ads: false,
@@ -641,7 +639,7 @@ impl Default for Settings {
             slow_app_banner: SlowAppBanner::default(),
             playback_authorized: false,
             keep_playing_in_background: true,
-            tray_icon: TrayIcon::Colour,
+            tray_icon: TrayIcon::Automatic,
             mac_notch_widget: false,
             mac_show_in_dock: true,
             check_for_updates: true,
@@ -798,9 +796,6 @@ impl Settings {
                     log::warn!("settings at {} are unreadable: {error}", path.display());
                     Self::default()
                 });
-                if settings.device_name == "Spotifast" {
-                    settings.device_name = "SpotDesk".into();
-                }
                 settings.migrate_proxy(text);
                 settings.proxy_password_legacy = !settings.proxy_password.is_empty();
                 settings
@@ -1515,22 +1510,6 @@ mod tests {
     }
 
     #[test]
-    fn old_default_device_name_migrates_without_changing_custom_names() {
-        let dir = std::env::temp_dir().join(format!("spotdesk-device-name-{}", std::process::id()));
-        std::fs::create_dir_all(&dir).unwrap();
-        let path = dir.join("settings.json");
-        for (saved, expected) in [
-            ("Spotifast", "SpotDesk"),
-            ("Living room", "Living room"),
-            ("SpotDesk", "SpotDesk"),
-        ] {
-            std::fs::write(&path, serde_json::json!({"device_name":saved}).to_string()).unwrap();
-            assert_eq!(Settings::load(&path).device_name, expected);
-        }
-        std::fs::remove_dir_all(dir).unwrap();
-    }
-
-    #[test]
     fn older_settings_keep_the_sidebar_visible() {
         let settings: Settings = serde_json::from_str("{}").unwrap();
         assert!(settings.sidebar_visible);
@@ -1698,14 +1677,14 @@ mod tests {
         );
     }
 
-    /// Older files keep today's colour icon, and the choice round-trips as
-    /// a lowercase word (#128).
+    /// Missing preferences follow the OS; explicit choices round-trip.
     #[test]
-    fn the_tray_icon_stays_in_colour_unless_chosen_and_round_trips() {
+    fn the_tray_icon_defaults_to_automatic_and_round_trips() {
         use super::TrayIcon;
         let settings: Settings = serde_json::from_str("{}").unwrap();
-        assert_eq!(settings.tray_icon, TrayIcon::Colour);
+        assert_eq!(settings.tray_icon, TrayIcon::Automatic);
         for (choice, word) in [
+            (TrayIcon::Automatic, "automatic"),
             (TrayIcon::Colour, "colour"),
             (TrayIcon::White, "white"),
             (TrayIcon::Black, "black"),
@@ -2019,7 +1998,7 @@ mod tests {
         let old: Settings = serde_json::from_str(r#"{"device_name":"My speakers","web_client_id":"saved-app","personal_app_nudge_at":"saved-time","personal_app_intro_seen":true,"slow_app_banner":{"dismissals":2}}"#).unwrap();
         let saved = serde_json::to_value(&old).unwrap();
         assert_eq!(saved["web_client_id"], "saved-app");
-        assert_eq!(saved["device_name"], "My speakers");
+        assert!(saved.get("device_name").is_none());
         assert_eq!(saved["slow_app_banner"]["dismissals"], 2);
     }
 

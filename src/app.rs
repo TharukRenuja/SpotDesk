@@ -1152,9 +1152,22 @@ fn tray_icon_colour(choice: crate::settings::TrayIcon) -> fastframe_tray::IconCo
         return IconColour::Original;
     }
     match choice {
-        TrayIcon::Colour => IconColour::Original,
+        TrayIcon::Automatic | TrayIcon::Colour => IconColour::Original,
         TrayIcon::White => IconColour::White,
         TrayIcon::Black => IconColour::Original,
+    }
+}
+
+fn effective_tray_icon(
+    choice: crate::settings::TrayIcon,
+    system: Option<egui::Theme>,
+) -> crate::settings::TrayIcon {
+    use crate::settings::TrayIcon;
+    match (choice, system) {
+        (TrayIcon::Automatic, Some(egui::Theme::Dark)) => TrayIcon::White,
+        (TrayIcon::Automatic, Some(egui::Theme::Light)) => TrayIcon::Black,
+        (TrayIcon::Automatic, None) => TrayIcon::Colour,
+        _ => choice,
     }
 }
 
@@ -7254,11 +7267,12 @@ impl App {
             self.tray_playing = playing;
             tray.set_label(TRAY_PLAY_PAUSE, play_pause_label(playing));
         }
+        let tray_icon = effective_tray_icon(self.settings.tray_icon, ctx.system_theme());
         if let Some(tray) = &mut self.tray
-            && self.tray_icon_applied != Some(self.settings.tray_icon)
+            && self.tray_icon_applied != Some(tray_icon)
         {
-            apply_tray_icon(tray, self.settings.tray_icon);
-            self.tray_icon_applied = Some(self.settings.tray_icon);
+            apply_tray_icon(tray, tray_icon);
+            self.tray_icon_applied = Some(tray_icon);
         }
         #[cfg(target_os = "macos")]
         crate::mac_menu::set_playing(playing);
@@ -7301,7 +7315,7 @@ impl App {
         // the snapshot because it is not a remote device.
         let device = match (&now.device_name, now.local) {
             (Some(name), _) => name.as_str(),
-            (None, true) => self.settings.device_name.as_str(),
+            (None, true) => "SpotDesk",
             (None, false) => "",
         };
         // Tabs separate the fields, so a tab inside one would shift the rest.
@@ -17966,7 +17980,7 @@ impl App {
                         }
                     }
                     self.lyrics_fullscreen_seen = false;
-                    self.fullscreen_queue_open = self.show_queue_panel;
+                    self.fullscreen_queue_open = false;
                     self.lyrics_following = true;
                     self.lyrics_line_shown = None;
                     self.request_lyrics();
@@ -20035,7 +20049,7 @@ pub fn engine_config(
     EngineConfig {
         tap,
         eq,
-        device_name: settings.device_name.trim().to_string(),
+        device_name: "SpotDesk".to_string(),
         bitrate_kbps: settings.bitrate,
         normalisation: settings.normalisation,
         autoplay: settings.autoplay,
@@ -23106,7 +23120,7 @@ mod tests {
     }
 
     /// Q in lyrics fullscreen flips the queue column without leaving
-    /// the view, and entering fullscreen preserves an open queue.
+    /// the view; the normal sidebar keeps its state.
     #[test]
     fn queue_toggle_in_fullscreen_keeps_the_view() {
         let mut app = headless_app();
@@ -23126,10 +23140,26 @@ mod tests {
         app.show_queue_panel = true;
         app.apply(Action::SetLyricsFullscreen(true), &ctx);
         assert!(app.lyrics_fullscreen.is_some());
+        assert!(!app.fullscreen_queue_open);
         assert!(
             app.show_queue_panel,
-            "entering fullscreen keeps the open queue as its column"
+            "entering fullscreen preserves the normal queue"
         );
+    }
+
+    #[test]
+    fn automatic_tray_follows_os_mode_and_preserves_overrides() {
+        use crate::settings::TrayIcon;
+        for (system, expected) in [
+            (Some(egui::Theme::Dark), TrayIcon::White),
+            (Some(egui::Theme::Light), TrayIcon::Black),
+            (None, TrayIcon::Colour),
+        ] {
+            assert_eq!(effective_tray_icon(TrayIcon::Automatic, system), expected);
+            for manual in [TrayIcon::Colour, TrayIcon::White, TrayIcon::Black] {
+                assert_eq!(effective_tray_icon(manual, system), manual);
+            }
+        }
     }
 
     #[test]
@@ -23148,9 +23178,9 @@ mod tests {
                 app.show_friends_panel,
             ) = panels;
             app.apply(Action::SetLyricsFullscreen(true), &ctx);
-            assert_eq!(app.queue_panel_open(), panels.0);
+            assert!(!app.queue_panel_open());
             app.apply(Action::ToggleQueuePanel, &ctx);
-            assert_eq!(app.queue_panel_open(), !panels.0);
+            assert!(app.queue_panel_open());
             assert_eq!(
                 (
                     app.show_queue_panel,

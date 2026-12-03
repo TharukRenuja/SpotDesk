@@ -432,51 +432,107 @@ pub fn enable_desktop_themes(catalog: &mut Catalog) {
         omarchy_template: include_str!("../contrib/omarchy/spotdesk.json.tpl"),
         // Upgrade only untouched copies of the original template.
         omarchy_previous_templates: &[include_str!("omarchy_template_v1.json.tpl")],
-        presets: true,
+        presets: false,
     });
 }
 
-pub const BUNDLED_THEMES: [(&str, &str); 7] = [
+pub const BUNDLED_THEMES: [(&str, &str); 8] = [
     (
-        "Windows Light.json",
-        include_str!("../assets/themes/Windows Light.json"),
+        "Catppuccin Latte.json",
+        include_str!("../assets/themes/Catppuccin Latte.json"),
     ),
     (
-        "Windows Dark.json",
-        include_str!("../assets/themes/Windows Dark.json"),
+        "Catppuccin.json",
+        include_str!("../assets/themes/Catppuccin.json"),
+    ),
+    ("Nord.json", include_str!("../assets/themes/Nord.json")),
+    (
+        "Ristretto.json",
+        include_str!("../assets/themes/Ristretto.json"),
     ),
     (
-        "macOS Light.json",
-        include_str!("../assets/themes/macOS Light.json"),
+        "Rose Pine Dawn.json",
+        include_str!("../assets/themes/Rose Pine Dawn.json"),
     ),
     (
-        "macOS Dark.json",
-        include_str!("../assets/themes/macOS Dark.json"),
+        "Rose Pine Moon.json",
+        include_str!("../assets/themes/Rose Pine Moon.json"),
     ),
     (
-        "Spotify.json",
-        include_str!("../assets/themes/Spotify.json"),
+        "Rose Pine.json",
+        include_str!("../assets/themes/Rose Pine.json"),
     ),
     (
-        "macOS Settings Light.json",
-        include_str!("../assets/themes/macOS Settings Light.json"),
-    ),
-    (
-        "macOS Settings Dark.json",
-        include_str!("../assets/themes/macOS Settings Dark.json"),
+        "Tokyo Night.json",
+        include_str!("../assets/themes/Tokyo Night.json"),
     ),
 ];
 
-pub const BUNDLED_MODE_THEMES: [(&str, &str); 3] = [
+pub const BUNDLED_MODE_THEMES: [(&str, &str); 19] = [
+    (
+        "Amber CRT.theme",
+        include_str!("../assets/themes/Amber CRT.theme"),
+    ),
+    (
+        "Amiga Workbench.theme",
+        include_str!("../assets/themes/Amiga Workbench.theme"),
+    ),
+    ("BeOS.theme", include_str!("../assets/themes/BeOS.theme")),
+    (
+        "CDE Solaris.theme",
+        include_str!("../assets/themes/CDE Solaris.theme"),
+    ),
+    (
+        "Commodore 64.theme",
+        include_str!("../assets/themes/Commodore 64.theme"),
+    ),
+    (
+        "Flipper Zero.theme",
+        include_str!("../assets/themes/Flipper Zero.theme"),
+    ),
+    (
+        "Green Phosphor.theme",
+        include_str!("../assets/themes/Green Phosphor.theme"),
+    ),
+    (
+        "Hazard Yellow.theme",
+        include_str!("../assets/themes/Hazard Yellow.theme"),
+    ),
+    (
+        "High Contrast.theme",
+        include_str!("../assets/themes/High Contrast.theme"),
+    ),
+    (
+        "Liquid Glass.theme",
+        include_str!("../assets/themes/Liquid Glass.theme"),
+    ),
+    (
+        "Material You.theme",
+        include_str!("../assets/themes/Material You.theme"),
+    ),
+    (
+        "NeXTSTEP.theme",
+        include_str!("../assets/themes/NeXTSTEP.theme"),
+    ),
+    ("Sepia.theme", include_str!("../assets/themes/Sepia.theme")),
+    (
+        "Spotify.theme",
+        include_str!("../assets/themes/Spotify.theme"),
+    ),
+    (
+        "Synthwave.theme",
+        include_str!("../assets/themes/Synthwave.theme"),
+    ),
+    (
+        "Windows XP Luna.theme",
+        include_str!("../assets/themes/Windows XP Luna.theme"),
+    ),
     (
         "Windows.theme",
         include_str!("../assets/themes/Windows.theme"),
     ),
+    ("Zune.theme", include_str!("../assets/themes/Zune.theme")),
     ("macOS.theme", include_str!("../assets/themes/macOS.theme")),
-    (
-        "macOS Settings.theme",
-        include_str!("../assets/themes/macOS Settings.theme"),
-    ),
 ];
 
 pub fn display_name(filename: &str) -> &str {
@@ -485,43 +541,30 @@ pub fn display_name(filename: &str) -> &str {
         .unwrap_or_else(|| fastframe_theme::display_name(filename))
 }
 
-pub fn combined_name(filename: &str) -> Option<&'static str> {
-    match filename {
-        "Windows Light.json" | "Windows Dark.json" => Some("Windows.theme"),
-        "macOS Light.json" | "macOS Dark.json" => Some("macOS.theme"),
-        "macOS Settings Light.json" | "macOS Settings Dark.json" => Some("macOS Settings.theme"),
-        _ => None,
-    }
-}
-
-pub const BUNDLED_STYLES: [(&str, &str); 2] = [
-    (
-        "macOS Settings Light.style",
-        include_str!("../assets/themes/macOS Settings Light.style"),
-    ),
-    (
-        "macOS Settings Dark.style",
-        include_str!("../assets/themes/macOS Settings Dark.style"),
-    ),
-];
-
 pub fn platform_theme_pair(platform: &str) -> ThemePair {
     let prefix = match platform {
         "windows" => "Windows",
         "macos" => "macOS",
         _ => return ThemePair::default(),
     };
+    let filename = format!("{prefix}.theme");
+    let (_, body) = BUNDLED_MODE_THEMES
+        .iter()
+        .find(|(name, _)| *name == filename)
+        .expect("bundled platform theme exists");
+    let modes = crate::theme::Modes::parse(body).expect("bundled theme is valid");
     let mut pair = ThemePair::default();
-    for (base, suffix) in [
-        (fastframe_theme::Base::Light, "Light"),
-        (fastframe_theme::Base::Dark, "Dark"),
-    ] {
-        let filename = format!("{prefix} {suffix}.json");
-        if let Some((_, body)) = BUNDLED_THEMES.iter().find(|(name, _)| *name == filename) {
-            let palette =
-                fastframe_theme::parse_palette::<Palette>(body).expect("bundled theme is valid");
-            pair.set(base, Some(&CustomTheme { filename, palette }));
-        }
+    for base in [fastframe_theme::Base::Light, fastframe_theme::Base::Dark] {
+        let palette = modes
+            .palette(base == fastframe_theme::Base::Dark)
+            .expect("platform theme has both modes");
+        pair.set(
+            base,
+            Some(&CustomTheme {
+                filename: filename.clone(),
+                palette,
+            }),
+        );
     }
     pair
 }
@@ -529,11 +572,7 @@ pub fn platform_theme_pair(platform: &str) -> ThemePair {
 /// Runs on the runtime's blocking pool; existing user theme files are never overwritten.
 pub fn install_bundled_themes(directory: &std::path::Path) -> std::io::Result<()> {
     std::fs::create_dir_all(directory)?;
-    for (name, body) in BUNDLED_THEMES
-        .into_iter()
-        .chain(BUNDLED_STYLES)
-        .chain(BUNDLED_MODE_THEMES)
-    {
+    for (name, body) in BUNDLED_THEMES.into_iter().chain(BUNDLED_MODE_THEMES) {
         let target = directory.join(name);
         if target.exists() {
             continue;
@@ -2124,9 +2163,11 @@ mod bundled_theme_tests {
 
     #[test]
     fn spotify_surfaces_and_player_bar_have_separate_colors() {
-        let spotify: super::Palette =
-            fastframe_theme::parse_palette(include_str!("../assets/themes/Spotify.json")).unwrap();
-        assert_eq!(spotify.panel, egui::Color32::from_rgb(25, 25, 25));
+        let spotify = super::Modes::parse(include_str!("../assets/themes/Spotify.theme"))
+            .unwrap()
+            .dark
+            .unwrap();
+        assert_eq!(spotify.panel, egui::Color32::from_rgb(24, 24, 24));
         assert_eq!(spotify.player_bar, Some(egui::Color32::BLACK));
         let legacy: super::Palette =
             fastframe_theme::parse_palette(r##"{"colors":{"panel":"#123456"}}"##).unwrap();
@@ -2138,10 +2179,19 @@ mod bundled_theme_tests {
         let root = std::env::temp_dir().join(format!("spotdesk-themes-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&root);
         super::install_bundled_themes(&root).unwrap();
-        let style = root.join("macOS Settings Light.style");
+        assert!(!root.join("Windows Light.json").exists());
+        for (name, body) in super::BUNDLED_THEMES
+            .into_iter()
+            .chain(super::BUNDLED_MODE_THEMES)
+        {
+            assert_eq!(std::fs::read_to_string(root.join(name)).unwrap(), body);
+        }
+        assert!(!root.join("macOS Settings.theme").exists());
+        assert_eq!(std::fs::read_dir(&root).unwrap().count(), 27);
+        let style = root.join("macOS.theme");
         assert!(style.exists());
         std::fs::write(&style, "user edited style").unwrap();
-        let custom = root.join("Windows Light.json");
+        let custom = root.join("Windows.theme");
         std::fs::write(&custom, "user edited palette").unwrap();
         super::install_bundled_themes(&root).unwrap();
         assert_eq!(
@@ -2153,78 +2203,22 @@ mod bundled_theme_tests {
     }
 
     #[test]
-    fn macos_settings_themes_have_matching_compact_styles() {
-        fn contrast(a: Color32, b: Color32) -> f32 {
-            let luminance = |color: Color32| {
-                let [r, g, b, _] = color.to_array();
-                [r, g, b]
-                    .into_iter()
-                    .zip([0.2126, 0.7152, 0.0722])
-                    .map(|(c, weight)| {
-                        let c = f32::from(c) / 255.0;
-                        weight
-                            * if c <= 0.04045 {
-                                c / 12.92
-                            } else {
-                                ((c + 0.055) / 1.055).powf(2.4)
-                            }
-                    })
-                    .sum::<f32>()
-            };
-            let (a, b) = (luminance(a), luminance(b));
-            (a.max(b) + 0.05) / (a.min(b) + 0.05)
-        }
-        for mode in ["Light", "Dark"] {
-            let name = format!("macOS Settings {mode}.json");
-            let (_, body) = BUNDLED_THEMES
-                .iter()
-                .find(|(file, _)| *file == name)
-                .unwrap();
-            let palette: Palette = fastframe_theme::parse_palette(body).unwrap();
-            let name = name.replace(".json", ".style");
-            let (_, body) = BUNDLED_STYLES
-                .iter()
-                .find(|(file, _)| *file == name)
-                .unwrap();
-            let style = Style::parse(body.as_bytes()).unwrap();
-            assert_eq!(style.button_radius, Some(6));
-            assert_eq!(style.menu_item_height, 26.0);
-            assert_eq!(style.search_radius, Some(17));
-            assert_eq!(style.input_radius, Some(5));
-            assert_eq!(style.font_scale, 0.96);
-            assert!(palette.primary().b() > palette.primary().g());
-            assert!(palette.accent.b() > palette.accent.g());
-            assert_eq!(palette.on_primary(), Color32::WHITE);
-            assert_eq!(palette.dark, mode == "Dark");
-            for (foreground, background) in [
-                (palette.text, palette.window),
-                (palette.text, palette.surface),
-                (palette.secondary, palette.panel),
-                (palette.accent, palette.panel),
-                (palette.on_primary(), palette.primary()),
-                (palette.on_primary(), palette.primary_hover()),
-                (palette.on_primary(), palette.primary_pressed()),
-                (palette.danger, palette.surface),
-                (palette.warning, palette.surface),
-            ] {
-                assert!(
-                    contrast(foreground, background) >= 4.5,
-                    "{mode}: {foreground:?} on {background:?}"
-                );
-            }
-        }
-    }
-
-    #[test]
     fn bundled_themes_parse_and_platform_pairs_match_appearance() {
         for (_, body) in super::BUNDLED_THEMES {
             fastframe_theme::parse_palette::<super::Palette>(body).unwrap();
+        }
+        for (name, body) in super::BUNDLED_MODE_THEMES {
+            crate::theme::Modes::parse(body).unwrap_or_else(|error| panic!("{name}: {error}"));
         }
         for platform in ["windows", "macos"] {
             let pair = super::platform_theme_pair(platform);
             assert!(!pair.palette(fastframe_theme::Base::Light).dark);
             assert!(pair.palette(fastframe_theme::Base::Dark).dark);
-            assert!(pair.filename(fastframe_theme::Base::Light).is_some());
+            assert!(
+                pair.filename(fastframe_theme::Base::Light)
+                    .unwrap()
+                    .ends_with(".theme")
+            );
             assert!(pair.filename(fastframe_theme::Base::Dark).is_some());
         }
         assert!(super::platform_theme_pair("linux").is_default());

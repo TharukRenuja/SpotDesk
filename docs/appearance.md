@@ -10,6 +10,8 @@ Under **Appearance**, choose **Light**, **Dark** or **Follow system**. Follow sy
 
 Open the theme dropdown in **Settings → Appearance** and choose a theme. **SpotDesk** stays at the top so you can return to the app's default appearance. Other installed themes appear below it.
 
+SpotDesk includes ready-to-use themes, including Windows, macOS, Spotify and retro styles. New installations on Windows and macOS use the matching theme with your system’s light or dark mode. Existing theme files are preserved.
+
 Use the folder button beside the dropdown to open your themes folder. If you have a custom theme, add it there and choose it from the list. If it cannot be loaded, SpotDesk keeps the last working colours and shows a message.
 
 Want to make a theme? Follow the separate [theme creation guide](_reference/theme-system.md), which includes examples and the colour and styling reference.
@@ -51,3 +53,7 @@ Choose **Random** to wear a different installed skin each time the mini player o
 Older skins may include equalizer, balance or visualizer panels whose effects are not available in SpotDesk. For supported Native equalizer controls, use **Settings → Playback & Storage**. The standard beta does not provide MilkDrop or audio visualizers.
 
 If a theme or skin does not look right, see [appearance troubleshooting](troubleshooting.md#my-theme-font-or-skin-does-not-look-right).
+
+## Tray icon
+
+On Windows and Linux, **Settings → General → Tray icon → Automatic** follows your system’s colour mode: a white icon for dark mode, a black icon for light mode, or the colour icon when the system mode is unavailable. You can also choose Colour, White or Black yourself. On macOS, the menu bar handles the icon’s appearance.

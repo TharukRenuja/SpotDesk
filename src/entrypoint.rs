@@ -17,10 +17,6 @@ struct Cli {
     #[arg(value_name = "LINK")]
     link: Option<String>,
 
-    /// Spotify Connect device name for this session.
-    #[arg(long)]
-    device_name: Option<String>,
-
     /// Log more from librespot and the Web API client.
     #[arg(short, long)]
     verbose: bool,
@@ -471,10 +467,7 @@ pub(crate) fn run() -> eframe::Result<()> {
     {
         log::warn!("unable to set the Dock icon: {error}");
     }
-    let mut settings = settings::Settings::load(&dirs.settings_file());
-    if let Some(name) = cli.device_name {
-        settings.device_name = name;
-    }
+    let settings = settings::Settings::load(&dirs.settings_file());
     fastframe_titlebar::init();
     fastframe_titlebar::set_enabled(settings.custom_titlebar);
     // Colour emoji: the fonts are found off this thread. A demo capture

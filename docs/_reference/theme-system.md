@@ -60,11 +60,7 @@ and existing portable profiles are unchanged.
 
 ### Bundled themes and fallback
 
-SpotDesk embeds its bundled presets into the executable and installs editable
-copies without overwriting existing files. Windows, macOS and macOS Settings
-presets include combined light/dark variants; Spotify is a single dark palette.
-Shared FastFrame presets and Linux Omarchy integration may provide additional
-choices. Keep your own filename when distributing a modified preset.
+SpotDesk embeds 19 `.theme` files and eight JSON palettes, and installs editable copies without overwriting existing files. Windows and macOS use combined light/dark themes; the collection also includes Spotify, retro styles, Catppuccin, Nord, Ristretto, Rose Pine and Tokyo Night. Linux Omarchy integration can provide the current desktop theme. Keep your own filename when distributing a modified preset.
 
 SpotDesk's default Light and Dark palettes are defined in code. They do not
 require a themes folder or a Mini Player skins folder. A selected custom theme
@@ -344,30 +340,6 @@ rendered control's geometry.
 | `font_scale` | `1` | Multiplier, 0.8–1.25 |
 | `monospace` | `false` | Boolean; use bundled monospace family |
 | `allow_accent_override` | `true` | Boolean; allow the app’s accent preferences to override theme colours |
-
-## macOS Settings themes
-
-Choose **macOS Settings Light** or **macOS Settings Dark** in Appearance. Their
-matching style companions install alongside the colour files. For automatic
-appearance switching, assign them to the light and dark choices under Follow
-system. Existing macOS palettes and user-edited theme files are not replaced.
-
-These presets take their direction from System Settings and Apple's
-[semantic colour guidance](https://developer.apple.com/design/human-interface-guidelines/color)
-and [button guidance](https://developer.apple.com/design/human-interface-guidelines/buttons):
-neutral layered surfaces, restrained blue actions, separate status colours,
-compact labels and consistent control geometry. The exact static colours are
-SpotDesk approximations, adjusted for readable foreground contrast.
-
-The presets use 6-point action/chip corners, 5-point regular inputs, fully rounded search fields,
-10-point menus,
-compact menu rows, smaller shared text, subtle outlines and soft popup shadows.
-Artwork remains artwork, and the existing layout/navigation remains available.
-They use the bundled proportional font and existing icons. They do not install
-San Francisco or SF Symbols, provide AppKit controls, add vibrancy/Liquid Glass,
-or follow the Mac's chosen accent colour automatically. macOS visual fidelity
-still needs verification on an actual Mac.
-
 
 ## User accent selection
 

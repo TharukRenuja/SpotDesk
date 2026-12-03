@@ -1,6 +1,6 @@
 //! The Settings page.
 
-use egui::{Align, CornerRadius, Frame, Layout, Margin, Vec2, vec2};
+use egui::{Align, CornerRadius, Frame, Layout, Vec2, vec2};
 
 use crate::app::App;
 use crate::i18n::{gettext, ngettext, pgettext};
@@ -1359,10 +1359,6 @@ pub(super) fn body(app: &mut App, ui: &mut egui::Ui) {
             detail,
         ),
         RowText::new(
-            gettext(locale, "Device name"),
-            gettext(locale, "How this computer appears in Spotify Connect."),
-        ),
-        RowText::new(
             gettext(locale, "Audio quality"),
             gettext(locale, "Higher bitrates use more data and cache space."),
         ),
@@ -1438,12 +1434,12 @@ pub(super) fn body(app: &mut App, ui: &mut egui::Ui) {
         // The macOS menu bar already draws its icon black or white to match.
         RowText::new(
             gettext(locale, "Tray icon"),
-            gettext(locale, "White or black can match your panel or taskbar."),
+            gettext(locale, "Automatic follows your system’s light or dark mode."),
         )
         .when(!cfg!(target_os = "macos")),
         RowText::new(start_with_computer.clone(), start_detail).when(start_available),
     ];
-    for index in [0, 2, 3, 5, 8, 9, 10, 11, 14] {
+    for index in [0, 1, 2, 4, 7, 8, 9, 10, 13] {
         playback_rows[index].available &= built_in;
     }
     // Connection failures stay actionable even without the old engine controls.
@@ -1453,7 +1449,7 @@ pub(super) fn body(app: &mut App, ui: &mut egui::Ui) {
         && playback_rows
             .iter()
             .enumerate()
-            .any(|(index, row)| !matches!(index, 7 | 12) && row.matches(&needle, &playback))
+            .any(|(index, row)| !matches!(index, 6 | 11) && row.matches(&needle, &playback))
     {
         any_visible = true;
         section(ui, &palette, &playback, |ui| {
@@ -1475,27 +1471,6 @@ pub(super) fn body(app: &mut App, ui: &mut egui::Ui) {
                     app.actions.push(Action::RestartEngine);
                 }
             });
-            filtered_row(ui, &palette, &needle, &playback, &playback_rows[1], |ui| {
-                let response = Frame::new()
-                    .fill(palette.surface)
-                    .corner_radius(CornerRadius::same(6))
-                    .inner_margin(Margin::symmetric(10, 6))
-                    .show(ui, |ui| {
-                        widgets::text_edit(
-                            ui,
-                            locale,
-                            egui::TextEdit::singleline(&mut app.settings.device_name)
-                                .font(theme::regular(14.0))
-                                .frame(egui::Frame::NONE)
-                                .desired_width(200.0),
-                        )
-                    })
-                    .inner;
-                if response.changed() {
-                    changed = true;
-                    playback_dirty = true;
-                }
-            });
             // Normal to Very high, left to right when side by side and top
             // to bottom in a column.
             let choices = [
@@ -1514,7 +1489,7 @@ pub(super) fn body(app: &mut App, ui: &mut egui::Ui) {
                 &palette,
                 &needle,
                 &playback,
-                &playback_rows[2],
+                &playback_rows[1],
                 choices_width,
                 |ui| {
                     let mut choose = |ui: &mut egui::Ui, kbps: u16, label: &str| {
@@ -1552,7 +1527,7 @@ pub(super) fn body(app: &mut App, ui: &mut egui::Ui) {
                     }
                 },
             );
-            filtered_row(ui, &palette, &needle, &playback, &playback_rows[3], |ui| {
+            filtered_row(ui, &palette, &needle, &playback, &playback_rows[2], |ui| {
                 if widgets::switch(
                     ui,
                     &palette,
@@ -1565,18 +1540,18 @@ pub(super) fn body(app: &mut App, ui: &mut egui::Ui) {
                     playback_dirty = true;
                 }
             });
-            filtered_row(ui, &palette, &needle, &playback, &playback_rows[4], |ui| {
+            filtered_row(ui, &palette, &needle, &playback, &playback_rows[3], |ui| {
                 if widgets::switch(ui, &palette, &autoplay, &mut app.settings.autoplay).changed() {
                     changed = true;
                 }
             });
-            filtered_row(ui, &palette, &needle, &playback, &playback_rows[5], |ui| {
+            filtered_row(ui, &palette, &needle, &playback, &playback_rows[4], |ui| {
                 if widgets::switch(ui, &palette, &gapless, &mut app.settings.gapless).changed() {
                     changed = true;
                     playback_dirty = true;
                 }
             });
-            filtered_row(ui, &palette, &needle, &playback, &playback_rows[6], |ui| {
+            filtered_row(ui, &palette, &needle, &playback, &playback_rows[5], |ui| {
                 if widgets::switch(
                     ui,
                     &palette,
@@ -1590,7 +1565,7 @@ pub(super) fn body(app: &mut App, ui: &mut egui::Ui) {
             });
             // Applied by the app's next pass (App::sync_dock_icon).
             #[cfg(target_os = "macos")]
-            filtered_row(ui, &palette, &needle, &playback, &playback_rows[15], |ui| {
+            filtered_row(ui, &palette, &needle, &playback, &playback_rows[14], |ui| {
                 if widgets::switch(
                     ui,
                     &palette,
@@ -1605,6 +1580,7 @@ pub(super) fn body(app: &mut App, ui: &mut egui::Ui) {
             {
                 use crate::settings::TrayIcon;
                 let choices = [
+                    (TrayIcon::Automatic, gettext(locale, "Automatic")),
                     (TrayIcon::Colour, pgettext(locale, "tray icon", "Colour")),
                     (TrayIcon::White, pgettext(locale, "tray icon", "White")),
                     (TrayIcon::Black, pgettext(locale, "tray icon", "Black")),
@@ -1620,7 +1596,7 @@ pub(super) fn body(app: &mut App, ui: &mut egui::Ui) {
                     &palette,
                     &needle,
                     &playback,
-                    &playback_rows[16],
+                    &playback_rows[15],
                     choices_width,
                     |ui| {
                         let mut choose = |ui: &mut egui::Ui, icon: TrayIcon, label: &str| {
@@ -1664,12 +1640,12 @@ pub(super) fn body(app: &mut App, ui: &mut egui::Ui) {
                     &palette,
                     &needle,
                     &playback,
-                    &playback_rows[17],
+                    &playback_rows[16],
                     start_choice,
                 );
             }
             #[cfg(target_os = "macos")]
-            filtered_row(ui, &palette, &needle, &playback, &playback_rows[13], |ui| {
+            filtered_row(ui, &palette, &needle, &playback, &playback_rows[12], |ui| {
                 if widgets::switch(
                     ui,
                     &palette,
@@ -1682,7 +1658,7 @@ pub(super) fn body(app: &mut App, ui: &mut egui::Ui) {
                 }
             });
             #[cfg(windows)]
-            filtered_row(ui, &palette, &needle, &playback, &playback_rows[8], |ui| {
+            filtered_row(ui, &palette, &needle, &playback, &playback_rows[7], |ui| {
                 ui.horizontal(|ui| {
                     ui.spacing_mut().item_spacing.x = 6.0;
                     let current = app.settings.audio_buffer_ms;
@@ -1718,7 +1694,7 @@ pub(super) fn body(app: &mut App, ui: &mut egui::Ui) {
                 &palette,
                 &needle,
                 &playback,
-                &playback_rows[14],
+                &playback_rows[13],
                 folder_controls_width,
                 |ui| {
                     // The control area lays out right-to-left: add the rightmost item first.
@@ -1744,7 +1720,7 @@ pub(super) fn body(app: &mut App, ui: &mut egui::Ui) {
                     }
                 },
             );
-            filtered_row(ui, &palette, &needle, &playback, &playback_rows[9], |ui| {
+            filtered_row(ui, &palette, &needle, &playback, &playback_rows[8], |ui| {
                 // The control area lays out right-to-left: add the rightmost item first.
                 ui.horizontal(|ui| {
                     ui.spacing_mut().item_spacing.x = 6.0;
@@ -2687,13 +2663,13 @@ pub(super) fn body(app: &mut App, ui: &mut egui::Ui) {
     }
 
     if Category::About.includes(selected_category, &needle)
-        && [7, 12]
+        && [6, 11]
             .iter()
             .any(|&index| playback_rows[index].matches(&needle, "Updates"))
     {
         any_visible = true;
         section(ui, &palette, "Updates", |ui| {
-            filtered_row(ui, &palette, &needle, "Updates", &playback_rows[7], |ui| {
+            filtered_row(ui, &palette, &needle, "Updates", &playback_rows[6], |ui| {
                 if widgets::switch(
                     ui,
                     &palette,
@@ -2705,7 +2681,7 @@ pub(super) fn body(app: &mut App, ui: &mut egui::Ui) {
                     changed = true;
                 }
             });
-            filtered_row(ui, &palette, &needle, "Updates", &playback_rows[12], |ui| {
+            filtered_row(ui, &palette, &needle, "Updates", &playback_rows[11], |ui| {
                 if widgets::switch(
                     ui,
                     &palette,

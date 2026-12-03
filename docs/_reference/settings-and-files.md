@@ -42,7 +42,7 @@ A Windows portable copy keeps its own configuration, state and caches under `spo
 
 The settings file is JSON with defaults for absent fields. Older files remain readable. Make a backup and close SpotDesk before editing it by hand, so a running copy does not overwrite the change.
 
-Active app preferences include appearance, fonts, shortcuts, library arrangement, window behaviour, skin selection, device name and Autoplay. Account-specific playback preferences are restored for the active account; editing the global file alone is not a reliable way to change another saved account's player.
+Active app preferences include appearance, fonts, shortcuts, library arrangement, window behaviour, skin selection and Autoplay. Account-specific playback preferences are restored for the active account; editing the global file alone is not a reliable way to change another saved account's player.
 
 The confirmed streaming-quality preference is `engine_quality`. It is separate from the inherited `bitrate` setting and is saved only after Spotify confirms a requested change. Quality choices follow the current account and player. Native quality is read from receiver preferences; a quality selection alone does not prove the delivered audio format.
 

@@ -51,9 +51,9 @@ Supported Premium Native players also offer an equalizer here. Choose a preset o
 
 A quality selection is a preference, not a guarantee of the format Spotify delivers. The mini player shows a reported bitrate when available, or an estimate for the confirmed quality setting. Unavailable bitrate and sample-rate values show dashes; hover them for an explanation.
 
-## Device name and Autoplay
+## Spotify Connect and Autoplay
 
-In **Settings → General**, change **Device name** to choose how this computer appears in Spotify Connect. Choose **Apply and restart playback** to use the new name.
+This computer appears as **SpotDesk** in Spotify Connect.
 
 **Autoplay** lets SpotDesk continue with similar music when a list it started finishes. It does not change another device's own autoplay preferences.
 
