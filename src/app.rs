@@ -4186,14 +4186,23 @@ impl App {
                 }
                 Event::NativeSetupStage(stage) => self.setup_native_stage = Some(stage),
                 Event::AccountAdded { serial, result } => {
+                    let mut profile = None;
                     if let Some(flow) = &mut self.add_account
                         && flow.serial == serial
                     {
                         flow.busy = false;
                         match result {
-                            Ok(account) => flow.added = Some(account),
+                            Ok(account) => {
+                                profile = Some(account.0.clone());
+                                flow.added = Some(account);
+                            }
                             Err(error) => flow.error = Some(error),
                         }
+                    }
+                    if let Some(id) = profile
+                        && self.user_images.get(&id).and_then(Option::as_ref).is_none()
+                    {
+                        self.backend.send(Command::UserNames(vec![id]));
                     }
                 }
                 Event::ThemesInstalled => self.actions.push(Action::ReloadThemes),

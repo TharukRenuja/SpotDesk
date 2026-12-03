@@ -1249,6 +1249,15 @@ pub fn apply_flags(app: &mut App, page: Option<&str>, show: Option<&str>) {
                     "other-listener".into()
                 }));
             }
+            "add-account" | "add-account-added" => {
+                app.add_account = Some(crate::ui::login::AddAccount::default());
+                if surface == "add-account-added" {
+                    let id = "new-demo-account".to_string();
+                    let photo = image(900).first().map(|image| image.url.clone());
+                    app.user_images.insert(id.clone(), photo);
+                    app.add_account.as_mut().unwrap().added = Some((id, "Freya".into()));
+                }
+            }
             "setup-login" => {
                 app.auth = AuthStatus::SignedOut;
                 app.user = None;
@@ -2894,7 +2903,7 @@ mod tests {
         let text = view_frame(&ctx, &mut app, vec![], waiting);
         assert!(
             text.iter()
-                .any(|(label, _)| label == "Verifying your session cookie…")
+                .any(|(label, _)| label == "Checking your account…")
         );
         assert!(
             !text
@@ -6050,6 +6059,106 @@ mod tests {
         assert!(app.add_account.is_none());
         assert_eq!(app.switching_account_id.as_deref(), Some("new"));
         app.backend.shutdown();
+    }
+
+    #[test]
+    fn add_account_cookie_form_has_space_before_proceed_and_method_specific_progress() {
+        use egui::accesskit::Role;
+        let (ctx, mut app) = accessible_app("add-account-cookie-spacing");
+        app.apply(Action::AddAccount, &ctx);
+        let salt = "add-account-sign-in";
+        ctx.data_mut(|data| {
+            data.insert_temp(egui::Id::new((salt, "cookie-open")), true);
+            data.insert_temp(
+                egui::Id::new((salt, "cookie-value")),
+                "example-cookie".to_string(),
+            );
+        });
+        accessible_frame(&ctx, &mut app, vec![]);
+        let tree = accessible_frame(&ctx, &mut app, vec![]);
+        let field = accessible_node(&tree, "Spotify session cookie", Role::TextInput);
+        let proceed = accessible_node(&tree, "Proceed", Role::Button);
+        let bounds = |id| {
+            tree.nodes
+                .iter()
+                .find(|(node_id, _)| *node_id == id)
+                .unwrap()
+                .1
+                .bounds()
+                .unwrap()
+        };
+        assert!(bounds(proceed).y0 - bounds(field).y1 >= 16.0);
+        app.add_account.as_mut().unwrap().busy = true;
+        ctx.data_mut(|data| data.insert_temp(egui::Id::new((salt, "cookie-sign-in")), true));
+        let painted = view_frame_sized(
+            &ctx,
+            &mut app,
+            vec![],
+            App::frame_ui,
+            egui::vec2(1280.0, 800.0),
+        );
+        assert!(
+            painted
+                .iter()
+                .any(|(text, _)| text == "Checking your account…")
+        );
+        assert!(
+            !painted
+                .iter()
+                .any(|(text, _)| text.contains("Spotify window"))
+        );
+        app.backend.shutdown();
+    }
+
+    #[test]
+    fn added_account_shows_its_name_without_the_opaque_id_and_centres_button_contents() {
+        use egui::accesskit::Role;
+        for width in [360.0, 1280.0] {
+            let (ctx, mut app) = accessible_app(&format!("added-account-layout-{width}"));
+            app.apply(Action::AddAccount, &ctx);
+            app.add_account.as_mut().unwrap().added =
+                Some(("opaque-added-account-id".into(), "Freya".into()));
+            let size = egui::vec2(width, 800.0);
+            for _ in 0..3 {
+                view_frame_sized(&ctx, &mut app, vec![], App::frame_ui, size);
+            }
+            let painted = view_frame_sized(&ctx, &mut app, vec![], App::frame_ui, size);
+            let name = sidebar_text(&painted, "Freya");
+            let status = sidebar_text(&painted, "Account added");
+            assert!(name.bottom() < status.top());
+            assert!(
+                !painted
+                    .iter()
+                    .any(|(text, _)| text == "opaque-added-account-id")
+            );
+            let mut output = ctx.run_ui(
+                egui::RawInput {
+                    screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, size)),
+                    ..Default::default()
+                },
+                |ui| app.frame_ui(ui),
+            );
+            output.textures_delta.clear();
+            let tree = output.platform_output.accesskit_update.unwrap();
+            for label in ["Keep listening", "Switch now"] {
+                let id = accessible_node(&tree, label, Role::Button);
+                let rect = tree
+                    .nodes
+                    .iter()
+                    .find(|(node_id, _)| *node_id == id)
+                    .unwrap()
+                    .1
+                    .bounds()
+                    .unwrap();
+                let text = sidebar_text(&painted, label);
+                assert!(
+                    (f64::from(text.center().x) - (rect.x0 + rect.x1) / 2.0).abs() <= 20.0,
+                    "{label} at {width}"
+                );
+                assert!(rect.x0 >= 0.0 && rect.x1 <= f64::from(width));
+            }
+            app.backend.shutdown();
+        }
     }
 
     #[test]

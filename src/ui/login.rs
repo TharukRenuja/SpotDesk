@@ -56,27 +56,55 @@ pub fn add_account_modal(app: &mut App, ctx: &egui::Context) {
                 cancel = true;
             }
             ui.vertical_centered(|ui| {
-                let (logo, _) = ui.allocate_exact_size(Vec2::splat(64.0), egui::Sense::hover());
-                crate::theme::logo(ui, logo.center(), 56.0);
+                let (portrait, _) = ui.allocate_exact_size(Vec2::splat(72.0), egui::Sense::hover());
+                if let Some((id, _)) = &added {
+                    let image = app
+                        .user_images
+                        .get(id)
+                        .and_then(Option::as_deref)
+                        .or_else(|| {
+                            app.saved_accounts
+                                .iter()
+                                .find(|account| &account.id == id)
+                                .and_then(|account| account.image.as_deref())
+                        });
+                    super::widgets::paint_cover(
+                        ui,
+                        &palette,
+                        image,
+                        portrait,
+                        36.0,
+                        crate::theme::Icon::User,
+                        Some(app.backend.art()),
+                    );
+                } else {
+                    crate::theme::logo(ui, portrait.center(), 56.0);
+                }
                 ui.add_space(16.0);
-                ui.label(
-                    RichText::new(gettext(
-                        app.locale,
-                        if added.is_some() {
-                            "Account added"
-                        } else {
-                            "Add account"
-                        },
-                    ))
-                    .size(26.0)
-                    .strong(),
-                );
-                ui.add_space(12.0);
                 if let Some((id, name)) = &added {
-                    ui.label(name);
-                    ui.small(id);
+                    let display_name = if name.trim().is_empty() || name == id {
+                        gettext(app.locale, "Spotify account")
+                    } else {
+                        std::borrow::Cow::Borrowed(name.as_str())
+                    };
+                    ui.label(RichText::new(display_name).size(24.0).strong());
+                    ui.add_space(8.0);
+                    ui.label(
+                        RichText::new(gettext(app.locale, "Account added"))
+                            .size(16.0)
+                            .color(palette.accent),
+                    );
+                    ui.add_space(12.0);
                     if app.user.is_none() {
-                        if primary(ui, &palette, &gettext(app.locale, "Continue"), true) {
+                        if action_button(
+                            ui,
+                            &palette,
+                            &gettext(app.locale, "Continue"),
+                            Some(crate::theme::Icon::ArrowRight),
+                            true,
+                            true,
+                            true,
+                        ) {
                             app.actions.push(Action::CloseAddAccount);
                             app.actions.push(Action::SwitchAccount(id.clone()));
                         }
@@ -87,7 +115,10 @@ pub fn add_account_modal(app: &mut App, ctx: &egui::Context) {
                                 "Switching accounts stops the current account’s playback.",
                             )
                         } else {
-                            gettext(app.locale, "Your current account stays connected.")
+                            gettext(
+                                app.locale,
+                                "Keep listening with your current account, or switch to this one.",
+                            )
                         });
                         ui.add_space(16.0);
                         let back = if confirm_switch {
@@ -101,6 +132,16 @@ pub fn add_account_modal(app: &mut App, ctx: &egui::Context) {
                             gettext(app.locale, "Switch now")
                         };
                         let enabled = confirm_switch || app.user_id() != Some(id.as_str());
+                        let back_icon = Some(if confirm_switch {
+                            crate::theme::Icon::ChevronLeft
+                        } else {
+                            crate::theme::Icon::Play
+                        });
+                        let next_icon = Some(if confirm_switch {
+                            crate::theme::Icon::Check
+                        } else {
+                            crate::theme::Icon::User
+                        });
                         let (back_clicked, next_clicked) = if ui.available_width() >= 360.0 {
                             ui.columns(2, |columns| {
                                 (
@@ -108,7 +149,7 @@ pub fn add_account_modal(app: &mut App, ctx: &egui::Context) {
                                         &mut columns[0],
                                         &palette,
                                         &back,
-                                        None,
+                                        back_icon,
                                         true,
                                         false,
                                         true,
@@ -117,7 +158,7 @@ pub fn add_account_modal(app: &mut App, ctx: &egui::Context) {
                                         &mut columns[1],
                                         &palette,
                                         &next,
-                                        None,
+                                        next_icon,
                                         enabled,
                                         true,
                                         true,
@@ -126,10 +167,10 @@ pub fn add_account_modal(app: &mut App, ctx: &egui::Context) {
                             })
                         } else {
                             let next_clicked =
-                                action_button(ui, &palette, &next, None, enabled, true, true);
+                                action_button(ui, &palette, &next, next_icon, enabled, true, true);
                             ui.add_space(8.0);
                             let back_clicked =
-                                action_button(ui, &palette, &back, None, true, false, true);
+                                action_button(ui, &palette, &back, back_icon, true, false, true);
                             (back_clicked, next_clicked)
                         };
                         if back_clicked {
@@ -149,17 +190,27 @@ pub fn add_account_modal(app: &mut App, ctx: &egui::Context) {
                         }
                     }
                 } else {
-                    ui.label(gettext(app.locale, "Sign in in a separate Spotify window."));
-                    ui.add_space(6.0);
+                    ui.label(
+                        RichText::new(gettext(
+                            app.locale,
+                            if busy {
+                                "Adding account"
+                            } else {
+                                "Add account"
+                            },
+                        ))
+                        .size(26.0)
+                        .strong(),
+                    );
+                    ui.add_space(12.0);
+                    if !busy {
+                        ui.label(gettext(app.locale, "Choose how you want to sign in."));
+                        ui.add_space(8.0);
+                    }
                     if app.user.is_some() {
                         ui.label(gettext(
                             app.locale,
-                            "Your current account and playback stay connected.",
-                        ));
-                    } else {
-                        ui.label(gettext(
-                            app.locale,
-                            "Or use a Spotify session cookie to add your account.",
+                            "Your music will keep playing while you sign in.",
                         ));
                     }
                     ui.add_space(24.0);
@@ -317,7 +368,7 @@ fn sign_in_controls(
         ui.vertical_centered(|ui| {
             ui.add_space(12.0);
             ui.spinner();
-            ui.label(gettext(locale, if cookie { "Verifying your session cookie…" } else { "Complete sign-in in the Spotify window. It closes automatically after verification." }));
+            ui.label(gettext(locale, if cookie { "Checking your account…" } else { "Complete sign-in in the Spotify window. It closes automatically after verification." }));
             ui.add_space(8.0);
             if salt != "add-account-sign-in" {
                 cancel = secondary(ui, palette, &gettext(locale, "Cancel"));
@@ -346,7 +397,7 @@ fn sign_in_controls(
         ui.ctx().data_mut(|data| data.insert_temp(method_id, false));
         return Some((SignInIntent::Browser, String::new()));
     }
-    ui.add_space(8.0);
+    ui.add_space(if open { 16.0 } else { 8.0 });
     if !open {
         if action_button(
             ui,
@@ -368,12 +419,13 @@ fn sign_in_controls(
         ui.label(gettext(locale, "Spotify session cookie"));
         cookie_info(ui, palette, locale);
     });
+    ui.add_space(6.0);
     let mut cookie = ui
         .ctx()
         .data(|data| data.get_temp::<String>(value_id))
         .unwrap_or_default();
     let edit = ui.add_sized(
-        Vec2::new(ui.available_width(), 48.0),
+        Vec2::new(ui.available_width(), 52.0),
         egui::TextEdit::singleline(&mut cookie)
             .password(true)
             .char_limit(8192)
@@ -395,11 +447,15 @@ fn sign_in_controls(
     {
         edit.request_focus();
     }
-    let submitted = primary(
+    ui.add_space(16.0);
+    let submitted = action_button(
         ui,
         palette,
         &gettext(locale, "Proceed"),
+        Some(crate::theme::Icon::ArrowRight),
         !cookie.trim().is_empty(),
+        true,
+        true,
     ) || (edit.lost_focus()
         && ui.input(|input| input.key_pressed(egui::Key::Enter)));
     let value = cookie.trim().to_owned();
@@ -417,7 +473,7 @@ fn secret_frame(palette: &crate::theme::Palette) -> egui::Frame {
         .fill(palette.surface)
         .stroke(egui::Stroke::new(1.0, palette.outline))
         .corner_radius(12.0)
-        .inner_margin(egui::Margin::symmetric(10, 12))
+        .inner_margin(egui::Margin::symmetric(14, 14))
 }
 
 fn action_button(
@@ -475,17 +531,20 @@ fn action_button(
             } else {
                 egui::Button::new(text)
             };
-            ui.add_enabled(
-                enabled,
-                button.corner_radius(24.0).min_size(Vec2::new(
-                    if full_width {
-                        ui.available_width()
-                    } else {
-                        80.0
-                    },
-                    48.0,
-                )),
-            )
+            ui.with_layout(egui::Layout::top_down(egui::Align::Center), |ui| {
+                ui.add_enabled(
+                    enabled,
+                    button.corner_radius(24.0).min_size(Vec2::new(
+                        if full_width {
+                            ui.available_width()
+                        } else {
+                            80.0
+                        },
+                        48.0,
+                    )),
+                )
+            })
+            .inner
         })
         .inner;
     crate::theme::focus_ring(ui, &response);
