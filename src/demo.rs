@@ -1265,6 +1265,7 @@ pub fn apply_flags(app: &mut App, page: Option<&str>, show: Option<&str>) {
             }
             "setup-soloist" => app.setup = crate::ui::login::Setup::Soloist,
             "setup-ready" => app.setup = crate::ui::login::Setup::Ready,
+            "setup-personalize" => app.setup = crate::ui::login::Setup::Personalize,
             "recommendations-denied-before"
             | "recommendations-denied"
             | "recommendations-network"
@@ -2576,6 +2577,121 @@ mod tests {
                 }
             }
         }
+        app.backend.shutdown();
+    }
+
+    #[test]
+    fn onboarding_footer_labels_do_not_wrap_or_overlap_when_resized() {
+        let (ctx, mut app) = accessible_app("onboarding-footer-resize");
+        for width in [320.0, 360.0, 480.0, 720.0, 1100.0] {
+            for (step, action_label) in [
+                (crate::ui::login::Setup::Personalize, "Continue"),
+                (crate::ui::login::Setup::Ready, "Start listening"),
+            ] {
+                app.setup = step;
+                let size = egui::vec2(width, 1800.0);
+                for _ in 0..3 {
+                    view_frame_sized(&ctx, &mut app, vec![], crate::ui::login::setup, size);
+                }
+                let text = view_frame_sized(&ctx, &mut app, vec![], crate::ui::login::setup, size);
+                let button = text
+                    .iter()
+                    .find(|(label, _)| label == action_label)
+                    .expect("primary action")
+                    .1;
+                let back = text
+                    .iter()
+                    .find(|(label, _)| label == "Back")
+                    .expect("back action")
+                    .1;
+                assert!(
+                    button.height() < 30.0,
+                    "{action_label} wraps at {width}: {button:?}"
+                );
+                assert!(
+                    button.left() >= 0.0 && button.right() <= width,
+                    "{action_label} is outside the window"
+                );
+                assert!(
+                    !button.intersects(back),
+                    "footer actions overlap at {width}"
+                );
+                if step == crate::ui::login::Setup::Personalize {
+                    for removed in ["Skip", "Interface size", "Your library"] {
+                        assert!(
+                            !text.iter().any(|(label, _)| label == removed),
+                            "{removed} should not appear in personalisation"
+                        );
+                    }
+                    app.actions.clear();
+                    view_frame_sized(
+                        &ctx,
+                        &mut app,
+                        pointer_click(button.center(), egui::PointerButton::Primary),
+                        crate::ui::login::setup,
+                        size,
+                    );
+                    assert!(app.actions.iter().any(|action| matches!(
+                        action,
+                        Action::SetupStep(crate::ui::login::Setup::Ready)
+                    )));
+                }
+            }
+        }
+        app.backend.shutdown();
+    }
+
+    #[test]
+    fn onboarding_theme_dropdown_keeps_miniatures_and_selects_a_theme() {
+        let (ctx, mut app) = accessible_app("onboarding-theme-dropdown");
+        app.setup = crate::ui::login::Setup::Personalize;
+        let palette = crate::theme::Modes::parse(include_str!("../assets/themes/Windows.theme"))
+            .unwrap()
+            .dark
+            .unwrap();
+        app.custom_themes = crate::theme::Catalog::preview(
+            vec![crate::theme::CustomTheme {
+                filename: "Windows.theme".into(),
+                palette,
+            }],
+            false,
+        );
+        let size = egui::vec2(1100.0, 1100.0);
+        for _ in 0..3 {
+            view_frame_sized(&ctx, &mut app, vec![], crate::ui::login::setup, size);
+        }
+        let text = view_frame_sized(&ctx, &mut app, vec![], crate::ui::login::setup, size);
+        let dropdown = text
+            .iter()
+            .find(|(label, _)| label == "SpotDesk")
+            .expect("selected theme")
+            .1
+            .center();
+        view_frame_sized(
+            &ctx,
+            &mut app,
+            pointer_click(dropdown, egui::PointerButton::Primary),
+            crate::ui::login::setup,
+            size,
+        );
+        let text = view_frame_sized(&ctx, &mut app, vec![], crate::ui::login::setup, size);
+        let choice = text
+            .iter()
+            .find(|(label, _)| label == "Windows")
+            .expect("theme gallery option")
+            .1
+            .center();
+        app.actions.clear();
+        view_frame_sized(
+            &ctx,
+            &mut app,
+            pointer_click(choice, egui::PointerButton::Primary),
+            crate::ui::login::setup,
+            size,
+        );
+        assert!(app.actions.iter().any(
+            |action| matches!(action, Action::SetCustomTheme(name) if name == "Windows.theme")
+        ));
         app.backend.shutdown();
     }
 

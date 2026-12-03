@@ -525,25 +525,39 @@ fn action_button(
                 state.bg_stroke =
                     egui::Stroke::new(1.0, if primary { fill } else { palette.outline });
             }
+            let label_width = ui
+                .painter()
+                .layout_no_wrap(text.to_owned(), egui::FontId::proportional(15.0), ink)
+                .size()
+                .x;
+            let width = if full_width {
+                ui.available_width()
+            } else {
+                (label_width
+                    + ui.spacing().button_padding.x * 2.0
+                    + if icon.is_some() { 32.0 } else { 0.0 }
+                    + 8.0)
+                    .max(80.0)
+            };
             let text = RichText::new(text).size(15.0).strong();
             let button = if let Some(icon) = icon {
                 egui::Button::new((icon.image(ink, 24.0), text))
             } else {
                 egui::Button::new(text)
             };
-            ui.with_layout(egui::Layout::top_down(egui::Align::Center), |ui| {
-                ui.add_enabled(
-                    enabled,
-                    button.corner_radius(24.0).min_size(Vec2::new(
-                        if full_width {
-                            ui.available_width()
-                        } else {
-                            80.0
-                        },
-                        48.0,
-                    )),
-                )
-            })
+            ui.allocate_ui_with_layout(
+                Vec2::new(width, 48.0),
+                egui::Layout::top_down(egui::Align::Center),
+                |ui| {
+                    ui.add_enabled(
+                        enabled,
+                        button
+                            .wrap_mode(egui::TextWrapMode::Extend)
+                            .corner_radius(24.0)
+                            .min_size(Vec2::new(width, 48.0)),
+                    )
+                },
+            )
             .inner
         })
         .inner;
@@ -849,7 +863,7 @@ pub fn setup(app: &mut App, ui: &mut egui::Ui) {
         .is_some_and(|user| user.product.as_deref() == Some("premium"));
     let width = match app.setup {
         Setup::Soloist | Setup::Web if premium => 640.0,
-        Setup::Personalize => 560.0,
+        Setup::Personalize => 680.0,
         _ => 480.0,
     };
     onboarding_shell(ui, &screen, width, Some(app.palette), |ui| {
@@ -996,52 +1010,21 @@ pub fn setup(app: &mut App, ui: &mut egui::Ui) {
                         "Choose your look. You can change these settings later.",
                     ),
                 );
-                ui.vertical_centered(|ui| player_preview(app, ui));
-                ui.add_space(20.0);
-                egui::Grid::new("onboarding-appearance")
-                    .num_columns(2)
-                    .spacing(egui::vec2(20.0, 18.0))
-                    .min_row_height(36.0)
-                    .show(ui, |ui| {
-                        ui.label(gettext(locale, "Theme"));
-                        super::settings::appearance_theme_picker(app, ui);
-                        ui.end_row();
-                        ui.label(gettext(locale, "Colour mode"));
-                        colour_mode_picker(app, ui);
-                        ui.end_row();
-                        ui.label(gettext(locale, "Accent colour"));
-                        let preview = preview_palette(app, ui.ctx());
-                        ui.vertical(|ui| {
-                            ui.horizontal(|ui| {
-                                let reserve = if app.settings.accent_source
-                                    == crate::settings::AccentSource::Custom
-                                {
-                                    34.0
-                                } else {
-                                    0.0
-                                };
-                                ui.spacing_mut().combo_width =
-                                    (ui.available_width() - reserve).clamp(40.0, 200.0);
-                                super::settings::appearance_accent_picker(app, ui, &preview);
-                            });
-                            if !preview.style.allow_accent_override {
-                                ui.small(gettext(locale, "This theme uses its own accent colors."));
-                            }
-                        });
-                        ui.end_row();
-                        ui.label(gettext(locale, "Interface size"));
-                        let mut zoom = app.settings.zoom;
-                        if ui
-                            .add(
-                                egui::Slider::new(&mut zoom, 0.5..=2.5)
-                                    .custom_formatter(|value, _| format!("{:.0}%", value * 100.0)),
-                            )
-                            .changed()
-                        {
-                            app.actions.push(Action::SetInterfaceZoom(zoom));
-                        }
-                        ui.end_row();
+                ui.label(gettext(locale, "Theme"));
+                onboarding_theme_picker(app, ui);
+                ui.add_space(16.0);
+                if ui.available_width() >= 520.0 {
+                    ui.columns(2, |columns| {
+                        columns[0].label(gettext(locale, "Colour mode"));
+                        colour_mode_picker(app, &mut columns[0]);
+                        onboarding_accent_picker(app, &mut columns[1]);
                     });
+                } else {
+                    ui.label(gettext(locale, "Colour mode"));
+                    colour_mode_picker(app, ui);
+                    ui.add_space(12.0);
+                    onboarding_accent_picker(app, ui);
+                }
                 let back = if premium {
                     if app.sdk_native {
                         Setup::Soloist
@@ -1055,7 +1038,7 @@ pub fn setup(app: &mut App, ui: &mut egui::Ui) {
                     app,
                     ui,
                     back,
-                    Some(Setup::Ready),
+                    None,
                     Some((
                         &gettext(locale, "Continue"),
                         Action::SetupStep(Setup::Ready),
@@ -1179,7 +1162,15 @@ fn setup_footer(
             egui::Layout::top_down_justified(egui::Align::Center),
             |ui| {
                 if let Some((label, action)) = next
-                    && primary(ui, &app.palette, label, enabled)
+                    && action_button(
+                        ui,
+                        &app.palette,
+                        label,
+                        Some(crate::theme::Icon::ArrowRight),
+                        enabled,
+                        true,
+                        false,
+                    )
                 {
                     app.actions.push(action);
                 }
@@ -1202,7 +1193,15 @@ fn setup_footer(
             }
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                 if let Some((label, action)) = next
-                    && primary(ui, &app.palette, label, enabled)
+                    && action_button(
+                        ui,
+                        &app.palette,
+                        label,
+                        Some(crate::theme::Icon::ArrowRight),
+                        enabled,
+                        true,
+                        false,
+                    )
                 {
                     app.actions.push(action);
                 }
@@ -1414,6 +1413,263 @@ fn preview_palette(app: &App, ctx: &egui::Context) -> crate::theme::Palette {
 
 const SAMPLE_ARTWORK: [u8; 3] = [147, 85, 177];
 
+fn onboarding_accent_picker(app: &mut App, ui: &mut egui::Ui) {
+    ui.label(gettext(app.locale, "Accent colour"));
+    let preview = preview_palette(app, ui.ctx());
+    ui.horizontal(|ui| {
+        ui.spacing_mut().combo_width = (ui.available_width() - 36.0).clamp(40.0, 200.0);
+        super::settings::appearance_accent_picker(app, ui, &preview);
+    });
+    if !preview.style.allow_accent_override {
+        ui.small(gettext(
+            app.locale,
+            "This theme uses its own accent colors.",
+        ));
+    }
+}
+
+fn paint_theme_miniature(ui: &egui::Ui, rect: egui::Rect, palette: crate::theme::Palette) {
+    let painter = ui.painter().with_clip_rect(rect);
+    let radius = palette.style.dialog_radius.unwrap_or(6).min(8);
+    painter.rect_filled(rect, radius, palette.window);
+    let side = egui::Rect::from_min_max(
+        rect.min,
+        egui::pos2(rect.left() + rect.width() * 0.24, rect.bottom()),
+    );
+    painter.rect_filled(side, radius, palette.panel);
+    let row_height = rect.height() * 0.13;
+    let left = side.right() + rect.width() * 0.05;
+    for row in 0..3 {
+        let y = rect.top() + rect.height() * 0.12 + row as f32 * row_height * 1.5;
+        let track = egui::Rect::from_min_size(
+            egui::pos2(left, y),
+            Vec2::new(rect.width() * 0.62, row_height),
+        );
+        painter.rect_filled(
+            track,
+            palette.style.button_radius.unwrap_or(2).min(4),
+            if row == 0 {
+                palette.surface_active
+            } else {
+                palette.surface
+            },
+        );
+        painter.circle_filled(
+            egui::pos2(track.left() + row_height * 0.5, track.center().y),
+            row_height * 0.25,
+            if row == 0 {
+                palette.accent
+            } else {
+                palette.secondary
+            },
+        );
+        let start = egui::pos2(track.left() + row_height * 1.2, track.center().y);
+        painter.line_segment(
+            [start, start + egui::vec2(track.width() * 0.5, 0.0)],
+            egui::Stroke::new(1.5, palette.secondary),
+        );
+        let nav = egui::Rect::from_min_size(
+            egui::pos2(side.left() + side.width() * 0.2, y),
+            Vec2::new(side.width() * 0.6, 2.0),
+        );
+        painter.rect_filled(nav, 1.0, palette.secondary);
+    }
+    let player = egui::Rect::from_min_max(
+        egui::pos2(rect.left(), rect.bottom() - rect.height() * 0.2),
+        rect.max,
+    );
+    painter.rect_filled(player, 2.0, palette.player_bar.unwrap_or(palette.panel));
+    painter.circle_filled(player.center(), player.height() * 0.24, palette.text);
+    let progress = egui::Rect::from_min_size(
+        egui::pos2(player.left() + player.width() * 0.3, player.bottom() - 3.0),
+        Vec2::new(player.width() * 0.25, 2.0),
+    );
+    painter.rect_filled(progress, 1.0, palette.accent);
+    painter.rect_stroke(
+        rect,
+        radius,
+        egui::Stroke::new(1.0, palette.outline),
+        egui::StrokeKind::Inside,
+    );
+}
+
+fn onboarding_theme_picker(app: &mut App, ui: &mut egui::Ui) {
+    let selected_name = app
+        .settings
+        .custom_theme
+        .as_deref()
+        .map(crate::theme::display_name)
+        .unwrap_or("SpotDesk")
+        .to_owned();
+    let (rect, response) =
+        ui.allocate_exact_size(Vec2::new(ui.available_width(), 96.0), egui::Sense::click());
+    response.widget_info(|| {
+        let mut info = egui::WidgetInfo::labeled(
+            egui::WidgetType::ComboBox,
+            ui.is_enabled(),
+            gettext(app.locale, "Theme"),
+        );
+        info.current_text_value = Some(selected_name.clone());
+        info
+    });
+    ui.painter().rect_filled(
+        rect,
+        10.0,
+        if response.hovered() {
+            app.palette.surface_hover
+        } else {
+            app.palette.surface
+        },
+    );
+    ui.painter().rect_stroke(
+        rect,
+        10.0,
+        egui::Stroke::new(1.0, app.palette.outline),
+        egui::StrokeKind::Inside,
+    );
+    let miniature = egui::Rect::from_min_size(
+        rect.min + egui::vec2(12.0, 12.0),
+        Vec2::new((rect.width() * 0.3).min(128.0), 72.0),
+    );
+    paint_theme_miniature(ui, miniature, preview_palette(app, ui.ctx()));
+    let text_rect = egui::Rect::from_min_max(
+        egui::pos2(miniature.right() + 16.0, rect.top()),
+        rect.max - egui::vec2(36.0, 0.0),
+    );
+    let galley = crate::bidi::layout(
+        ui.painter(),
+        &selected_name,
+        crate::theme::semibold(15.0),
+        app.palette.text,
+        text_rect.width(),
+        2,
+        Some('…'),
+    );
+    ui.painter().galley(
+        egui::pos2(
+            text_rect.left(),
+            text_rect.center().y - galley.size().y / 2.0,
+        ),
+        galley,
+        app.palette.text,
+    );
+    crate::theme::paint_icon(
+        ui,
+        crate::theme::Icon::ChevronDown,
+        egui::Rect::from_center_size(
+            egui::pos2(rect.right() - 20.0, rect.center().y),
+            Vec2::splat(18.0),
+        ),
+        18.0,
+        app.palette.secondary,
+    );
+    crate::theme::focus_ring(ui, &response);
+    let popup_width = rect.width().min(ui.ctx().content_rect().width() - 32.0);
+    egui::Popup::menu(&response).width(popup_width).show(|ui| {
+        ui.set_width((popup_width - 16.0).max(120.0));
+        let dark = ui.ctx().theme() == egui::Theme::Dark;
+        let base = fastframe_theme::Base::from_dark(dark);
+        let default = if app.settings.theme == crate::settings::ThemeChoice::System
+            && app.settings.theme_pair.slot(base).is_some()
+        {
+            app.settings.theme_pair.palette(base)
+        } else if dark {
+            crate::theme::Palette::dark()
+        } else {
+            crate::theme::Palette::light()
+        };
+        let mut choices = vec![(None, "SpotDesk".to_owned(), default)];
+        choices.extend(app.custom_themes.picker_themes().map(|theme| {
+            let palette = app
+                .custom_themes
+                .modes(&theme.filename)
+                .and_then(|modes| modes.palette(dark))
+                .unwrap_or(theme.palette);
+            (
+                Some(theme.filename.clone()),
+                crate::theme::display_name(&theme.filename).to_owned(),
+                palette,
+            )
+        }));
+        let columns = ((ui.available_width() + 10.0) / 170.0)
+            .floor()
+            .clamp(1.0, 3.0) as usize;
+        let width = (ui.available_width() - (columns - 1) as f32 * 10.0) / columns as f32;
+        egui::ScrollArea::vertical()
+            .max_height(360.0)
+            .show(ui, |ui| {
+                egui::Grid::new("onboarding-theme-gallery")
+                    .num_columns(columns)
+                    .spacing(egui::vec2(10.0, 10.0))
+                    .show(ui, |ui| {
+                        for (index, (filename, name, palette)) in choices.into_iter().enumerate() {
+                            let selected = app.settings.custom_theme == filename;
+                            let (card, response) = ui
+                                .allocate_exact_size(Vec2::new(width, 112.0), egui::Sense::click());
+                            response.widget_info(|| {
+                                egui::WidgetInfo::selected(
+                                    egui::WidgetType::Button,
+                                    ui.is_enabled(),
+                                    selected,
+                                    &name,
+                                )
+                            });
+                            paint_theme_miniature(
+                                ui,
+                                egui::Rect::from_min_max(
+                                    card.min + egui::vec2(6.0, 6.0),
+                                    card.max - egui::vec2(6.0, 30.0),
+                                ),
+                                palette,
+                            );
+                            let galley = crate::bidi::layout(
+                                ui.painter(),
+                                &name,
+                                crate::theme::regular(13.0),
+                                app.palette.text,
+                                width - 12.0,
+                                1,
+                                Some('…'),
+                            );
+                            ui.painter().galley(
+                                egui::pos2(card.left() + 6.0, card.bottom() - 23.0),
+                                galley,
+                                app.palette.text,
+                            );
+                            ui.painter().rect_stroke(
+                                card,
+                                8.0,
+                                egui::Stroke::new(
+                                    if selected { 2.0 } else { 1.0 },
+                                    if selected {
+                                        app.palette.focus()
+                                    } else {
+                                        app.palette.outline
+                                    },
+                                ),
+                                egui::StrokeKind::Inside,
+                            );
+                            crate::theme::focus_ring(ui, &response);
+                            if response.has_focus() {
+                                response.scroll_to_me(Some(egui::Align::Center));
+                            }
+                            if response.clicked() {
+                                app.actions.push(filename.map_or(
+                                    Action::SetTheme(app.settings.theme),
+                                    Action::SetCustomTheme,
+                                ));
+                                ui.close();
+                            }
+                            response.on_hover_text(name);
+                            if (index + 1) % columns == 0 {
+                                ui.end_row();
+                            }
+                        }
+                    });
+            });
+    });
+}
+
 fn colour_mode_picker(app: &mut App, ui: &mut egui::Ui) {
     let allowed = !(app.settings.custom_theme.is_some() && app.settings.fixed_palette().is_some());
     let selected = if allowed {
@@ -1424,15 +1680,15 @@ fn colour_mode_picker(app: &mut App, ui: &mut egui::Ui) {
         crate::settings::ThemeChoice::Light
     };
     let available = ui.available_width().min(280.0);
-    let width = ((available - 8.0) / 3.0).max(32.0);
+    let width = ((available - 16.0) / 3.0).max(32.0);
     let response = ui
         .add_enabled_ui(allowed, |ui| {
             egui::Frame::new()
                 .stroke(egui::Stroke::new(1.0, app.palette.outline))
-                .corner_radius(8.0)
-                .inner_margin(2.0)
+                .corner_radius(10.0)
+                .inner_margin(4.0)
                 .show(ui, |ui| {
-                    ui.spacing_mut().item_spacing.x = 0.0;
+                    ui.spacing_mut().item_spacing.x = 4.0;
                     ui.horizontal(|ui| {
                         for (mode, label, icon) in [
                             (
@@ -1460,7 +1716,7 @@ fn colour_mode_picker(app: &mut App, ui: &mut egui::Ui) {
                                         selected == mode,
                                         (icon.image(app.palette.text, 16.0), RichText::new(text)),
                                     )
-                                    .min_size(Vec2::new(width, 34.0))
+                                    .min_size(Vec2::new(width, 40.0))
                                     .corner_radius(6.0),
                                 )
                                 .on_hover_text(label.as_ref());
@@ -1482,199 +1738,6 @@ fn colour_mode_picker(app: &mut App, ui: &mut egui::Ui) {
     if !allowed {
         response.on_disabled_hover_text(gettext(app.locale, "This theme has a fixed colour mode."));
     }
-}
-
-fn preview_label(
-    painter: &egui::Painter,
-    rect: egui::Rect,
-    text: &str,
-    font: egui::FontId,
-    color: egui::Color32,
-) {
-    if rect.width() <= 0.0 || rect.height() <= 0.0 {
-        return;
-    }
-    let galley = crate::bidi::layout(painter, text, font, color, rect.width(), 1, Some('…'));
-    painter.galley(crate::bidi::galley_pos(rect, &galley), galley, color);
-}
-
-fn player_preview(app: &App, ui: &mut egui::Ui) {
-    let palette = preview_palette(app, ui.ctx());
-    let (rect, _) = ui.allocate_exact_size(
-        Vec2::new(ui.available_width().min(440.0), 220.0),
-        egui::Sense::hover(),
-    );
-    if rect.width() < 80.0 {
-        return;
-    }
-    let mut preview = ui.new_child(egui::UiBuilder::new().max_rect(rect));
-    preview.set_clip_rect(rect.intersect(ui.clip_rect()));
-    crate::theme::apply_local(&mut preview, &palette);
-    let painter = preview.painter();
-    let scale = (app.settings.zoom * 0.8).clamp(0.4, 2.0);
-    let radius = palette.style.dialog_radius.unwrap_or(10);
-    painter.rect_filled(rect, radius, palette.window);
-    let bottom = (48.0 * scale).clamp(36.0, 70.0);
-    let side = (112.0 * scale).max(66.0).min(rect.width() * 0.34);
-    let sidebar = egui::Rect::from_min_max(
-        rect.min,
-        egui::pos2(rect.left() + side, rect.bottom() - bottom),
-    );
-    painter.rect_filled(
-        sidebar,
-        egui::CornerRadius {
-            nw: radius,
-            ..Default::default()
-        },
-        palette.panel,
-    );
-    let player =
-        egui::Rect::from_min_max(egui::pos2(rect.left(), rect.bottom() - bottom), rect.max);
-    painter.rect_filled(
-        player,
-        egui::CornerRadius {
-            sw: radius,
-            se: radius,
-            ..Default::default()
-        },
-        palette.player_bar.unwrap_or(palette.panel),
-    );
-    let pad = 10.0 * scale;
-    for (row, label, icon) in [
-        (0, "Home", crate::theme::Icon::House),
-        (1, "Your library", crate::theme::Icon::Library),
-    ] {
-        let y = sidebar.top() + pad + row as f32 * 30.0 * scale;
-        let icon_rect = egui::Rect::from_min_size(
-            egui::pos2(sidebar.left() + pad, y),
-            Vec2::splat(16.0 * scale),
-        );
-        crate::theme::paint_icon(&preview, icon, icon_rect, 14.0 * scale, palette.secondary);
-        preview_label(
-            painter,
-            egui::Rect::from_min_max(
-                egui::pos2(icon_rect.right() + 5.0, y),
-                egui::pos2(sidebar.right() - 4.0, y + 20.0 * scale),
-            ),
-            &gettext(app.locale, label),
-            crate::theme::medium(12.0 * scale),
-            palette.text,
-        );
-    }
-    let main = egui::Rect::from_min_max(
-        egui::pos2(sidebar.right() + pad, rect.top() + pad),
-        egui::pos2(rect.right() - pad, player.top() - pad),
-    );
-    preview_label(
-        painter,
-        egui::Rect::from_min_size(main.min, Vec2::new(main.width(), 24.0 * scale)),
-        &gettext(app.locale, "Your library"),
-        crate::theme::bold(17.0 * scale),
-        palette.text,
-    );
-    for (index, title) in ["First light", "Night drive", "Slow motion"]
-        .into_iter()
-        .enumerate()
-    {
-        let y = main.top() + 30.0 * scale + index as f32 * 35.0 * scale;
-        let row = egui::Rect::from_min_size(
-            egui::pos2(main.left(), y),
-            Vec2::new(main.width(), 30.0 * scale),
-        );
-        if row.bottom() > main.bottom() {
-            break;
-        }
-        if index == 0 {
-            painter.rect_filled(
-                row,
-                palette.style.button_radius.unwrap_or(5),
-                palette.surface_active,
-            );
-        }
-        let cover = egui::Rect::from_min_size(
-            row.min + egui::vec2(4.0, 3.0) * scale,
-            Vec2::splat(24.0 * scale),
-        );
-        let color = if index == 0 {
-            egui::Color32::from_rgb(SAMPLE_ARTWORK[0], SAMPLE_ARTWORK[1], SAMPLE_ARTWORK[2])
-        } else {
-            palette.surface_hover
-        };
-        painter.rect_filled(cover, 3.0, color);
-        if index == 0 {
-            painter.circle_filled(
-                cover.center(),
-                cover.width() * 0.24,
-                egui::Color32::from_rgb(234, 167, 131),
-            );
-        }
-        preview_label(
-            painter,
-            egui::Rect::from_min_max(
-                egui::pos2(cover.right() + 8.0 * scale, row.top() + 6.0 * scale),
-                row.right_bottom(),
-            ),
-            &gettext(app.locale, title),
-            crate::theme::regular(13.0 * scale),
-            if index == 0 {
-                palette.primary()
-            } else {
-                palette.text
-            },
-        );
-    }
-    let track =
-        egui::Rect::from_min_size(player.min + egui::vec2(pad, pad), Vec2::splat(24.0 * scale));
-    painter.rect_filled(
-        track,
-        3.0,
-        egui::Color32::from_rgb(SAMPLE_ARTWORK[0], SAMPLE_ARTWORK[1], SAMPLE_ARTWORK[2]),
-    );
-    let label_right = (rect.center().x - 38.0 * scale).max(track.right());
-    preview_label(
-        painter,
-        egui::Rect::from_min_max(
-            egui::pos2(track.right() + 6.0, track.top()),
-            egui::pos2(label_right, track.bottom()),
-        ),
-        &gettext(app.locale, "First light"),
-        crate::theme::medium(12.0 * scale),
-        palette.text,
-    );
-    for (offset, icon) in [
-        (-25.0, crate::theme::Icon::SkipBack),
-        (0.0, crate::theme::Icon::Play),
-        (25.0, crate::theme::Icon::SkipForward),
-    ] {
-        let icon_rect = egui::Rect::from_center_size(
-            egui::pos2(
-                rect.center().x + offset * scale,
-                player.top() + 15.0 * scale,
-            ),
-            Vec2::splat(16.0 * scale),
-        );
-        crate::theme::paint_icon(&preview, icon, icon_rect, 14.0 * scale, palette.text);
-    }
-    let progress = egui::Rect::from_min_size(
-        egui::pos2(rect.center().x - rect.width() * 0.16, player.bottom() - 8.0),
-        Vec2::new(rect.width() * 0.32, 3.0),
-    );
-    painter.rect_filled(progress, 2.0, palette.surface_hover);
-    painter.rect_filled(
-        egui::Rect::from_min_size(
-            progress.min,
-            Vec2::new(progress.width() * 0.35, progress.height()),
-        ),
-        2.0,
-        palette.primary(),
-    );
-    painter.rect_stroke(
-        rect,
-        radius,
-        egui::Stroke::new(palette.style.border_width, palette.outline),
-        egui::StrokeKind::Inside,
-    );
-    crate::theme::apply_local(ui, &app.palette);
 }
 
 const CELEBRATION_SECONDS: f32 = 1.4;
