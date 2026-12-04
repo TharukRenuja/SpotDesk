@@ -5187,7 +5187,7 @@ impl App {
     }
 
     fn handle_local(&mut self, mut state: LocalState) {
-        if self.sdk_native && state.volume_unknown {
+        if state.volume_unknown {
             state.volume = self.local.volume;
         }
         if self
@@ -5253,7 +5253,7 @@ impl App {
                 self.ad_volume = None;
             }
         }
-        let held_volume = if self.sdk_native && state.volume_unknown {
+        let held_volume = if state.volume_unknown {
             self.pending_local_volume.map(|(volume, _)| volume)
         } else {
             self.held_local_volume(state.volume)
@@ -37078,6 +37078,49 @@ mod tests {
             "an owned native receiver can be observed over HTTP before its socket catches up"
         );
         assert!(app.backend.take_transfer_requests().is_empty());
+        app.backend.shutdown();
+    }
+
+    #[test]
+    fn web_track_updates_without_volume_keep_the_slider_and_saved_level() {
+        let mut app = headless_app();
+        app.backend.set_offline(true);
+        app.sdk_native = false;
+        let chosen = percent_to_volume(35);
+        app.local.volume = chosen;
+        app.settings.volume = chosen;
+        app.pending_local_volume = Some((
+            chosen,
+            Instant::now() - OPTIMISTIC_HOLD - Duration::from_secs(1),
+        ));
+        let mut state = LocalState {
+            volume: u16::MAX,
+            volume_unknown: true,
+            connected: true,
+            playback: Playback::Playing,
+            track: Some(crate::player::LocalTrack {
+                uri: "spotify:track:next".into(),
+                title: "Next song".into(),
+                ..Default::default()
+            }),
+            track_sequence: app.local.track_sequence + 1,
+            ..Default::default()
+        };
+        app.handle_local(state.clone());
+        assert_eq!(app.local.volume, chosen);
+        assert_eq!(app.settings.volume, chosen);
+        assert_eq!(app.now_playing().unwrap().volume_percent, 35);
+        assert!(
+            app.pending_local_volume.is_some(),
+            "an omitted reading cannot confirm a volume write"
+        );
+        state.volume_unknown = false;
+        app.handle_local(state);
+        assert_eq!(
+            app.now_playing().unwrap().volume_percent,
+            100,
+            "a real 100% reading must still be accepted"
+        );
         app.backend.shutdown();
     }
 
