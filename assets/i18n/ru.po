@@ -6,7 +6,7 @@ msgstr ""
 "Project-Id-Version: SpotDesk\n"
 "Report-Msgid-Bugs-To: https://github.com/TharukRenuja/SpotDesk/issues/new?"
 "template=translation.yml\n"
-"POT-Creation-Date: 2026-12-04 22:46+0530\n"
+"POT-Creation-Date: 2026-12-04 22:57+0530\n"
 "PO-Revision-Date: 2026-09-23 20:00+0000\n"
 "Last-Translator: SpotDesk contributors\n"
 "Language-Team: Russian\n"
@@ -448,8 +448,8 @@ msgstr "Далее"
 #: src/ui/queue.rs:831 src/ui/queue.rs:864 src/ui/widgets.rs:3604
 #: src/app.rs:13167 src/app.rs:19119 src/ui/settings.rs:1013
 #: src/ui/collection.rs:1581 src/ui/dialogs.rs:639 src/ui/home.rs:151
-#: src/ui/stats.rs:529 src/ui/stats.rs:576 src/ui/login.rs:632
-#: src/ui/login.rs:930 src/ui/mod.rs:978 src/ui/prerelease.rs:287
+#: src/ui/stats.rs:529 src/ui/stats.rs:576 src/ui/login.rs:659
+#: src/ui/login.rs:957 src/ui/mod.rs:978 src/ui/prerelease.rs:287
 #: src/ui/search.rs:254 src/ui/search.rs:364
 msgid "Retry"
 msgstr "Повторить"
@@ -534,8 +534,8 @@ msgid "Couldn't fetch the lyrics: {error}"
 msgstr "Не удалось получить текст песни: {error}"
 
 #: src/ui/lyrics.rs:284 src/ui/lyrics.rs:612 src/ui/lyrics.rs:871
-#: src/ui/settings.rs:424 src/ui/settings.rs:1256 src/ui/login.rs:718
-#: src/ui/login.rs:1371
+#: src/ui/settings.rs:424 src/ui/settings.rs:1256 src/ui/login.rs:745
+#: src/ui/login.rs:1406
 msgid "Try again"
 msgstr "Попробовать снова"
 
@@ -1693,7 +1693,7 @@ msgstr ""
 msgid "SpotDesk"
 msgstr ""
 
-#: src/ui/settings.rs:625 src/ui/login.rs:1027 src/ui/login.rs:1524
+#: src/ui/settings.rs:625 src/ui/login.rs:1054 src/ui/login.rs:1559
 msgid "Theme"
 msgstr "Тема"
 
@@ -1701,7 +1701,7 @@ msgstr "Тема"
 msgid "Classic"
 msgstr ""
 
-#: src/ui/settings.rs:673 src/ui/login.rs:1440
+#: src/ui/settings.rs:673 src/ui/login.rs:1475
 msgid "This theme uses its own accent colors."
 msgstr ""
 
@@ -2262,8 +2262,8 @@ msgstr ""
 "Как часто рисуют визуализации панели плеера и мини-плеера. Низкая частота "
 "расходует меньше ресурсов. У MilkDrop своя частота."
 
-#: src/ui/settings.rs:1878 src/ui/settings.rs:1960 src/ui/login.rs:1032
-#: src/ui/login.rs:1037
+#: src/ui/settings.rs:1878 src/ui/settings.rs:1960 src/ui/login.rs:1059
+#: src/ui/login.rs:1064
 msgid "Colour mode"
 msgstr ""
 
@@ -2271,7 +2271,7 @@ msgstr ""
 msgid "Use light mode, dark mode, or follow your computer."
 msgstr ""
 
-#: src/ui/settings.rs:1880 src/ui/login.rs:1431
+#: src/ui/settings.rs:1880 src/ui/login.rs:1466
 msgid "Accent colour"
 msgstr ""
 
@@ -2903,7 +2903,7 @@ msgstr[0] ""
 msgstr[1] ""
 msgstr[2] ""
 
-#: src/ui/devices.rs:166 src/ui/login.rs:716 src/ui/login.rs:740
+#: src/ui/devices.rs:166 src/ui/login.rs:743 src/ui/login.rs:767
 msgid "Connecting…"
 msgstr "Подключение…"
 
@@ -2941,7 +2941,7 @@ msgstr "Играть здесь"
 #: src/ui/dialogs.rs:58 src/ui/dialogs.rs:89 src/ui/dialogs.rs:210
 #: src/ui/dialogs.rs:221 src/ui/dialogs.rs:241 src/ui/dialogs.rs:329
 #: src/ui/dialogs.rs:372 src/ui/dialogs.rs:907 src/ui/dialogs.rs:998
-#: src/ui/dialogs.rs:1167 src/ui/login.rs:380 src/ui/login.rs:972
+#: src/ui/dialogs.rs:1167 src/ui/login.rs:388 src/ui/login.rs:999
 msgid "Cancel"
 msgstr "Отмена"
 
@@ -3474,8 +3474,8 @@ msgstr ""
 msgid "Account added"
 msgstr ""
 
-#: src/ui/login.rs:102 src/ui/login.rs:833 src/ui/login.rs:925
-#: src/ui/login.rs:1057 src/ui/login.rs:1308
+#: src/ui/login.rs:102 src/ui/login.rs:860 src/ui/login.rs:952
+#: src/ui/login.rs:1084 src/ui/login.rs:1343
 msgid "Continue"
 msgstr ""
 
@@ -3487,7 +3487,7 @@ msgstr ""
 msgid "Keep listening with your current account, or switch to this one."
 msgstr ""
 
-#: src/ui/login.rs:125 src/ui/login.rs:1194 src/ui/login.rs:1205
+#: src/ui/login.rs:125 src/ui/login.rs:1229 src/ui/login.rs:1240
 #: src/ui/topbar.rs:241
 msgid "Back"
 msgstr "Назад"
@@ -3512,7 +3512,7 @@ msgstr ""
 msgid "Your music will keep playing while you sign in."
 msgstr ""
 
-#: src/ui/login.rs:330
+#: src/ui/login.rs:331
 msgid ""
 "1. Sign in at open.spotify.com in your browser.\n"
 "2. Open Developer Tools (F12, or Cmd+Option+I on macOS).\n"
@@ -3524,228 +3524,228 @@ msgid ""
 "system credential store."
 msgstr ""
 
-#: src/ui/login.rs:348
+#: src/ui/login.rs:357
 msgid "How to get your session cookie"
 msgstr ""
 
-#: src/ui/login.rs:418
+#: src/ui/login.rs:426
 msgid "Enter cookies instead"
 msgstr ""
 
-#: src/ui/login.rs:432 src/ui/login.rs:452
+#: src/ui/login.rs:440 src/ui/login.rs:460
 msgid "Spotify session cookie"
 msgstr ""
 
-#: src/ui/login.rs:446
+#: src/ui/login.rs:454
 msgid "Paste sp_dc cookie"
 msgstr ""
 
-#: src/ui/login.rs:467
+#: src/ui/login.rs:475
 msgid "Proceed"
 msgstr ""
 
-#: src/ui/login.rs:588
+#: src/ui/login.rs:610
 msgid "Setup complete"
 msgstr ""
 
-#: src/ui/login.rs:592
+#: src/ui/login.rs:619
 #, rust-format
 msgid "Step {step} of {total}"
 msgstr ""
 
-#: src/ui/login.rs:597
+#: src/ui/login.rs:624
 msgid "Sign in"
 msgstr ""
 
-#: src/ui/login.rs:621
+#: src/ui/login.rs:648
 msgid "Couldn't restore your session"
 msgstr ""
 
-#: src/ui/login.rs:622
+#: src/ui/login.rs:649
 msgid ""
 "SpotDesk could not reconnect to your account and player. Try again, or check "
 "the technical details."
 msgstr ""
 
-#: src/ui/login.rs:624 src/ui/login.rs:766 src/ui/login.rs:996
+#: src/ui/login.rs:651 src/ui/login.rs:793 src/ui/login.rs:1023
 #: src/ui/mod.rs:997
 msgid "Technical details"
 msgstr ""
 
-#: src/ui/login.rs:635
+#: src/ui/login.rs:662
 msgid "Sign out"
 msgstr "Выйти из аккаунта"
 
-#: src/ui/login.rs:720
+#: src/ui/login.rs:747
 msgid "Log in"
 msgstr ""
 
-#: src/ui/login.rs:763
+#: src/ui/login.rs:790
 msgid "Couldn’t connect to this account. Try again."
 msgstr ""
 
-#: src/ui/login.rs:785
+#: src/ui/login.rs:812
 #, rust-format
 msgid "Welcome to {app}"
 msgstr ""
 
-#: src/ui/login.rs:809
+#: src/ui/login.rs:836
 msgid ""
 "Your Spotify. Your way.\n"
 "Sign in to make yourself at home."
 msgstr ""
 
-#: src/ui/login.rs:822
+#: src/ui/login.rs:849
 msgid "Add another account"
 msgstr ""
 
-#: src/ui/login.rs:897
+#: src/ui/login.rs:924
 msgid "Playback needs attention"
 msgstr ""
 
-#: src/ui/login.rs:914
+#: src/ui/login.rs:941
 msgid "Connecting your account"
 msgstr ""
 
-#: src/ui/login.rs:915
+#: src/ui/login.rs:942
 msgid "Setting up Spotify Web playback."
 msgstr ""
 
-#: src/ui/login.rs:920
+#: src/ui/login.rs:947
 msgid "Connecting playback…"
 msgstr ""
 
-#: src/ui/login.rs:936
+#: src/ui/login.rs:963
 msgid "Choose playback"
 msgstr ""
 
-#: src/ui/login.rs:953
+#: src/ui/login.rs:980
 msgid "Downloading Native playback…"
 msgstr ""
 
-#: src/ui/login.rs:968
+#: src/ui/login.rs:995
 msgid ""
 "Open Spotify’s mobile or desktop app using this account on the same network. "
 "Select SpotDesk from the device picker when it appears, and keep Spotify "
 "open while we verify pairing."
 msgstr ""
 
-#: src/ui/login.rs:1021
+#: src/ui/login.rs:1048
 msgid "Make it yours"
 msgstr ""
 
-#: src/ui/login.rs:1024
+#: src/ui/login.rs:1051
 msgid "Choose your look. You can change these settings later."
 msgstr ""
 
-#: src/ui/login.rs:1066
+#: src/ui/login.rs:1093
 msgid "Welcome aboard"
 msgstr ""
 
-#: src/ui/login.rs:1100
+#: src/ui/login.rs:1132
 msgid "Native playback is ready"
 msgstr ""
 
-#: src/ui/login.rs:1105
+#: src/ui/login.rs:1137
 msgid "Web playback is ready"
 msgstr ""
 
-#: src/ui/login.rs:1127
+#: src/ui/login.rs:1159
 msgid "Playback is not connected yet"
 msgstr ""
 
-#: src/ui/login.rs:1198 src/ui/login.rs:1223
+#: src/ui/login.rs:1233 src/ui/login.rs:1258
 msgid "Skip"
 msgstr ""
 
-#: src/ui/login.rs:1284
+#: src/ui/login.rs:1319
 msgid "Recommended for Premium"
 msgstr ""
 
-#: src/ui/login.rs:1290
+#: src/ui/login.rs:1325
 msgid "No API key needed"
 msgstr ""
 
-#: src/ui/login.rs:1292
+#: src/ui/login.rs:1327
 msgid "Unavailable on this computer"
 msgstr ""
 
-#: src/ui/login.rs:1306
+#: src/ui/login.rs:1341
 msgid "Playback is connected."
 msgstr ""
 
-#: src/ui/login.rs:1313
+#: src/ui/login.rs:1348
 msgid ""
 "Native playback needs Spotify Premium and a Soloist API key issued by "
 "Spotify. Your Spotify password is not an API key."
 msgstr ""
 
-#: src/ui/login.rs:1315
+#: src/ui/login.rs:1350
 msgid "How to get a Soloist API key"
 msgstr ""
 
-#: src/ui/login.rs:1320
+#: src/ui/login.rs:1355
 msgid "If you don’t have a key, choose Web playback. No API key is needed."
 msgstr ""
 
-#: src/ui/login.rs:1323 src/ui/login.rs:1339
+#: src/ui/login.rs:1358 src/ui/login.rs:1374
 msgid "Soloist API key"
 msgstr ""
 
-#: src/ui/login.rs:1324
+#: src/ui/login.rs:1359
 msgid ""
 "Use the API key issued for your Soloist integration. Your key is saved in "
 "the system credential store."
 msgstr ""
 
-#: src/ui/login.rs:1328
+#: src/ui/login.rs:1363
 msgid "Soloist documentation"
 msgstr ""
 
-#: src/ui/login.rs:1368
+#: src/ui/login.rs:1403
 msgid ""
 "Native playback is unavailable on this platform. Choose Web playback to "
 "continue."
 msgstr ""
 
-#: src/ui/login.rs:1373
+#: src/ui/login.rs:1408
 msgid "Connect Native"
 msgstr ""
 
-#: src/ui/login.rs:1379
+#: src/ui/login.rs:1414
 msgid "Play with Spotify’s Web Player. No API key is needed."
 msgstr ""
 
-#: src/ui/login.rs:1381
+#: src/ui/login.rs:1416
 msgid "Connect Web"
 msgstr ""
 
-#: src/ui/login.rs:1384
+#: src/ui/login.rs:1419
 msgid "Playback requirements"
 msgstr ""
 
-#: src/ui/login.rs:1387
+#: src/ui/login.rs:1422
 msgid "Qt playback helper detected."
 msgstr ""
 
-#: src/ui/login.rs:1390
+#: src/ui/login.rs:1425
 msgid "Chromium browser detected."
 msgstr ""
 
-#: src/ui/login.rs:1393
+#: src/ui/login.rs:1428
 msgid "Widevine detected."
 msgstr ""
 
-#: src/ui/login.rs:1397
+#: src/ui/login.rs:1432
 msgid ""
 "Web playback needs Widevine. Connecting checks for missing requirements."
 msgstr ""
 
-#: src/ui/login.rs:1753
+#: src/ui/login.rs:1796
 msgid "This theme has a fixed colour mode."
 msgstr ""
 
-#: src/ui/login.rs:1961 src/ui/login.rs:2040
+#: src/ui/login.rs:2011 src/ui/login.rs:2090
 msgid "Playback Mode"
 msgstr ""
 
