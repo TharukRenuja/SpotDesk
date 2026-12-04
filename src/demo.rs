@@ -1266,6 +1266,13 @@ pub fn apply_flags(app: &mut App, page: Option<&str>, show: Option<&str>) {
             "setup-soloist" => app.setup = crate::ui::login::Setup::Soloist,
             "setup-ready" => app.setup = crate::ui::login::Setup::Ready,
             "setup-personalize" => app.setup = crate::ui::login::Setup::Personalize,
+            "toast-feedback" => {
+                app.toast("Alex and Sam joined the Jam");
+                app.toast_error("Couldn’t refresh the Jam. Refresh to check its current state.");
+                app.toasts.last_mut().unwrap().action =
+                    Some(("Refresh".into(), Box::new(Action::Jam(JamAction::Refresh))));
+            }
+
             "recommendations-denied-before"
             | "recommendations-denied"
             | "recommendations-network"
@@ -10497,6 +10504,93 @@ mod tests {
 
     /// A toast is wide enough to avoid wrapping every word.
     #[test]
+    fn toast_feedback_fits_small_windows_and_has_accessible_actions() {
+        use egui::accesskit::{Live, Role};
+        for width in [320.0, 360.0, 1280.0] {
+            let (ctx, mut app) = accessible_app(&format!("toast-feedback-{width}"));
+            let message = "The update could not be downloaded. Open Updates to try again.";
+            app.toast_error(message);
+            app.toasts.last_mut().unwrap().action =
+                Some(("Open Updates".into(), Box::new(Action::ShowUpdate)));
+            let size = egui::vec2(width, 800.0);
+            for _ in 0..3 {
+                view_frame_sized(&ctx, &mut app, vec![], App::frame_ui, size);
+            }
+            let painted = view_frame_sized(&ctx, &mut app, vec![], App::frame_ui, size);
+            let text = sidebar_text(&painted, message);
+            assert!(
+                text.left() >= 0.0 && text.right() <= width,
+                "toast text overflows at {width}: {text:?}"
+            );
+            app.toasts.last_mut().unwrap().created =
+                Instant::now() - std::time::Duration::from_secs(7);
+            view_frame_sized(
+                &ctx,
+                &mut app,
+                vec![egui::Event::PointerMoved(text.center())],
+                App::frame_ui,
+                size,
+            );
+            assert!(
+                app.toasts.last().unwrap().created.elapsed() < std::time::Duration::from_secs(1),
+                "hover should keep the notification readable"
+            );
+            let mut output = ctx.run_ui(
+                egui::RawInput {
+                    screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, size)),
+                    ..Default::default()
+                },
+                |ui| app.frame_ui(ui),
+            );
+            output.textures_delta.clear();
+            let tree = output.platform_output.accesskit_update.unwrap();
+            assert!(
+                tree.nodes
+                    .iter()
+                    .any(|(_, node)| accessible_name(node) == Some(message)
+                        && node.live() == Some(Live::Polite))
+            );
+            let mut action_center = egui::Pos2::ZERO;
+            for label in ["Dismiss notification", "Open Updates"] {
+                let id = accessible_node(&tree, label, Role::Button);
+                let bounds = tree
+                    .nodes
+                    .iter()
+                    .find(|(node_id, _)| *node_id == id)
+                    .unwrap()
+                    .1
+                    .bounds()
+                    .unwrap();
+                if label == "Open Updates" {
+                    action_center = egui::pos2(
+                        ((bounds.x0 + bounds.x1) / 2.0) as f32,
+                        ((bounds.y0 + bounds.y1) / 2.0) as f32,
+                    );
+                }
+                assert!(
+                    bounds.x0 >= 0.0 && bounds.x1 <= f64::from(width),
+                    "{label} overflows at {width}"
+                );
+            }
+            let refresh = action_center;
+            app.actions.clear();
+            view_frame_sized(
+                &ctx,
+                &mut app,
+                pointer_click(refresh, egui::PointerButton::Primary),
+                App::frame_ui,
+                size,
+            );
+            assert!(
+                app.show_update,
+                "the notification action should open Updates"
+            );
+            assert!(app.toasts.is_empty());
+            app.backend.shutdown();
+        }
+    }
+
+    #[test]
     fn a_toast_is_wide_enough_to_read() {
         let root =
             std::env::temp_dir().join(format!("spotifast-toast-test-{}", std::process::id()));
@@ -12270,7 +12364,7 @@ mod tests {
         assert!(
             app.toasts
                 .iter()
-                .any(|toast| toast.message == "1 song added to queue"),
+                .any(|toast| toast.message == "Adding 1 song to queue…"),
             "{:?}",
             app.toasts
         );
@@ -12351,7 +12445,7 @@ mod tests {
         assert!(
             app.toasts
                 .iter()
-                .any(|toast| toast.message == "1 song added to queue"),
+                .any(|toast| toast.message == "Adding 1 song to queue…"),
             "{:?}",
             app.toasts
         );

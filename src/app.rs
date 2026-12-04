@@ -70,10 +70,6 @@ const ROOTLIST_REFRESH: Duration = Duration::from_secs(5);
 /// matching what librespot does during playback.
 const RESTART_BEFORE_PREVIOUS: u32 = 3_000;
 
-const TOAST_LIFETIME: Duration = Duration::from_millis(3200);
-/// Match other interface animations. egui subtracts the predicted frame time
-/// from delayed repaints, so 33 ms drives roughly one frame per 16 ms.
-const TOAST_FRAME: Duration = Duration::from_millis(33);
 const OPTIMISTIC_HOLD: Duration = Duration::from_millis(2500);
 /// The banner suggesting a personal app appears at most this often.
 const SLOW_BANNER_INTERVAL: jiff::SignedDuration = jiff::SignedDuration::from_hours(24);
@@ -614,6 +610,7 @@ pub struct App {
     pub device_history: crate::device_history::DeviceHistory,
     /// The receiver currently being handed the account, by name.
     pub activating_receiver: Option<String>,
+    pending_transfer_notice: Option<(String, String, Instant)>,
     /// Whether music was playing when the receiver was chosen. Activation
     /// can stop playback before the receiver is ready, so the transfer after
     /// it plays if music played then or plays now.
@@ -1434,6 +1431,7 @@ impl App {
             receivers: Vec::new(),
             device_history: session.device_history.clone(),
             activating_receiver: None,
+            pending_transfer_notice: None,
             activating_play: false,
             devices_loading: false,
             output_devices: Loadable::NotLoaded,
@@ -3675,7 +3673,7 @@ impl App {
                                     log::debug!("Jam refresh failed: {error}");
                                 } else {
                                     if self.jam.retry_at.is_none_or(|at| at <= Instant::now()) {
-                                        self.toast_error(format!("Jam: {error}"));
+                                        self.toast_jam_error(&action, &error);
                                     }
                                 }
                             }
@@ -3710,6 +3708,24 @@ impl App {
                             if matches!(action, crate::model::JamAction::End) && session.is_null() {
                                 log::info!("Jam End acknowledged; clearing membership");
                             }
+                            let member_changes = self.jam.session.as_ref().map(|before| {
+                                crate::model::jam_member_changes(
+                                    before,
+                                    &session,
+                                    self.user_id().unwrap_or_default(),
+                                )
+                            });
+                            let removed_name =
+                                if let crate::model::JamAction::RemoveMember(id) = &action {
+                                    self.jam
+                                        .members()
+                                        .into_iter()
+                                        .find(|member| member.matches_account(id))
+                                        .map(|member| member.name().to_owned())
+                                } else {
+                                    None
+                                };
+                            let volume_before = self.jam.volume_control();
                             let was_guest = self.jam.is_guest();
                             let had_session = self.jam.session.is_some();
                             let control_before = self.jam.controls_allowed();
@@ -3828,9 +3844,20 @@ impl App {
                                 crate::model::JamAction::End => {
                                     Some(gettext(self.locale, "The Jam has ended"))
                                 }
-                                crate::model::JamAction::RemoveMember(_) => {
-                                    Some(gettext(self.locale, "Removed a participant from the Jam"))
-                                }
+                                crate::model::JamAction::RemoveMember(_) => Some(
+                                    removed_name
+                                        .map(|name| {
+                                            gettext(self.locale, "Removed {name} from the Jam")
+                                                .replace("{name}", &name)
+                                                .into()
+                                        })
+                                        .unwrap_or_else(|| {
+                                            gettext(
+                                                self.locale,
+                                                "Removed a participant from the Jam",
+                                            )
+                                        }),
+                                ),
                                 crate::model::JamAction::QueueOnly(true) => {
                                     Some(gettext(self.locale, "Only you can change what’s playing"))
                                 }
@@ -3848,6 +3875,26 @@ impl App {
                             if let Some(message) = message {
                                 self.toast(message);
                             }
+                            if let Some((joined, mut left)) = member_changes {
+                                if let crate::model::JamAction::RemoveMember(id) = &action {
+                                    left.retain(|member| !member.matches_account(id));
+                                }
+                                self.toast_jam_membership(joined, left);
+                            }
+                            if was_guest
+                                && matches!(action, crate::model::JamAction::Refresh)
+                                && self.jam.follows_host()
+                                && volume_before.is_some()
+                                && self.jam.volume_control().is_some()
+                                && volume_before != self.jam.volume_control()
+                            {
+                                self.toast(if self.jam.volume_allowed() {
+                                    gettext(self.locale, "The host lets everyone change the volume")
+                                } else {
+                                    gettext(self.locale, "The host turned off changing the volume")
+                                });
+                            }
+
                             if had_session
                                 && self.jam.session.is_none()
                                 && !matches!(
@@ -3885,7 +3932,7 @@ impl App {
                                     preview.error = Some(error);
                                 } else {
                                     if self.jam.retry_at.is_none_or(|at| at <= Instant::now()) {
-                                        self.toast_error(format!("Jam: {error}"));
+                                        self.toast_jam_error(&action, &error);
                                     }
                                 }
                                 continue;
@@ -3902,7 +3949,7 @@ impl App {
                                     serde_json::json!(if value { "DISABLED" } else { "ENABLED" });
                             }
                             if self.jam.retry_at.is_none_or(|at| at <= Instant::now()) {
-                                self.toast_error(format!("Jam: {error}"));
+                                self.toast_jam_error(&action, &error);
                             }
                         }
                     }
@@ -4306,6 +4353,25 @@ impl App {
                         crate::updates::DownloadState::Downloading { received, total };
                 }
                 Event::UpdateDownloaded(result) => {
+                    let ready = result.is_ok();
+                    let message = if ready {
+                        gettext(self.locale, "Update downloaded. Restart when you’re ready.")
+                    } else {
+                        gettext(
+                            self.locale,
+                            "The update could not be downloaded. Open Updates to try again.",
+                        )
+                    };
+                    self.toast_action(
+                        message.into_owned(),
+                        if ready {
+                            ToastKind::Info
+                        } else {
+                            ToastKind::Error
+                        },
+                        gettext(self.locale, "Open Updates").into_owned(),
+                        Action::ShowUpdate,
+                    );
                     self.update_download = match result {
                         Ok(prepared) => crate::updates::DownloadState::Ready(prepared),
                         Err(error) => crate::updates::DownloadState::Failed(error),
@@ -4915,6 +4981,8 @@ impl App {
 
     /// Clears account data while preserving request serials that reject late answers.
     fn reset_data(&mut self) {
+        self.toasts = Default::default();
+        self.pending_transfer_notice = None;
         self.ad_volume = None;
         self.ad_volume_request = self.ad_volume_request.wrapping_add(1);
         self.ad_mute_overridden = false;
@@ -5939,6 +6007,7 @@ impl App {
     }
 
     fn tick(&mut self, ctx: &egui::Context) {
+        self.update_transfer_notice(ctx);
         self.restore_streaming_quality(ctx);
         self.refresh_playback_extras(ctx);
         self.prefetch_queue_art(ctx);
@@ -5995,8 +6064,9 @@ impl App {
             self.settings.zoom = zoom;
             self.settings_dirty = true;
         }
-        self.toasts
-            .retain(|toast| toast.created.elapsed() < TOAST_LIFETIME);
+        self.toasts.retain(|toast| {
+            toast.kind == ToastKind::Loading || toast.created.elapsed() < toast.lifetime()
+        });
         // The chosen row stays marked only while its song is the current
         // one; a later return to that song may be another copy.
         if self
@@ -11990,13 +12060,13 @@ impl App {
                                 self.dialog = None;
                             }
                             self.refresh_library();
-                            self.toast("Folder created");
+                            self.toast(gettext(self.locale, "Folder created"));
                         } else if let Some(link) = link {
                             self.library.blend_invite = Loadable::Loaded(link.clone());
                             self.actions
                                 .push(Action::Library(crate::model::LibraryAction::BlendInvite));
                         } else {
-                            self.toast("Library updated");
+                            self.toast(gettext(self.locale, "Library updated"));
                             self.refresh_library();
                         }
                     }
@@ -13079,14 +13149,26 @@ impl App {
                     self.poll_remote_soon();
                     self.refresh_devices();
                 }
-                Err(error) => self.toast_error(
-                    // Translators: {error} is an error message.
-                    gettext(self.locale, "Couldn't switch device: {error}")
-                        .replace("{error}", &error.to_string()),
-                ),
+                Err(error) => {
+                    if self
+                        .pending_transfer_notice
+                        .as_ref()
+                        .is_some_and(|(id, _, _)| id == &device_id)
+                    {
+                        self.pending_transfer_notice = None;
+                    }
+                    self.toast_action(
+                        gettext(self.locale, "Couldn't switch device: {error}")
+                            .replace("{error}", &error.to_string()),
+                        ToastKind::Error,
+                        gettext(self.locale, "Retry").into_owned(),
+                        Action::Transfer(device_id),
+                    );
+                }
             },
             ApiResponse::QueueAdded { label: _, result } => match result {
                 Ok(()) => {
+                    self.toast(gettext(self.locale, "Added to queue"));
                     // Refresh the queue after the optimistic update.
                     self.refresh_queue(true);
                 }
@@ -13115,12 +13197,32 @@ impl App {
                         addition.at = Instant::now();
                     }
                 }
-                if let Err(error) = result {
-                    self.toast_error(
-                        // Translators: {error} is an error message.
+                match result {
+                    Ok(()) if added > 0 => self.toast(
+                        ngettext(
+                            self.locale,
+                            "{count} song added to queue",
+                            "{count} songs added to queue",
+                            added as u32,
+                        )
+                        .replace("{count}", &added.to_string()),
+                    ),
+                    Err(error) if added > 0 => self.toast_error(
+                        ngettext(
+                            self.locale,
+                            "{count} song was added, but the rest couldn’t be queued.",
+                            "{count} songs were added, but the rest couldn’t be queued.",
+                            added as u32,
+                        )
+                        .replace("{count}", &added.to_string())
+                            + " "
+                            + &friendly_api_error(self.locale, &error),
+                    ),
+                    Err(error) => self.toast_error(
                         gettext(self.locale, "Couldn't add to queue: {error}")
-                            .replace("{error}", &error.to_string()),
-                    );
+                            .replace("{error}", &friendly_api_error(self.locale, &error)),
+                    ),
+                    _ => {}
                 }
                 self.refresh_queue(true);
             }
@@ -15310,8 +15412,8 @@ impl App {
             ngettext(
                 self.locale,
                 // Translators: {count} is a number of songs and {name} is an album name.
-                "{count} song from {name} added to queue",
-                "{count} songs from {name} added to queue",
+                "Adding {count} song from {name} to queue…",
+                "Adding {count} songs from {name} to queue…",
                 count as u32,
             )
             .replace("{count}", &count.to_string())
@@ -15362,8 +15464,8 @@ impl App {
             ngettext(
                 self.locale,
                 // Translators: {count} is a number of songs.
-                "{count} song added to queue",
-                "{count} songs added to queue",
+                "Adding {count} song to queue…",
+                "Adding {count} songs to queue…",
                 count as u32,
             )
             .replace("{count}", &count.to_string()),
@@ -15383,6 +15485,8 @@ impl App {
                 gettext(self.locale, "Couldn't update the queue: {error}")
                     .replace("{error}", &error),
             );
+        } else {
+            self.toast(gettext(self.locale, "Queue updated"));
         }
         self.refresh_queue(true);
     }
@@ -15421,7 +15525,7 @@ impl App {
         self.show_queued_song(&uri, &label);
         if announce {
             // Translators: {name} is a song, episode, album, or playlist name.
-            self.toast(gettext(self.locale, "{name} added to queue").replace("{name}", &label));
+            self.toast(gettext(self.locale, "Adding {name} to queue…").replace("{name}", &label));
         }
         // Queue tracks, episodes and local files directly on the active
         // local engine. Other targets and item types use the Web API.
@@ -17739,6 +17843,14 @@ impl App {
                 // The listener chose where to play instead.
                 self.audio_key_banner = false;
                 self.remember_device_choice(&device_id);
+                let name = self
+                    .devices
+                    .iter()
+                    .find(|device| device.id.as_deref() == Some(device_id.as_str()))
+                    .map(|device| device.name.clone())
+                    .filter(|name| !name.is_empty())
+                    .unwrap_or_else(|| gettext(self.locale, "the selected device").into_owned());
+                self.pending_transfer_notice = Some((device_id.clone(), name, Instant::now()));
                 self.transfer(device_id);
             }
             Action::ActivateReceiver(receiver) => {
@@ -18968,22 +19080,181 @@ impl App {
         }
     }
 
+    fn update_transfer_notice(&mut self, ctx: &egui::Context) {
+        let Some((id, name, requested)) = self.pending_transfer_notice.as_ref() else {
+            return;
+        };
+        let confirmed = self.local_device_id.as_deref() == Some(id.as_str())
+            && self.local.is_active()
+            || self.remote.as_ref().is_some_and(|remote| {
+                remote.received_at >= *requested
+                    && remote
+                        .state
+                        .device
+                        .as_ref()
+                        .is_some_and(|device| device.id.as_ref() == Some(id))
+            });
+        if confirmed {
+            let name = name.clone();
+            self.pending_transfer_notice = None;
+            self.toast(gettext(self.locale, "Playing on {name}").replace("{name}", &name));
+        } else if requested.elapsed() >= Duration::from_secs(30) {
+            let id = id.clone();
+            self.pending_transfer_notice = None;
+            self.toast_action(
+                gettext(
+                    self.locale,
+                    "Spotify hasn’t confirmed the device switch yet.",
+                )
+                .into_owned(),
+                ToastKind::Error,
+                gettext(self.locale, "Retry").into_owned(),
+                Action::Transfer(id),
+            );
+        } else {
+            ctx.request_repaint_after(Duration::from_secs(30).saturating_sub(requested.elapsed()));
+        }
+    }
+
+    fn toast_jam_error(&mut self, action: &crate::model::JamAction, error: &str) {
+        use crate::model::JamAction;
+        log::warn!("Jam operation failed: {error}");
+        let message = match action {
+            JamAction::Start | JamAction::StartFrom(_) => gettext(
+                self.locale,
+                "Couldn’t start the Jam. Refresh to check its current state.",
+            ),
+            JamAction::Join { .. } => gettext(
+                self.locale,
+                "Couldn’t join the Jam. Refresh to check its current state.",
+            ),
+            JamAction::Leave => gettext(
+                self.locale,
+                "Couldn’t leave the Jam. Refresh to check its current state.",
+            ),
+            JamAction::End => gettext(
+                self.locale,
+                "Couldn’t end the Jam. Refresh to check its current state.",
+            ),
+            JamAction::RemoveMember(_) => gettext(
+                self.locale,
+                "Couldn’t remove the participant. Refresh to check the Jam.",
+            ),
+            JamAction::QueueOnly(_) | JamAction::VolumeControl(_) => gettext(
+                self.locale,
+                "Couldn’t change Jam permissions. Refresh to check the Jam.",
+            ),
+            _ => gettext(
+                self.locale,
+                "Couldn’t refresh the Jam. It will retry automatically.",
+            ),
+        }
+        .into_owned();
+        self.toast_action(
+            message,
+            ToastKind::Error,
+            gettext(self.locale, "Refresh").into_owned(),
+            Action::Jam(JamAction::Refresh),
+        );
+    }
+
+    fn toast_jam_membership(
+        &mut self,
+        joined: Vec<crate::model::JamMember>,
+        left: Vec<crate::model::JamMember>,
+    ) {
+        for (members, joined) in [(joined, true), (left, false)] {
+            if members.is_empty() {
+                continue;
+            }
+            let name = |member: &crate::model::JamMember| {
+                if !member.display_name.is_empty() {
+                    member.display_name.clone()
+                } else if !member.username.is_empty() {
+                    member.username.clone()
+                } else {
+                    gettext(self.locale, "Someone").into_owned()
+                }
+            };
+            let message = match members.as_slice() {
+                [member] => (if joined {
+                    gettext(self.locale, "{name} joined the Jam")
+                } else {
+                    gettext(self.locale, "{name} left the Jam")
+                })
+                .replace("{name}", &name(member)),
+                [first, second] => (if joined {
+                    gettext(self.locale, "{name} and {other} joined the Jam")
+                } else {
+                    gettext(self.locale, "{name} and {other} left the Jam")
+                })
+                .replace("{name}", &name(first))
+                .replace("{other}", &name(second)),
+                _ => (if joined {
+                    ngettext(
+                        self.locale,
+                        "{count} person joined the Jam",
+                        "{count} people joined the Jam",
+                        members.len() as u32,
+                    )
+                } else {
+                    ngettext(
+                        self.locale,
+                        "{count} person left the Jam",
+                        "{count} people left the Jam",
+                        members.len() as u32,
+                    )
+                })
+                .replace("{count}", &members.len().to_string()),
+            };
+            self.toast(message);
+        }
+    }
+
     pub fn toast(&mut self, message: impl Into<String>) {
-        self.toasts.push(Toast {
-            message: message.into(),
-            kind: ToastKind::Info,
-            created: Instant::now(),
-        });
-        self.toasts.truncate(4);
+        self.push_toast(message.into(), ToastKind::Info, None);
     }
 
     pub fn toast_error(&mut self, message: impl Into<String>) {
-        let message = message.into();
-        log::warn!("{message}");
+        self.push_toast(message.into(), ToastKind::Error, None);
+    }
+
+    fn toast_action(&mut self, message: String, kind: ToastKind, label: String, action: Action) {
+        self.push_toast(message, kind, Some((label, Box::new(action))));
+    }
+
+    fn push_toast(
+        &mut self,
+        message: String,
+        kind: ToastKind,
+        action: Option<(String, Box<Action>)>,
+    ) {
+        if message.trim().is_empty() {
+            return;
+        }
+        let duplicate = self
+            .toasts
+            .iter()
+            .position(|toast| toast.message == message && toast.kind == kind);
+        if kind == ToastKind::Error && duplicate.is_none() {
+            log::warn!("{message}");
+        }
+        if let Some(index) = duplicate {
+            self.toasts.remove(index);
+        }
+        if self.toasts.len() >= 4 {
+            let oldest = self
+                .toasts
+                .iter()
+                .position(|toast| toast.kind != ToastKind::Error)
+                .unwrap_or(0);
+            self.toasts.remove(oldest);
+        }
         self.toasts.push(Toast {
             message,
-            kind: ToastKind::Error,
+            kind,
             created: Instant::now(),
+            action,
         });
     }
 
@@ -19637,9 +19908,6 @@ impl App {
         self.refresh_frame_now();
         self.sync_media_controls(ctx);
 
-        if !self.toasts.is_empty() {
-            ctx.request_repaint_after(TOAST_FRAME);
-        }
         self.theme_transition.paint(ctx);
         self.frame_now = None;
     }
@@ -20451,6 +20719,157 @@ mod tests {
     use crate::api::models::{
         Episode, Image, Page as ApiPage, ResumePoint, SavedEpisode, SavedTrack, SearchResults,
     };
+
+    #[test]
+    fn toast_delivery_keeps_new_messages_and_bounds_duplicate_errors() {
+        let mut app = headless_app();
+        for index in 0..6 {
+            app.toast(format!("Notice {index}"));
+        }
+        assert_eq!(app.toasts.len(), 4);
+        assert_eq!(app.toasts.first().unwrap().message, "Notice 2");
+        assert_eq!(app.toasts.last().unwrap().message, "Notice 5");
+        for _ in 0..10 {
+            app.toast_error("Connection failed");
+        }
+        assert_eq!(app.toasts.len(), 4);
+        assert_eq!(
+            app.toasts
+                .iter()
+                .filter(|toast| toast.message == "Connection failed")
+                .count(),
+            1
+        );
+        for index in 0..10 {
+            app.toast_error(format!("Error {index}"));
+        }
+        assert_eq!(app.toasts.len(), 4);
+        assert_eq!(app.toasts.last().unwrap().message, "Error 9");
+        assert!(app.toasts.last().unwrap().lifetime() > std::time::Duration::from_secs(7));
+        app.reset_data();
+        assert!(
+            app.toasts.is_empty(),
+            "old-account actions must not survive a switch"
+        );
+    }
+
+    #[test]
+    fn jam_refresh_announces_named_membership_changes_once_and_groups_arrivals() {
+        let mut app = headless_app();
+        let session = |names: &[&str]| {
+            serde_json::json!({
+                "session_id":"jam", "active":true, "is_session_owner":true,
+                "session_members": names.iter().map(|name| serde_json::json!({"id":name,"username":name,"display_name":name})).collect::<Vec<_>>()
+            })
+        };
+        app.jam.session = Some(session(&["Host"]));
+        let joined = session(&["Host", "Alex", "Sam"]);
+        app.handle_backend_events(vec![Event::Jam {
+            action: crate::model::JamAction::Refresh,
+            serial: app.jam.serial,
+            result: Ok((joined.clone(), None)),
+        }]);
+        assert_eq!(
+            app.toasts.last().unwrap().message,
+            "Alex and Sam joined the Jam"
+        );
+        app.toasts.clear();
+        app.handle_backend_events(vec![Event::Jam {
+            action: crate::model::JamAction::Refresh,
+            serial: app.jam.serial,
+            result: Ok((joined, None)),
+        }]);
+        assert!(app.toasts.is_empty());
+        app.handle_backend_events(vec![Event::Jam {
+            action: crate::model::JamAction::RemoveMember("Alex".into()),
+            serial: app.jam.serial,
+            result: Ok((session(&["Host", "Sam"]), None)),
+        }]);
+        assert_eq!(
+            app.toasts.len(),
+            1,
+            "a host removal must not also say the participant left"
+        );
+        assert_eq!(app.toasts[0].message, "Removed Alex from the Jam");
+        app.toasts.clear();
+        app.handle_backend_events(vec![Event::Jam {
+            action: crate::model::JamAction::Refresh,
+            serial: app.jam.serial,
+            result: Ok((session(&["Host"]), None)),
+        }]);
+        assert_eq!(app.toasts[0].message, "Sam left the Jam");
+    }
+
+    #[test]
+    fn jam_guests_are_notified_about_volume_permission_changes() {
+        let mut app = headless_app();
+        app.jam.session = Some(
+            serde_json::json!({"session_id":"jam","is_session_owner":false,"active":true,"participantVolumeControl":"ENABLED"}),
+        );
+        let mut next = app.jam.session.clone().unwrap();
+        next["participantVolumeControl"] = "DISABLED".into();
+        app.handle_backend_events(vec![Event::Jam {
+            action: crate::model::JamAction::Refresh,
+            serial: app.jam.serial,
+            result: Ok((next, None)),
+        }]);
+        assert!(
+            app.toasts
+                .iter()
+                .any(|toast| toast.message == "The host turned off changing the volume")
+        );
+    }
+
+    #[test]
+    fn transfer_notice_waits_for_a_fresh_device_observation() {
+        let mut app = headless_app();
+        let ctx = egui::Context::default();
+        let requested = Instant::now();
+        app.pending_transfer_notice = Some(("speaker".into(), "Kitchen".into(), requested));
+        app.handle_api(ApiResponse::Transferred {
+            device_id: "speaker".into(),
+            result: Ok(()),
+        });
+        assert!(
+            app.toasts.is_empty(),
+            "an accepted request is not device confirmation"
+        );
+        app.remote = Some(RemoteSnapshot {
+            state: PlaybackState {
+                device: Some(Device {
+                    id: Some("speaker".into()),
+                    name: "Kitchen".into(),
+                    is_active: true,
+                    ..Default::default()
+                }),
+                ..Default::default()
+            },
+            received_at: requested - Duration::from_secs(1),
+        });
+        app.update_transfer_notice(&ctx);
+        assert!(app.toasts.is_empty());
+        app.remote.as_mut().unwrap().received_at = Instant::now();
+        app.update_transfer_notice(&ctx);
+        assert_eq!(app.toasts.last().unwrap().message, "Playing on Kitchen");
+        assert!(app.pending_transfer_notice.is_none());
+    }
+
+    #[test]
+    fn transfer_timeout_offers_retry_without_claiming_success() {
+        let mut app = headless_app();
+        app.pending_transfer_notice = Some((
+            "speaker".into(),
+            "Kitchen".into(),
+            Instant::now() - Duration::from_secs(31),
+        ));
+        app.update_transfer_notice(&egui::Context::default());
+        let toast = app.toasts.last().unwrap();
+        assert_eq!(toast.kind, ToastKind::Error);
+        assert!(
+            matches!(toast.action.as_ref().map(|(_, action)| action.as_ref()), Some(Action::Transfer(id)) if id == "speaker")
+        );
+        assert!(app.pending_transfer_notice.is_none());
+    }
 
     #[test]
     fn playback_modes_wait_for_a_read_started_after_the_latest_write() {
@@ -27455,7 +27874,7 @@ mod tests {
         );
         assert_eq!(
             app.toasts.last().map(|toast| toast.message.as_str()),
-            Some("c added to queue")
+            Some("Adding c to queue…")
         );
     }
 
@@ -28986,7 +29405,7 @@ mod tests {
         );
         assert_eq!(
             app.toasts.last().map(|toast| toast.message.as_str()),
-            Some("3 songs added to queue")
+            Some("Adding 3 songs to queue…")
         );
         // A later request is separate and must preserve its duplicates too.
         for addition in &mut app.pending_queue_adds {
@@ -29038,7 +29457,10 @@ mod tests {
                 "spotify:track:ctx1"
             ]
         );
-        assert_eq!(app.toasts.last().unwrap().message, "2 songs added to queue");
+        assert_eq!(
+            app.toasts.last().unwrap().message,
+            "Adding 2 songs to queue…"
+        );
         let toasts = app.toasts.len();
         app.apply(Action::QueueMany { songs: vec![] }, &ctx);
         assert_eq!(app.toasts.len(), toasts, "an empty batch adds nothing");

@@ -860,64 +860,114 @@ fn toasts(app: &mut App, ctx: &egui::Context, bottom_offset: f32) {
                 message,
                 kind,
                 created: std::time::Instant::now(),
+                action: None,
             }
         });
     let palette = app.palette;
+    let width = (ctx.content_rect().width() - 32.0).clamp(120.0, 380.0);
+    let mut dismissed = Vec::new();
+    let mut hovered = Vec::new();
+    let mut actions = Vec::new();
     egui::Area::new(egui::Id::new("toasts"))
-        .anchor(Align2::RIGHT_BOTTOM, vec2(-20.0, -bottom_offset))
+        .anchor(Align2::RIGHT_BOTTOM, vec2(-16.0, -bottom_offset))
         .order(egui::Order::Tooltip)
         .interactable(true)
         .show(ctx, |ui| {
-            let mut retry_playback = false;
             ui.spacing_mut().item_spacing.y = 8.0;
             for (index, toast) in app.toasts.iter().chain(restoring.iter()).enumerate() {
                 let persistent = index >= app.toasts.len();
                 let age = toast.created.elapsed().as_secs_f32();
+                let remaining = (toast.lifetime().as_secs_f32() - age).max(0.0);
                 let alpha = if persistent || toast.kind == ToastKind::Loading {
                     1.0
                 } else if age < 0.15 {
                     age / 0.15
-                } else if age > 2.8 {
-                    ((3.2 - age) / 0.4).clamp(0.0, 1.0)
                 } else {
-                    1.0
+                    (remaining / 0.4).min(1.0)
                 };
+                if !persistent && toast.kind != ToastKind::Loading {
+                    let delay = if age < 0.15 || remaining < 0.4 {
+                        0.033
+                    } else {
+                        remaining - 0.4
+                    };
+                    ctx.request_repaint_after(std::time::Duration::from_secs_f32(delay));
+                }
                 ui.set_opacity(alpha);
-                Frame::new()
-                    .fill(palette.overlay)
-                    .stroke(Stroke::new(1.0, palette.outline))
-                    .corner_radius(CornerRadius::same(theme::RADIUS))
-                    .inner_margin(Margin::symmetric(14, 10))
-                    .shadow(egui::epaint::Shadow {
-                        offset: [0, 4],
-                        blur: 16,
-                        spread: 0,
-                        color: palette.shadow,
-                    })
-                    .show(ui, |ui| {
-                        ui.horizontal(|ui| {
-                            let (icon, color) = match toast.kind {
-                                ToastKind::Loading => (Icon::CircleCheck, palette.accent),
-                                ToastKind::Info => (Icon::CircleCheck, palette.accent),
-                                ToastKind::Error => (Icon::CircleAlert, palette.danger),
-                            };
-                            if toast.kind == ToastKind::Loading {
-                                ui.add(egui::Spinner::new().size(16.0).color(color));
-                            } else {
-                                theme::icon(ui, icon, 16.0, color);
-                            }
-                            // Laid out at its own width. The area
-                            // remembers its size, so after a short toast a
-                            // label left to wrap at the area's width broke
-                            // long messages on every word.
-                            let galley = ui.painter().layout(
-                                toast.message.clone(),
-                                theme::medium(13.5),
-                                palette.text,
-                                280.0,
-                            );
-                            ui.add(egui::Label::new(galley));
-                            if persistent
+                ui.push_id((&toast.message, "notification"), |ui| {
+                    let frame = Frame::new()
+                        .fill(palette.overlay)
+                        .stroke(Stroke::new(1.0, palette.outline))
+                        .corner_radius(CornerRadius::same(theme::RADIUS))
+                        .inner_margin(Margin::symmetric(14, 10))
+                        .shadow(egui::epaint::Shadow {
+                            offset: [0, 4],
+                            blur: 16,
+                            spread: 0,
+                            color: palette.shadow,
+                        })
+                        .show(ui, |ui| {
+                            ui.horizontal(|ui| {
+                                let (icon, color) = match toast.kind {
+                                    ToastKind::Loading => (Icon::Info, palette.accent),
+                                    ToastKind::Info => (Icon::Info, palette.info()),
+                                    ToastKind::Error => (Icon::CircleAlert, palette.danger),
+                                };
+                                if toast.kind == ToastKind::Loading {
+                                    ui.add(egui::Spinner::new().size(16.0).color(color));
+                                } else {
+                                    theme::icon(ui, icon, 16.0, color);
+                                }
+                                let galley = crate::bidi::layout(
+                                    ui.painter(),
+                                    &toast.message,
+                                    theme::medium(13.5),
+                                    palette.text,
+                                    (width - 90.0).max(30.0),
+                                    6,
+                                    Some('…'),
+                                );
+                                let label = ui
+                                    .add(egui::Label::new(galley))
+                                    .on_hover_text(&toast.message);
+                                label.widget_info(|| {
+                                    egui::WidgetInfo::labeled(
+                                        egui::WidgetType::Label,
+                                        ui.is_enabled(),
+                                        &toast.message,
+                                    )
+                                });
+                                ui.ctx().accesskit_node_builder(label.id, |node| {
+                                    node.set_live(egui::accesskit::Live::Polite)
+                                });
+                                if !persistent {
+                                    let close = theme::icon_button(
+                                        ui,
+                                        Icon::X,
+                                        14.0,
+                                        palette.secondary,
+                                        palette.text,
+                                        &gettext(app.locale, "Dismiss notification"),
+                                    )
+                                    .on_hover_text(gettext(app.locale, "Dismiss notification"));
+                                    close.widget_info(|| {
+                                        egui::WidgetInfo::labeled(
+                                            egui::WidgetType::Button,
+                                            ui.is_enabled(),
+                                            gettext(app.locale, "Dismiss notification"),
+                                        )
+                                    });
+                                    if close.clicked() {
+                                        dismissed.push(index);
+                                    }
+                                }
+                            });
+                            if let Some((label, action)) = &toast.action {
+                                if theme::soft_button(ui, &palette, None, label, false).clicked() {
+                                    actions.push((**action).clone());
+                                    dismissed.push(index);
+                                }
+                            } else if persistent
                                 && toast.kind == ToastKind::Error
                                 && theme::soft_button(
                                     ui,
@@ -928,36 +978,49 @@ fn toasts(app: &mut App, ctx: &egui::Context, bottom_offset: f32) {
                                 )
                                 .clicked()
                             {
-                                retry_playback = true;
+                                actions.push(Action::RestartEngine);
+                            }
+                            if persistent && toast.kind == ToastKind::Error {
+                                let diagnostic = match (&app.auth, &app.local_playback) {
+                                    (AuthStatus::Failed(error), _) => Some(error),
+                                    (_, crate::backend::LocalPlayback::Failed(error)) => {
+                                        Some(error)
+                                    }
+                                    _ => None,
+                                };
+                                if let Some(error) = diagnostic {
+                                    ui.set_max_width((width - 28.0).max(30.0));
+                                    egui::CollapsingHeader::new(gettext(
+                                        app.locale,
+                                        "Technical details",
+                                    ))
+                                    .show(ui, |ui| {
+                                        egui::ScrollArea::vertical().max_height(180.0).show(
+                                            ui,
+                                            |ui| {
+                                                ui.label(error);
+                                            },
+                                        );
+                                    });
+                                }
                             }
                         });
-                        if persistent && toast.kind == ToastKind::Error {
-                            let diagnostic = match (&app.auth, &app.local_playback) {
-                                (AuthStatus::Failed(error), _) => Some(error),
-                                (_, crate::backend::LocalPlayback::Failed(error)) => Some(error),
-                                _ => None,
-                            };
-                            if let Some(error) = diagnostic {
-                                ui.set_max_width(320.0);
-                                egui::CollapsingHeader::new(gettext(
-                                    app.locale,
-                                    "Technical details",
-                                ))
-                                .show(ui, |ui| {
-                                    egui::ScrollArea::vertical()
-                                        .max_height(180.0)
-                                        .show(ui, |ui| {
-                                            ui.label(error);
-                                        });
-                                });
-                            }
-                        }
-                    });
-            }
-            if retry_playback {
-                app.actions.push(Action::RestartEngine);
+                    if !persistent && frame.response.contains_pointer() {
+                        hovered.push(index);
+                    }
+                });
             }
         });
+    let now = std::time::Instant::now();
+    for index in hovered {
+        app.toasts[index].created = now - std::time::Duration::from_millis(150);
+    }
+    dismissed.sort_unstable();
+    dismissed.dedup();
+    for index in dismissed.into_iter().rev() {
+        app.toasts.remove(index);
+    }
+    app.actions.extend(actions);
 }
 
 #[cfg(test)]

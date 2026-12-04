@@ -282,6 +282,64 @@ impl JamState {
     }
 }
 
+/// Membership deltas require two usable lists from the same live session.
+pub(crate) fn jam_member_changes(
+    before: &serde_json::Value,
+    after: &serde_json::Value,
+    own: &str,
+) -> (Vec<JamMember>, Vec<JamMember>) {
+    let id = |session: &serde_json::Value| {
+        session["session_id"]
+            .as_str()
+            .or_else(|| session["sessionId"].as_str())
+            .map(str::to_owned)
+            .filter(|id| !id.is_empty())
+    };
+    if id(before).is_none() || id(before) != id(after) || after["active"] == false {
+        return (Vec::new(), Vec::new());
+    }
+    let complete = |session: &serde_json::Value| -> Option<Vec<JamMember>> {
+        let rows = session
+            .get("session_members")
+            .and_then(serde_json::Value::as_array)
+            .or_else(|| {
+                session
+                    .get("sessionMembers")
+                    .and_then(serde_json::Value::as_array)
+            })?;
+        if rows.iter().any(|row| {
+            serde_json::from_value::<JamMember>(row.clone())
+                .ok()
+                .is_none_or(|member| member.id.is_empty() && member.username.is_empty())
+        }) {
+            return None;
+        }
+        Some(jam_members(session))
+    };
+    let (Some(before), Some(after)) = (complete(before), complete(after)) else {
+        return (Vec::new(), Vec::new());
+    };
+    if before.is_empty() {
+        return (Vec::new(), Vec::new());
+    }
+    let contains = |members: &[JamMember], candidate: &JamMember| {
+        members.iter().any(|member| {
+            member.matches_account(&candidate.id) || member.matches_account(&candidate.username)
+        })
+    };
+    let joined = after
+        .iter()
+        .filter(|member| !member.matches_account(own) && !contains(&before, member))
+        .cloned()
+        .collect();
+    let left = before
+        .iter()
+        .filter(|member| !member.matches_account(own) && !contains(&after, member))
+        .cloned()
+        .collect();
+    (joined, left)
+}
+
 /// The rows a session reports, in server order and one per account. An invite
 /// preview and a joined session share this shape.
 pub fn jam_members(session: &serde_json::Value) -> Vec<JamMember> {
@@ -1938,6 +1996,17 @@ pub struct Toast {
     pub message: String,
     pub kind: ToastKind,
     pub created: Instant,
+    pub action: Option<(String, Box<Action>)>,
+}
+
+impl Toast {
+    pub fn lifetime(&self) -> std::time::Duration {
+        std::time::Duration::from_millis(if self.kind == ToastKind::Error {
+            8000
+        } else {
+            3200
+        })
+    }
 }
 
 #[derive(Clone, Debug)]
@@ -2700,6 +2769,26 @@ mod jam_tests {
         volume.session = None;
         assert_eq!(volume.volume_control(), None);
         assert_eq!(camel.host_device_id(), Some("host-device"));
+    }
+
+    #[test]
+    fn jam_membership_deltas_ignore_partial_replaced_and_initial_snapshots() {
+        let member = |id: &str, username: &str| serde_json::json!({"id":id,"username":username,"display_name":"Listener"});
+        let before = serde_json::json!({"session_id":"same","session_members":[member("host", "host"), member("alice", "alice")]});
+        for after in [
+            serde_json::json!({"session_id":"same"}),
+            serde_json::json!({"session_id":"other","session_members":[member("host","host")]}),
+            serde_json::json!({"session_id":"same","session_members":[{}]}),
+        ] {
+            let (joined, left) = jam_member_changes(&before, &after, "host");
+            assert!(joined.is_empty() && left.is_empty());
+        }
+        let aliases = serde_json::json!({"sessionId":"same","sessionMembers":[member("host","spotify:user:host"), member("alice","spotify:user:alice")]});
+        let (joined, left) = jam_member_changes(&before, &aliases, "host");
+        assert!(joined.is_empty() && left.is_empty());
+        let initial = serde_json::json!({"session_id":"same","session_members":[]});
+        let (joined, left) = jam_member_changes(&initial, &before, "host");
+        assert!(joined.is_empty() && left.is_empty());
     }
 
     #[test]
