@@ -440,6 +440,18 @@ fn quick_access(app: &mut App, ui: &mut egui::Ui) {
                     } else {
                         palette.surface
                     };
+                    let shadow = egui::epaint::Shadow {
+                        offset: [0, 2],
+                        blur: 6,
+                        spread: 0,
+                        color: palette.shadow.gamma_multiply(if palette.dark {
+                            0.35
+                        } else {
+                            0.55
+                        }),
+                    };
+                    ui.painter()
+                        .add(shadow.as_shape(rect, CornerRadius::same(6)));
                     ui.painter().rect_filled(rect, CornerRadius::same(6), fill);
                     let cover = Rect::from_min_size(rect.min, Vec2::splat(TILE_HEIGHT));
                     if *liked {
@@ -455,6 +467,18 @@ fn quick_access(app: &mut App, ui: &mut egui::Ui) {
                             Some(app.backend.art()),
                         );
                     }
+                    ui.painter().rect_stroke(
+                        rect,
+                        CornerRadius::same(6),
+                        egui::Stroke::new(
+                            1.0,
+                            palette
+                                .outline
+                                .gamma_multiply(if hovered { 0.75 } else { 0.45 }),
+                        ),
+                        egui::StrokeKind::Inside,
+                    );
+                    theme::focus_ring(ui, &response);
                     let play_room = if hovered && uri.is_some() { 52.0 } else { 12.0 };
                     let text_rect = Rect::from_min_max(
                         pos2(cover.right() + 12.0, rect.top()),

@@ -6928,23 +6928,27 @@ impl App {
         }
     }
 
-    fn apply_theme(&mut self, ctx: &egui::Context) {
-        // winit reports no system theme on Linux, so "Follow system" falls
-        // back to what the desktop portal says.
+    fn system_theme(&self, ctx: &egui::Context) -> Option<egui::Theme> {
         #[cfg(target_os = "linux")]
         if let Some(dark) = self
             .system_appearance
             .as_ref()
             .and_then(crate::appearance::SystemAppearance::dark)
         {
-            let theme = if dark {
+            return Some(if dark {
                 egui::Theme::Dark
             } else {
                 egui::Theme::Light
-            };
-            if ctx.options(|options| options.fallback_theme) != theme {
-                ctx.options_mut(|options| options.fallback_theme = theme);
-            }
+            });
+        }
+        ctx.system_theme()
+    }
+
+    fn apply_theme(&mut self, ctx: &egui::Context) {
+        if let Some(theme) = self.system_theme(ctx)
+            && ctx.options(|options| options.fallback_theme) != theme
+        {
+            ctx.options_mut(|options| options.fallback_theme = theme);
         }
         if self.user.is_none() || self.setup != crate::ui::login::Setup::Done {
             let palette = Palette::dark();
@@ -7338,7 +7342,7 @@ impl App {
             self.tray_playing = playing;
             tray.set_label(TRAY_PLAY_PAUSE, play_pause_label(playing));
         }
-        let tray_icon = effective_tray_icon(self.settings.tray_icon, ctx.system_theme());
+        let tray_icon = effective_tray_icon(self.settings.tray_icon, self.system_theme(ctx));
         if let Some(tray) = &mut self.tray
             && self.tray_icon_applied != Some(tray_icon)
         {
@@ -33598,6 +33602,30 @@ mod tests {
         show_system_theme(&mut app, &ctx, Some(omarchy.clone()), true);
         app.apply_theme(&ctx);
         assert_eq!(app.palette, omarchy.palette);
+    }
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn automatic_tray_uses_portal_even_with_a_manually_chosen_app_theme() {
+        let mut app = headless_app();
+        let ctx = egui::Context::default();
+        assert_eq!(ctx.system_theme(), None);
+        for (dark, expected) in [
+            (true, crate::settings::TrayIcon::White),
+            (false, crate::settings::TrayIcon::Black),
+        ] {
+            app.system_appearance = Some(crate::appearance::SystemAppearance::fixed(dark));
+            ctx.set_theme(if dark {
+                egui::ThemePreference::Light
+            } else {
+                egui::ThemePreference::Dark
+            });
+            assert_eq!(
+                effective_tray_icon(crate::settings::TrayIcon::Automatic, app.system_theme(&ctx)),
+                expected
+            );
+        }
+        app.backend.shutdown();
     }
 
     /// winit reports no system theme on Linux, so "Follow system" takes
