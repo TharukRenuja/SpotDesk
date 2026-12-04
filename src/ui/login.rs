@@ -342,13 +342,11 @@ fn cookie_info(ui: &mut egui::Ui, palette: &crate::theme::Palette, locale: crate
             ui.add(egui::Label::new(help.as_ref()).wrap());
         });
     };
-    let response = ui
-        .add(
-            egui::Button::new(crate::theme::Icon::Info.image(palette.secondary, 18.0))
-                .frame(false)
-                .min_size(Vec2::splat(18.0 + crate::theme::ICON_BUTTON_PAD)),
-        )
-        .on_hover_ui(show_help);
+    let response = ui.add(
+        egui::Button::new(crate::theme::Icon::Info.image(palette.secondary, 18.0))
+            .frame(false)
+            .min_size(Vec2::splat(18.0 + crate::theme::ICON_BUTTON_PAD)),
+    );
     crate::theme::focus_ring(ui, &response);
     response.widget_info(|| {
         egui::WidgetInfo::labeled(
@@ -357,10 +355,21 @@ fn cookie_info(ui: &mut egui::Ui, palette: &crate::theme::Palette, locale: crate
             gettext(locale, "How to get your session cookie"),
         )
     });
-    egui::Popup::menu(&response)
-        .frame(super::widgets::menu_frame(palette))
+    let frame = super::widgets::menu_frame(palette);
+    let pinned = egui::Popup::from_toggle_button_response(&response)
+        .frame(frame)
+        .gap(4.0)
         .width(width)
-        .show(show_help);
+        .show(show_help)
+        .is_some();
+    if !pinned && egui::Tooltip::should_show_tooltip(&response, true) {
+        egui::Popup::from_response(&response)
+            .kind(egui::PopupKind::Tooltip)
+            .frame(frame)
+            .gap(4.0)
+            .width(width)
+            .show(show_help);
+    }
 }
 
 fn sign_in_controls(
