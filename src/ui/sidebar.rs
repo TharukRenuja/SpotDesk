@@ -398,10 +398,7 @@ fn sort_menu(app: &mut App, ui: &mut egui::Ui, shelf: Filter, selected: LibraryS
             gettext(locale, "Recently added"),
         ),
         (LibrarySort::Local, gettext(locale, "Local custom order")),
-        (
-            LibrarySort::Spotify,
-            gettext(locale, "Spotify custom order"),
-        ),
+        (LibrarySort::Spotify, gettext(locale, "Original order")),
     ];
     let label = &labels
         .iter()

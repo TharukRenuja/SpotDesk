@@ -1621,7 +1621,7 @@ pub fn collection_shortcuts(ui: &mut Ui, app: &mut App, uri: &str) {
         egui::Popup::menu(&more)
             .frame(menu_frame(&palette))
             .show(|ui| {
-                context_menu_items(ui, app, uri, "", None);
+                context_management_items(ui, app, uri, "", None);
             });
         return;
     }
@@ -1744,6 +1744,20 @@ pub fn context_menu_items(
     {
         app.actions.push(Action::ShufflePlay(uri.to_string()));
     }
+    context_management_items(ui, app, uri, name, owned_playlist);
+}
+
+fn context_management_items(
+    ui: &mut Ui,
+    app: &mut App,
+    uri: &str,
+    name: &str,
+    owned_playlist: Option<&Playlist>,
+) {
+    let palette = app.palette;
+    let locale = app.locale;
+    let kind = util::uri_kind(uri).unwrap_or("");
+    ui.set_width(CONTEXT_MENU_WIDTH);
     if kind == "album"
         && menu_item(
             ui,
@@ -5641,6 +5655,46 @@ mod tests {
                 })
                 .expect("shuffle hover background");
             assert_eq!(highlight.width(), (later.x1 - later.x0) as f32);
+        }
+        app.backend.shutdown();
+    }
+
+    #[test]
+    fn playlist_page_menu_omits_duplicate_playback_actions() {
+        let mut app = test_app();
+        app.backend.set_offline(true);
+        for full_context in [false, true] {
+            let ctx = egui::Context::default();
+            ctx.enable_accesskit();
+            theme::install(&ctx);
+            let mut output = ctx.run_ui(egui::RawInput::default(), |ui| {
+                if full_context {
+                    context_menu_items(ui, &mut app, "spotify:playlist:menu", "Playlist", None);
+                } else {
+                    context_management_items(
+                        ui,
+                        &mut app,
+                        "spotify:playlist:menu",
+                        "Playlist",
+                        None,
+                    );
+                }
+            });
+            output.textures_delta.clear();
+            let tree = output.platform_output.accesskit_update.unwrap();
+            for label in ["Play", "Shuffle play"] {
+                assert_eq!(
+                    tree.nodes
+                        .iter()
+                        .any(|(_, node)| node.label() == Some(label)),
+                    full_context
+                );
+            }
+            assert!(
+                tree.nodes
+                    .iter()
+                    .any(|(_, node)| node.label() == Some("Share"))
+            );
         }
         app.backend.shutdown();
     }
