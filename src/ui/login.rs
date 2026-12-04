@@ -214,9 +214,14 @@ pub fn add_account_modal(app: &mut App, ctx: &egui::Context) {
                         ));
                     }
                     ui.add_space(24.0);
-                    if let Some((intent, value)) =
-                        sign_in_controls(ui, &palette, app.locale, busy, "add-account-sign-in")
-                    {
+                    if let Some((intent, value)) = sign_in_controls(
+                        ui,
+                        &palette,
+                        app.locale,
+                        busy,
+                        false,
+                        "add-account-sign-in",
+                    ) {
                         match intent {
                             SignInIntent::Browser => {
                                 app.actions.push(Action::AddAccountLogin(None))
@@ -355,6 +360,7 @@ fn sign_in_controls(
     palette: &crate::theme::Palette,
     locale: crate::i18n::Locale,
     busy: bool,
+    retry: bool,
     salt: &str,
 ) -> Option<(SignInIntent, String)> {
     let method_id = egui::Id::new((salt, "cookie-sign-in"));
@@ -388,7 +394,14 @@ fn sign_in_controls(
     if action_button(
         ui,
         palette,
-        &gettext(locale, "Sign in with Spotify"),
+        &gettext(
+            locale,
+            if retry {
+                "Try again"
+            } else {
+                "Sign in with Spotify"
+            },
+        ),
         Some(crate::theme::Icon::Spotify),
         true,
         !open,
@@ -793,7 +806,7 @@ pub fn show(app: &mut App, ui: &mut egui::Ui, connecting: bool) {
             ui.label(
                 RichText::new(gettext(
                     app.locale,
-                    "A focused, flexible desktop experience for Spotify.\nSign in to get started.",
+                    "Your Spotify. Your way.\nSign in to make yourself at home.",
                 ))
                 .size(15.0)
                 .color(app.palette.secondary),
@@ -832,6 +845,7 @@ pub fn show(app: &mut App, ui: &mut egui::Ui, connecting: bool) {
             &app.palette,
             app.locale,
             connecting,
+            matches!(app.auth, AuthStatus::Failed(_)),
             "onboarding-sign-in",
         ) {
             app.actions.push(match intent {

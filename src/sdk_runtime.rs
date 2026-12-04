@@ -499,15 +499,18 @@ async fn await_login<T>(
 }
 
 fn login_error(error: &spotcore::Error, cookie: bool, verified: bool) -> String {
+    log::warn!("Spotify sign-in failed (cookie={cookie}, saved={verified}): {error}");
     if verified {
-        return format!(
-            "Your account was saved, but SpotDesk could not connect to it: {error}. Try selecting it from Saved accounts."
-        );
+        return "Your account was saved, but SpotDesk couldn’t connect. Try it again from Saved accounts.".into();
     }
     match error {
-        spotcore::Error::NotAuthenticated if cookie => "Spotify did not accept this session cookie. Copy a fresh sp_dc cookie and try again.".into(),
-        spotcore::Error::NotAuthenticated => "Spotify’s sign-in window exited before verification. If no window appeared, update the installed SpotCore login helper to match the SDK. Otherwise, keep the window open until verification finishes.".into(),
-        _ => error.to_string(),
+        spotcore::Error::NotAuthenticated if cookie => {
+            "Spotify didn’t accept this session cookie. Copy a fresh cookie and try again.".into()
+        }
+        spotcore::Error::NotAuthenticated => {
+            "Sign-in wasn’t completed. Please try signing in again.".into()
+        }
+        _ => "We couldn’t finish signing you in. Check your connection and try again.".into(),
     }
 }
 
@@ -2384,6 +2387,23 @@ mod tests {
             "verified"
         );
         assert!(pending.is_empty());
+    }
+
+    #[test]
+    fn sign_in_feedback_keeps_internal_errors_in_logs() {
+        let error = spotcore::Error::Backend("SpotCore helper SDK CDP failure".into());
+        assert_eq!(
+            login_error(&error, false, false),
+            "We couldn’t finish signing you in. Check your connection and try again."
+        );
+        assert_eq!(
+            login_error(&spotcore::Error::NotAuthenticated, false, false),
+            "Sign-in wasn’t completed. Please try signing in again."
+        );
+        assert!(
+            login_error(&spotcore::Error::NotAuthenticated, true, false).contains("fresh cookie")
+        );
+        assert!(login_error(&error, false, true).contains("Saved accounts"));
     }
 
     #[test]
