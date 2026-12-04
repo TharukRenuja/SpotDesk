@@ -952,7 +952,7 @@ type SoftenedResult = (String, Result<Option<egui::ColorImage>, String>);
 pub struct SoftenedCovers {
     textures: HashMap<String, SoftenedCover>,
     pending: HashSet<String>,
-    failed: HashSet<String>,
+    failed: HashMap<String, Instant>,
     /// Artwork that could not be read, and when to ask for it again.
     retry_at: HashMap<String, Instant>,
     ready_tx: std::sync::mpsc::Sender<SoftenedResult>,
@@ -965,12 +965,27 @@ impl Default for SoftenedCovers {
         Self {
             textures: HashMap::new(),
             pending: HashSet::new(),
-            failed: HashSet::new(),
+            failed: HashMap::new(),
             retry_at: HashMap::new(),
             ready_tx,
             ready_rx,
         }
     }
+}
+
+const MAX_UNAVAILABLE_COVERS: usize = 256;
+
+fn remember_unavailable(entries: &mut HashMap<String, Instant>, uri: String, at: Instant) {
+    if entries.len() >= MAX_UNAVAILABLE_COVERS
+        && !entries.contains_key(&uri)
+        && let Some(oldest) = entries
+            .iter()
+            .min_by_key(|(_, at)| **at)
+            .map(|(uri, _)| uri.clone())
+    {
+        entries.remove(&oldest);
+    }
+    entries.insert(uri, at);
 }
 
 impl SoftenedCovers {
@@ -980,8 +995,11 @@ impl SoftenedCovers {
             let image = match result {
                 Ok(image) => image,
                 Err(_) => {
-                    self.retry_at
-                        .insert(ready_uri, Instant::now() + BACKDROP_RETRY);
+                    remember_unavailable(
+                        &mut self.retry_at,
+                        ready_uri,
+                        Instant::now() + BACKDROP_RETRY,
+                    );
                     ctx.request_repaint_after(BACKDROP_RETRY);
                     continue;
                 }
@@ -1006,7 +1024,7 @@ impl SoftenedCovers {
                     },
                 );
             } else {
-                self.failed.insert(ready_uri);
+                remember_unavailable(&mut self.failed, ready_uri, Instant::now());
             }
         }
     }
@@ -1024,7 +1042,7 @@ impl SoftenedCovers {
             cover.last_used = Instant::now();
             return Some(cover.texture.clone());
         }
-        if self.failed.contains(uri)
+        if self.failed.contains_key(uri)
             || self.pending.contains(uri)
             || self.pending.len() >= HELD_COVERS
             || self
@@ -1035,7 +1053,7 @@ impl SoftenedCovers {
             return None;
         }
         if !is_art(uri) {
-            self.failed.insert(uri.to_string());
+            remember_unavailable(&mut self.failed, uri.to_string(), Instant::now());
             return None;
         }
         // Read from the disk cache, or the network, rather than from egui's
@@ -1802,7 +1820,7 @@ mod tests {
             .unwrap();
         covers.receive_ready(&ctx);
         assert!(covers.pending.is_empty());
-        assert!(!covers.failed.contains("offline"));
+        assert!(!covers.failed.contains_key("offline"));
         assert!(covers.retry_at.contains_key("offline"));
     }
 
@@ -1820,6 +1838,32 @@ mod tests {
         assert_eq!(covers.pending.len(), 1);
 
         let _ = std::fs::remove_dir_all(dir);
+    }
+
+    #[test]
+    fn softened_cover_failures_and_retries_have_bounded_bookkeeping() {
+        let ctx = egui::Context::default();
+        let mut covers = SoftenedCovers::default();
+        for index in 0..MAX_UNAVAILABLE_COVERS * 4 {
+            covers
+                .ready_tx
+                .send((format!("broken-{index}"), Ok(None)))
+                .unwrap();
+            covers
+                .ready_tx
+                .send((format!("retry-{index}"), Err("offline".into())))
+                .unwrap();
+        }
+        covers.receive_ready(&ctx);
+        assert_eq!(covers.failed.len(), MAX_UNAVAILABLE_COVERS);
+        assert_eq!(covers.retry_at.len(), MAX_UNAVAILABLE_COVERS);
+        assert!(!covers.failed.contains_key("broken-0"));
+        assert!(!covers.retry_at.contains_key("retry-0"));
+        assert!(
+            covers
+                .failed
+                .contains_key(&format!("broken-{}", MAX_UNAVAILABLE_COVERS * 4 - 1))
+        );
     }
 
     #[test]
@@ -1841,7 +1885,7 @@ mod tests {
 
         assert!(covers.pending.is_empty());
         assert!(covers.textures.contains_key("ready"));
-        assert!(covers.failed.contains("broken"));
+        assert!(covers.failed.contains_key("broken"));
     }
 
     #[test]

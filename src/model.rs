@@ -433,50 +433,218 @@ fn playable_retained_bytes(item: &PlayableItem) -> usize {
     }
 }
 
-fn artist_ref_retained_bytes(artist: &ArtistRef) -> usize {
-    artist.name.len()
-        + artist.id.as_ref().map(String::len).unwrap_or(0)
-        + artist.uri.as_ref().map(String::len).unwrap_or(0)
+// Estimates include retained vector/string storage; allocator and tree-node overhead is approximate.
+fn vec_heap_bytes<T>(items: &Vec<T>, nested: impl Fn(&T) -> usize) -> usize {
+    items.capacity() * std::mem::size_of::<T>() + items.iter().map(nested).sum::<usize>()
 }
 
-fn image_retained_bytes(images: &[Image]) -> usize {
-    images.iter().map(|image| image.url.len()).sum()
+fn optional_string_bytes(value: &Option<String>) -> usize {
+    value.as_ref().map_or(0, String::capacity)
+}
+
+fn loaded_heap_bytes<T>(value: &Loadable<T>, nested: impl Fn(&T) -> usize) -> usize {
+    match value {
+        Loadable::Loaded(value) => nested(value),
+        Loadable::Failed(error) => error.capacity(),
+        _ => 0,
+    }
+}
+
+fn paged_heap_bytes<T>(list: &PagedList<T>, nested: fn(&T) -> usize) -> usize {
+    vec_heap_bytes(&list.items, nested)
+        + list
+            .windows
+            .values()
+            .map(|items| vec_heap_bytes(items, nested))
+            .sum::<usize>()
+        + list.windows.len()
+            * (std::mem::size_of::<(u32, Vec<T>)>() + 3 * std::mem::size_of::<usize>())
+        + optional_string_bytes(&list.error)
+}
+
+fn artist_ref_retained_bytes(artist: &ArtistRef) -> usize {
+    artist.name.capacity() + optional_string_bytes(&artist.id) + optional_string_bytes(&artist.uri)
+}
+
+fn image_retained_bytes(images: &Vec<Image>) -> usize {
+    vec_heap_bytes(images, |image| image.url.capacity())
 }
 
 fn album_retained_bytes(album: &Album) -> usize {
-    album.id.len()
-        + album.name.len()
-        + album.uri.len()
-        + album.album_type.as_ref().map(String::len).unwrap_or(0)
-        + album.release_date.as_ref().map(String::len).unwrap_or(0)
+    album.id.capacity()
+        + album.name.capacity()
+        + album.uri.capacity()
+        + optional_string_bytes(&album.album_type)
+        + optional_string_bytes(&album.album_group)
+        + optional_string_bytes(&album.release_date)
+        + optional_string_bytes(&album.label)
+        + optional_string_bytes(&album.external_urls.spotify)
         + image_retained_bytes(&album.images)
-        + album
-            .artists
-            .iter()
-            .map(artist_ref_retained_bytes)
-            .sum::<usize>()
+        + vec_heap_bytes(&album.artists, artist_ref_retained_bytes)
+        + vec_heap_bytes(&album.genres, String::capacity)
+        + album.tracks.as_ref().map_or(0, |page| {
+            vec_heap_bytes(&page.items, track_retained_bytes) + optional_string_bytes(&page.next)
+        })
 }
 
 fn track_retained_bytes(track: &Track) -> usize {
-    std::mem::size_of::<Track>()
-        + track.name.len()
-        + track.uri.len()
-        + track.id.as_ref().map(String::len).unwrap_or(0)
-        + track
-            .artists
-            .iter()
-            .map(artist_ref_retained_bytes)
-            .sum::<usize>()
-        + track.album.as_ref().map(album_retained_bytes).unwrap_or(0)
+    track.name.capacity()
+        + track.uri.capacity()
+        + optional_string_bytes(&track.id)
+        + optional_string_bytes(&track.queue_added_by)
+        + optional_string_bytes(&track.queue_uid)
+        + optional_string_bytes(&track.external_ids.isrc)
+        + optional_string_bytes(&track.external_urls.spotify)
+        + track.linked_from.as_ref().map_or(0, |linked| {
+            linked.uri.capacity() + optional_string_bytes(&linked.id)
+        })
+        + vec_heap_bytes(&track.artists, artist_ref_retained_bytes)
+        + track.album.as_ref().map_or(0, album_retained_bytes)
+}
+
+fn show_retained_bytes(show: &Show) -> usize {
+    show.id.capacity()
+        + show.name.capacity()
+        + show.uri.capacity()
+        + show.publisher.capacity()
+        + show.description.capacity()
+        + image_retained_bytes(&show.images)
+        + optional_string_bytes(&show.external_urls.spotify)
+        + show.episodes.as_ref().map_or(0, |page| {
+            vec_heap_bytes(&page.items, episode_retained_bytes) + optional_string_bytes(&page.next)
+        })
 }
 
 fn episode_retained_bytes(episode: &Episode) -> usize {
-    std::mem::size_of::<Episode>()
-        + episode.id.len()
-        + episode.name.len()
-        + episode.uri.len()
-        + episode.description.len()
+    episode.id.capacity()
+        + episode.name.capacity()
+        + episode.uri.capacity()
+        + episode.description.capacity()
+        + optional_string_bytes(&episode.queue_added_by)
+        + optional_string_bytes(&episode.queue_uid)
+        + optional_string_bytes(&episode.release_date)
+        + optional_string_bytes(&episode.external_urls.spotify)
         + image_retained_bytes(&episode.images)
+        + episode.show.as_ref().map_or(0, show_retained_bytes)
+}
+
+fn playlist_item_heap_bytes(row: &PlaylistItem) -> usize {
+    row.item
+        .iter()
+        .chain(&row.track)
+        .map(playable_retained_bytes)
+        .sum::<usize>()
+        + optional_string_bytes(&row.added_at)
+        + row
+            .added_by
+            .as_ref()
+            .map_or(0, |user| optional_string_bytes(&user.id))
+}
+
+fn playlist_heap_bytes(playlist: &Playlist) -> usize {
+    playlist.id.capacity()
+        + playlist.name.capacity()
+        + playlist.uri.capacity()
+        + optional_string_bytes(&playlist.description)
+        + optional_string_bytes(&playlist.snapshot_id)
+        + optional_string_bytes(&playlist.owner.id)
+        + optional_string_bytes(&playlist.owner.display_name)
+        + optional_string_bytes(&playlist.owner.uri)
+        + optional_string_bytes(&playlist.external_urls.spotify)
+        + image_retained_bytes(&playlist.images)
+}
+
+fn artist_heap_bytes(artist: &Artist) -> usize {
+    artist.id.capacity()
+        + artist.name.capacity()
+        + artist.uri.capacity()
+        + image_retained_bytes(&artist.images)
+        + vec_heap_bytes(&artist.genres, String::capacity)
+        + optional_string_bytes(&artist.external_urls.spotify)
+}
+
+impl PlaylistPage {
+    pub(crate) fn retained_bytes(&self) -> usize {
+        std::mem::size_of::<Self>()
+            + paged_heap_bytes(&self.items, playlist_item_heap_bytes)
+            + loaded_heap_bytes(&self.playlist, playlist_heap_bytes)
+            + self.filter.capacity()
+            + self
+                .contributors
+                .iter()
+                .chain(&self.local_additions)
+                .map(|value| {
+                    value.capacity()
+                        + std::mem::size_of::<String>()
+                        + 3 * std::mem::size_of::<usize>()
+                })
+                .sum::<usize>()
+            + optional_string_bytes(&self.optimistic_snapshot)
+            + self
+                .cache_write_pending
+                .as_ref()
+                .map_or(0, |pending| pending.snapshot.capacity())
+            + self.pending_cache.as_ref().map_or(0, |cache| {
+                cache.snapshot.capacity() + vec_heap_bytes(&cache.items, playlist_item_heap_bytes)
+            })
+    }
+}
+
+impl AlbumPage {
+    pub(crate) fn retained_bytes(&self) -> usize {
+        std::mem::size_of::<Self>()
+            + loaded_heap_bytes(&self.album, album_retained_bytes)
+            + paged_heap_bytes(&self.tracks, track_retained_bytes)
+            + self.prerelease.as_ref().map_or(0, |release| {
+                release.uri.capacity()
+                    + album_retained_bytes(&release.album)
+                    + vec_heap_bytes(&release.tracks, |track| {
+                        track.as_ref().map_or(0, track_retained_bytes)
+                    })
+                    + optional_string_bytes(&release.save_error)
+                    + optional_string_bytes(&release.artist_image)
+            })
+    }
+}
+
+impl ArtistPage {
+    pub(crate) fn retained_bytes(&self) -> usize {
+        std::mem::size_of::<Self>()
+            + loaded_heap_bytes(&self.artist, artist_heap_bytes)
+            + loaded_heap_bytes(&self.top_tracks, |tracks| {
+                vec_heap_bytes(tracks, track_retained_bytes)
+            })
+            + loaded_heap_bytes(&self.related, |artists| {
+                vec_heap_bytes(artists, artist_heap_bytes)
+            })
+            + self.albums.capacity() * std::mem::size_of::<(String, PagedList<Album>)>()
+            + self
+                .albums
+                .iter()
+                .map(|(name, albums)| {
+                    name.capacity() + paged_heap_bytes(albums, album_retained_bytes)
+                })
+                .sum::<usize>()
+    }
+}
+
+impl ShowPage {
+    pub(crate) fn retained_bytes(&self) -> usize {
+        std::mem::size_of::<Self>()
+            + loaded_heap_bytes(&self.show, show_retained_bytes)
+            + paged_heap_bytes(&self.episodes, episode_retained_bytes)
+    }
+}
+
+impl RadioPage {
+    pub(crate) fn retained_bytes(&self) -> usize {
+        std::mem::size_of::<Self>()
+            + loaded_heap_bytes(&self.songs, |tracks| {
+                vec_heap_bytes(tracks, track_retained_bytes)
+            })
+            + optional_string_bytes(&self.name)
+            + image_retained_bytes(&self.images)
+    }
 }
 
 /// Every screen the central panel can show.

@@ -4926,7 +4926,7 @@ impl App {
             self.dialog = None;
         }
         self.pending_link_request = None;
-        self.profiles.clear();
+        self.profiles = Default::default();
         self.storage_usage.invalidate();
         self.streaming_quality.reset();
         self.equalizer.reset();
@@ -4938,6 +4938,8 @@ impl App {
             ..Default::default()
         };
         self.lyrics_requested_at = None;
+        self.lyrics_backdrop = Default::default();
+        self.softened_covers = Default::default();
         self.jam = crate::model::JamState {
             serial: self.jam.serial.wrapping_add(1),
             link_serial: self.jam.link_serial.wrapping_add(1),
@@ -4945,22 +4947,22 @@ impl App {
         };
 
         self.pending_speed = None;
-        self.episode_cache.clear();
-        self.episode_reads.clear();
+        self.episode_cache = Default::default();
+        self.episode_reads = Default::default();
         self.queue_in_flight = None;
         self.queue_refresh_pending = false;
         self.queue_seq = self.queue_seq.wrapping_add(1);
         self.pending_remote_volume = None;
         self.local_transfer_sequence = None;
         self.queue_start_pending = None;
-        self.pending_album_queues.clear();
-        self.pending_queue_batches.clear();
+        self.pending_album_queues = Default::default();
+        self.pending_queue_batches = Default::default();
         self.last_album_queue = None;
         self.rootlist_generation = self.rootlist_generation.wrapping_add(1);
-        self.cover_uploads.clear();
+        self.cover_uploads = Default::default();
         self.creating_playlist = None;
         self.playlist_busy = false;
-        self.uploaded_covers.clear();
+        self.uploaded_covers = Default::default();
         // Pages still on their way belong to the signed-out account's load.
         self.library = Library {
             playlists_generation: self.library.playlists_generation,
@@ -5006,33 +5008,33 @@ impl App {
             new_release_tracks_generation: self.home.new_release_tracks_generation,
             ..HomeData::default()
         };
-        self.playlist_pages.clear();
-        self.album_pages.clear();
-        self.hidden_songs.clear();
+        self.playlist_pages = Default::default();
+        self.album_pages = Default::default();
+        self.hidden_songs = Default::default();
         self.hidden_songs_revision = self.hidden_songs_revision.wrapping_add(1);
         self.hidden_songs_requested = false;
         self.prerelease_request = None;
-        self.artist_pages.clear();
-        self.radio_pages.clear();
-        self.artist_prereleases.clear();
-        self.artist_metadata_reads.clear();
-        self.play_counts.clear();
-        self.play_count_reads.clear();
+        self.artist_pages = Default::default();
+        self.radio_pages = Default::default();
+        self.artist_prereleases = Default::default();
+        self.artist_metadata_reads = Default::default();
+        self.play_counts = Default::default();
+        self.play_count_reads = Default::default();
         self.play_count_generation = self.play_count_generation.wrapping_add(1);
-        self.show_pages.clear();
-        self.album_types_requested.clear();
-        self.audiobook_shows.clear();
-        self.audiobooks_requested.clear();
-        self.playlist_headers.clear();
-        self.playlist_headers_requested.clear();
-        self.confirmed_ep_albums.clear();
-        self.saved.clear();
-        self.saved_pending.clear();
-        self.track_recordings.clear();
-        self.recording_uris.clear();
-        self.playlist_availability.clear();
-        self.saved_recordings.clear();
-        self.saved_writes.clear();
+        self.show_pages = Default::default();
+        self.album_types_requested = Default::default();
+        self.audiobook_shows = Default::default();
+        self.audiobooks_requested = Default::default();
+        self.playlist_headers = Default::default();
+        self.playlist_headers_requested = Default::default();
+        self.confirmed_ep_albums = Default::default();
+        self.saved = Default::default();
+        self.saved_pending = Default::default();
+        self.track_recordings = Default::default();
+        self.recording_uris = Default::default();
+        self.playlist_availability = Default::default();
+        self.saved_recordings = Default::default();
+        self.saved_writes = Default::default();
         self.queue_owner = None;
         self.queue_read_failed = false;
         self.manual_queue_before_jam = None;
@@ -5043,7 +5045,7 @@ impl App {
         self.queue_occurrence_edit_pending = false;
         self.queue_occurrence_edit_hold = None;
         self.queue_removed = None;
-        self.devices.clear();
+        self.devices = Default::default();
         self.control_devices_stale = true;
         self.devices_fetched_at = None;
         self.search.browse_categories = Loadable::NotLoaded;
@@ -5054,7 +5056,7 @@ impl App {
         self.search.browse_loading = false;
         self.search.browse_error = None;
         self.search.results = Loadable::NotLoaded;
-        self.search.committed.clear();
+        self.search.committed = Default::default();
         self.search.committed_run = None;
         self.search.typed_entry = None;
         self.search.playlists = None;
@@ -5062,11 +5064,11 @@ impl App {
         self.search.catalogue_pending = false;
         self.search.playlists_pending = false;
         self.search.error = None;
-        self.table_rows.clear();
-        self.page_used.clear();
-        self.track_used.clear();
-        self.copied_songs.clear();
-        self.pending_pastes.clear();
+        self.table_rows = Default::default();
+        self.page_used = Default::default();
+        self.track_used = Default::default();
+        self.copied_songs = Default::default();
+        self.pending_pastes = Default::default();
     }
 
     /// Drop table-row caches whose pages are gone, and cap what remains.
@@ -13498,6 +13500,7 @@ impl App {
         const MAX_SHOW_PAGES: usize = 8;
         const MAX_RADIO_PAGES: usize = 6;
         const MAX_TRACK_CACHE: usize = 800;
+        const MAX_CACHED_PAGE_BYTES: usize = 32 * 1024 * 1024;
 
         let mut protected_playlists = HashSet::new();
         for (id, page) in &self.playlist_pages {
@@ -13588,6 +13591,15 @@ impl App {
             &protected_radios,
             MAX_RADIO_PAGES,
         );
+        let protected: HashSet<Page> = protected_playlists
+            .into_iter()
+            .map(Page::Playlist)
+            .chain(protected_albums.into_iter().map(Page::Album))
+            .chain(protected_artists.into_iter().map(Page::Artist))
+            .chain(protected_shows.into_iter().map(Page::Show))
+            .chain(protected_radios.into_iter().map(Page::Radio))
+            .collect();
+        self.evict_page_cache_bytes(&protected, MAX_CACHED_PAGE_BYTES);
         self.page_used.retain(|page, _| match page {
             Page::Playlist(id) => self.playlist_pages.contains_key(id),
             Page::Album(id) => self.album_pages.contains_key(id),
@@ -13616,6 +13628,83 @@ impl App {
         }
         let current = self.page().clone();
         self.retain_table_rows(&current);
+    }
+
+    fn evict_page_cache_bytes(&mut self, protected: &HashSet<Page>, budget: usize) {
+        let mut pages: Vec<(Page, usize)> = self
+            .playlist_pages
+            .iter()
+            .map(|(id, page)| {
+                (
+                    Page::Playlist(id.clone()),
+                    id.capacity() + page.retained_bytes(),
+                )
+            })
+            .chain(self.album_pages.iter().map(|(id, page)| {
+                (
+                    Page::Album(id.clone()),
+                    id.capacity() + page.retained_bytes(),
+                )
+            }))
+            .chain(self.artist_pages.iter().map(|(id, page)| {
+                (
+                    Page::Artist(id.clone()),
+                    id.capacity() + page.retained_bytes(),
+                )
+            }))
+            .chain(self.show_pages.iter().map(|(id, page)| {
+                (
+                    Page::Show(id.clone()),
+                    id.capacity() + page.retained_bytes(),
+                )
+            }))
+            .chain(self.radio_pages.iter().map(|(id, page)| {
+                (
+                    Page::Radio(id.clone()),
+                    id.capacity() + page.retained_bytes(),
+                )
+            }))
+            .map(|(page, bytes)| {
+                let bytes = bytes
+                    + self
+                        .table_rows
+                        .get(&page)
+                        .map_or(0, TableRowsCache::retained_bytes);
+                (page, bytes)
+            })
+            .collect();
+        let mut total: usize = pages.iter().map(|(_, bytes)| bytes).sum();
+        if total <= budget {
+            return;
+        }
+        pages.retain(|(page, _)| !protected.contains(page));
+        pages.sort_by_key(|(page, _)| self.page_used.get(page).copied());
+        for (page, bytes) in pages {
+            if total <= budget {
+                break;
+            }
+            match &page {
+                Page::Playlist(id) => {
+                    self.playlist_pages.remove(id);
+                }
+                Page::Album(id) => {
+                    self.album_pages.remove(id);
+                }
+                Page::Artist(id) => {
+                    self.artist_pages.remove(id);
+                }
+                Page::Show(id) => {
+                    self.show_pages.remove(id);
+                }
+                Page::Radio(id) => {
+                    self.radio_pages.remove(id);
+                }
+                _ => unreachable!("only cached pages are listed"),
+            }
+            self.table_rows.remove(&page);
+            self.page_used.remove(&page);
+            total = total.saturating_sub(bytes);
+        }
     }
 
     // ---- playback --------------------------------------------------------------
@@ -37264,6 +37353,22 @@ mod tests {
     }
 
     #[test]
+    fn account_reset_releases_collection_capacity_without_losing_track_previews() {
+        let mut app = headless_app();
+        app.playlist_pages.reserve(1000);
+        app.episode_cache.reserve(1000);
+        app.table_rows.reserve(1000);
+        app.copied_songs.reserve(1000);
+        store_track(&mut app, "playing-preview");
+        app.reset_data();
+        assert_eq!(app.playlist_pages.capacity(), 0);
+        assert_eq!(app.episode_cache.capacity(), 0);
+        assert_eq!(app.table_rows.capacity(), 0);
+        assert_eq!(app.copied_songs.capacity(), 0);
+        assert!(app.track_cache.contains_key("playing-preview"));
+    }
+
+    #[test]
     fn reset_data_drops_table_row_caches() {
         let mut app = headless_app();
         crate::ui::collection::cached_table_items(&mut app, Page::LikedSongs, 0, 0, 0, || {
@@ -37298,6 +37403,101 @@ mod tests {
             name, "Fresh",
             "reused revision 0 must not keep the old rows"
         );
+    }
+
+    #[test]
+    fn page_memory_pressure_keeps_current_playing_and_unconfirmed_edits() {
+        let mut app = headless_app();
+        for id in ["old", "playing", "pending", "current"] {
+            seed_playlist(&mut app, id);
+        }
+        app.playlist_pages.get_mut("old").unwrap().filter = String::with_capacity(32 * 1024 * 1024);
+        app.playlist_pages.get_mut("current").unwrap().filter =
+            String::with_capacity(32 * 1024 * 1024);
+        app.playlist_pages
+            .get_mut("pending")
+            .unwrap()
+            .pending_writes = 1;
+        app.assumed_context = Some(AssumedContext {
+            uri: "spotify:playlist:playing".into(),
+            shuffle: None,
+            at: Instant::now(),
+        });
+        app.evict_stale_pages();
+        assert!(!app.playlist_pages.contains_key("old"));
+        for id in ["current", "playing", "pending"] {
+            assert!(
+                app.playlist_pages.contains_key(id),
+                "{id} must survive memory pressure"
+            );
+        }
+    }
+
+    #[test]
+    fn page_estimates_include_offscreen_windows_and_unverified_disk_rows() {
+        let mut page = PlaylistPage::default();
+        let before = page.retained_bytes();
+        let row = || crate::api::models::PlaylistItem {
+            item: Some(PlayableItem::Track(Track {
+                name: String::with_capacity(8192),
+                ..Default::default()
+            })),
+            ..Default::default()
+        };
+        page.items.windows.insert(1000, vec![row()]);
+        page.pending_cache = Some(crate::model::PlaylistCache {
+            snapshot: "snapshot".into(),
+            items: vec![row()],
+            total: 2000,
+            next_offset: Some(100),
+            appendable: false,
+        });
+        assert!(
+            page.retained_bytes() >= before + 16384,
+            "nested retained capacity must be budgeted even before rows are visible"
+        );
+    }
+
+    #[test]
+    fn page_byte_budget_evicts_large_old_pages_before_recent_small_pages() {
+        let mut app = headless_app();
+        for id in ["old-large", "recent-small", "protected"] {
+            seed_playlist(&mut app, id);
+        }
+        app.playlist_pages
+            .get_mut("old-large")
+            .unwrap()
+            .items
+            .items
+            .push(crate::api::models::PlaylistItem {
+                item: Some(PlayableItem::Track(Track {
+                    name: "x".repeat(16 * 1024),
+                    ..Default::default()
+                })),
+                ..Default::default()
+            });
+        let now = Instant::now();
+        app.page_used.insert(
+            Page::Playlist("old-large".into()),
+            now - Duration::from_secs(60),
+        );
+        app.page_used
+            .insert(Page::Playlist("recent-small".into()), now);
+        let protected = HashSet::from([Page::Playlist("protected".into())]);
+        let budget = app.playlist_pages["recent-small"].retained_bytes()
+            + app.playlist_pages["protected"].retained_bytes()
+            + 1024;
+        app.evict_page_cache_bytes(&protected, budget);
+        assert!(!app.playlist_pages.contains_key("old-large"));
+        assert!(app.playlist_pages.contains_key("recent-small"));
+        assert!(app.playlist_pages.contains_key("protected"));
+        app.evict_page_cache_bytes(&protected, 0);
+        assert_eq!(
+            app.playlist_pages.len(),
+            1,
+            "protected pages may exceed the soft budget"
+        );
+        assert!(app.playlist_pages.contains_key("protected"));
     }
 
     #[test]
