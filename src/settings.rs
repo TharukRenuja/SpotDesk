@@ -626,9 +626,9 @@ impl Default for Settings {
             art_expanded: false,
             sidebar_compact: false,
             sidebar_grid: false,
-            sidebar_width: 250.0,
+            sidebar_width: 280.0,
             lyrics_width: 360.0,
-            queue_width: 360.0,
+            queue_width: 320.0,
             tracklist_compact: false,
             middle_click_autoscroll: false,
             search_history: Vec::new(),
@@ -1336,6 +1336,17 @@ mod tests {
             Locale::English,
             "tests pin English"
         );
+    }
+
+    #[test]
+    fn fresh_panel_widths_preserve_saved_preferences() {
+        let fresh: Settings = serde_json::from_str("{}").unwrap();
+        assert_eq!(fresh.sidebar_width, 280.0);
+        assert_eq!(fresh.queue_width, 320.0);
+        let saved: Settings =
+            serde_json::from_str(r#"{"sidebar_width":240.0,"queue_width":350.0}"#).unwrap();
+        assert_eq!(saved.sidebar_width, 240.0);
+        assert_eq!(saved.queue_width, 350.0);
     }
 
     #[test]

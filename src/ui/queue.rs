@@ -426,7 +426,14 @@ fn contents(app: &mut App, ui: &mut egui::Ui, compact: bool) {
     match &app.queue {
         Loadable::Loaded(_) => {}
         Loadable::Loading | Loadable::NotLoaded => {
-            widgets::loading_row(ui, &palette, app.locale);
+            widgets::panel_state(
+                ui,
+                &palette,
+                None,
+                &gettext(app.locale, "Loading…"),
+                "",
+                None,
+            );
             return;
         }
         Loadable::Failed(error) => {
@@ -437,7 +444,16 @@ fn contents(app: &mut App, ui: &mut egui::Ui, compact: bool) {
             } else {
                 error.clone()
             };
-            widgets::error_row(ui, app, &error, Some(crate::model::Page::Queue));
+            if widgets::panel_state(
+                ui,
+                &palette,
+                Some(Icon::CircleAlert),
+                &gettext(app.locale, "Couldn’t load queue"),
+                &widgets::sanitize_error_message(&error, app.locale),
+                Some(&gettext(app.locale, "Retry")),
+            ) {
+                app.actions.push(Action::Reload(crate::model::Page::Queue));
+            }
             return;
         }
     };
@@ -532,12 +548,13 @@ fn contents(app: &mut App, ui: &mut egui::Ui, compact: bool) {
                 position: 0,
             });
         }
-        widgets::empty_state(
+        widgets::panel_state(
             ui,
             &palette,
-            Icon::ListVideo,
+            Some(Icon::ListVideo),
             &gettext(app.locale, "Nothing queued"),
             &gettext(app.locale, "Queued songs appear here."),
+            None,
         );
         return;
     }
@@ -815,39 +832,35 @@ fn recents_contents(app: &mut App, ui: &mut egui::Ui) {
     let loaded_once = app.recents.loaded_once;
 
     if items.is_empty() {
-        if loading {
-            widgets::loading_row(ui, &palette, app.locale);
-            return;
-        }
-        if let Some(err) = error {
-            ui.horizontal(|ui| {
-                ui.add_space(8.0);
-                theme::icon(ui, Icon::CircleAlert, 16.0, palette.danger);
-                theme::text(ui, &err, theme::regular(13.0), palette.secondary);
-                if theme::soft_button(
-                    ui,
-                    &palette,
-                    Some(Icon::Refresh),
-                    &gettext(app.locale, "Retry"),
-                    false,
-                )
-                .clicked()
-                {
-                    app.actions.push(Action::ReloadRecents);
-                }
-            });
-            return;
-        }
-        if loaded_once {
-            widgets::empty_state(
+        if loading || (!loaded_once && error.is_none()) {
+            widgets::panel_state(
                 ui,
                 &palette,
-                Icon::Clock,
+                None,
+                &gettext(app.locale, "Loading…"),
+                "",
+                None,
+            );
+        } else if let Some(error) = error {
+            if widgets::panel_state(
+                ui,
+                &palette,
+                Some(Icon::CircleAlert),
+                &gettext(app.locale, "Couldn’t load recent plays"),
+                &widgets::sanitize_error_message(&error, app.locale),
+                Some(&gettext(app.locale, "Retry")),
+            ) {
+                app.actions.push(Action::ReloadRecents);
+            }
+        } else {
+            widgets::panel_state(
+                ui,
+                &palette,
+                Some(Icon::Clock),
                 &gettext(app.locale, "No recent plays"),
                 &gettext(app.locale, "Played songs appear here."),
+                None,
             );
-        } else {
-            widgets::loading_row(ui, &palette, app.locale);
         }
         return;
     }

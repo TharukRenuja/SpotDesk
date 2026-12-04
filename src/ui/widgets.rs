@@ -3611,6 +3611,67 @@ pub fn error_row(ui: &mut Ui, app: &mut App, message: &str, retry: Option<Page>)
     });
 }
 
+pub fn panel_state(
+    ui: &mut Ui,
+    palette: &Palette,
+    icon: Option<Icon>,
+    title: &str,
+    body: &str,
+    retry: Option<&str>,
+) -> bool {
+    let available = vec2(
+        ui.available_width(),
+        (ui.clip_rect().bottom().min(ui.max_rect().bottom()) - ui.cursor().top()).max(0.0),
+    );
+    let width = (available.x - 16.0).max(1.0);
+    let layout = |text: &str, font, color| {
+        let mut job = egui::text::LayoutJob::simple(text.to_owned(), font, color, width);
+        job.halign = Align::Center;
+        ui.fonts_mut(|fonts| fonts.layout_job(job))
+    };
+    let title = layout(title, theme::semibold(16.0), palette.text);
+    let body = layout(body, theme::regular(13.5), palette.secondary);
+    let height = 40.0
+        + 8.0
+        + title.size().y
+        + if body.is_empty() {
+            0.0
+        } else {
+            2.0 + body.size().y
+        }
+        + if retry.is_some() { 44.0 } else { 0.0 };
+    ui.allocate_ui_with_layout(available, Layout::top_down(Align::Center), |ui| {
+        ui.add_space(((available.y - height) / 2.0).max(0.0));
+        ui.spacing_mut().item_spacing.y = 0.0;
+        if let Some(icon) = icon {
+            theme::icon(
+                ui,
+                icon,
+                40.0,
+                if matches!(icon, Icon::CircleAlert) {
+                    palette.danger
+                } else {
+                    palette.dim
+                },
+            );
+        } else {
+            theme::spinner(ui, 36.0, palette.accent);
+        }
+        ui.add_space(8.0);
+        ui.add(egui::Label::new(title));
+        if !body.is_empty() {
+            ui.add_space(2.0);
+            ui.add(egui::Label::new(body));
+        }
+        if let Some(label) = retry {
+            ui.add_space(8.0);
+            return theme::soft_button(ui, palette, Some(Icon::Refresh), label, false).clicked();
+        }
+        false
+    })
+    .inner
+}
+
 pub fn empty_state(ui: &mut Ui, palette: &Palette, icon: Icon, title: &str, body: &str) {
     ui.add_space(48.0);
     ui.vertical_centered(|ui| {
@@ -4760,6 +4821,49 @@ mod tests {
     use crate::model::{Action, Loadable, Page};
     use crate::paths::AppDirs;
     use crate::settings::Settings;
+
+    #[test]
+    fn panel_state_wraps_and_centers_inside_a_scroll_viewport() {
+        let ctx = egui::Context::default();
+        theme::install(&ctx);
+        let body = "What the people you follow play on Spotify shows here.";
+        let mut viewport = Rect::NOTHING;
+        let mut output = ctx.run_ui(
+            egui::RawInput {
+                screen_rect: Some(Rect::from_min_size(egui::Pos2::ZERO, vec2(280.0, 700.0))),
+                ..Default::default()
+            },
+            |ui| {
+                egui::ScrollArea::vertical()
+                    .auto_shrink([false, false])
+                    .show(ui, |ui| {
+                        viewport = ui.clip_rect();
+                        panel_state(
+                            ui,
+                            &Palette::dark(),
+                            Some(Icon::Users),
+                            "No listening activity",
+                            body,
+                            None,
+                        );
+                    });
+            },
+        );
+        let mut found = false;
+        for shape in &output.shapes {
+            if let egui::Shape::Text(text) = &shape.shape
+                && text.galley.text() == body
+            {
+                found = true;
+                assert!(text.galley.rows.len() >= 2);
+                assert!(text.pos.y > viewport.top() + viewport.height() * 0.4);
+                assert!(text.pos.y + text.galley.size().y < viewport.bottom());
+                assert!(text.galley.size().x <= viewport.width());
+            }
+        }
+        output.textures_delta.clear();
+        assert!(found);
+    }
 
     #[test]
     fn chip_arrows_share_the_chip_center_and_show_only_available_directions() {

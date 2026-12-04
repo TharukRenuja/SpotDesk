@@ -6,7 +6,7 @@ msgstr ""
 "Project-Id-Version: SpotDesk\n"
 "Report-Msgid-Bugs-To: https://github.com/TharukRenuja/SpotDesk/issues/new?"
 "template=translation.yml\n"
-"POT-Creation-Date: 2026-12-04 23:06+0530\n"
+"POT-Creation-Date: 2026-12-04 23:16+0530\n"
 "PO-Revision-Date: 2026-09-09 13:30+0000\n"
 "Last-Translator: SpotDesk contributors\n"
 "Language-Team: Japanese\n"
@@ -33,7 +33,7 @@ msgstr "{name}を再生"
 msgid "Playlist"
 msgstr "プレイリスト"
 
-#: src/ui/sidebar.rs:349 src/ui/friends.rs:346 src/app.rs:5430 src/app.rs:34463
+#: src/ui/sidebar.rs:349 src/ui/friends.rs:355 src/app.rs:5430 src/app.rs:34463
 #: src/ui/collection.rs:2787 src/ui/home.rs:307 src/ui/keys.rs:352
 #: src/ui/winamp/playlist.rs:658
 msgid "Liked Songs"
@@ -295,7 +295,8 @@ msgstr ""
 msgid "Playback speed"
 msgstr ""
 
-#: src/ui/player_bar.rs:855 src/ui/player_bar.rs:1065 src/ui/widgets.rs:3468
+#: src/ui/player_bar.rs:855 src/ui/player_bar.rs:1065 src/ui/queue.rs:433
+#: src/ui/queue.rs:840 src/ui/friends.rs:161 src/ui/widgets.rs:3468
 #: src/ui/widgets.rs:3542 src/ui/widgets.rs:3570 src/app.rs:20351
 #: src/ui/collection.rs:1201
 msgid "Loading…"
@@ -310,7 +311,7 @@ msgstr "シャッフル"
 msgid "Previous"
 msgstr "前へ"
 
-#: src/ui/player_bar.rs:1084 src/ui/friends.rs:250 src/ui/collection.rs:423
+#: src/ui/player_bar.rs:1084 src/ui/friends.rs:259 src/ui/collection.rs:423
 msgid "Pause"
 msgstr "一時停止"
 
@@ -402,58 +403,66 @@ msgstr "再生待ちリストをクリア"
 msgid "Reordering this queue is not supported on the current playback device."
 msgstr ""
 
-#: src/ui/queue.rs:436
+#: src/ui/queue.rs:443
 msgid ""
 "Spotify's queue is reconnecting. It will refresh automatically; you can also "
 "retry now."
 msgstr ""
 
-#: src/ui/queue.rs:474
-msgid "Playing from"
-msgstr "再生元"
-
-#: src/ui/queue.rs:494
-msgid "Now playing"
-msgstr "再生中"
-
-#: src/ui/queue.rs:539
-msgid "Nothing queued"
-msgstr "再生待ちの曲はありません"
-
-#: src/ui/queue.rs:540
-msgid "Queued songs appear here."
-msgstr "再生待ちに追加した曲がここに表示されます。"
-
-#: src/ui/queue.rs:555
-msgid "Playing next"
-msgstr "次に再生"
-
-#: src/ui/queue.rs:621 src/ui/queue.rs:769
-msgid "The queue changed during the drag. Try again after it refreshes."
+#: src/ui/queue.rs:451
+msgid "Couldn’t load queue"
 msgstr ""
 
-#: src/ui/queue.rs:685
-msgid "Next up"
-msgstr "このあと再生"
-
-#: src/ui/queue.rs:831 src/ui/queue.rs:864 src/ui/widgets.rs:3604
-#: src/app.rs:13167 src/app.rs:19119 src/ui/settings.rs:1013
-#: src/ui/collection.rs:1581 src/ui/dialogs.rs:639 src/ui/home.rs:151
-#: src/ui/stats.rs:529 src/ui/stats.rs:576 src/ui/login.rs:668
-#: src/ui/login.rs:966 src/ui/mod.rs:978 src/ui/prerelease.rs:287
-#: src/ui/search.rs:254 src/ui/search.rs:364
+#: src/ui/queue.rs:453 src/ui/queue.rs:851 src/ui/queue.rs:877
+#: src/ui/widgets.rs:3604 src/app.rs:13167 src/app.rs:19119
+#: src/ui/settings.rs:1013 src/ui/collection.rs:1581 src/ui/dialogs.rs:639
+#: src/ui/home.rs:151 src/ui/stats.rs:529 src/ui/stats.rs:576
+#: src/ui/login.rs:668 src/ui/login.rs:966 src/ui/mod.rs:978
+#: src/ui/prerelease.rs:287 src/ui/search.rs:254 src/ui/search.rs:364
 msgid "Retry"
 msgstr "再試行"
 
-#: src/ui/queue.rs:846
+#: src/ui/queue.rs:490
+msgid "Playing from"
+msgstr "再生元"
+
+#: src/ui/queue.rs:510
+msgid "Now playing"
+msgstr "再生中"
+
+#: src/ui/queue.rs:555
+msgid "Nothing queued"
+msgstr "再生待ちの曲はありません"
+
+#: src/ui/queue.rs:556
+msgid "Queued songs appear here."
+msgstr "再生待ちに追加した曲がここに表示されます。"
+
+#: src/ui/queue.rs:572
+msgid "Playing next"
+msgstr "次に再生"
+
+#: src/ui/queue.rs:638 src/ui/queue.rs:786
+msgid "The queue changed during the drag. Try again after it refreshes."
+msgstr ""
+
+#: src/ui/queue.rs:702
+msgid "Next up"
+msgstr "このあと再生"
+
+#: src/ui/queue.rs:849
+msgid "Couldn’t load recent plays"
+msgstr ""
+
+#: src/ui/queue.rs:860
 msgid "No recent plays"
 msgstr "再生履歴はありません"
 
-#: src/ui/queue.rs:847
+#: src/ui/queue.rs:861
 msgid "Played songs appear here."
 msgstr "再生した曲がここに表示されます。"
 
-#: src/ui/queue.rs:926 src/ui/search.rs:398
+#: src/ui/queue.rs:939 src/ui/search.rs:398
 msgid "Load more"
 msgstr "さらに読み込む"
 
@@ -546,32 +555,36 @@ msgstr "全画面表示を終了 (Esc)"
 msgid "Friends Activity"
 msgstr ""
 
-#: src/ui/friends.rs:104
+#: src/ui/friends.rs:111
 msgid "Connect Spotify to see listening activity."
 msgstr "リスニングアクティビティを見るにはSpotifyに接続してください。"
 
-#: src/ui/friends.rs:130
+#: src/ui/friends.rs:136
 msgid "Invite friends to your Jam and listen together from anywhere."
 msgstr ""
 
-#: src/ui/friends.rs:140 src/ui/devices.rs:264
+#: src/ui/friends.rs:146 src/ui/devices.rs:264
 msgid "Start a Jam"
 msgstr ""
 
-#: src/ui/friends.rs:171
+#: src/ui/friends.rs:168
+msgid "Couldn’t load listening activity"
+msgstr ""
+
+#: src/ui/friends.rs:178
 msgid "No listening activity"
 msgstr "リスニングアクティビティはありません"
 
-#: src/ui/friends.rs:174
+#: src/ui/friends.rs:181
 msgid "What the people you follow play on Spotify shows here."
 msgstr "フォローしている人が Spotify で再生している曲がここに表示されます。"
 
-#: src/ui/friends.rs:252
+#: src/ui/friends.rs:261
 #, rust-format
 msgid "Play {song}"
 msgstr "{song} を再生"
 
-#: src/ui/friends.rs:281
+#: src/ui/friends.rs:290
 msgid "Listening now"
 msgstr "再生中"
 
@@ -790,53 +803,53 @@ msgstr "再生時間で並べ替え"
 msgid "Network connection error. Check your connection."
 msgstr "ネットワーク接続エラーです。接続を確認してください。"
 
-#: src/ui/widgets.rs:4023
+#: src/ui/widgets.rs:4084
 msgid "Cut"
 msgstr "切り取り"
 
-#: src/ui/widgets.rs:4028
+#: src/ui/widgets.rs:4089
 msgid "Copy"
 msgstr "コピー"
 
-#: src/ui/widgets.rs:4033
+#: src/ui/widgets.rs:4094
 msgid "Paste"
 msgstr "貼り付け"
 
-#: src/ui/widgets.rs:4050
+#: src/ui/widgets.rs:4111
 msgid "Select all"
 msgstr "すべて選択"
 
-#: src/ui/widgets.rs:4076
+#: src/ui/widgets.rs:4137
 msgid "Filter"
 msgstr "絞り込み"
 
-#: src/ui/widgets.rs:4120 src/ui/widgets.rs:4347
+#: src/ui/widgets.rs:4181 src/ui/widgets.rs:4408
 msgid "Clear"
 msgstr "クリア"
 
 #. Translators: {name} is replaced by the author's name, shown as a link.
-#: src/ui/widgets.rs:4406
+#: src/ui/widgets.rs:4467
 #, rust-format
 msgid "Built with love by {name}"
 msgstr "{name}が心を込めて制作"
 
-#: src/ui/widgets.rs:4587
+#: src/ui/widgets.rs:4648
 msgid "Host"
 msgstr "ホスト"
 
-#: src/ui/widgets.rs:4604
+#: src/ui/widgets.rs:4665
 msgid "Port"
 msgstr "ポート"
 
-#: src/ui/widgets.rs:4622
+#: src/ui/widgets.rs:4683
 msgid "Username"
 msgstr "ユーザー名"
 
-#: src/ui/widgets.rs:4633
+#: src/ui/widgets.rs:4694
 msgid "Password"
 msgstr "パスワード"
 
-#: src/ui/widgets.rs:4651
+#: src/ui/widgets.rs:4712
 msgid ""
 "Proxy login applies to Web requests. Local playback uses this proxy only "
 "without a login."
@@ -844,7 +857,7 @@ msgstr ""
 "プロキシのログイン情報はWebリクエストに適用されます。ローカル再生では、ログイ"
 "ン情報がない場合のみこのプロキシを使用します。"
 
-#: src/ui/widgets.rs:4655
+#: src/ui/widgets.rs:4716
 msgid ""
 "Spotify hostnames are resolved by the proxy. Local playback connects "
 "directly."

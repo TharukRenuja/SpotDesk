@@ -99,18 +99,24 @@ fn contents(app: &mut App, ui: &mut egui::Ui) {
         && !app.local_ready
         && app.friends.get().is_none_or(Vec::is_empty)
     {
-        let galley = crate::bidi::layout(
-            ui.painter(),
-            &gettext(locale, "Connect Spotify to see listening activity."),
-            theme::regular(13.0),
-            palette.secondary,
-            ui.available_width(),
-            usize::MAX,
-            None,
-        );
-        ui.add(egui::Label::new(galley));
-        ui.add_space(8.0);
-        super::settings::spotify_access_control(app, ui);
+        let height = (ui.clip_rect().bottom() - ui.cursor().top()).max(0.0);
+        ui.vertical_centered(|ui| {
+            ui.add_space(((height - 140.0) / 2.0).max(0.0));
+            theme::icon(ui, Icon::Users, 40.0, palette.dim);
+            ui.add_space(8.0);
+            ui.add(
+                egui::Label::new(
+                    egui::RichText::new(gettext(
+                        locale,
+                        "Connect Spotify to see listening activity.",
+                    ))
+                    .color(palette.secondary),
+                )
+                .wrap(),
+            );
+            ui.add_space(8.0);
+            super::settings::spotify_access_control(app, ui);
+        });
         return;
     }
     if app.jam.session.is_none()
@@ -151,29 +157,32 @@ fn contents(app: &mut App, ui: &mut egui::Ui) {
         ui.add_space(ROW_GAP);
     }
     match &app.friends {
-        Loadable::NotLoaded | Loadable::Loading => widgets::loading_row(ui, &palette, locale),
-        Loadable::Failed(error) => {
-            ui.horizontal_wrapped(|ui| {
-                ui.add_space(8.0);
-                theme::icon(ui, Icon::CircleAlert, 16.0, palette.danger);
-                theme::text(
-                    ui,
-                    widgets::sanitize_error_message(error, locale),
-                    theme::regular(13.0),
-                    palette.secondary,
-                );
-            });
+        Loadable::NotLoaded | Loadable::Loading => {
+            widgets::panel_state(ui, &palette, None, &gettext(locale, "Loading…"), "", None);
         }
-        Loadable::Loaded(friends) if friends.is_empty() => widgets::empty_state(
-            ui,
-            &palette,
-            Icon::Users,
-            &gettext(locale, "No listening activity"),
-            &gettext(
-                locale,
-                "What the people you follow play on Spotify shows here.",
-            ),
-        ),
+        Loadable::Failed(error) => {
+            widgets::panel_state(
+                ui,
+                &palette,
+                Some(Icon::CircleAlert),
+                &gettext(locale, "Couldn’t load listening activity"),
+                &widgets::sanitize_error_message(error, locale),
+                None,
+            );
+        }
+        Loadable::Loaded(friends) if friends.is_empty() => {
+            widgets::panel_state(
+                ui,
+                &palette,
+                Some(Icon::Users),
+                &gettext(locale, "No listening activity"),
+                &gettext(
+                    locale,
+                    "What the people you follow play on Spotify shows here.",
+                ),
+                None,
+            );
+        }
         Loadable::Loaded(friends) => {
             let now = jiff::Timestamp::now();
             let mut picked = None;
