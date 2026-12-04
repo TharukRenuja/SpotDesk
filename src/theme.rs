@@ -913,6 +913,7 @@ fastframe_icons::icons! {
         ChevronRight => lucide "chevron-right",
         ChevronUp => lucide "chevron-up",
         CircleAlert => lucide "circle-alert",
+        TriangleAlert => "triangle-alert",
         Cookie => "cookie",
         CircleCheck => lucide "circle-check",
         CirclePlay => "circle-play",

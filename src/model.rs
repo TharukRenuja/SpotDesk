@@ -1988,6 +1988,8 @@ pub enum Dialog {
 pub enum ToastKind {
     Loading,
     Info,
+    Success,
+    Warning,
     Error,
 }
 
@@ -2001,10 +2003,10 @@ pub struct Toast {
 
 impl Toast {
     pub fn lifetime(&self) -> std::time::Duration {
-        std::time::Duration::from_millis(if self.kind == ToastKind::Error {
-            8000
-        } else {
-            3200
+        std::time::Duration::from_millis(match self.kind {
+            ToastKind::Error => 8000,
+            ToastKind::Warning => 6000,
+            _ => 3200,
         })
     }
 }
@@ -2039,6 +2041,7 @@ pub enum Action {
     },
     SettingsCategory(crate::ui::settings::Category),
     Toast(String),
+    ToastWarning(String),
     ToastError(String),
     SaveAccountPlayback {
         id: String,

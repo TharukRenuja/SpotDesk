@@ -406,7 +406,7 @@ fn contents(app: &mut App, ui: &mut egui::Ui, compact: bool) {
             .as_ref()
             .is_some_and(|(origin, _)| origin == "queue")
         {
-            app.actions.push(Action::Toast(
+            app.actions.push(Action::ToastWarning(
                 gettext(
                     app.locale,
                     "Reordering this queue is not supported on the current playback device.",
@@ -618,7 +618,7 @@ fn contents(app: &mut App, ui: &mut egui::Ui, compact: bool) {
                             .filter(|item| item.queue_uid().is_some())
                         {
                             let Some(index) = app.queue_occurrence_index(dragged) else {
-                                app.actions.push(Action::Toast(gettext(app.locale, "The queue changed during the drag. Try again after it refreshes.").into_owned()));
+                                app.actions.push(Action::ToastWarning(gettext(app.locale, "The queue changed during the drag. Try again after it refreshes.").into_owned()));
                                 return;
                             };
                             index
@@ -763,7 +763,7 @@ fn contents(app: &mut App, ui: &mut egui::Ui, compact: bool) {
                             manual: false,
                         });
                     } else {
-                        app.actions.push(Action::Toast(
+                        app.actions.push(Action::ToastWarning(
                             gettext(
                                 app.locale,
                                 "The queue changed during the drag. Try again after it refreshes.",

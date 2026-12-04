@@ -2288,7 +2288,7 @@ impl App {
     }
 
     fn explain_jam_playback_limit(&mut self) {
-        self.toast(gettext(self.locale, "You’re listening in a Jam. Add tracks to the queue, or leave the Jam to play something else."));
+        self.toast_warning(gettext(self.locale, "You’re listening in a Jam. Add tracks to the queue, or leave the Jam to play something else."));
     }
 
     /// Where playback commands go: this computer's player or a remote device.
@@ -3344,7 +3344,7 @@ impl App {
                     self.storage_usage.invalidate();
                     match result {
                         Ok(cleared) => {
-                            self.toast(
+                            self.toast_success(
                                 // Translators: {size} includes its unit, such as 12.5 MB.
                                 gettext(self.locale, "Cleared {size} of audio").replace(
                                     "{size}",
@@ -3352,7 +3352,7 @@ impl App {
                                 ),
                             );
                             if cleared.skipped > 0 {
-                                self.toast(
+                                self.toast_warning(
                                     ngettext(
                                         self.locale,
                                         // Translators: Files in the audio cache that SpotDesk did not put there, such as .DS_Store. They were not deleted.
@@ -3424,7 +3424,7 @@ impl App {
                             if let QueueEditPurpose::Clear { at, .. } = &mut self.queue_edit_purpose
                             {
                                 *at = Instant::now();
-                                self.toast(gettext(self.locale, "Queue cleared"));
+                                self.toast_success(gettext(self.locale, "Queue cleared"));
                             }
                         }
                         Err(error) => {
@@ -3545,7 +3545,7 @@ impl App {
                     self.activating_receiver = None;
                     match result {
                         Ok(()) => {
-                            self.toast(
+                            self.toast_success(
                                 // Translators: {name} is the name of a speaker or other playback device.
                                 gettext(self.locale, "{name} is ready").replace("{name}", &name),
                             );
@@ -3623,7 +3623,7 @@ impl App {
                     self.queue_recheck_at = self.jam.retry_at;
                     if !self.jam.rate_limit_notified {
                         self.jam.rate_limit_notified = true;
-                        self.toast_error(gettext(self.locale, "Spotify is limiting Jam requests. Refreshing will resume automatically."));
+                        self.toast_warning(gettext(self.locale, "Spotify is limiting Jam requests. Refreshing will resume automatically."));
                     }
                 }
                 Event::Jam {
@@ -3873,7 +3873,7 @@ impl App {
                                 _ => None,
                             };
                             if let Some(message) = message {
-                                self.toast(message);
+                                self.toast_success(message);
                             }
                             if let Some((joined, mut left)) = member_changes {
                                 if let crate::model::JamAction::RemoveMember(id) = &action {
@@ -4009,7 +4009,7 @@ impl App {
                                     self.open(page);
                                 }
                             }
-                            self.toast(gettext(
+                            self.toast_success(gettext(
                                 self.locale,
                                 "Invitation accepted. Your library has been refreshed.",
                             ));
@@ -4365,7 +4365,7 @@ impl App {
                     self.toast_action(
                         message.into_owned(),
                         if ready {
-                            ToastKind::Info
+                            ToastKind::Success
                         } else {
                             ToastKind::Error
                         },
@@ -4407,7 +4407,7 @@ impl App {
                         Ok(None) => {
                             self.update = None;
                             if manual {
-                                self.toast(gettext(self.locale, "SpotDesk is up to date"));
+                                self.toast_success(gettext(self.locale, "SpotDesk is up to date"));
                             } else {
                                 log::debug!("this is the newest release");
                             }
@@ -4746,7 +4746,7 @@ impl App {
                 }
                 self.local.connected = true;
                 if restored {
-                    self.toast(gettext(self.locale, "Ready to play"));
+                    self.toast_success(gettext(self.locale, "Ready to play"));
                 }
                 self.local_device_id = Some(device_id.clone());
                 let became_ready = !self.local_ready;
@@ -4806,7 +4806,7 @@ impl App {
             }
             LocalPlayback::Authorizing => {
                 if !matches!(self.local_playback, LocalPlayback::Authorizing) {
-                    self.toast(if self.settings.soloist_enabled {
+                    self.toast_loading(if self.settings.soloist_enabled {
                         gettext(self.locale, "Opening your browser to connect Spotify")
                     } else {
                         gettext(self.locale, "Opening your browser to set up local playback")
@@ -5303,7 +5303,7 @@ impl App {
                     self.unavailable_at.clear();
                     self.last_unavailable_reconnect = Some(now);
                     self.backend.send(Command::Reconnect);
-                    self.toast(gettext(
+                    self.toast_loading(gettext(
                         self.locale,
                         "Spotify audio disconnected. Reconnecting local playback",
                     ));
@@ -6064,9 +6064,8 @@ impl App {
             self.settings.zoom = zoom;
             self.settings_dirty = true;
         }
-        self.toasts.retain(|toast| {
-            toast.kind == ToastKind::Loading || toast.created.elapsed() < toast.lifetime()
-        });
+        self.toasts
+            .retain(|toast| toast.created.elapsed() < toast.lifetime());
         // The chosen row stays marked only while its song is the current
         // one; a later return to that song may be another copy.
         if self
@@ -6587,7 +6586,7 @@ impl App {
                 self.winamp
                     .wear(Some(loaded.name.clone()), std::sync::Arc::new(skin));
                 if loaded.installed {
-                    self.toast(
+                    self.toast_success(
                         // Translators: {skin} is the name of a Winamp skin.
                         gettext(self.locale, "Added {skin} skin")
                             .replace("{skin}", crate::winamp::label(&loaded.name)),
@@ -6690,9 +6689,9 @@ impl App {
                 self.applied_proxy_preferences = preferences;
                 self.save_settings();
                 if restarted && self.local_ready {
-                    self.toast(gettext(self.locale, "Proxy applied. Restarting local playback."));
+                    self.toast_loading(gettext(self.locale, "Proxy applied. Restarting local playback."));
                 } else {
-                    self.toast(gettext(self.locale, "Proxy settings applied"));
+                    self.toast_success(gettext(self.locale, "Proxy settings applied"));
                 }
             }
             Err(error) => self.toast_error(
@@ -9047,7 +9046,7 @@ impl App {
     fn wait_for_host_device(&mut self) {
         self.refresh_devices();
         self.poll_remote(true);
-        self.toast(gettext(
+        self.toast_warning(gettext(
             self.locale,
             "Playback is reconnecting. Try again once it is ready.",
         ));
@@ -9747,7 +9746,7 @@ impl App {
         self.backend.player(PlayerCommand::ClearQueue);
         // Refresh to remove queued tracks added by another client.
         self.queue_recheck_at = Some(Instant::now() + QUEUE_RECHECK);
-        self.toast(gettext(self.locale, "Queue cleared"));
+        self.toast_success(gettext(self.locale, "Queue cleared"));
     }
 
     /// Current and upcoming track URIs, deduplicated in playback order.
@@ -12060,13 +12059,13 @@ impl App {
                                 self.dialog = None;
                             }
                             self.refresh_library();
-                            self.toast(gettext(self.locale, "Folder created"));
+                            self.toast_success(gettext(self.locale, "Folder created"));
                         } else if let Some(link) = link {
                             self.library.blend_invite = Loadable::Loaded(link.clone());
                             self.actions
                                 .push(Action::Library(crate::model::LibraryAction::BlendInvite));
                         } else {
-                            self.toast(gettext(self.locale, "Library updated"));
+                            self.toast_success(gettext(self.locale, "Library updated"));
                             self.refresh_library();
                         }
                     }
@@ -12091,7 +12090,7 @@ impl App {
                 self.playlist_busy = false;
                 match result {
                     Ok(playlist) => {
-                        self.toast(
+                        self.toast_success(
                             // Translators: {name} is a playlist name.
                             gettext(self.locale, "Created {name}")
                                 .replace("{name}", &playlist.name),
@@ -12191,7 +12190,7 @@ impl App {
                             });
                         }
                         self.refresh_library();
-                        self.toast(gettext(self.locale, "Playlist cover updated"));
+                        self.toast_success(gettext(self.locale, "Playlist cover updated"));
                     }
                     Err(error) => {
                         let previous: Vec<_> = previous_urls
@@ -12232,7 +12231,7 @@ impl App {
                 self.library.playlist_menu.remove(&uri);
                 match result {
                     Ok(()) => {
-                        self.toast(gettext(self.locale, "Playlist updated"));
+                        self.toast_success(gettext(self.locale, "Playlist updated"));
                         self.playlist_pages.remove(&id);
                         self.refresh_library();
                         if matches!(self.page(), Page::Playlist(current) if *current == id) {
@@ -12287,7 +12286,7 @@ impl App {
                 match result {
                     Ok(snapshot) => {
                         if !message.is_empty() {
-                            self.toast(message);
+                            self.toast_success(message);
                         }
                         let mut generation = None;
                         if let Some(page) = self.playlist_pages.get_mut(&id) {
@@ -12345,7 +12344,7 @@ impl App {
                     self.settle_playlist_edit(&format!("spotify:playlist:{id}"), true);
                     self.saved
                         .insert(format!("spotify:playlist:{id}"), followed);
-                    self.toast(if followed {
+                    self.toast_success(if followed {
                         gettext(self.locale, "Added to Your Library")
                     } else {
                         gettext(self.locale, "Removed from Your Library")
@@ -12576,7 +12575,7 @@ impl App {
                             (_, false) => gettext(self.locale, "Removed from Your Library"),
                         };
                         if !current_uris.is_empty() {
-                            self.toast(message);
+                            self.toast_success(message);
                         }
                     }
                     Err(error) => {
@@ -13168,7 +13167,7 @@ impl App {
             },
             ApiResponse::QueueAdded { label: _, result } => match result {
                 Ok(()) => {
-                    self.toast(gettext(self.locale, "Added to queue"));
+                    self.toast_success(gettext(self.locale, "Added to queue"));
                     // Refresh the queue after the optimistic update.
                     self.refresh_queue(true);
                 }
@@ -13198,7 +13197,7 @@ impl App {
                     }
                 }
                 match result {
-                    Ok(()) if added > 0 => self.toast(
+                    Ok(()) if added > 0 => self.toast_success(
                         ngettext(
                             self.locale,
                             "{count} song added to queue",
@@ -13207,7 +13206,7 @@ impl App {
                         )
                         .replace("{count}", &added.to_string()),
                     ),
-                    Err(error) if added > 0 => self.toast_error(
+                    Err(error) if added > 0 => self.toast_warning(
                         ngettext(
                             self.locale,
                             "{count} song was added, but the rest couldn’t be queued.",
@@ -13821,7 +13820,7 @@ impl App {
         if device_id.is_none() && self.remote_fresh().is_none() {
             // Spotify would only answer "no active device found".
             self.clear_play_pending();
-            self.toast(gettext(
+            self.toast_warning(gettext(
                 self.locale,
                 "Nothing is playing. Pick something first",
             ));
@@ -14264,7 +14263,7 @@ impl App {
                     self.queue_start_pending = None;
                     self.clear_play_pending();
                     self.queued_play = None;
-                    self.toast(gettext(
+                    self.toast_warning(gettext(
                         self.locale,
                         "Choose a device, or enable playback on this computer",
                     ));
@@ -14670,12 +14669,12 @@ impl App {
                         return;
                     }
                     if !self.resume_last() {
-                        self.toast(gettext(self.locale, "Pick something to play"));
+                        self.toast_warning(gettext(self.locale, "Pick something to play"));
                     }
                     return;
                 } else {
                     if !self.resume_last() {
-                        self.toast(gettext(self.locale, "Pick something to play"));
+                        self.toast_warning(gettext(self.locale, "Pick something to play"));
                     }
                     return;
                 }
@@ -14687,7 +14686,7 @@ impl App {
                     // pick up where the last run left off, the way the
                     // local branch does. The engine plays it once it is up.
                     if !self.resume_last() {
-                        self.toast(gettext(self.locale, "Pick a song, album, or playlist"));
+                        self.toast_warning(gettext(self.locale, "Pick a song, album, or playlist"));
                     }
                     return;
                 }
@@ -15306,7 +15305,9 @@ impl App {
             request,
         });
         // Translators: {name} is an album name.
-        self.toast(gettext(self.locale, "Loading {name} to queue…").replace("{name}", &label));
+        self.toast_loading(
+            gettext(self.locale, "Loading {name} to queue…").replace("{name}", &label),
+        );
     }
 
     fn receive_album_queue(
@@ -15408,7 +15409,7 @@ impl App {
             return;
         }
         let count = uris.len();
-        self.toast(
+        self.toast_loading(
             ngettext(
                 self.locale,
                 // Translators: {count} is a number of songs and {name} is an album name.
@@ -15460,7 +15461,7 @@ impl App {
     }
 
     fn queued_toast(&mut self, count: usize) {
-        self.toast(
+        self.toast_loading(
             ngettext(
                 self.locale,
                 // Translators: {count} is a number of songs.
@@ -15486,7 +15487,7 @@ impl App {
                     .replace("{error}", &error),
             );
         } else {
-            self.toast(gettext(self.locale, "Queue updated"));
+            self.toast_success(gettext(self.locale, "Queue updated"));
         }
         self.refresh_queue(true);
     }
@@ -15525,7 +15526,9 @@ impl App {
         self.show_queued_song(&uri, &label);
         if announce {
             // Translators: {name} is a song, episode, album, or playlist name.
-            self.toast(gettext(self.locale, "Adding {name} to queue…").replace("{name}", &label));
+            self.toast_loading(
+                gettext(self.locale, "Adding {name} to queue…").replace("{name}", &label),
+            );
         }
         // Queue tracks, episodes and local files directly on the active
         // local engine. Other targets and item types use the Web API.
@@ -16153,7 +16156,7 @@ impl App {
             .filter(|uri| matches!(util::uri_kind(uri), Some("track" | "episode")))
             .collect();
         if uris.is_empty() {
-            self.toast(gettext(
+            self.toast_warning(gettext(
                 self.locale,
                 "The clipboard has no Spotify song links",
             ));
@@ -16361,7 +16364,7 @@ impl App {
         if self.jam_requires_host_playback()
             && matches!(&action, Action::Transfer(_) | Action::ActivateReceiver(_))
         {
-            self.toast(gettext(
+            self.toast_warning(gettext(
                 self.locale,
                 "Leave the Jam to choose another playback device.",
             ));
@@ -16721,6 +16724,7 @@ impl App {
                 self.restore_scroll = Some((Page::Settings.encode(), 0.0));
             }
             Action::Toast(message) => self.toast(message),
+            Action::ToastWarning(message) => self.toast_warning(message),
             Action::ToastError(message) => self.toast_error(message),
             Action::SaveAccountPlayback { id, native, key } => {
                 if self.user_id() == Some(id.as_str()) {
@@ -17883,13 +17887,13 @@ impl App {
             Action::CopyLink(uri) => {
                 if let Some(url) = util::open_spotify_url(&uri) {
                     ctx.copy_text(url);
-                    self.toast(gettext(self.locale, "Link copied"));
+                    self.toast_success(gettext(self.locale, "Link copied"));
                 }
             }
             Action::CopyText(text) => {
                 if !text.is_empty() {
                     ctx.copy_text(text);
-                    self.toast(gettext(self.locale, "Copied"));
+                    self.toast_success(gettext(self.locale, "Copied"));
                 }
             }
             Action::CopySongs(items) => {
@@ -17901,7 +17905,7 @@ impl App {
                     // One link a line, in the platform's own line breaks.
                     let newline = if cfg!(windows) { "\r\n" } else { "\n" };
                     ctx.copy_text(links.join(newline));
-                    self.toast(match links.len() {
+                    self.toast_success(match links.len() {
                         1 => gettext(self.locale, "Link copied").into_owned(),
                         count => ngettext(
                             self.locale,
@@ -18256,7 +18260,7 @@ impl App {
                         .as_ref()
                         .is_some_and(|user| user.product.as_deref() == Some("premium"))
                     {
-                        self.toast("Starting a Jam requires Premium");
+                        self.toast_warning("Starting a Jam requires Premium");
                         return;
                     }
                     if self.jam.mutation_pending() || self.jam.session.is_some() {
@@ -18466,7 +18470,7 @@ impl App {
                         crate::settings::LibraryShelf::Playlists,
                     ) == crate::settings::LibrarySort::Spotify
                     {
-                        self.toast(gettext(
+                        self.toast_warning(gettext(
                             self.locale,
                             "Spotify doesn't let apps reorder your playlists, so this order is saved on this computer",
                         ));
@@ -18783,7 +18787,7 @@ impl App {
                 self.plays.clear();
                 self.save_play_history();
                 self.rebuild_recents();
-                self.toast(gettext(self.locale, "Play history cleared"));
+                self.toast_success(gettext(self.locale, "Play history cleared"));
             }
             Action::ClearAudioCache => {
                 if !self.clearing_audio_cache {
@@ -18800,7 +18804,7 @@ impl App {
                         // deleted; forget it, or the next sync hands the system
                         // a file that is no longer there.
                         self.media_art = None;
-                        self.toast(
+                        self.toast_success(
                             // Translators: {size} is a size in megabytes, such as 12.5.
                             gettext(self.locale, "Cleared {size} MB of artwork")
                                 .replace("{size}", &format!("{:.1}", bytes as f64 / 1_048_576.0)),
@@ -19097,7 +19101,7 @@ impl App {
         if confirmed {
             let name = name.clone();
             self.pending_transfer_notice = None;
-            self.toast(gettext(self.locale, "Playing on {name}").replace("{name}", &name));
+            self.toast_success(gettext(self.locale, "Playing on {name}").replace("{name}", &name));
         } else if requested.elapsed() >= Duration::from_secs(30) {
             let id = id.clone();
             self.pending_transfer_notice = None;
@@ -19107,7 +19111,7 @@ impl App {
                     "Spotify hasn’t confirmed the device switch yet.",
                 )
                 .into_owned(),
-                ToastKind::Error,
+                ToastKind::Warning,
                 gettext(self.locale, "Retry").into_owned(),
                 Action::Transfer(id),
             );
@@ -19215,6 +19219,18 @@ impl App {
         self.push_toast(message.into(), ToastKind::Info, None);
     }
 
+    fn toast_success(&mut self, message: impl Into<String>) {
+        self.push_toast(message.into(), ToastKind::Success, None);
+    }
+
+    fn toast_warning(&mut self, message: impl Into<String>) {
+        self.push_toast(message.into(), ToastKind::Warning, None);
+    }
+
+    fn toast_loading(&mut self, message: impl Into<String>) {
+        self.push_toast(message.into(), ToastKind::Loading, None);
+    }
+
     pub fn toast_error(&mut self, message: impl Into<String>) {
         self.push_toast(message.into(), ToastKind::Error, None);
     }
@@ -19246,7 +19262,7 @@ impl App {
             let oldest = self
                 .toasts
                 .iter()
-                .position(|toast| toast.kind != ToastKind::Error)
+                .position(|toast| !matches!(toast.kind, ToastKind::Error | ToastKind::Warning))
                 .unwrap_or(0);
             self.toasts.remove(oldest);
         }
@@ -20721,6 +20737,53 @@ mod tests {
     };
 
     #[test]
+    fn toast_kinds_distinguish_completed_pending_partial_and_neutral_feedback() {
+        let mut app = headless_app();
+        app.apply(
+            Action::CopyText("example".into()),
+            &egui::Context::default(),
+        );
+        assert_eq!(app.toasts.last().unwrap().kind, ToastKind::Success);
+        app.toast("Alex joined the Jam");
+        assert_eq!(app.toasts.last().unwrap().kind, ToastKind::Info);
+        app.queued_toast(2);
+        assert_eq!(app.toasts.last().unwrap().kind, ToastKind::Loading);
+        app.handle_api(ApiResponse::QueueAdded {
+            label: String::new(),
+            result: Ok(()),
+        });
+        assert_eq!(app.toasts.last().unwrap().kind, ToastKind::Success);
+        app.pending_queue_batches.insert(77, app.queue_target());
+        app.handle_api(ApiResponse::QueueBatchAdded {
+            request: 77,
+            added: 2,
+            result: Err(crate::api::ApiError::Network("offline".into())),
+        });
+        assert_eq!(app.toasts.last().unwrap().kind, ToastKind::Warning);
+        assert!(
+            app.toasts
+                .last()
+                .unwrap()
+                .message
+                .contains("2 songs were added")
+        );
+        let warning_lifetime = app.toasts.last().unwrap().lifetime();
+        app.toast_error("Couldn’t save changes");
+        assert_eq!(app.toasts.last().unwrap().kind, ToastKind::Error);
+        assert!(app.toasts.last().unwrap().lifetime() > warning_lifetime);
+        app.toasts.clear();
+        app.toast_loading("Pending queue");
+        app.toasts[0].created = Instant::now() - Duration::from_secs(4);
+        app.tick(&egui::Context::default());
+        assert!(
+            !app.toasts
+                .iter()
+                .any(|toast| toast.message == "Pending queue"),
+            "transient spinners must not live forever"
+        );
+    }
+
+    #[test]
     fn toast_delivery_keeps_new_messages_and_bounds_duplicate_errors() {
         let mut app = headless_app();
         for index in 0..6 {
@@ -20769,6 +20832,7 @@ mod tests {
             serial: app.jam.serial,
             result: Ok((joined.clone(), None)),
         }]);
+        assert_eq!(app.toasts.last().unwrap().kind, ToastKind::Info);
         assert_eq!(
             app.toasts.last().unwrap().message,
             "Alex and Sam joined the Jam"
@@ -20791,6 +20855,7 @@ mod tests {
             "a host removal must not also say the participant left"
         );
         assert_eq!(app.toasts[0].message, "Removed Alex from the Jam");
+        assert_eq!(app.toasts[0].kind, ToastKind::Success);
         app.toasts.clear();
         app.handle_backend_events(vec![Event::Jam {
             action: crate::model::JamAction::Refresh,
@@ -20864,7 +20929,7 @@ mod tests {
         ));
         app.update_transfer_notice(&egui::Context::default());
         let toast = app.toasts.last().unwrap();
-        assert_eq!(toast.kind, ToastKind::Error);
+        assert_eq!(toast.kind, ToastKind::Warning);
         assert!(
             matches!(toast.action.as_ref().map(|(_, action)| action.as_ref()), Some(Action::Transfer(id)) if id == "speaker")
         );

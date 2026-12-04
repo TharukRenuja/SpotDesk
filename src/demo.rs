@@ -1266,6 +1266,18 @@ pub fn apply_flags(app: &mut App, page: Option<&str>, show: Option<&str>) {
             "setup-soloist" => app.setup = crate::ui::login::Setup::Soloist,
             "setup-ready" => app.setup = crate::ui::login::Setup::Ready,
             "setup-personalize" => app.setup = crate::ui::login::Setup::Personalize,
+            "toast-kinds" => {
+                for (message, kind) in [
+                    ("Saved to Your Library", ToastKind::Success),
+                    ("Alex joined the Jam", ToastKind::Info),
+                    ("Some songs couldn’t be queued", ToastKind::Warning),
+                    ("Couldn’t switch playback device", ToastKind::Error),
+                ] {
+                    app.toast(message);
+                    app.toasts.last_mut().unwrap().kind = kind;
+                }
+                app.playback_restoring = true;
+            }
             "toast-feedback" => {
                 app.toast("Alex and Sam joined the Jam");
                 app.toast_error("Couldn’t refresh the Jam. Refresh to check its current state.");

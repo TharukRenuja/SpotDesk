@@ -885,7 +885,7 @@ fn toasts(app: &mut App, ctx: &egui::Context, bottom_offset: f32) {
                 } else {
                     (remaining / 0.4).min(1.0)
                 };
-                if !persistent && toast.kind != ToastKind::Loading {
+                if !persistent {
                     let delay = if age < 0.15 || remaining < 0.4 {
                         0.033
                     } else {
@@ -911,6 +911,8 @@ fn toasts(app: &mut App, ctx: &egui::Context, bottom_offset: f32) {
                                 let (icon, color) = match toast.kind {
                                     ToastKind::Loading => (Icon::Info, palette.accent),
                                     ToastKind::Info => (Icon::Info, palette.info()),
+                                    ToastKind::Success => (Icon::CircleCheck, palette.success()),
+                                    ToastKind::Warning => (Icon::TriangleAlert, palette.warning),
                                     ToastKind::Error => (Icon::CircleAlert, palette.danger),
                                 };
                                 if toast.kind == ToastKind::Loading {
