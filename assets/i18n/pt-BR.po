@@ -6,7 +6,7 @@ msgstr ""
 "Project-Id-Version: SpotDesk\n"
 "Report-Msgid-Bugs-To: https://github.com/TharukRenuja/SpotDesk/issues/new?"
 "template=translation.yml\n"
-"POT-Creation-Date: 2026-12-05 13:25+0530\n"
+"POT-Creation-Date: 2026-12-05 14:33+0530\n"
 "PO-Revision-Date: 2026-09-23 20:00+0000\n"
 "Last-Translator: SpotDesk contributors\n"
 "Language-Team: Brazilian Portuguese\n"
@@ -206,7 +206,7 @@ msgstr "Nenhum resultado."
 msgid "Sort by recently played"
 msgstr "Ordenar por reproduzidos recentemente"
 
-#: src/ui/sidebar.rs:2936 src/ui/player_bar.rs:1107 src/ui/widgets.rs:1727
+#: src/ui/sidebar.rs:2936 src/ui/player_bar.rs:1086 src/ui/widgets.rs:1727
 #: src/ui/artist.rs:600 src/ui/collection.rs:425 src/ui/stats.rs:724
 #: src/ui/new_releases.rs:118 src/ui/prerelease.rs:369 src/ui/search.rs:858
 #: src/ui/show.rs:459
@@ -269,118 +269,110 @@ msgstr "{name}, pasta, expandida"
 msgid "Click to change the visualizer"
 msgstr "Clique para trocar o visualizador"
 
-#: src/ui/player_bar.rs:459 src/ui/lyrics.rs:238 src/ui/lyrics.rs:851
+#: src/ui/player_bar.rs:461 src/ui/lyrics.rs:238 src/ui/lyrics.rs:851
 msgid "Nothing playing"
 msgstr "Nada tocando"
 
-#: src/ui/player_bar.rs:465 src/app.rs:14725
+#: src/ui/player_bar.rs:467 src/app.rs:14725
 msgid "Pick a song, album, or playlist"
 msgstr "Escolha uma música, um álbum ou uma playlist"
 
-#: src/ui/player_bar.rs:628 src/ui/widgets.rs:843
+#: src/ui/player_bar.rs:630 src/ui/widgets.rs:843
 msgid "Add to playlist"
 msgstr "Adicionar à playlist"
 
-#: src/ui/player_bar.rs:635 src/ui/widgets.rs:791 src/ui/widgets.rs:1047
+#: src/ui/player_bar.rs:637 src/ui/widgets.rs:791 src/ui/widgets.rs:1047
 #: src/ui/widgets.rs:2454
 msgid "Save to Liked Songs"
 msgstr "Salvar nas Músicas Curtidas"
 
-#: src/ui/player_bar.rs:692 src/ui/widgets.rs:788 src/ui/widgets.rs:1044
+#: src/ui/player_bar.rs:694 src/ui/widgets.rs:788 src/ui/widgets.rs:1044
 #: src/ui/widgets.rs:2452
 msgid "Remove from Liked Songs"
 msgstr "Remover das Músicas Curtidas"
 
-#: src/ui/player_bar.rs:721
+#: src/ui/player_bar.rs:723
 msgid "The host doesn’t allow changing playback"
 msgstr ""
 
-#: src/ui/player_bar.rs:791 src/ui/player_bar.rs:1458 src/ui/player_bar.rs:1523
+#: src/ui/player_bar.rs:793 src/ui/player_bar.rs:1437 src/ui/player_bar.rs:1502
 msgid "Playback speed"
 msgstr ""
 
-#: src/ui/player_bar.rs:853 src/ui/player_bar.rs:1086 src/ui/queue.rs:433
+#: src/ui/player_bar.rs:855 src/ui/player_bar.rs:1065 src/ui/queue.rs:433
 #: src/ui/queue.rs:840 src/ui/friends.rs:161 src/ui/widgets.rs:3482
 #: src/ui/widgets.rs:3556 src/ui/widgets.rs:3584 src/app.rs:20387
 #: src/ui/collection.rs:1201
 msgid "Loading…"
 msgstr "Carregando…"
 
-#: src/ui/player_bar.rs:941
-msgid "Retry playback"
-msgstr ""
-
-#: src/ui/player_bar.rs:949 src/app.rs:4846
-msgid "Reconnecting playback…"
-msgstr ""
-
-#: src/ui/player_bar.rs:1048 src/ui/collection.rs:499
+#: src/ui/player_bar.rs:1027 src/ui/collection.rs:499
 #: src/ui/new_releases.rs:149
 msgid "Shuffle"
 msgstr "Ordem aleatória"
 
-#: src/ui/player_bar.rs:1070
+#: src/ui/player_bar.rs:1049
 msgid "Previous"
 msgstr "Anterior"
 
-#: src/ui/player_bar.rs:1105 src/ui/friends.rs:259 src/ui/collection.rs:423
+#: src/ui/player_bar.rs:1084 src/ui/friends.rs:259 src/ui/collection.rs:423
 msgid "Pause"
 msgstr "Pausar"
 
-#: src/ui/player_bar.rs:1132
+#: src/ui/player_bar.rs:1111
 msgid "Next"
 msgstr "Próxima"
 
-#: src/ui/player_bar.rs:1140
+#: src/ui/player_bar.rs:1119
 msgid "Repeat"
 msgstr "Repetir"
 
-#: src/ui/player_bar.rs:1141
+#: src/ui/player_bar.rs:1120
 msgid "Repeat one"
 msgstr "Repetir uma música"
 
-#: src/ui/player_bar.rs:1142
+#: src/ui/player_bar.rs:1121
 msgid "Repeat off"
 msgstr "Desativar repetição"
 
-#: src/ui/player_bar.rs:1222
+#: src/ui/player_bar.rs:1201
 msgid "Playback position (%)"
 msgstr "Posição de reprodução (%)"
 
-#: src/ui/player_bar.rs:1258
+#: src/ui/player_bar.rs:1237
 #, rust-format
 msgid "Chapter {number}"
 msgstr ""
 
-#: src/ui/player_bar.rs:1331
+#: src/ui/player_bar.rs:1310
 msgid "Volume (%)"
 msgstr "Volume (%)"
 
-#: src/ui/player_bar.rs:1361
+#: src/ui/player_bar.rs:1340
 msgid "Unmute"
 msgstr "Ativar som"
 
-#: src/ui/player_bar.rs:1363
+#: src/ui/player_bar.rs:1342
 msgid "Mute"
 msgstr "Silenciar"
 
-#: src/ui/player_bar.rs:1406 src/ui/devices.rs:241
+#: src/ui/player_bar.rs:1385 src/ui/devices.rs:241
 msgid "Connect to a device"
 msgstr "Conectar a um dispositivo"
 
-#: src/ui/player_bar.rs:1430 src/ui/queue.rs:33 src/ui/queue.rs:68
+#: src/ui/player_bar.rs:1409 src/ui/queue.rs:33 src/ui/queue.rs:68
 msgid "Queue"
 msgstr "Fila"
 
-#: src/ui/player_bar.rs:1539
+#: src/ui/player_bar.rs:1518
 msgid "Mini player (Ctrl+M)"
 msgstr "Miniplayer (Ctrl+M)"
 
-#: src/ui/player_bar.rs:1540
+#: src/ui/player_bar.rs:1519
 msgid "Mini player (Cmd+Shift+M)"
 msgstr "Miniplayer (Cmd+Shift+M)"
 
-#: src/ui/player_bar.rs:1561 src/ui/lyrics.rs:160
+#: src/ui/player_bar.rs:1540 src/ui/lyrics.rs:160
 msgid "Lyrics"
 msgstr "Letra"
 
@@ -1122,6 +1114,10 @@ msgstr "Abrindo o navegador para conectar o Spotify"
 #: src/app.rs:4840
 msgid "Opening your browser to set up local playback"
 msgstr "Abrindo o navegador para configurar a reprodução local"
+
+#: src/app.rs:4846
+msgid "Reconnecting playback…"
+msgstr ""
 
 #: src/app.rs:5339
 msgid "Spotify audio disconnected. Reconnecting local playback"

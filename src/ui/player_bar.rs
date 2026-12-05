@@ -109,7 +109,9 @@ pub fn show(app: &mut App, ui: &mut egui::Ui) {
             // is sized to its content and centred on the bar's midline.
             now_playing_block(app, ui, left, now.as_ref());
 
-            transport(app, ui, now.as_ref(), center);
+            ui.add_enabled_ui(!app.playback_restoring, |ui| {
+                transport(app, ui, now.as_ref(), center);
+            });
 
             let right_band =
                 Rect::from_min_size(pos2(rect.right() - side, cy - 15.0), vec2(side, 30.0));
@@ -927,29 +929,6 @@ fn play_disc_colours(
 
 fn transport(app: &mut App, ui: &mut egui::Ui, now: Option<&NowPlaying>, region: Rect) {
     let palette = control_palette(app);
-    if app.playback_restoring {
-        let mut status = ui.new_child(
-            UiBuilder::new()
-                .max_rect(region)
-                .layout(Layout::centered_and_justified(egui::Direction::TopDown)),
-        );
-        if matches!(app.local_playback, crate::backend::LocalPlayback::Failed(_)) {
-            if theme::soft_button(
-                &mut status,
-                &palette,
-                Some(Icon::Refresh),
-                &gettext(app.locale, "Retry playback"),
-                false,
-            )
-            .clicked()
-            {
-                app.actions.push(Action::ReconnectPlayback);
-            }
-        } else {
-            status.label(gettext(app.locale, "Reconnecting playback…"));
-        }
-        return;
-    }
     // Everything here is placed with explicit rects: egui's implicit rows
     // centre each widget in the row height known when it is added, which
     // left earlier icons riding high next to the play disc.
