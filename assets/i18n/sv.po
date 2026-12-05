@@ -6,7 +6,7 @@ msgstr ""
 "Project-Id-Version: SpotDesk\n"
 "Report-Msgid-Bugs-To: https://github.com/TharukRenuja/SpotDesk/issues/new?"
 "template=translation.yml\n"
-"POT-Creation-Date: 2026-12-05 17:10+0530\n"
+"POT-Creation-Date: 2026-12-05 17:25+0530\n"
 "PO-Revision-Date: 2026-09-09 13:30+0000\n"
 "Last-Translator: SpotDesk contributors\n"
 "Language-Team: Swedish\n"
@@ -29,7 +29,7 @@ msgid "Play {name}"
 msgstr "Spela {name}"
 
 #: src/ui/sidebar.rs:339 src/app.rs:5487 src/app.rs:34565
-#: src/ui/collection.rs:2568 src/ui/collection.rs:2795 src/ui/profile.rs:44
+#: src/ui/collection.rs:2568 src/ui/collection.rs:2795 src/ui/profile.rs:51
 msgid "Playlist"
 msgstr "Spellista"
 
@@ -175,7 +175,7 @@ msgstr ""
 #: src/ui/sidebar.rs:2088 src/ui/widgets.rs:1321 src/app.rs:5522
 #: src/ui/artist.rs:324 src/ui/artist.rs:516 src/ui/stats.rs:298
 #: src/ui/library.rs:104 src/ui/search.rs:601 src/ui/search.rs:942
-#: src/ui/winamp/playlist.rs:751 src/ui/profile.rs:42
+#: src/ui/winamp/playlist.rs:751 src/ui/profile.rs:49
 msgid "Artist"
 msgstr "Artist"
 
@@ -300,8 +300,8 @@ msgid "Playback speed"
 msgstr ""
 
 #: src/ui/player_bar.rs:855 src/ui/player_bar.rs:1065 src/ui/queue.rs:433
-#: src/ui/queue.rs:840 src/ui/friends.rs:161 src/ui/widgets.rs:3489
-#: src/ui/widgets.rs:3563 src/ui/widgets.rs:3591 src/app.rs:20399
+#: src/ui/queue.rs:840 src/ui/friends.rs:161 src/ui/widgets.rs:3511
+#: src/ui/widgets.rs:3585 src/ui/widgets.rs:3613 src/app.rs:20399
 #: src/ui/collection.rs:1206
 msgid "Loading…"
 msgstr "Läser in…"
@@ -418,7 +418,7 @@ msgid "Couldn’t load queue"
 msgstr ""
 
 #: src/ui/queue.rs:453 src/ui/queue.rs:851 src/ui/queue.rs:877
-#: src/ui/widgets.rs:3625 src/app.rs:4822 src/app.rs:13211 src/app.rs:19167
+#: src/ui/widgets.rs:3647 src/app.rs:4822 src/app.rs:13211 src/app.rs:19167
 #: src/ui/settings.rs:1014 src/ui/collection.rs:1586 src/ui/dialogs.rs:639
 #: src/ui/home.rs:151 src/ui/stats.rs:529 src/ui/stats.rs:576
 #: src/ui/login.rs:678 src/ui/login.rs:976 src/ui/mod.rs:981
@@ -804,57 +804,57 @@ msgstr "SPELNINGAR"
 msgid "Sort by duration"
 msgstr "Sortera efter längd"
 
-#: src/ui/widgets.rs:3602 src/app.rs:20626 src/app.rs:20640
+#: src/ui/widgets.rs:3624 src/app.rs:20626 src/app.rs:20640
 msgid "Network connection error. Check your connection."
 msgstr "Nätverksanslutningsfel. Kontrollera din anslutning."
 
-#: src/ui/widgets.rs:4105
+#: src/ui/widgets.rs:4127
 msgid "Cut"
 msgstr "Klipp ut"
 
-#: src/ui/widgets.rs:4110
+#: src/ui/widgets.rs:4132
 msgid "Copy"
 msgstr "Kopiera"
 
-#: src/ui/widgets.rs:4115
+#: src/ui/widgets.rs:4137
 msgid "Paste"
 msgstr "Klistra in"
 
-#: src/ui/widgets.rs:4132
+#: src/ui/widgets.rs:4154
 msgid "Select all"
 msgstr "Markera allt"
 
-#: src/ui/widgets.rs:4158
+#: src/ui/widgets.rs:4180
 msgid "Filter"
 msgstr "Filtrera"
 
-#: src/ui/widgets.rs:4202 src/ui/widgets.rs:4429
+#: src/ui/widgets.rs:4224 src/ui/widgets.rs:4451
 msgid "Clear"
 msgstr "Rensa"
 
 #. Translators: {name} is replaced by the author's name, shown as a link.
-#: src/ui/widgets.rs:4488
+#: src/ui/widgets.rs:4510
 #, rust-format
 msgid "Built with love by {name}"
 msgstr "Byggd med kärlek av {name}"
 
-#: src/ui/widgets.rs:4669
+#: src/ui/widgets.rs:4691
 msgid "Host"
 msgstr "Värd"
 
-#: src/ui/widgets.rs:4686
+#: src/ui/widgets.rs:4708
 msgid "Port"
 msgstr "Port"
 
-#: src/ui/widgets.rs:4704
+#: src/ui/widgets.rs:4726
 msgid "Username"
 msgstr "Användarnamn"
 
-#: src/ui/widgets.rs:4715
+#: src/ui/widgets.rs:4737
 msgid "Password"
 msgstr "Lösenord"
 
-#: src/ui/widgets.rs:4733
+#: src/ui/widgets.rs:4755
 msgid ""
 "Proxy login applies to Web requests. Local playback uses this proxy only "
 "without a login."
@@ -862,7 +862,7 @@ msgstr ""
 "Proxyinloggningen gäller webbförfrågningar. Lokal uppspelning använder bara "
 "proxyn om ingen inloggning anges."
 
-#: src/ui/widgets.rs:4737
+#: src/ui/widgets.rs:4759
 msgid ""
 "Spotify hostnames are resolved by the proxy. Local playback connects "
 "directly."
@@ -2792,7 +2792,7 @@ msgstr[0] "{count} lyssnare per månad"
 msgstr[1] "{count} lyssnare per månad"
 
 #. Translators: {count} is the number of people who follow an artist.
-#: src/ui/artist.rs:554 src/ui/profile.rs:98
+#: src/ui/artist.rs:554 src/ui/profile.rs:110
 #, rust-format
 msgid "{count} follower"
 msgid_plural "{count} followers"
@@ -3138,7 +3138,7 @@ msgid_plural "{count} songs will be added."
 msgstr[0] "{count} låt läggs till."
 msgstr[1] "{count} låtar läggs till."
 
-#: src/ui/dialogs.rs:931 src/ui/profile.rs:134
+#: src/ui/dialogs.rs:931 src/ui/profile.rs:146
 msgid "Edit profile"
 msgstr ""
 
@@ -4471,78 +4471,78 @@ msgstr ""
 "eller slå på GPU-acceleration för den virtuella maskinen. Öppna {url} för "
 "att läsa mer?"
 
-#: src/ui/profile.rs:19
+#: src/ui/profile.rs:26
 msgid "Spotify did not provide this section."
 msgstr ""
 
-#: src/ui/profile.rs:26
+#: src/ui/profile.rs:33
 msgid "Nothing to show."
 msgstr ""
 
-#: src/ui/profile.rs:40 src/ui/profile.rs:123
+#: src/ui/profile.rs:47 src/ui/profile.rs:135
 msgid "Profile"
 msgstr ""
 
-#: src/ui/profile.rs:82
+#: src/ui/profile.rs:94
 msgid "You're offline. Connect to Spotify to load this profile."
 msgstr ""
 
-#: src/ui/profile.rs:105
+#: src/ui/profile.rs:117
 #, rust-format
 msgid "{count} following"
 msgstr ""
 
-#: src/ui/profile.rs:144
+#: src/ui/profile.rs:156
 msgid ""
 "Following is unavailable for this profile. Spotify may restrict following, "
 "or its follow status could not be loaded."
 msgstr ""
 
-#: src/ui/profile.rs:154 src/ui/profile.rs:307
+#: src/ui/profile.rs:166 src/ui/profile.rs:322
 msgid "Following"
 msgstr ""
 
-#: src/ui/profile.rs:156
+#: src/ui/profile.rs:168
 msgid "Follow"
 msgstr ""
 
-#: src/ui/profile.rs:180
+#: src/ui/profile.rs:192
 msgid "Profile options"
 msgstr ""
 
-#: src/ui/profile.rs:192
+#: src/ui/profile.rs:204
 msgid "Account settings"
 msgstr ""
 
-#: src/ui/profile.rs:202
+#: src/ui/profile.rs:214
 msgid "Report profile"
 msgstr ""
 
-#: src/ui/profile.rs:212
+#: src/ui/profile.rs:224
 msgid "Copy link to profile"
 msgstr ""
 
-#: src/ui/profile.rs:231 src/ui/profile.rs:242
-msgid "Only visible to you"
-msgstr ""
-
-#: src/ui/profile.rs:236
+#: src/ui/profile.rs:247
 msgid "Top artists this month"
 msgstr ""
 
-#: src/ui/profile.rs:241
+#: src/ui/profile.rs:248 src/ui/profile.rs:254
+msgid "Only visible to you"
+msgstr ""
+
+#: src/ui/profile.rs:253
 msgid "Top tracks this month"
 msgstr ""
 
-#: src/ui/profile.rs:284
+#: src/ui/profile.rs:296
 msgid "Public playlists"
 msgstr ""
 
-#: src/ui/profile.rs:292
+#: src/ui/profile.rs:305
 msgid "Recently played artists"
 msgstr ""
 
-#: src/ui/profile.rs:300
+#: src/ui/profile.rs:314
 msgid "Followers"
 msgstr ""
 

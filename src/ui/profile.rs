@@ -8,7 +8,14 @@ use crate::{
     theme::{self, Icon},
 };
 
-fn shelf(app: &mut App, ui: &mut egui::Ui, id: &str, title: &str, rows: Option<&[Card]>) {
+fn shelf(
+    app: &mut App,
+    ui: &mut egui::Ui,
+    id: &str,
+    title: &str,
+    subtitle: Option<&str>,
+    rows: Option<&[Card]>,
+) {
     let palette = app.palette;
     let locale = app.locale;
     let Some(rows) = rows else {
@@ -27,7 +34,7 @@ fn shelf(app: &mut App, ui: &mut egui::Ui, id: &str, title: &str, rows: Option<&
         ui.add_space(20.0);
         return;
     }
-    widgets::shelf(ui, &palette, id, title, |ui| {
+    let cards = |ui: &mut egui::Ui| {
         for row in rows {
             let circular =
                 row.uri.starts_with("spotify:user:") || row.uri.starts_with("spotify:artist:");
@@ -54,7 +61,12 @@ fn shelf(app: &mut App, ui: &mut egui::Ui, id: &str, title: &str, rows: Option<&
                 app.actions.push(Action::Open(page));
             }
         }
-    });
+    };
+    if let Some(subtitle) = subtitle {
+        widgets::subtitled_shelf(ui, &palette, id, title, subtitle, cards);
+    } else {
+        widgets::shelf(ui, &palette, id, title, cards);
+    }
     ui.add_space(24.0);
 }
 
@@ -228,12 +240,12 @@ pub fn show(app: &mut App, ui: &mut egui::Ui, id: &str) {
                     image: artist.images.first().map(|image| image.url.clone()),
                 })
                 .collect();
-            theme::subtle(ui, &palette, &gettext(locale, "Only visible to you"));
             shelf(
                 app,
                 ui,
                 "Top artists this month",
                 &gettext(locale, "Top artists this month"),
+                Some(&gettext(locale, "Only visible to you")),
                 Some(&rows),
             );
         }
@@ -282,6 +294,7 @@ pub fn show(app: &mut App, ui: &mut egui::Ui, id: &str) {
         ui,
         "Public playlists",
         &gettext(locale, "Public playlists"),
+        None,
         profile.playlists.as_deref(),
     );
     if profile.recent_artists.is_some() {
@@ -290,6 +303,7 @@ pub fn show(app: &mut App, ui: &mut egui::Ui, id: &str) {
             ui,
             "Recently played artists",
             &gettext(locale, "Recently played artists"),
+            None,
             profile.recent_artists.as_deref(),
         );
     }
@@ -298,6 +312,7 @@ pub fn show(app: &mut App, ui: &mut egui::Ui, id: &str) {
         ui,
         "Followers",
         &gettext(locale, "Followers"),
+        None,
         profile.followers.as_deref(),
     );
     shelf(
@@ -305,6 +320,7 @@ pub fn show(app: &mut App, ui: &mut egui::Ui, id: &str) {
         ui,
         "Following",
         &gettext(locale, "Following"),
+        None,
         profile.follows.as_deref(),
     );
 }

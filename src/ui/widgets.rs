@@ -3273,6 +3273,24 @@ pub fn shelf(
     shelf_row(ui, palette, id, title, ShelfHeader::Title, add_contents);
 }
 
+pub fn subtitled_shelf(
+    ui: &mut Ui,
+    palette: &Palette,
+    id: &str,
+    title: &str,
+    subtitle: &str,
+    add_contents: impl FnOnce(&mut Ui),
+) {
+    shelf_row(
+        ui,
+        palette,
+        id,
+        title,
+        ShelfHeader::Subtitle(subtitle),
+        add_contents,
+    );
+}
+
 pub fn linked_shelf(
     ui: &mut Ui,
     palette: &Palette,
@@ -3320,6 +3338,7 @@ pub fn discovery_shelf(
 #[derive(Clone, Copy)]
 enum ShelfHeader<'a> {
     Title,
+    Subtitle(&'a str),
     Link(Option<&'a str>),
     Caption,
 }
@@ -3408,6 +3427,9 @@ fn shelf_row(
             });
         }
     });
+    if let ShelfHeader::Subtitle(subtitle) = header {
+        theme::subtle(ui, palette, subtitle);
+    }
     ui.add_space(4.0);
     let mut area = egui::ScrollArea::horizontal()
         .id_salt(id)
