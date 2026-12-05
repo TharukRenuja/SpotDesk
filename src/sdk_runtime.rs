@@ -679,26 +679,47 @@ async fn connected(
             Event::Error(format!("Native playback unavailable: {reason}")),
         );
     }
-    emit(
-        events,
-        waker,
-        Event::Playback(LocalPlayback::Ready {
-            device_id: device_id.clone(),
-        }),
-    );
-    if let Some(snapshot) = snapshot.filter(|snapshot| {
-        snapshot
-            .device_id
-            .as_ref()
-            .is_some_and(|id| id == &device_id)
-    }) {
-        emit(
-            events,
-            waker,
-            Event::Local(Box::new(convert_player_snapshot_to_local_state(&snapshot))),
-        );
+    let updates = playback_ready_events(
+        device_id,
+        snapshot,
+        purpose == ConnectionPurpose::Recovery
+            && sdk.playback_mode() == spotcore::PlaybackMode::Web,
+    )?;
+    for update in updates {
+        emit(events, waker, update);
     }
     Ok(())
+}
+
+fn playback_ready_events(
+    device_id: String,
+    snapshot: Option<spotcore::PlayerSnapshot>,
+    require_snapshot: bool,
+) -> Result<Vec<Event>, spotcore::Error> {
+    if require_snapshot
+        && snapshot
+            .as_ref()
+            .is_none_or(|state| state.device_id.is_none())
+    {
+        return Err(spotcore::Error::Disconnected);
+    }
+    let mut updates = Vec::new();
+    if let Some(snapshot) = snapshot {
+        if snapshot.device_id.as_deref() == Some(device_id.as_str()) {
+            updates.push(Event::Local(Box::new(
+                convert_player_snapshot_to_local_state(&snapshot),
+            )));
+        } else if require_snapshot {
+            // The fresh state belongs to another receiver; discard the frozen local display.
+            updates.push(Event::Local(Box::new(crate::player::LocalState {
+                volume_unknown: true,
+                ..Default::default()
+            })));
+            updates.push(Event::RemoteChanged);
+        }
+    }
+    updates.push(Event::Playback(LocalPlayback::Ready { device_id }));
+    Ok(updates)
 }
 
 async fn owned_device(sdk: &spotcore::SpotCore) -> Result<Option<String>, spotcore::Error> {
@@ -1764,6 +1785,20 @@ pub(crate) async fn run(
                             }
                     result
                     };
+                    if matches!(result, Err(spotcore::Error::Unsupported)) {
+                        log::warn!("Playback control was rejected; refreshing player state and restrictions");
+                        match tokio::time::timeout(std::time::Duration::from_secs(5), sdk.refresh_state()).await {
+                            Ok(Ok(snapshot)) => {
+                                if let Some(snapshot) = snapshot
+                                    && snapshot.device_name.as_deref().is_none_or(|name| name == device_name) {
+                                    observed_state_floor = snapshot.timestamp_ms;
+                                    emit(&events, &waker, Event::Local(Box::new(convert_player_snapshot_to_local_state(&snapshot))));
+                                }
+                                emit(&events, &waker, Event::RemoteChanged);
+                            }
+                            _ => { begin_recovery!("could not resynchronize after a rejected playback control"); }
+                        }
+                    }
                     let connection_lost = result.as_ref().err().is_some_and(lost_player_connection);
                     if connection_lost { begin_recovery!(result.as_ref().unwrap_err()); }
                     let result = if connection_lost {
@@ -1789,7 +1824,9 @@ pub(crate) async fn run(
                     } else if let crate::player::PlayerCommand::AddToQueue(uri) = &command {
                         emit(&events, &waker, Event::QueueAppendWritten { uri: uri.clone(), result: result.map_err(|error| error.to_string()) });
                     } else if let Err(error) = result && !connection_lost {
-                        emit(&events, &waker, Event::Error(error.to_string()));
+                        emit(&events, &waker, Event::Error(if matches!(error, spotcore::Error::Unsupported) {
+                            "That control isn’t available right now. Please try again.".into()
+                        } else { error.to_string() }));
                     }
                     if (succeeded || matches!(command, crate::player::PlayerCommand::Load(_))) && matches!(command, crate::player::PlayerCommand::Load(_) | crate::player::PlayerCommand::PlayQueueItem { .. } | crate::player::PlayerCommand::Next | crate::player::PlayerCommand::Previous | crate::player::PlayerCommand::ReplaceQueue(_) | crate::player::PlayerCommand::ClearQueue | crate::player::PlayerCommand::AddToQueue(_) | crate::player::PlayerCommand::Shuffle(_) | crate::player::PlayerCommand::SmartShuffle | crate::player::PlayerCommand::SetShuffle { .. }) {
                         emit(&events, &waker, Event::QueueChanged);
@@ -2115,7 +2152,7 @@ pub(crate) async fn run(
                         pending.retain(|command| !matches!(command, Command::Reconnect));
                         event_stream_failed = false;
                         queue_context = None;
-                        observed_state_floor = None;
+                        observed_state_floor = accounts.session().and_then(|sdk| sdk.state()).and_then(|snapshot| snapshot.timestamp_ms);
                         health_at = tokio::time::Instant::now() + std::time::Duration::from_secs(15);
                         if let Some(command) = deferred_play.take() { pending.push_front(Command::Player(command)); }
                     }
@@ -2401,6 +2438,57 @@ pub(crate) async fn run(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn recovery_snapshot(device: Option<&str>) -> spotcore::PlayerSnapshot {
+        spotcore::PlayerSnapshot {
+            state: spotcore::PlaybackState::Playing,
+            track: None,
+            context_uri: None,
+            position_ms: 15_000,
+            duration_ms: Some(180_000),
+            timestamp_ms: Some(100),
+            device_id: device.map(str::to_owned),
+            device_name: None,
+            volume: Some(0.5),
+            buffering: false,
+            shuffle: false,
+            smart_shuffle: None,
+            repeat: spotcore::RepeatMode::Off,
+            capabilities: spotcore::Capabilities::default(),
+            raw: serde_json::Value::Null,
+        }
+    }
+
+    #[test]
+    fn recovery_requires_state_and_delivers_it_before_ready() {
+        assert!(playback_ready_events("local".into(), None, true).is_err());
+        assert!(
+            playback_ready_events("local".into(), Some(recovery_snapshot(None)), true).is_err()
+        );
+        let snapshot = recovery_snapshot(Some("local"));
+        let events = playback_ready_events("local".into(), Some(snapshot), true).unwrap();
+        assert!(
+            matches!(&events[0], Event::Local(state) if state.playback == crate::player::Playback::Playing)
+        );
+        assert!(matches!(
+            &events[1],
+            Event::Playback(LocalPlayback::Ready { .. })
+        ));
+    }
+
+    #[test]
+    fn recovery_with_remote_playback_clears_frozen_local_state_without_transfer() {
+        let snapshot = recovery_snapshot(Some("remote"));
+        let events = playback_ready_events("local".into(), Some(snapshot), true).unwrap();
+        assert!(
+            matches!(&events[0], Event::Local(state) if state.track.is_none() && state.volume_unknown)
+        );
+        assert!(matches!(&events[1], Event::RemoteChanged));
+        assert!(matches!(
+            &events[2],
+            Event::Playback(LocalPlayback::Ready { .. })
+        ));
+    }
 
     #[tokio::test(start_paused = true)]
     async fn playback_recovery_is_bounded_and_does_not_restart_itself() {
