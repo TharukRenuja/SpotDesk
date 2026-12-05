@@ -2634,12 +2634,15 @@ fn track_row_contents(
 /// Scroll the enclosing list while a held drag approaches its visible edges.
 /// Call only from a list that accepts the current payload.
 pub(crate) fn scroll_during_drag(ui: &Ui) {
-    let viewport = ui.clip_rect();
+    scroll_during_drag_in(ui, ui.clip_rect());
+}
+
+pub(crate) fn scroll_during_drag_in(ui: &Ui, viewport: Rect) {
     let Some(pos) = ui.ctx().pointer_hover_pos() else {
         return;
     };
     if !ui.is_enabled()
-        || !ui.rect_contains_pointer(viewport)
+        || !ui.ctx().rect_contains_pointer(ui.layer_id(), viewport)
         || !ui.input(|input| input.focused && input.pointer.primary_down())
     {
         return;

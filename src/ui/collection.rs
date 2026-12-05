@@ -336,6 +336,8 @@ pub fn actions_row(
     actions: Actions<'_>,
     filter: Option<&mut String>,
 ) {
+    let viewport = ui.clip_rect();
+    ui.data_mut(|data| data.insert_temp(ui.id().with("collection-viewport"), viewport));
     let top = ui.cursor().top();
     let pinned = top < ui.clip_rect().top();
     let mut sticky_ui;
@@ -1079,7 +1081,10 @@ fn table_contents(app: &mut App, ui: &mut egui::Ui, table: Table<'_>) {
         })
         .flatten();
     if move_playlist.is_some() && egui::DragAndDrop::has_payload_of_type::<DragTrack>(ui.ctx()) {
-        widgets::scroll_during_drag(ui);
+        let viewport = ui
+            .data_mut(|data| data.get_temp::<Rect>(ui.id().with("collection-viewport")))
+            .unwrap_or_else(|| ui.clip_rect());
+        widgets::scroll_during_drag_in(ui, viewport);
     }
     // Calculate the nearest drop slot from fixed row height because virtualized
     // rows are not all available during drawing.
