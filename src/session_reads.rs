@@ -55,7 +55,7 @@ pub struct FriendActivity {
     pub context_name: Option<String>,
 }
 
-pub fn friends_from_json(json: &serde_json::Value) -> Vec<FriendActivity> {
+pub fn friends_from_json(json: &serde_json::Value) -> Result<Vec<FriendActivity>, String> {
     let text = |value: &serde_json::Value, key: &str| {
         value
             .get(key)
@@ -63,11 +63,12 @@ pub fn friends_from_json(json: &serde_json::Value) -> Vec<FriendActivity> {
             .filter(|value| !value.is_empty())
             .map(str::to_string)
     };
-    let mut friends: Vec<FriendActivity> = json
+    let rows = json
         .get("friends")
         .and_then(|friends| friends.as_array())
-        .into_iter()
-        .flatten()
+        .ok_or_else(|| "Spotify returned an unreadable listening activity list.".to_owned())?;
+    let mut friends: Vec<FriendActivity> = rows
+        .iter()
         .filter_map(|friend| {
             let user = friend.get("user")?;
             let track = friend.get("track")?;
@@ -78,7 +79,10 @@ pub fn friends_from_json(json: &serde_json::Value) -> Vec<FriendActivity> {
                 user_name: text(user, "name").or_else(|| text(user, "uri"))?,
                 image_url: crate::profiles::image(user),
                 timestamp_ms: friend.get("timestamp")?.as_i64()?,
-                playing: false,
+                playing: friend
+                    .get("isPlaying")
+                    .and_then(|value| value.as_bool())
+                    .unwrap_or(false),
                 track_uri: text(track, "uri")?,
                 track_name: text(track, "name")?,
                 artist_uri: artist.and_then(|artist| text(artist, "uri")),
@@ -92,6 +96,37 @@ pub fn friends_from_json(json: &serde_json::Value) -> Vec<FriendActivity> {
             })
         })
         .collect();
+    if !rows.is_empty() && friends.is_empty() {
+        return Err("Spotify returned unreadable listening activity entries.".into());
+    }
     friends.sort_by_key(|friend| std::cmp::Reverse(friend.timestamp_ms));
-    friends
+    Ok(friends)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::json;
+
+    #[test]
+    fn friends_keep_live_playing_status_and_metadata() {
+        let body = json!({"friends":[{"user":{"uri":"spotify:user:a","name":"Friend"},"track":{"uri":"spotify:track:t","name":"Song","artist":{"uri":"spotify:artist:b","name":"Band"},"context":{"uri":"spotify:playlist:p","name":"Playlist"}},"timestamp":1000,"isPlaying":true}]});
+        let friends = friends_from_json(&body).unwrap();
+        assert_eq!(friends.len(), 1);
+        assert!(friends[0].playing);
+        assert_eq!(friends[0].track_name, "Song");
+        assert_eq!(friends[0].artist_name, "Band");
+        assert_eq!(friends[0].context_name.as_deref(), Some("Playlist"));
+    }
+
+    #[test]
+    fn malformed_activity_does_not_become_a_successful_empty_list() {
+        assert!(friends_from_json(&json!({})).is_err());
+        assert!(friends_from_json(&json!({"friends":[{}]})).is_err());
+        assert!(
+            friends_from_json(&json!({"friends":[]}))
+                .unwrap()
+                .is_empty()
+        );
+    }
 }

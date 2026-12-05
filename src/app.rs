@@ -5790,8 +5790,8 @@ impl App {
             .send(Command::FriendActivity(self.friends_generation));
     }
 
-    /// A failed refresh keeps the friends already shown; only a first read
-    /// that fails says so.
+    /// A failed refresh keeps any friends already shown. Without previous rows,
+    /// show the failure instead of implying that nobody is listening.
     fn receive_friends(
         &mut self,
         generation: u64,
@@ -5805,7 +5805,8 @@ impl App {
         match result {
             Ok(friends) => self.friends = Loadable::Loaded(friends),
             Err(error) => {
-                if !matches!(self.friends, Loadable::Loaded(_)) {
+                log::warn!("Listening activity refresh failed: {error}");
+                if !matches!(&self.friends, Loadable::Loaded(friends) if !friends.is_empty()) {
                     self.friends = Loadable::Failed(error);
                 }
             }
@@ -32510,6 +32511,18 @@ mod tests {
         assert!(
             width <= crate::theme::SIDE_PANEL_MIN_WIDTH + 1.0,
             "the panel grew to {width}"
+        );
+        app.backend.shutdown();
+    }
+
+    #[test]
+    fn failed_friend_refresh_does_not_leave_a_false_empty_state() {
+        let mut app = headless_app();
+        app.backend.set_offline(true);
+        app.receive_friends(app.friends_generation, Ok(Vec::new()));
+        app.receive_friends(app.friends_generation, Err("live feed unavailable".into()));
+        assert!(
+            matches!(&app.friends, Loadable::Failed(error) if error == "live feed unavailable")
         );
         app.backend.shutdown();
     }

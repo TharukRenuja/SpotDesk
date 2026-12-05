@@ -2027,7 +2027,7 @@ pub(crate) async fn run(
             }
             Command::FriendActivity(generation) => {
                 let result = match accounts.session() {
-                    Some(sdk) => sdk.users().friend_activity().await.map(|body| crate::session_reads::friends_from_json(&body)).map_err(|error| error.to_string()),
+                    Some(sdk) => sdk.users().friend_activity().await.map_err(|error| error.to_string()).and_then(|body| crate::session_reads::friends_from_json(&body)),
                     None => Err("Sign in first".into()),
                 };
                 emit(&events, &waker, Event::FriendActivity { generation, result });
