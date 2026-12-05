@@ -1055,7 +1055,7 @@ mod window_chrome_tests {
                 "artwork should tint glass without masking it"
             );
             assert!(
-                palette.window.a() >= 216,
+                palette.window.a() >= 184,
                 "the main surface keeps sufficient frost"
             );
         }

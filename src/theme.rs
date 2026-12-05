@@ -809,7 +809,11 @@ fn apply_to_style(style: &mut egui::Style, palette: &Palette) {
         &mut visuals.widgets.open,
     ] {
         widget.corner_radius = corner;
-        widget.bg_stroke = Stroke::NONE;
+        widget.bg_stroke = if palette.window.a() < 255 {
+            Stroke::new(1.0, palette.outline)
+        } else {
+            Stroke::NONE
+        };
         widget.fg_stroke = Stroke::new(1.0, palette.text);
         widget.expansion = 0.0;
     }
@@ -1298,6 +1302,7 @@ fn pill_button_style(
                 palette.primary()
             };
             ui.painter().rect_filled(rect, radius, fill);
+            glass_control_edge(ui, palette, rect, radius);
         } else {
             let stroke_color = border
                 .map(|colors| colors[usize::from(hovered)])
@@ -1384,6 +1389,41 @@ pub fn soft_button_width(ui: &egui::Ui, label: &str) -> f32 {
             * 2.0
 }
 
+fn glass_control_edge(ui: &egui::Ui, palette: &Palette, rect: Rect, radius: f32) {
+    if palette.window.a() == 255 {
+        return;
+    }
+    let edge = if palette.dark {
+        Color32::from_white_alpha(70)
+    } else {
+        Color32::from_black_alpha(35)
+    };
+    ui.painter().rect_stroke(
+        rect,
+        radius,
+        Stroke::new(1.0, edge),
+        egui::StrokeKind::Inside,
+    );
+    let inset = rect.shrink(1.0);
+    ui.painter().rect_stroke(
+        inset,
+        (radius - 1.0).max(0.0),
+        Stroke::new(
+            1.0,
+            Color32::from_white_alpha(if palette.dark { 45 } else { 170 }),
+        ),
+        egui::StrokeKind::Inside,
+    );
+    let end = radius.min(rect.width() / 2.0);
+    if rect.width() > end * 2.0 {
+        ui.painter().hline(
+            rect.left() + end..=rect.right() - end,
+            rect.top() + 1.5,
+            Stroke::new(1.0, Color32::from_white_alpha(180)),
+        );
+    }
+}
+
 fn soft_button_inner(
     ui: &mut egui::Ui,
     palette: &Palette,
@@ -1396,7 +1436,7 @@ fn soft_button_inner(
     let font = medium(13.0);
     let color = if border.is_some() && active {
         palette.accent
-    } else if active {
+    } else if active && palette.window.a() == 255 {
         palette.window
     } else {
         palette.text
@@ -1436,7 +1476,9 @@ fn soft_button_inner(
         .is_some_and(|dismiss| dismiss.hovered() || dismiss.has_focus());
     if ui.is_rect_visible(rect) {
         let hovered = response.hovered() || over_dismiss;
-        let fill = if active {
+        let fill = if active && palette.window.a() < 255 {
+            palette.surface_active
+        } else if active {
             palette.text
         } else if hovered {
             palette.surface_hover
@@ -1457,6 +1499,7 @@ fn soft_button_inner(
             );
         } else {
             ui.painter().rect_filled(rect, radius, fill);
+            glass_control_edge(ui, palette, rect, radius);
         }
         let mut x = rect.left() + padding.x;
         if let Some(icon) = icon {
@@ -2009,6 +2052,26 @@ mod tests {
 #[cfg(test)]
 mod bundled_theme_tests {
     use super::*;
+    #[test]
+    fn liquid_glass_selection_keeps_a_translucent_surface_and_neutral_ink() {
+        let modes = Modes::parse(include_str!("../assets/themes/Liquid Glass.theme")).unwrap();
+        for palette in [modes.light.unwrap(), modes.dark.unwrap()] {
+            let ctx = egui::Context::default();
+            install(&ctx);
+            let mut output = ctx.run_ui(egui::RawInput::default(), |ui| {
+                let _ = soft_button(ui, &palette, None, "Selected", true);
+            });
+            output.textures_delta.clear();
+            assert!(output.shapes.iter().any(|shape| matches!(&shape.shape,
+                egui::Shape::Rect(rect) if rect.fill == palette.surface_active
+            )));
+            assert!(!output.shapes.iter().any(|shape| matches!(&shape.shape,
+                egui::Shape::Rect(rect) if rect.fill == palette.text
+            )));
+            assert!(palette.surface_active.a() < 255);
+        }
+    }
+
     #[test]
     fn style_metrics_reach_native_widgets_and_shared_buttons() {
         let ctx = egui::Context::default();

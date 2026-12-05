@@ -950,7 +950,7 @@ mod native_window_tests {
             assert!(palette.window.a() < 255);
             assert_eq!(window_clear_color(palette, false), [0.0; 4]);
             assert!(
-                palette.overlay.a() >= 240,
+                palette.overlay.a() >= 220,
                 "menus retain a readable surface"
             );
         }

@@ -6,7 +6,7 @@ msgstr ""
 "Project-Id-Version: SpotDesk\n"
 "Report-Msgid-Bugs-To: https://github.com/TharukRenuja/SpotDesk/issues/new?"
 "template=translation.yml\n"
-"POT-Creation-Date: 2026-12-05 16:33+0530\n"
+"POT-Creation-Date: 2026-12-05 16:46+0530\n"
 "PO-Revision-Date: 2026-09-09 13:30+0000\n"
 "Last-Translator: SpotDesk contributors\n"
 "Language-Team: Polish\n"
@@ -161,7 +161,7 @@ msgid "Audiobooks"
 msgstr ""
 
 #: src/ui/sidebar.rs:1731 src/i18n.rs:269 src/i18n.rs:272 src/ui/keys.rs:348
-#: src/ui/topbar.rs:266
+#: src/ui/topbar.rs:259
 msgid "Home"
 msgstr "Start"
 
@@ -561,7 +561,7 @@ msgstr ""
 msgid "Leave full screen (Esc)"
 msgstr "Wyjdź z pełnego ekranu (Esc)"
 
-#: src/ui/friends.rs:54 src/ui/topbar.rs:505
+#: src/ui/friends.rs:54 src/ui/topbar.rs:498
 msgid "Friends Activity"
 msgstr ""
 
@@ -1895,7 +1895,7 @@ msgstr ""
 msgid "Not reported"
 msgstr ""
 
-#: src/ui/settings.rs:1135 src/ui/keys.rs:365 src/ui/topbar.rs:815
+#: src/ui/settings.rs:1135 src/ui/keys.rs:365 src/ui/topbar.rs:808
 msgid "Settings"
 msgstr "Ustawienia"
 
@@ -3066,7 +3066,7 @@ msgstr "Utwór już jest na tej playliście"
 msgid "Add anyway"
 msgstr "Dodaj mimo to"
 
-#: src/ui/dialogs.rs:378 src/ui/keys.rs:375 src/ui/topbar.rs:489
+#: src/ui/dialogs.rs:378 src/ui/keys.rs:375 src/ui/topbar.rs:482
 msgid "Keyboard shortcuts"
 msgstr "Skróty klawiszowe"
 
@@ -3272,7 +3272,7 @@ msgstr ""
 msgid "Recents"
 msgstr ""
 
-#: src/ui/stats.rs:39 src/ui/stats.rs:101 src/ui/topbar.rs:480
+#: src/ui/stats.rs:39 src/ui/stats.rs:101 src/ui/topbar.rs:473
 msgid "History & Stats"
 msgstr ""
 
@@ -3515,7 +3515,7 @@ msgid "Keep listening with your current account, or switch to this one."
 msgstr ""
 
 #: src/ui/login.rs:125 src/ui/login.rs:1248 src/ui/login.rs:1259
-#: src/ui/topbar.rs:248
+#: src/ui/topbar.rs:241
 msgid "Back"
 msgstr "Wstecz"
 
@@ -4041,63 +4041,63 @@ msgstr ""
 msgid "Played"
 msgstr "Odtworzono"
 
-#: src/ui/topbar.rs:259
+#: src/ui/topbar.rs:252
 msgid "Forward"
 msgstr "Dalej"
 
 #. Translators: {device} is the name of the device playing the music.
-#: src/ui/topbar.rs:285
+#: src/ui/topbar.rs:278
 #, rust-format
 msgid "Playing on {device}"
 msgstr "Odtwarzanie na urządzeniu {device}"
 
-#: src/ui/topbar.rs:287
+#: src/ui/topbar.rs:280
 msgid "Playing on another device"
 msgstr "Odtwarzanie na innym urządzeniu"
 
-#: src/ui/topbar.rs:296
+#: src/ui/topbar.rs:289
 msgid "Update ready"
 msgstr "Aktualizacja gotowa"
 
-#: src/ui/topbar.rs:299 src/ui/update.rs:74
+#: src/ui/topbar.rs:292 src/ui/update.rs:74
 msgid "Downloading update…"
 msgstr "Pobieranie aktualizacji…"
 
 #. Translators: {version} is a version number such as 1.2.0.
-#: src/ui/topbar.rs:303
+#: src/ui/topbar.rs:296
 #, rust-format
 msgid "Update to {version}"
 msgstr "Zaktualizuj do {version}"
 
-#: src/ui/topbar.rs:353
+#: src/ui/topbar.rs:346
 msgid "What do you want to play?"
 msgstr "Czego chcesz posłuchać?"
 
-#: src/ui/topbar.rs:402
+#: src/ui/topbar.rs:395
 msgid "Account"
 msgstr "Konto"
 
-#: src/ui/topbar.rs:532
+#: src/ui/topbar.rs:525
 msgid ""
 "SpotDesk is offline. Reconnecting automatically when connection returns."
 msgstr ""
 "SpotDesk jest offline. Automatycznie połączy się ponownie po przywróceniu "
 "połączenia."
 
-#: src/ui/topbar.rs:540
+#: src/ui/topbar.rs:533
 msgid "Updating your library…"
 msgstr "Aktualizowanie biblioteki…"
 
-#: src/ui/topbar.rs:541
+#: src/ui/topbar.rs:534
 msgid "Checking for updates…"
 msgstr "Sprawdzanie aktualizacji…"
 
-#: src/ui/topbar.rs:542
+#: src/ui/topbar.rs:535
 msgid "Waiting for Spotify…"
 msgstr "Czekanie na Spotify…"
 
 #. Translators: {version} is a version number such as 1.2.0.
-#: src/ui/topbar.rs:576
+#: src/ui/topbar.rs:569
 #, rust-format
 msgid "Version {version} is available."
 msgstr "Dostępna jest wersja {version}."

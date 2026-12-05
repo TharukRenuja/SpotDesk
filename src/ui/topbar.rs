@@ -210,13 +210,6 @@ pub fn show(app: &mut App, ui: &mut egui::Ui) {
     // its empty parts drag the window.
     let inset = theme::titlebar_inset(ui.ctx());
     let content_height = theme::top_bar_height() + inset;
-    if palette.window.a() < 255 {
-        let backing = egui::Rect::from_min_size(
-            ui.cursor().min,
-            vec2(width, content_height + window_controls.topbar_top),
-        );
-        ui.painter().rect_filled(backing, 0.0, palette.overlay);
-    }
     if fastframe_titlebar::enabled() {
         fastframe_titlebar::drag(
             ui,
