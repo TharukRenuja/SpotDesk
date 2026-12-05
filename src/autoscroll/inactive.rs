@@ -45,8 +45,8 @@ pub fn playlist(_ui: &mut Ui, _rect: Rect, _offset: usize, _maximum: usize, _row
 pub fn show_immediate<R>(
     ui: &mut Ui,
     area: ScrollArea,
-    _axes: egui::Vec2b,
+    axes: egui::Vec2b,
     contents: impl FnOnce(&mut Ui) -> R,
 ) -> egui::scroll_area::ScrollAreaOutput<R> {
-    area.show(ui, contents)
+    show(ui, area, axes, contents)
 }

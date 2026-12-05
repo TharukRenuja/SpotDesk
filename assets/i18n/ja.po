@@ -6,7 +6,7 @@ msgstr ""
 "Project-Id-Version: SpotDesk\n"
 "Report-Msgid-Bugs-To: https://github.com/TharukRenuja/SpotDesk/issues/new?"
 "template=translation.yml\n"
-"POT-Creation-Date: 2026-12-05 20:53+0530\n"
+"POT-Creation-Date: 2026-12-05 23:30+0530\n"
 "PO-Revision-Date: 2026-09-09 13:30+0000\n"
 "Last-Translator: SpotDesk contributors\n"
 "Language-Team: Japanese\n"
@@ -803,53 +803,53 @@ msgstr "再生時間で並べ替え"
 msgid "Network connection error. Check your connection."
 msgstr "ネットワーク接続エラーです。接続を確認してください。"
 
-#: src/ui/widgets.rs:4127
+#: src/ui/widgets.rs:4117
 msgid "Cut"
 msgstr "切り取り"
 
-#: src/ui/widgets.rs:4132
+#: src/ui/widgets.rs:4122
 msgid "Copy"
 msgstr "コピー"
 
-#: src/ui/widgets.rs:4137
+#: src/ui/widgets.rs:4127
 msgid "Paste"
 msgstr "貼り付け"
 
-#: src/ui/widgets.rs:4154
+#: src/ui/widgets.rs:4144
 msgid "Select all"
 msgstr "すべて選択"
 
-#: src/ui/widgets.rs:4180
+#: src/ui/widgets.rs:4170
 msgid "Filter"
 msgstr "絞り込み"
 
-#: src/ui/widgets.rs:4224 src/ui/widgets.rs:4451
+#: src/ui/widgets.rs:4214 src/ui/widgets.rs:4441
 msgid "Clear"
 msgstr "クリア"
 
 #. Translators: {name} is replaced by the author's name, shown as a link.
-#: src/ui/widgets.rs:4510
+#: src/ui/widgets.rs:4500
 #, rust-format
 msgid "Built with love by {name}"
 msgstr "{name}が心を込めて制作"
 
-#: src/ui/widgets.rs:4691
+#: src/ui/widgets.rs:4681
 msgid "Host"
 msgstr "ホスト"
 
-#: src/ui/widgets.rs:4708
+#: src/ui/widgets.rs:4698
 msgid "Port"
 msgstr "ポート"
 
-#: src/ui/widgets.rs:4726
+#: src/ui/widgets.rs:4716
 msgid "Username"
 msgstr "ユーザー名"
 
-#: src/ui/widgets.rs:4737
+#: src/ui/widgets.rs:4727
 msgid "Password"
 msgstr "パスワード"
 
-#: src/ui/widgets.rs:4755
+#: src/ui/widgets.rs:4745
 msgid ""
 "Proxy login applies to Web requests. Local playback uses this proxy only "
 "without a login."
@@ -857,7 +857,7 @@ msgstr ""
 "プロキシのログイン情報はWebリクエストに適用されます。ローカル再生では、ログイ"
 "ン情報がない場合のみこのプロキシを使用します。"
 
-#: src/ui/widgets.rs:4759
+#: src/ui/widgets.rs:4749
 msgid ""
 "Spotify hostnames are resolved by the proxy. Local playback connects "
 "directly."

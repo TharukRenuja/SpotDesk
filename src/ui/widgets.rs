@@ -3965,7 +3965,7 @@ pub fn chip_row(
     fill: egui::Color32,
     add_contents: impl FnOnce(&mut Ui),
 ) {
-    chip_row_with_intent(ui, id, fill, true, add_contents);
+    chip_row_inner(ui, id, fill, add_contents);
 }
 
 pub fn chip_row_immediate(
@@ -3974,14 +3974,13 @@ pub fn chip_row_immediate(
     fill: egui::Color32,
     add_contents: impl FnOnce(&mut Ui),
 ) {
-    chip_row_with_intent(ui, id, fill, false, add_contents);
+    chip_row_inner(ui, id, fill, add_contents);
 }
 
-fn chip_row_with_intent(
+fn chip_row_inner(
     ui: &mut Ui,
     id: egui::Id,
     fill: egui::Color32,
-    delayed: bool,
     add_contents: impl FnOnce(&mut Ui),
 ) {
     let navigation = id.with("navigation");
@@ -4019,16 +4018,7 @@ fn chip_row_with_intent(
     let contents = |ui: &mut Ui| {
         ui.with_layout(Layout::left_to_right(Align::Center), add_contents);
     };
-    let row = if delayed {
-        crate::autoscroll::show(&mut content, area, egui::Vec2b::new(true, false), contents)
-    } else {
-        crate::autoscroll::show_immediate(
-            &mut content,
-            area,
-            egui::Vec2b::new(true, false),
-            contents,
-        )
-    };
+    let row = crate::autoscroll::show(&mut content, area, egui::Vec2b::new(true, false), contents);
     let mut step = 0.0;
     let color = ui.visuals().text_color();
     for (visible, icon, x, direction, label) in [
@@ -5067,7 +5057,7 @@ mod tests {
 
     #[test]
     fn a_plain_wheel_scrolls_the_hovered_shelf_without_moving_the_page() {
-        for caption in [false, true] {
+        for (caption, lower) in [(false, false), (false, true), (true, false), (true, true)] {
             let ctx = egui::Context::default();
             theme::install(&ctx);
             let palette = Palette::dark();
@@ -5099,6 +5089,11 @@ mod tests {
                     },
                     |ui| {
                         let page = egui::ScrollArea::vertical().show(ui, |ui| {
+                            if lower {
+                                shelf(ui, &palette, "first-shelf", "First shelf", |ui| {
+                                    ui.allocate_exact_size(vec2(1000.0, 40.0), Sense::hover());
+                                });
+                            }
                             navigation = ui.make_persistent_id(("wheel-test", "navigation"));
                             let contents = |ui: &mut Ui| {
                                 let (rect, _) =
@@ -5135,53 +5130,63 @@ mod tests {
 
     #[test]
     fn a_plain_wheel_scrolls_a_chip_row_immediately() {
-        let ctx = egui::Context::default();
-        theme::install(&ctx);
-        let palette = Palette::dark();
-        let id = egui::Id::new("chip-wheel-test");
-        let navigation = id.with("navigation");
-        let mut controller = crate::autoscroll::Autoscroll::default();
-        let mut pointer = egui::Pos2::ZERO;
-        for frame in 0..8 {
-            let events = if frame == 2 {
-                vec![
-                    egui::Event::PointerMoved(pointer),
-                    egui::Event::MouseWheel {
-                        unit: egui::MouseWheelUnit::Point,
-                        delta: vec2(0.0, -120.0),
-                        modifiers: egui::Modifiers::NONE,
-                        phase: egui::TouchPhase::Move,
+        for immediate in [false, true] {
+            let ctx = egui::Context::default();
+            theme::install(&ctx);
+            let palette = Palette::dark();
+            let id = egui::Id::new("chip-wheel-test");
+            let navigation = id.with("navigation");
+            let mut controller = crate::autoscroll::Autoscroll::default();
+            let mut pointer = egui::Pos2::ZERO;
+            for frame in 0..8 {
+                let events = if frame == 2 {
+                    vec![
+                        egui::Event::PointerMoved(pointer),
+                        egui::Event::MouseWheel {
+                            unit: egui::MouseWheelUnit::Point,
+                            delta: vec2(0.0, -120.0),
+                            modifiers: egui::Modifiers::NONE,
+                            phase: egui::TouchPhase::Move,
+                        },
+                    ]
+                } else {
+                    vec![]
+                };
+                let mut output = ctx.run_ui(
+                    egui::RawInput {
+                        screen_rect: Some(Rect::from_min_size(
+                            egui::Pos2::ZERO,
+                            vec2(240.0, 200.0),
+                        )),
+                        events,
+                        time: Some(frame as f64 / 60.0),
+                        focused: true,
+                        ..Default::default()
                     },
-                ]
-            } else {
-                vec![]
-            };
-            let mut output = ctx.run_ui(
-                egui::RawInput {
-                    screen_rect: Some(Rect::from_min_size(egui::Pos2::ZERO, vec2(240.0, 200.0))),
-                    events,
-                    time: Some(frame as f64 / 60.0),
-                    focused: true,
-                    ..Default::default()
-                },
-                |ui| {
-                    controller.begin(&ctx, true);
-                    ui.set_width(220.0);
-                    let contents = |ui: &mut Ui| {
-                        let (rect, _) = ui.allocate_exact_size(vec2(1000.0, 32.0), Sense::hover());
-                        pointer = rect.left_top() + vec2(10.0, 10.0);
-                    };
-                    chip_row(ui, id, palette.panel, contents);
-                    controller.finish(&ctx, true);
-                },
+                    |ui| {
+                        controller.begin(&ctx, true);
+                        ui.set_width(220.0);
+                        let contents = |ui: &mut Ui| {
+                            let (rect, _) =
+                                ui.allocate_exact_size(vec2(1000.0, 32.0), Sense::hover());
+                            pointer = rect.left_top() + vec2(10.0, 10.0);
+                        };
+                        if immediate {
+                            chip_row_immediate(ui, id, palette.panel, contents);
+                        } else {
+                            chip_row(ui, id, palette.panel, contents);
+                        }
+                        controller.finish(&ctx, true);
+                    },
+                );
+                output.textures_delta.clear();
+            }
+            let (offset, _): (f32, f32) = ctx.data(|data| data.get_temp(navigation).unwrap());
+            assert!(
+                offset > 0.0,
+                "a new wheel gesture over chips moves the row immediately"
             );
-            output.textures_delta.clear();
         }
-        let (offset, _): (f32, f32) = ctx.data(|data| data.get_temp(navigation).unwrap());
-        assert!(
-            offset > 0.0,
-            "a new wheel gesture over chips moves the row immediately"
-        );
     }
 
     #[test]

@@ -367,29 +367,19 @@ pub fn row(ui: &Ui, response: &Response) {
 
 /// Keep existing ScrollArea IDs, sizing, animation and drawing. Only add
 /// observations for the after-draw controller; no application state is changed.
-pub fn show<R>(
-    ui: &mut Ui,
-    area: ScrollArea,
-    axes: egui::Vec2b,
-    contents: impl FnOnce(&mut Ui) -> R,
-) -> egui::scroll_area::ScrollAreaOutput<R> {
-    show_with_wheel_intent(ui, area, axes, true, contents)
-}
-
 pub fn show_immediate<R>(
     ui: &mut Ui,
     area: ScrollArea,
     axes: egui::Vec2b,
     contents: impl FnOnce(&mut Ui) -> R,
 ) -> egui::scroll_area::ScrollAreaOutput<R> {
-    show_with_wheel_intent(ui, area, axes, false, contents)
+    show(ui, area, axes, contents)
 }
 
-fn show_with_wheel_intent<R>(
+pub fn show<R>(
     ui: &mut Ui,
     area: ScrollArea,
     axes: egui::Vec2b,
-    delayed: bool,
     contents: impl FnOnce(&mut Ui) -> R,
 ) -> egui::scroll_area::ScrollAreaOutput<R> {
     let enabled = ui.ctx().data_mut(|data| {
@@ -398,11 +388,7 @@ fn show_with_wheel_intent<R>(
     });
     let layer = ui.layer_id();
     let clip = ui.clip_rect();
-    let output = if delayed {
-        super::wheel::show(ui, area, axes, contents)
-    } else {
-        area.show(ui, contents)
-    };
+    let output = super::wheel::show(ui, area, axes, contents);
     if enabled {
         let max = (output.content_size - output.inner_rect.size()).max(Vec2::ZERO) * axes.to_vec2();
         let observation = Area {
