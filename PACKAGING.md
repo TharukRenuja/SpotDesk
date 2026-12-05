@@ -55,8 +55,7 @@ The tag must match Cargo.toml and belong to main. Release jobs run the reusable
 CI workflow before building artifacts, then upload to and publish that draft.
 Verify the notes and download links after publication.
 
-The first beta is v0.9.0-beta.1. Tags with a suffix are prereleases and stay
-outside the stable update feed; beta testers install subsequent betas manually.
+The current version is v0.9.0. Tags with a suffix are prereleases and stay outside the stable update feed; prerelease testers install subsequent prereleases manually.
 Create the draft first, push main, and only push the tag after its checks pass.
 
 The release-signing environment needs SPOTDESK_UPDATE_SIGNING_KEY, containing
@@ -196,7 +195,7 @@ To test packaging on a Mac without publishing:
 
 ```sh
 native-packages build \
-  --version 0.9.0-beta.1 --target macos-universal --defer-recipes --output dist/macos-packages-test
+  --version 0.9.0 --target macos-universal --defer-recipes --output dist/macos-packages-test
 ```
 
 ## Windows distribution

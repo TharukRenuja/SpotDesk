@@ -51,8 +51,8 @@
     <control>keyboard</control>
   </supports>
   <releases>
-    <release version="0.9.0-beta.1" type="development" date="2026-12-01">
-      <url>https://github.com/TharukRenuja/SpotDesk/releases/tag/v0.9.0-beta.1</url>
+    <release version="0.9.0" type="stable" date="2026-12-06">
+      <url>https://github.com/TharukRenuja/SpotDesk/releases/tag/v0.9.0</url>
     </release>
   </releases>
 </component>
