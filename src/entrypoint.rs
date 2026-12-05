@@ -703,6 +703,7 @@ pub(crate) fn run() -> eframe::Result<()> {
             Ok(Box::new(Shell {
                 app,
                 recovery_checked: false,
+                glass_active: None,
                 #[cfg(windows)]
                 thumbbar,
                 #[cfg(feature = "demo")]
@@ -880,6 +881,7 @@ fn native_options(
         None => {
             let size = inner_size.unwrap_or([1240.0, 800.0]);
             let viewport = viewport
+                .with_transparent(true)
                 // macOS: no title bar strip above the app. The content runs to
                 // the top edge and the traffic lights float over it, the way
                 // every other music player on the platform looks; the interface
@@ -938,6 +940,34 @@ fn demo_native_options(
 #[cfg(test)]
 mod native_window_tests {
     use super::*;
+
+    #[test]
+    fn translucent_themes_have_no_opaque_renderer_underlay() {
+        let modes =
+            spotdesk::theme::Modes::parse(include_str!("../assets/themes/Liquid Glass.theme"))
+                .unwrap();
+        for palette in [modes.light.unwrap(), modes.dark.unwrap()] {
+            assert!(palette.window.a() < 255);
+            assert_eq!(window_clear_color(palette, false), [0.0; 4]);
+            assert!(
+                palette.overlay.a() >= 240,
+                "menus retain a readable surface"
+            );
+        }
+        for palette in [
+            spotdesk::theme::Palette::light(),
+            spotdesk::theme::Palette::dark(),
+        ] {
+            assert_eq!(window_clear_color(palette, false)[3], 1.0);
+            assert_eq!(window_clear_color(palette, true), [0.0; 4]);
+        }
+        assert_eq!(
+            native_options(false, None, None, Geometry::default())
+                .viewport
+                .transparent,
+            Some(true)
+        );
+    }
 
     /// A reader that closes the pipe early ends the command quietly.
     #[test]
@@ -1279,6 +1309,7 @@ struct Shell {
     app: fastframe_shell::Held<app::App>,
     /// Whether this window's first frame checked that a monitor shows it.
     recovery_checked: bool,
+    glass_active: Option<bool>,
     #[cfg(windows)]
     thumbbar: spotdesk::thumbbar::ThumbBar,
     /// A pending `--demo-shot` capture, if this is a screenshot run.
@@ -1523,6 +1554,14 @@ impl Shell {
     }
 }
 
+fn window_clear_color(palette: spotdesk::theme::Palette, mini: bool) -> [f32; 4] {
+    if mini || palette.window.a() < 255 {
+        [0.0; 4]
+    } else {
+        palette.window.to_normalized_gamma_f32()
+    }
+}
+
 impl eframe::App for Shell {
     /// egui's memory stays out of every profile: its options carry a zoom,
     /// which would be restored over the app's own (settings.zoom) and would
@@ -1554,20 +1593,23 @@ impl eframe::App for Shell {
         self.stalls = stalls;
     }
 
-    fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
+    fn ui(&mut self, ui: &mut egui::Ui, frame: &mut eframe::Frame) {
         let mut stalls = std::mem::take(&mut self.stalls);
         stalls.ui(|| self.draw(ui));
         self.stalls = stalls;
+        let glass = !self.app.settings.winamp_window && self.app.palette.window.a() < 255;
+        if self.glass_active != Some(glass) {
+            if let Some(window) = frame.winit_window() {
+                window.set_blur(glass);
+            }
+            self.glass_active = Some(glass);
+        }
     }
 
     /// The mini player's window is see-through where the skin leaves it
     /// out; the big window paints itself over eframe's own ground.
     fn clear_color(&self, _visuals: &egui::Visuals) -> [f32; 4] {
-        if self.app.settings.winamp_window {
-            [0.0; 4]
-        } else {
-            egui::Color32::from_rgba_unmultiplied(12, 12, 12, 180).to_normalized_gamma_f32()
-        }
+        window_clear_color(self.app.palette, self.app.settings.winamp_window)
     }
 
     fn on_exit(&mut self, _gl: Option<&eframe::glow::Context>) {
