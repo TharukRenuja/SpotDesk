@@ -4,7 +4,7 @@
     "input_radius": 0, "search_radius": 0, "control_padding": [10, 7],
     "menu_radius": 0, "menu_padding": 3, "menu_item_radius": 0, "menu_item_padding": [12, 6], "menu_item_height": 32,
     "dialog_radius": 0, "dialog_padding": 20, "border_width": 1, "focus_width": 2, "shadow_blur": 0,
-    "icon_size": 16, "font_scale": 1, "monospace": true, "allow_accent_override": false
+    "icon_size": 16, "font_scale": 1, "monospace": true, "allow_font_override": false, "allow_accent_override": false
   },
   "dark": {
     "colors": {

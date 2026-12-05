@@ -643,43 +643,34 @@ pub(super) fn appearance_accent_picker(
             gettext(locale, source.label())
         }
     };
-    let allowed = palette.style.allow_accent_override;
-    let mut source = if allowed {
-        app.settings.accent_source
-    } else {
-        AccentSource::Theme
-    };
-    ui.add_enabled_ui(allowed, |ui| {
-        let response = egui::ComboBox::from_id_salt("accent-source")
-            .popup_style(ui.style().as_ref().clone().into())
-            .selected_text(label(source))
-            .show_ui(ui, |ui| {
-                for choice in [
-                    AccentSource::Green,
-                    AccentSource::Theme,
-                    AccentSource::Custom,
-                    AccentSource::Artwork,
-                ] {
-                    if ui
-                        .selectable_value(&mut source, choice, label(choice))
-                        .clicked()
-                    {
-                        ui.close();
-                    }
+    if !palette.style.allows_accent_override() {
+        return;
+    }
+    let mut source = app.settings.accent_source;
+    egui::ComboBox::from_id_salt("accent-source")
+        .popup_style(ui.style().as_ref().clone().into())
+        .selected_text(label(source))
+        .show_ui(ui, |ui| {
+            for choice in [
+                AccentSource::Green,
+                AccentSource::Theme,
+                AccentSource::Custom,
+                AccentSource::Artwork,
+            ] {
+                if ui
+                    .selectable_value(&mut source, choice, label(choice))
+                    .clicked()
+                {
+                    ui.close();
                 }
-            })
-            .response;
-        if !allowed {
-            response
-                .on_disabled_hover_text(gettext(locale, "This theme uses its own accent colors."));
-        }
-        if allowed && source != app.settings.accent_source {
-            app.actions.push(Action::SetAccentSource(source));
-        }
-        if source == AccentSource::Custom {
-            accent_picker(app, ui, false, *palette);
-        }
-    });
+            }
+        });
+    if source != app.settings.accent_source {
+        app.actions.push(Action::SetAccentSource(source));
+    }
+    if source == AccentSource::Custom {
+        accent_picker(app, ui, false, *palette);
+    }
 }
 
 fn accent_picker(app: &mut App, ui: &mut egui::Ui, lyrics: bool, palette: crate::theme::Palette) {
@@ -1931,7 +1922,14 @@ pub(super) fn body(app: &mut App, ui: &mut egui::Ui) {
                 &appearance,
                 &appearance_rows[16],
                 240.0,
-                |ui| font_picker(app, ui),
+                |ui| {
+                    ui.add_enabled_ui(palette.style.allow_font_override, |ui| font_picker(app, ui))
+                        .response
+                        .on_disabled_hover_text(gettext(
+                            app.locale,
+                            "This theme controls the interface font.",
+                        ));
+                },
             );
             filtered_row(
                 ui,
@@ -1968,17 +1966,19 @@ pub(super) fn body(app: &mut App, ui: &mut egui::Ui) {
                     }
                 },
             );
-            filtered_row_sized(
-                ui,
-                &palette,
-                &needle,
-                &appearance,
-                &appearance_rows[13],
-                230.0,
-                |ui| {
-                    appearance_accent_picker(app, ui, &palette);
-                },
-            );
+            if palette.style.allows_accent_override() {
+                filtered_row_sized(
+                    ui,
+                    &palette,
+                    &needle,
+                    &appearance,
+                    &appearance_rows[13],
+                    230.0,
+                    |ui| {
+                        appearance_accent_picker(app, ui, &palette);
+                    },
+                );
+            }
             filtered_row(
                 ui,
                 &palette,
@@ -3039,12 +3039,15 @@ fn font_picker(app: &mut App, ui: &mut egui::Ui) {
     ui.with_layout(Layout::top_down(Align::Max), |ui| {
         ui.set_width(240.0_f32.min(ui.available_width()));
         let locale = app.locale;
-        let selected = app
-            .settings
-            .interface_font
-            .as_deref()
-            .unwrap_or("SpotDesk")
-            .to_owned();
+        let selected = if app.palette.style.allow_font_override {
+            app.settings
+                .interface_font
+                .as_deref()
+                .unwrap_or("SpotDesk")
+                .to_owned()
+        } else {
+            gettext(locale, "Theme font").into_owned()
+        };
         let families = crate::system_fonts::families(ui.ctx());
         let response = egui::ComboBox::from_id_salt("interface-font")
             .selected_text(&selected)

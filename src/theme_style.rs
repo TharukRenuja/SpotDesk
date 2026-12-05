@@ -1,10 +1,20 @@
 //! Optional geometry companions to colour-only palette files.
 use std::{collections::BTreeMap, path::PathBuf, sync::mpsc};
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum AccentPolicy {
+    User,
+    Theme,
+    Artwork,
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
 #[serde(default, deny_unknown_fields)]
 pub struct Style {
     pub allow_accent_override: bool,
+    pub accent_policy: Option<AccentPolicy>,
+    pub allow_font_override: bool,
     pub button_radius: Option<u8>,
     pub button_padding: [f32; 2],
     pub chip_radius: Option<u8>,
@@ -30,6 +40,8 @@ impl Default for Style {
     fn default() -> Self {
         Self {
             allow_accent_override: true,
+            accent_policy: None,
+            allow_font_override: true,
             button_radius: None,
             button_padding: [18.0, 8.0],
             chip_radius: None,
@@ -54,6 +66,29 @@ impl Default for Style {
     }
 }
 impl Style {
+    pub fn accent_policy(self) -> AccentPolicy {
+        self.accent_policy.unwrap_or(if self.allow_accent_override {
+            AccentPolicy::User
+        } else {
+            AccentPolicy::Theme
+        })
+    }
+
+    pub fn allows_accent_override(self) -> bool {
+        self.accent_policy() == AccentPolicy::User
+    }
+
+    pub fn accent_source(
+        self,
+        preferred: crate::settings::AccentSource,
+    ) -> crate::settings::AccentSource {
+        match self.accent_policy() {
+            AccentPolicy::User => preferred,
+            AccentPolicy::Theme => crate::settings::AccentSource::Theme,
+            AccentPolicy::Artwork => crate::settings::AccentSource::Artwork,
+        }
+    }
+
     pub fn parse(bytes: &[u8]) -> Result<Self, String> {
         if bytes.len() > 16 * 1024 {
             return Err("style file exceeds 16 KiB".into());
@@ -193,6 +228,38 @@ impl Catalog {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn accent_policies_resolve_sources_and_preserve_legacy_locks() {
+        use crate::settings::AccentSource;
+        let user = Style::parse(br#"{}"#).unwrap();
+        let theme = Style::parse(br#"{"accent_policy":"theme"}"#).unwrap();
+        let artwork =
+            Style::parse(br#"{"accent_policy":"artwork","allow_accent_override":false}"#).unwrap();
+        let legacy = Style::parse(br#"{"allow_accent_override":false}"#).unwrap();
+        assert_eq!(
+            user.accent_source(AccentSource::Custom),
+            AccentSource::Custom
+        );
+        assert_eq!(
+            theme.accent_source(AccentSource::Custom),
+            AccentSource::Theme
+        );
+        assert_eq!(
+            artwork.accent_source(AccentSource::Green),
+            AccentSource::Artwork
+        );
+        assert_eq!(legacy.accent_policy(), AccentPolicy::Theme);
+        assert!(!theme.allows_accent_override());
+        assert!(!artwork.allows_accent_override());
+        assert!(Style::parse(br#"{"accent_policy":"unknown"}"#).is_err());
+        assert!(user.allow_font_override);
+        assert!(
+            !Style::parse(br#"{"allow_font_override":false}"#)
+                .unwrap()
+                .allow_font_override
+        );
+    }
+
     #[test]
     fn partial_styles_preserve_defaults_and_reject_unsafe_metrics() {
         let style = Style::parse(br#"{"button_radius":6,"font_scale":1.1}"#).unwrap();

@@ -712,11 +712,7 @@ back to the previous paths for that launch. Existing portable folders and Linux
 paths are unchanged; application identifiers and credential service names remain
 unchanged.
 
-Theme style metadata defaults `allow_accent_override` to true for compatibility.
-Locked themes suppress default-green, custom and artwork accent application,
-including after restoration; Appearance disables the selector without rewriting
-the stored preference. Background tinting is independent. The policy is cached
-with the validated style and works in legacy companions and combined theme modes.
+Theme style metadata supports `accent_policy` values `user`, `theme`, and `artwork`. Locked policies hide the accent selector and reject preference-changing actions without rewriting saved user choices. Artwork-locked themes still generate their palette from the current cover. Older metadata maps `allow_accent_override: false` to a theme lock and otherwise defaults to user choice. `allow_font_override: false` disables the font picker, rejects font actions, and temporarily uses theme typography while preserving the saved interface font. Policies are cached with validated styles and work in legacy companions and combined theme modes. Background tinting remains independent.
 
 ## Opening Spotify links
 

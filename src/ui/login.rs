@@ -1466,34 +1466,31 @@ fn preview_palette(app: &App, ctx: &egui::Context) -> crate::theme::Palette {
             crate::theme::Palette::light()
         }
     });
-    if base.style.allow_accent_override {
-        if app.settings.accent_source == crate::settings::AccentSource::Artwork {
-            return base.with_material_artwork(SAMPLE_ARTWORK);
-        }
-        app.settings
-            .accent_source
+    let source = base.style.accent_source(app.settings.accent_source);
+    if source == crate::settings::AccentSource::Artwork {
+        base.with_material_artwork(SAMPLE_ARTWORK)
+    } else {
+        source
             .resolve(app.settings.custom_accent, None)
             .map_or(base, |rgb| base.with_accent(rgb))
-    } else {
-        base
     }
 }
 
 const SAMPLE_ARTWORK: [u8; 3] = [147, 85, 177];
 
 fn onboarding_accent_picker(app: &mut App, ui: &mut egui::Ui) {
+    if !preview_palette(app, ui.ctx())
+        .style
+        .allows_accent_override()
+    {
+        return;
+    }
     ui.label(gettext(app.locale, "Accent colour"));
     let preview = preview_palette(app, ui.ctx());
     ui.horizontal(|ui| {
         ui.spacing_mut().combo_width = (ui.available_width() - 36.0).clamp(40.0, 200.0);
         super::settings::appearance_accent_picker(app, ui, &preview);
     });
-    if !preview.style.allow_accent_override {
-        ui.small(gettext(
-            app.locale,
-            "This theme uses its own accent colors.",
-        ));
-    }
 }
 
 fn paint_theme_miniature(ui: &egui::Ui, rect: egui::Rect, palette: crate::theme::Palette) {

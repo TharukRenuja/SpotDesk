@@ -339,7 +339,9 @@ rendered control's geometry.
 | `icon_size` | `16` | Number, 12–24 |
 | `font_scale` | `1` | Multiplier, 0.8–1.25 |
 | `monospace` | `false` | Boolean; use bundled monospace family |
-| `allow_accent_override` | `true` | Boolean; allow the app’s accent preferences to override theme colours |
+| `allow_accent_override` | `true` | Legacy boolean used when `accent_policy` is absent |
+| `accent_policy` | Omitted | `user`, `theme`, or `artwork`; overrides the legacy boolean |
+| `allow_font_override` | `true` | Allow personal interface-font selection |
 
 ## User accent selection
 
@@ -352,41 +354,24 @@ Appearance includes **Accent colour** with three choices:
   the selected theme is used until one is available. An old cover's colour is
   not used as the fallback for a different cover.
 
-### Preserve a theme's own accents
+### Theme accent and font policies
 
-Set `"allow_accent_override": false` in a `.json` palette's matching `.style`
-companion, or in the shared/per-mode `style` object of a combined `.theme` file:
+Set `accent_policy` in a combined `.theme` file’s shared or per-mode `style`, or in a legacy JSON palette’s `.style` companion:
 
 ```json
 {
-  "allow_accent_override": false
+  "accent_policy": "artwork",
+  "allow_font_override": true
 }
 ```
 
-This example is a complete `.style` companion. The property is not a colour key
-and cannot be placed directly in the palette `.json` file. It defaults to `true`
-for existing themes and cached styles. A mode-specific style replaces the shared
-style, so repeat the property there if that mode must stay locked too.
+`"user"` allows the normal accent selector, `"theme"` forces the theme’s own colours, and `"artwork"` forces the artwork-derived palette. Locked policies hide the accent selector in Settings and onboarding and reject accent-changing actions. Artwork mode falls back to the theme palette while the current cover’s colour is unavailable. Saved personal accent choices resume when an unlocked theme is selected; artwork background tinting and independent fullscreen-lyrics colours remain separate.
 
-When false, the app uses the theme's accent, primary and focus roles and disables
-the accent selector with an explanation. Classic, custom and artwork
-accent overrides are all suspended. The user's saved choice is preserved and
-resumes when an unlocked theme is selected. Artwork background tinting remains
-independent. Reload after changing the policy, just as for other style fields.
+If `accent_policy` is omitted, the legacy `allow_accent_override` boolean remains supported: `false` means `"theme"`, and `true` means `"user"`. An explicit policy takes precedence. Spotify and Glassy use `"theme"`; Material You uses `"artwork"`.
 
-These are app-wide appearance preferences. User accents override selection,
-primary actions and focus without changing the palette files or their caches.
-Primary buttons retain the selected RGB; black/white foregrounds and hover states
-are chosen for readability. Accent text is adjusted against the theme's surfaces,
-and the switch thumb follows its contrasting foreground. Warning, danger,
-information and success roles retain the theme's colours. Choosing Theme restores
-all original roles.
+`allow_font_override` defaults to `true`. Set it to `false` when the theme controls typography: the font picker is disabled and user font-changing actions are rejected. Combine it with `monospace: true` to use the bundled monospace font; this does not embed a Flipper or Commodore-specific pixel font. The saved personal interface font is preserved and restored when an unlocked theme is selected. With font overrides disabled and `monospace: false`, the theme uses SpotDesk’s default interface font.
 
-**Tint backgrounds with album art** is the existing, separate background/visualizer
-option. It can be used with any accent source. Changing an accent does not start a
-full-page theme reveal or restart playback. Artwork accents reuse the existing
-cover extraction pipeline; they do not introduce another Spotify API or artwork
-provider. Information notifications retain their existing check-mark icon.
+A per-mode style replaces the shared style, so repeat policies there when that mode must remain locked. Existing installed theme files are preserved during bundle installation; update or re-import their metadata after rebuilding to apply newly authored policies.
 
 ## Reloading and troubleshooting
 

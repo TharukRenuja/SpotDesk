@@ -10,7 +10,7 @@ use std::borrow::Cow;
 
 #[path = "theme_style.rs"]
 mod style;
-pub use style::{Catalog as StyleCatalog, Style};
+pub use style::{AccentPolicy, Catalog as StyleCatalog, Style};
 
 /// A palette file from the themes directory.
 pub type CustomTheme = fastframe_theme::CustomTheme<Palette>;
@@ -217,7 +217,7 @@ impl Palette {
 
     /// User accents affect actions and selection, while status colours retain their meaning.
     pub fn with_accent(mut self, rgb: [u8; 3]) -> Self {
-        if !self.style.allow_accent_override {
+        if !self.style.allows_accent_override() {
             return self;
         }
         let primary = Color32::from_rgb(rgb[0], rgb[1], rgb[2]);
@@ -277,7 +277,7 @@ impl Palette {
     }
 
     pub fn with_material_artwork(mut self, rgb: [u8; 3]) -> Self {
-        if !self.style.allow_accent_override {
+        if self.style.accent_policy() == AccentPolicy::Theme {
             return self;
         }
         use material_colors::{color::Rgb, theme::ThemeBuilder};
@@ -2048,6 +2048,33 @@ mod tests {
 #[cfg(test)]
 mod bundled_theme_tests {
     use super::*;
+    #[test]
+    fn shipped_theme_policies_lock_the_intended_source_and_typography() {
+        for body in [
+            include_str!("../assets/themes/Spotify.theme"),
+            include_str!("../assets/themes/Glassy.theme"),
+        ] {
+            let palette = Modes::parse(body).unwrap().dark.unwrap();
+            assert_eq!(palette.style.accent_policy(), AccentPolicy::Theme);
+            assert_eq!(palette.with_accent([255, 0, 0]), palette);
+        }
+        let palette = Modes::parse(include_str!("../assets/themes/Material You.theme"))
+            .unwrap()
+            .dark
+            .unwrap();
+        assert_eq!(palette.style.accent_policy(), AccentPolicy::Artwork);
+        assert_ne!(palette.with_material_artwork([255, 0, 0]), palette);
+        assert_eq!(palette.with_accent([255, 0, 0]), palette);
+        for body in [
+            include_str!("../assets/themes/Flipper Zero.theme"),
+            include_str!("../assets/themes/Commodore 64.theme"),
+        ] {
+            let palette = Modes::parse(body).unwrap().dark.unwrap();
+            assert!(!palette.style.allow_font_override);
+            assert!(palette.style.monospace);
+        }
+    }
+
     #[test]
     fn glassy_selection_keeps_a_translucent_surface_and_neutral_ink() {
         let modes = Modes::parse(include_str!("../assets/themes/Glassy.theme")).unwrap();

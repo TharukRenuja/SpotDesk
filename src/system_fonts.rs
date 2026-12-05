@@ -360,17 +360,23 @@ impl Previews {
 /// Replacing the receiver discards an older selection's eventual result.
 #[derive(Default)]
 pub struct Selection {
+    family: Option<String>,
     pending: Option<std::sync::mpsc::Receiver<Result<fastframe_fonts::LocalFont, String>>>,
     pub failed: bool,
     previews: Previews,
 }
 
 impl Selection {
+    pub fn selected(&self) -> Option<&str> {
+        self.family.as_deref()
+    }
+
     pub fn loading(&self) -> bool {
         self.pending.is_some()
     }
 
     pub fn select(&mut self, family: Option<String>, ctx: &egui::Context) {
+        self.family = family.clone();
         self.pending = None;
         self.failed = false;
         ctx.request_repaint();

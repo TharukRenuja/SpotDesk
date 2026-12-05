@@ -20,7 +20,7 @@
     "icon_size": 17,
     "font_scale": 1,
     "monospace": false,
-    "allow_accent_override": true
+    "accent_policy": "theme"
   },
   "dark": {
     "colors": {

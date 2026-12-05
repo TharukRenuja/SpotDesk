@@ -7014,11 +7014,15 @@ impl App {
             }
         });
         let base = palette;
-        let accent_source = if base.style.allow_accent_override {
-            self.settings.accent_source
+        let accent_source = base.style.accent_source(self.settings.accent_source);
+        let font = if base.style.allow_font_override {
+            self.settings.interface_font.as_deref()
         } else {
-            crate::settings::AccentSource::Theme
+            None
         };
+        if self.interface_font.selected() != font {
+            self.interface_font.select(font.map(str::to_owned), ctx);
+        }
         let artwork = if accent_source == crate::settings::AccentSource::Artwork
             || (self.lyrics_fullscreen.is_some()
                 && !self.settings.lyrics_follow_accent
@@ -18560,6 +18564,9 @@ impl App {
                 ctx.request_repaint();
             }
             Action::SetAccentSource(source) => {
+                if !self.palette.style.allows_accent_override() {
+                    return;
+                }
                 if source == crate::settings::AccentSource::Custom
                     && self.settings.custom_accent.is_none()
                 {
@@ -18572,6 +18579,9 @@ impl App {
                 ctx.request_repaint();
             }
             Action::SetCustomAccent(color) => {
+                if !self.palette.style.allows_accent_override() {
+                    return;
+                }
                 self.settings.custom_accent = Some(color);
                 self.settings.accent_source = crate::settings::AccentSource::Custom;
                 self.mark_settings_dirty();
@@ -18579,6 +18589,9 @@ impl App {
                 ctx.request_repaint();
             }
             Action::SetInterfaceFont(family) => {
+                if !self.palette.style.allow_font_override {
+                    return;
+                }
                 if self.settings.interface_font != family || self.interface_font.failed {
                     self.settings.interface_font = family.clone();
                     self.interface_font.select(family, ctx);
@@ -32839,6 +32852,33 @@ mod tests {
         assert_eq!(app.palette, base);
         assert_eq!(app.sdk_native, player_mode);
         assert_eq!(app.settings.custom_accent, Some([255, 220, 0]));
+        app.backend.shutdown();
+    }
+
+    #[test]
+    fn locked_theme_actions_preserve_personal_accent_and_font_preferences() {
+        let mut app = signed_in_headless_app();
+        let ctx = egui::Context::default();
+        app.palette.style.accent_policy = Some(theme::AccentPolicy::Artwork);
+        app.palette.style.allow_font_override = false;
+        app.settings.accent_source = crate::settings::AccentSource::Custom;
+        app.settings.custom_accent = Some([1, 2, 3]);
+        app.settings.interface_font = Some("Personal font".into());
+        app.apply(
+            Action::SetAccentSource(crate::settings::AccentSource::Green),
+            &ctx,
+        );
+        app.apply(Action::SetCustomAccent([200, 200, 200]), &ctx);
+        app.apply(Action::SetInterfaceFont(None), &ctx);
+        assert_eq!(
+            app.settings.accent_source,
+            crate::settings::AccentSource::Custom
+        );
+        assert_eq!(app.settings.custom_accent, Some([1, 2, 3]));
+        assert_eq!(
+            app.settings.interface_font.as_deref(),
+            Some("Personal font")
+        );
         app.backend.shutdown();
     }
 
