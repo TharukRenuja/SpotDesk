@@ -21,7 +21,7 @@ path = "src/spotdesk.rs"
 [dependencies]
 anyhow = "1"
 thiserror = "2"
-spotcore = { git = "https://github.com/TharukRenuja/SpotCore.git", tag = "v0.2.8", features = ["native"] }
+spotcore = { git = "https://github.com/TharukRenuja/SpotCore.git", tag = "v0.2.9", features = ["native"] }
 clap = { version = "4.5", features = ["derive"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"

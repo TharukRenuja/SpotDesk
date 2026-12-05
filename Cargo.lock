@@ -5236,8 +5236,8 @@ dependencies = [
 
 [[package]]
 name = "spotcore"
-version = "0.2.8"
-source = "git+https://github.com/TharukRenuja/SpotCore.git?tag=v0.2.8#16a9324837d3731bca4256617575e1c1f018d56e"
+version = "0.2.9"
+source = "git+https://github.com/TharukRenuja/SpotCore.git?tag=v0.2.9#940c0e3e2fc3b5109fa37c7a4bd30de03b52dd1a"
 dependencies = [
  "spotcore-auth",
  "spotcore-core",
@@ -5248,8 +5248,8 @@ dependencies = [
 
 [[package]]
 name = "spotcore-auth"
-version = "0.2.8"
-source = "git+https://github.com/TharukRenuja/SpotCore.git?tag=v0.2.8#16a9324837d3731bca4256617575e1c1f018d56e"
+version = "0.2.9"
+source = "git+https://github.com/TharukRenuja/SpotCore.git?tag=v0.2.9#940c0e3e2fc3b5109fa37c7a4bd30de03b52dd1a"
 dependencies = [
  "keyring",
  "serde",
@@ -5260,8 +5260,8 @@ dependencies = [
 
 [[package]]
 name = "spotcore-core"
-version = "0.2.8"
-source = "git+https://github.com/TharukRenuja/SpotCore.git?tag=v0.2.8#16a9324837d3731bca4256617575e1c1f018d56e"
+version = "0.2.9"
+source = "git+https://github.com/TharukRenuja/SpotCore.git?tag=v0.2.9#940c0e3e2fc3b5109fa37c7a4bd30de03b52dd1a"
 dependencies = [
  "serde",
  "serde_json",
@@ -5269,8 +5269,8 @@ dependencies = [
 
 [[package]]
 name = "spotcore-engine"
-version = "0.2.8"
-source = "git+https://github.com/TharukRenuja/SpotCore.git?tag=v0.2.8#16a9324837d3731bca4256617575e1c1f018d56e"
+version = "0.2.9"
+source = "git+https://github.com/TharukRenuja/SpotCore.git?tag=v0.2.9#940c0e3e2fc3b5109fa37c7a4bd30de03b52dd1a"
 dependencies = [
  "libc",
  "windows-sys 0.61.2",
@@ -5278,8 +5278,8 @@ dependencies = [
 
 [[package]]
 name = "spotcore-native"
-version = "0.2.8"
-source = "git+https://github.com/TharukRenuja/SpotCore.git?tag=v0.2.8#16a9324837d3731bca4256617575e1c1f018d56e"
+version = "0.2.9"
+source = "git+https://github.com/TharukRenuja/SpotCore.git?tag=v0.2.9#940c0e3e2fc3b5109fa37c7a4bd30de03b52dd1a"
 dependencies = [
  "flate2",
  "futures-util",
@@ -5298,8 +5298,8 @@ dependencies = [
 
 [[package]]
 name = "spotcore-web"
-version = "0.2.8"
-source = "git+https://github.com/TharukRenuja/SpotCore.git?tag=v0.2.8#16a9324837d3731bca4256617575e1c1f018d56e"
+version = "0.2.9"
+source = "git+https://github.com/TharukRenuja/SpotCore.git?tag=v0.2.9#940c0e3e2fc3b5109fa37c7a4bd30de03b52dd1a"
 dependencies = [
  "base64 0.22.1",
  "futures-util",
