@@ -608,20 +608,30 @@ fn progress(
 ) {
     ui.vertical_centered(|ui| {
         if step == Setup::Ready {
-            egui::Frame::new()
-                .fill(palette.success().gamma_multiply(0.12))
-                .corner_radius(12.0)
-                .inner_margin(egui::Margin::symmetric(10, 5))
-                .show(ui, |ui| {
-                    ui.horizontal(|ui| {
-                        ui.add(crate::theme::Icon::CircleCheck.image(palette.success(), 16.0));
-                        ui.label(
-                            RichText::new(gettext(locale, "Setup complete"))
-                                .size(12.0)
-                                .color(palette.success()),
-                        );
+            let color = palette.success();
+            let gap = ui.spacing().item_spacing.x;
+            let text = ui.painter().layout(
+                gettext(locale, "Setup complete").into_owned(),
+                crate::theme::regular(12.0),
+                color,
+                (ui.available_width() - 24.0 - 16.0 - gap).max(1.0),
+            );
+            let content_width = 16.0 + gap + text.size().x;
+            let badge_width = content_width + 24.0;
+            ui.horizontal(|ui| {
+                ui.add_space(((ui.available_width() - badge_width) / 2.0).max(0.0));
+                egui::Frame::new()
+                    .fill(color.gamma_multiply(0.12))
+                    .corner_radius(127.0)
+                    .inner_margin(egui::Margin::symmetric(12, 6))
+                    .show(ui, |ui| {
+                        ui.set_width(content_width);
+                        ui.horizontal(|ui| {
+                            ui.add(crate::theme::Icon::CircleCheck.image(color, 16.0));
+                            ui.add(egui::Label::new(text));
+                        });
                     });
-                });
+            });
         } else if let Some(premium) = premium {
             let (number, total) = step.progress(premium);
             ui.small(
@@ -2299,6 +2309,47 @@ mod tests {
         });
         output.textures_delta.clear();
         assert_eq!(ctx.theme(), egui::Theme::Light);
+    }
+
+    #[test]
+    fn setup_complete_badge_is_compact_and_centered() {
+        let ctx = egui::Context::default();
+        crate::theme::install(&ctx);
+        let palette = crate::theme::Palette::dark();
+        let mut center = 0.0;
+        let mut output = ctx.run_ui(
+            egui::RawInput {
+                screen_rect: Some(egui::Rect::from_min_size(
+                    egui::Pos2::ZERO,
+                    egui::vec2(480.0, 300.0),
+                )),
+                ..Default::default()
+            },
+            |ui| {
+                center = ui.available_rect_before_wrap().center().x;
+                progress(
+                    ui,
+                    crate::i18n::Locale::English,
+                    Setup::Ready,
+                    Some(false),
+                    &palette,
+                );
+            },
+        );
+        let badge = output
+            .shapes
+            .iter()
+            .find_map(|shape| match &shape.shape {
+                egui::Shape::Rect(rect) if rect.fill == palette.success().gamma_multiply(0.12) => {
+                    Some(rect)
+                }
+                _ => None,
+            })
+            .expect("success badge");
+        assert!((badge.rect.center().x - center).abs() <= 1.0);
+        assert!(badge.rect.width() < 200.0);
+        assert!(f32::from(badge.corner_radius.nw) >= badge.rect.height() / 2.0);
+        output.textures_delta.clear();
     }
 
     #[test]
