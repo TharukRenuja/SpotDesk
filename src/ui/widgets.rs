@@ -3958,7 +3958,7 @@ fn chip_scroll_directions(offset: f32, maximum: f32) -> (bool, bool) {
 /// One row of chips that scrolls when it overflows. It draws no scroll bar,
 /// which has no room of its own and would lie over the chips: the clipped
 /// chip and a fade into `fill` say there is more. The arrow keys and the
-/// chevrons move the row; the mouse wheel keeps scrolling the page.
+/// chevrons and a wheel gesture started over the row move it sideways.
 pub fn chip_row(
     ui: &mut Ui,
     id: egui::Id,
@@ -5066,7 +5066,7 @@ mod tests {
     }
 
     #[test]
-    fn a_plain_wheel_scrolls_the_page_and_leaves_a_shelf_where_it_is() {
+    fn a_plain_wheel_scrolls_the_hovered_shelf_without_moving_the_page() {
         for caption in [false, true] {
             let ctx = egui::Context::default();
             theme::install(&ctx);
@@ -5126,15 +5126,15 @@ mod tests {
             let (offset, _, _) =
                 ctx.data(|data| data.get_temp::<(f32, f32, f32)>(navigation).unwrap());
             assert_eq!(
-                offset, 0.0,
-                "caption={caption}: the wheel must not move the shelf sideways"
+                vertical, 0.0,
+                "caption={caption}: the horizontal row owns this gesture"
             );
-            assert!(vertical > 0.0, "the plain wheel belongs to the page");
+            assert!(offset > 0.0, "the plain wheel moves the hovered shelf");
         }
     }
 
     #[test]
-    fn a_plain_wheel_does_not_immediately_capture_a_chip_row() {
+    fn a_plain_wheel_scrolls_a_chip_row_immediately() {
         let ctx = egui::Context::default();
         theme::install(&ctx);
         let palette = Palette::dark();
@@ -5178,7 +5178,10 @@ mod tests {
             output.textures_delta.clear();
         }
         let (offset, _): (f32, f32) = ctx.data(|data| data.get_temp(navigation).unwrap());
-        assert_eq!(offset, 0.0, "moving onto chips must not steal the wheel");
+        assert!(
+            offset > 0.0,
+            "a new wheel gesture over chips moves the row immediately"
+        );
     }
 
     #[test]

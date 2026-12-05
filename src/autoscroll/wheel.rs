@@ -1,10 +1,8 @@
-//! Wheel gestures keep their axis; a resting pointer may opt into a horizontal row.
+//! Wheel gestures start in the hovered row and retain their axis until the gesture ends.
 
-use egui::{Context, Id, Pos2, Rect, ScrollArea, Ui, Vec2};
+use egui::{Context, Id, Rect, ScrollArea, Ui, Vec2};
 
-const HOVER_SECONDS: f64 = 0.45;
 const GESTURE_PAUSE: f64 = 0.22;
-const POINTER_SLOP: f32 = 8.0;
 
 #[derive(Clone, Copy, PartialEq)]
 enum Axis {
@@ -16,7 +14,6 @@ enum Axis {
 struct Gesture {
     frame: u64,
     last_event: f64,
-    last_vertical: f64,
     axis: Option<Axis>,
     owner: Option<Id>,
 }
@@ -25,7 +22,6 @@ impl Default for Gesture {
         Self {
             frame: u64::MAX,
             last_event: f64::NEG_INFINITY,
-            last_vertical: f64::NEG_INFINITY,
             axis: None,
             owner: None,
         }
@@ -44,23 +40,11 @@ impl Gesture {
             }
         }
     }
-    fn horizontal(
-        &mut self,
-        owner: Id,
-        now: f64,
-        hovered_since: Option<f64>,
-        can_move: bool,
-    ) -> bool {
+    fn horizontal(&mut self, owner: Id, can_move: bool) -> bool {
         if self.axis == Some(Axis::Vertical) || self.owner.is_some_and(|id| id != owner) {
             return false;
         }
-        if self.axis == Some(Axis::Horizontal) {
-            self.owner = Some(owner);
-            return true;
-        }
-        let rested = hovered_since.is_some_and(|since| now - since >= HOVER_SECONDS)
-            && now - self.last_vertical >= HOVER_SECONDS;
-        if rested && can_move {
+        if self.axis == Some(Axis::Horizontal) || can_move {
             self.axis = Some(Axis::Horizontal);
             self.owner = Some(owner);
             true
@@ -75,7 +59,6 @@ struct Hover {
     rect: Rect,
     offset: f32,
     maximum: f32,
-    anchor: Option<(Pos2, f64)>,
 }
 
 fn gesture_id(ctx: &Context) -> Id {
@@ -123,35 +106,22 @@ pub fn show<R>(
     let gesture_key = gesture_id(ui.ctx());
     let key = ui.next_auto_id().with("wheel-hover");
     let previous = ui.ctx().data(|data| data.get_temp::<Hover>(key));
-    let (now, pointer, smooth) = ui.input(|input| {
-        (
-            input.time,
-            input.pointer.hover_pos(),
-            input.smooth_scroll_delta,
-        )
-    });
+    let smooth = ui.input(|input| input.smooth_scroll_delta);
     let horizontal = axes.x && !axes.y;
-    let mut anchor = previous.and_then(|previous| previous.anchor);
     let original = ui.style().always_scroll_the_only_direction;
     if horizontal {
         let hovered = previous.is_some_and(|previous| {
             ui.rect_contains_pointer(previous.rect.intersect(ui.clip_rect()))
         });
-        if let Some(pointer) = pointer.filter(|_| hovered) {
-            if anchor.is_none_or(|(before, _)| before.distance(pointer) > POINTER_SLOP) {
-                anchor = Some((pointer, now));
-            }
-        } else {
-            anchor = None;
-        }
         let can_move = previous.is_some_and(|previous| {
             previous.maximum > 0.5
                 && ((smooth.y < 0.0 && previous.offset < previous.maximum - 0.5)
                     || (smooth.y > 0.0 && previous.offset > 0.5))
         });
         let overflowing = previous.is_some_and(|previous| previous.maximum > 0.5);
+
         let allow = if hovered && overflowing {
-            gesture.horizontal(key, now, anchor.map(|(_, since)| since), can_move)
+            gesture.horizontal(key, can_move)
         } else {
             false
         };
@@ -166,14 +136,19 @@ pub fn show<R>(
     let output = area.show(ui, contents);
     ui.style_mut().always_scroll_the_only_direction = original;
     if horizontal {
+        // A shrink-wrapped row's inner_rect can still span the remaining page height.
+        let mut visible_row = output.inner_rect;
+        visible_row.max.y = visible_row
+            .max
+            .y
+            .min(visible_row.min.y + output.content_size.y);
         ui.ctx().data_mut(|data| {
             data.insert_temp(
                 key,
                 Hover {
-                    rect: output.inner_rect.intersect(ui.clip_rect()),
+                    rect: visible_row.intersect(ui.clip_rect()),
                     offset: output.state.offset.x,
                     maximum: (output.content_size.x - output.inner_rect.width()).max(0.0),
-                    anchor,
                 },
             )
         });
@@ -184,7 +159,6 @@ pub fn show<R>(
                 let gesture = data.get_temp_mut_or_default::<Gesture>(gesture_key);
                 if gesture.axis != Some(Axis::Horizontal) {
                     gesture.axis = Some(Axis::Vertical);
-                    gesture.last_vertical = now;
                 }
             });
         }
@@ -195,39 +169,114 @@ pub fn show<R>(
 #[cfg(test)]
 mod tests {
     use super::*;
+
     #[test]
-    fn vertical_gestures_cannot_be_stolen_by_a_rested_shelf() {
+    fn separate_horizontal_rows_receive_wheel_gestures_without_scrolling_the_page() {
+        let ctx = Context::default();
+        let mut rows = [Rect::NOTHING; 2];
+        let mut offsets = [0.0; 2];
+        let mut page_offset = 0.0;
+        let mut render = |time, target: Option<usize>, wheel| {
+            let mut events = Vec::new();
+            if let Some(index) = target {
+                events.push(egui::Event::PointerMoved(rows[index].center()));
+            }
+            if wheel {
+                events.push(egui::Event::MouseWheel {
+                    unit: egui::MouseWheelUnit::Point,
+                    delta: Vec2::new(0.0, -100.0),
+                    modifiers: egui::Modifiers::NONE,
+                    phase: egui::TouchPhase::Move,
+                });
+            }
+            let mut output = ctx.run_ui(
+                egui::RawInput {
+                    time: Some(time),
+                    events,
+                    screen_rect: Some(Rect::from_min_size(
+                        egui::Pos2::ZERO,
+                        Vec2::new(500.0, 400.0),
+                    )),
+                    ..Default::default()
+                },
+                |ui| {
+                    let page = show(
+                        ui,
+                        ScrollArea::vertical().id_salt("page").animated(false),
+                        egui::Vec2b::new(false, true),
+                        |ui| {
+                            for index in 0..2 {
+                                let row = show(
+                                    ui,
+                                    ScrollArea::horizontal()
+                                        .id_salt(("row", index))
+                                        .animated(false),
+                                    egui::Vec2b::new(true, false),
+                                    |ui| {
+                                        ui.allocate_space(Vec2::new(1200.0, 72.0));
+                                    },
+                                );
+                                rows[index] = Rect::from_min_size(
+                                    row.inner_rect.min,
+                                    Vec2::new(
+                                        row.inner_rect.width(),
+                                        row.content_size.y.min(row.inner_rect.height()),
+                                    ),
+                                );
+                                offsets[index] = row.state.offset.x;
+                            }
+                            ui.allocate_space(Vec2::new(100.0, 1000.0));
+                        },
+                    );
+                    page_offset = page.state.offset.y;
+                },
+            );
+            output.textures_delta.clear();
+            (offsets, page_offset)
+        };
+        render(0.0, None, false);
+        render(0.016, None, false);
+        render(0.032, Some(0), true);
+        let (first, page) = render(0.1, None, false);
+        assert!(first[0] > 0.0);
+        assert_eq!(first[1], 0.0);
+        assert_eq!(page, 0.0);
+        render(1.0, Some(1), true);
+        let (second, page) = render(1.1, None, false);
+        assert_eq!(second[0], first[0]);
+        assert!(second[1] > 0.0);
+        assert_eq!(page, 0.0);
+    }
+
+    #[test]
+    fn vertical_gestures_cannot_be_stolen_by_a_horizontal_row() {
         let mut gesture = Gesture {
             axis: Some(Axis::Vertical),
             ..Default::default()
         };
-        assert!(!gesture.horizontal(Id::new("shelf"), 2.0, Some(0.0), true));
+        assert!(!gesture.horizontal(Id::new("shelf"), true));
     }
+
     #[test]
-    fn stationary_hover_arms_only_after_vertical_scrolling_has_stopped() {
-        let mut gesture = Gesture {
-            last_vertical: 1.0,
-            ..Default::default()
-        };
-        let id = Id::new("shelf");
-        assert!(!gesture.horizontal(id, 1.2, Some(0.0), true));
-        assert!(gesture.horizontal(id, 1.6, Some(0.0), true));
-        assert!(!gesture.horizontal(Id::new("other"), 1.7, Some(0.0), true));
-    }
-    #[test]
-    fn explicit_sideways_input_skips_the_hover_wait_and_edges_bubble() {
+    fn a_wheel_gesture_over_a_row_starts_immediately_and_keeps_its_owner() {
         let mut gesture = Gesture::default();
-        gesture.input(0.0, Vec2::new(100.0, 2.0), false, Vec2::ZERO);
-        assert!(gesture.horizontal(Id::new("shelf"), 0.0, None, true));
-        let mut ordinary = Gesture::default();
-        assert!(!ordinary.horizontal(Id::new("edge"), 2.0, Some(0.0), false));
-    }
-    #[test]
-    fn shift_wheel_is_immediate_and_a_new_gesture_releases_ownership() {
-        let mut gesture = Gesture::default();
-        gesture.input(0.0, Vec2::new(0.0, -100.0), true, Vec2::ZERO);
-        assert!(gesture.horizontal(Id::new("first"), 0.0, None, true));
+        gesture.input(0.0, Vec2::new(0.0, -100.0), false, Vec2::ZERO);
+        assert!(gesture.horizontal(Id::new("first"), true));
+        assert!(!gesture.horizontal(Id::new("other"), true));
         gesture.input(1.0, Vec2::new(0.0, -100.0), false, Vec2::ZERO);
-        assert!(gesture.horizontal(Id::new("second"), 1.0, Some(0.0), true));
+        assert!(gesture.horizontal(Id::new("other"), true));
+    }
+
+    #[test]
+    fn explicit_sideways_input_and_shift_wheel_work_without_a_hover_delay() {
+        for (delta, shift) in [
+            (Vec2::new(100.0, 2.0), false),
+            (Vec2::new(0.0, -100.0), true),
+        ] {
+            let mut gesture = Gesture::default();
+            gesture.input(0.0, delta, shift, Vec2::ZERO);
+            assert!(gesture.horizontal(Id::new("shelf"), true));
+        }
+        assert!(!Gesture::default().horizontal(Id::new("edge"), false));
     }
 }
