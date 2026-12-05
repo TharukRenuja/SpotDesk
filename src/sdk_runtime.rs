@@ -2295,10 +2295,14 @@ pub(crate) async fn run(
                     if let Some(requested) = quality && report.quality != Some(requested) {
                         return Err(spotcore::Error::Backend("Spotify has not confirmed the quality change. Refresh before retrying.".into()));
                     }
-                    let bitrate_bps = if sdk.playback_mode() == spotcore::PlaybackMode::Web {
-                        sdk.audio_info().await.ok().map(|info| info.bitrate).filter(|rate| *rate > 0)
+                    // Read the additive bridge field directly so older SDK releases remain compatible.
+                    let audio = if sdk.playback_mode() == spotcore::PlaybackMode::Web {
+                        sdk.api.call("player.audioInfo", serde_json::json!({})).await.ok()
                     } else { None };
-                    Ok(crate::model::StreamingQualityInfo { available, reported: report.quality, lossless: report.lossless_available, bitrate_bps })
+                    let bitrate_bps = audio.as_ref().and_then(|info| info["bitrate"].as_u64()).filter(|rate| *rate > 0);
+                    let sample_rate_hz = audio.as_ref().and_then(|info| info["sampleRateHz"].as_u64())
+                        .and_then(|rate| u32::try_from(rate).ok()).filter(|rate| *rate > 0);
+                    Ok(crate::model::StreamingQualityInfo { available, reported: report.quality, lossless: report.lossless_available, bitrate_bps, sample_rate_hz })
                 }).await.map_err(|_| "Quality request timed out".to_owned())
                     .and_then(|result| result.map_err(|error| error.to_string()));
                 emit(&events, &waker, Event::StreamingQuality { serial, result });

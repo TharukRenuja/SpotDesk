@@ -1334,7 +1334,13 @@ fn rates(app: &App, view: &mut View, now: Option<&NowPlaying>) {
         .map(|rate| format!("{rate:>3}"))
         .unwrap_or_else(|| "---".into());
     view.text(&bitrate, layout::KBPS);
-    view.text("--", layout::KHZ);
+    let sample_rate = app.mini_player_sample_rate_hz();
+    let khz = sample_rate
+        .map(|rate| rate / 1000)
+        .filter(|rate| *rate > 0 && *rate < 100)
+        .map(|rate| format!("{rate:>2}"))
+        .unwrap_or_else(|| "--".into());
+    view.text(&khz, layout::KHZ);
     let reported = app
         .streaming_quality
         .state
@@ -1364,10 +1370,11 @@ fn rates(app: &App, view: &mut View, now: Option<&NowPlaying>) {
             view.ui.id().with("sample-rate-info"),
             egui::Sense::hover(),
         )
-        .on_hover_text(gettext(
-            app.locale,
-            "Sample rate is not reported by this player.",
-        ));
+        .on_hover_text(match sample_rate {
+            Some(rate) => gettext(app.locale, "Stream sample rate: {rate} Hz")
+                .replace("{rate}", &rate.to_string()),
+            None => gettext(app.locale, "Sample rate is not reported by this player.").into_owned(),
+        });
 }
 
 fn sliders(app: &mut App, view: &mut View, now: Option<&NowPlaying>) {

@@ -852,6 +852,7 @@ pub struct StreamingQualityInfo {
     pub reported: Option<spotcore::AudioQuality>,
     pub lossless: bool,
     pub bitrate_bps: Option<u64>,
+    pub sample_rate_hz: Option<u32>,
 }
 
 impl StreamingQualityInfo {
@@ -2846,6 +2847,7 @@ mod quality_display_tests {
             reported: Some(High),
             lossless: false,
             bitrate_bps: None,
+            sample_rate_hz: None,
         };
         for (quality, expected) in [
             (Low, Some(24)),

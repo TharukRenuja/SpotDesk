@@ -5951,6 +5951,18 @@ impl App {
             .flatten()
     }
 
+    pub fn mini_player_sample_rate_hz(&self) -> Option<u32> {
+        self.quality_output_active()
+            .then(|| {
+                self.streaming_quality
+                    .state
+                    .get()?
+                    .sample_rate_hz
+                    .filter(|rate| *rate > 0)
+            })
+            .flatten()
+    }
+
     fn restore_streaming_quality(&mut self, ctx: &egui::Context) {
         if !self.local_ready
             || !self.is_connected()
@@ -21519,14 +21531,23 @@ mod tests {
             reported: Some(spotcore::AudioQuality::High),
             lossless: false,
             bitrate_bps: None,
+            sample_rate_hz: None,
         });
         assert_eq!(app.mini_player_bitrate_kbps(), Some(256));
         app.streaming_quality.pending = Some(spotcore::AudioQuality::VeryHigh);
         assert_eq!(app.mini_player_bitrate_kbps(), Some(256));
         app.streaming_quality.state.get_mut().unwrap().bitrate_bps = Some(192_000);
         assert_eq!(app.mini_player_bitrate_kbps(), Some(192));
+        assert_eq!(app.mini_player_sample_rate_hz(), None);
+        app.streaming_quality
+            .state
+            .get_mut()
+            .unwrap()
+            .sample_rate_hz = Some(44_100);
+        assert_eq!(app.mini_player_sample_rate_hz(), Some(44_100));
         app.local.playback = Playback::Stopped;
         assert_eq!(app.mini_player_bitrate_kbps(), None);
+        assert_eq!(app.mini_player_sample_rate_hz(), None);
         app.backend.shutdown();
     }
 
@@ -21544,6 +21565,7 @@ mod tests {
             reported: Some(spotcore::AudioQuality::High),
             lossless: false,
             bitrate_bps: Some(256_000),
+            sample_rate_hz: None,
         });
         assert_eq!(app.mini_player_bitrate_kbps(), Some(256));
         app.local_device_id = Some("different-receiver".into());
@@ -21577,6 +21599,7 @@ mod tests {
                 reported: None,
                 lossless: false,
                 bitrate_bps: None,
+                sample_rate_hz: None,
             }),
         }]);
         app.restore_streaming_quality(&ctx);
@@ -21599,6 +21622,7 @@ mod tests {
                 reported: Some(spotcore::AudioQuality::High),
                 lossless: false,
                 bitrate_bps: Some(256_000),
+                sample_rate_hz: None,
             }),
         }]);
         assert_eq!(app.mini_player_bitrate_kbps(), Some(256));
@@ -21641,6 +21665,7 @@ mod tests {
             reported: Some(spotcore::AudioQuality::Auto),
             lossless: false,
             bitrate_bps: None,
+            sample_rate_hz: None,
         });
         let ctx = egui::Context::default();
         app.apply(
@@ -21655,6 +21680,7 @@ mod tests {
                 reported: Some(spotcore::AudioQuality::VeryHigh),
                 lossless: false,
                 bitrate_bps: None,
+                sample_rate_hz: None,
             }),
         }]);
         assert_eq!(
@@ -21671,6 +21697,7 @@ mod tests {
                 reported: Some(spotcore::AudioQuality::Auto),
                 lossless: false,
                 bitrate_bps: None,
+                sample_rate_hz: None,
             }),
         }]);
         app.restore_streaming_quality(&ctx);
@@ -21707,6 +21734,7 @@ mod tests {
             reported: Some(spotcore::AudioQuality::High),
             lossless: false,
             bitrate_bps: None,
+            sample_rate_hz: None,
         });
         app.apply(
             Action::SetStreamingQuality(spotcore::AudioQuality::VeryHigh),
@@ -21730,6 +21758,7 @@ mod tests {
                 reported: Some(spotcore::AudioQuality::High),
                 lossless: false,
                 bitrate_bps: None,
+                sample_rate_hz: None,
             }),
         }]);
         assert!(matches!(app.streaming_quality.state, Loadable::NotLoaded));
@@ -21739,6 +21768,7 @@ mod tests {
             reported: Some(spotcore::AudioQuality::High),
             lossless: false,
             bitrate_bps: None,
+            sample_rate_hz: None,
         });
         app.apply(
             Action::SetStreamingQuality(spotcore::AudioQuality::Normal),

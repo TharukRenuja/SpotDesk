@@ -6,7 +6,7 @@ msgstr ""
 "Project-Id-Version: SpotDesk\n"
 "Report-Msgid-Bugs-To: https://github.com/TharukRenuja/SpotDesk/issues/new?"
 "template=translation.yml\n"
-"POT-Creation-Date: 2026-12-05 15:07+0530\n"
+"POT-Creation-Date: 2026-12-05 15:23+0530\n"
 "PO-Revision-Date: 2026-09-23 20:00+0000\n"
 "Last-Translator: SpotDesk contributors\n"
 "Language-Team: European Portuguese\n"
@@ -28,12 +28,12 @@ msgstr "Pausar {name}"
 msgid "Play {name}"
 msgstr "Reproduzir {name}"
 
-#: src/ui/sidebar.rs:339 src/app.rs:5487 src/app.rs:34535
+#: src/ui/sidebar.rs:339 src/app.rs:5487 src/app.rs:34565
 #: src/ui/collection.rs:2567 src/ui/collection.rs:2794 src/ui/profile.rs:44
 msgid "Playlist"
 msgstr "Playlist"
 
-#: src/ui/sidebar.rs:349 src/ui/friends.rs:355 src/app.rs:5461 src/app.rs:34540
+#: src/ui/sidebar.rs:349 src/ui/friends.rs:355 src/app.rs:5461 src/app.rs:34570
 #: src/ui/collection.rs:2787 src/ui/home.rs:307 src/ui/keys.rs:352
 #: src/ui/winamp/playlist.rs:658
 msgid "Liked Songs"
@@ -123,7 +123,7 @@ msgid "Close library search"
 msgstr ""
 
 #: src/ui/sidebar.rs:1553 src/ui/sidebar.rs:1649 src/ui/sidebar.rs:1892
-#: src/app.rs:12707 src/model.rs:1626 src/ui/search.rs:1144
+#: src/app.rs:12719 src/model.rs:1627 src/ui/search.rs:1144
 msgid "Playlists"
 msgstr "Playlists"
 
@@ -140,17 +140,17 @@ msgstr ""
 msgid "Show all library items"
 msgstr ""
 
-#: src/ui/sidebar.rs:1650 src/ui/sidebar.rs:1893 src/model.rs:1625
-#: src/model.rs:1766 src/ui/library.rs:20 src/ui/search.rs:1067
+#: src/ui/sidebar.rs:1650 src/ui/sidebar.rs:1893 src/model.rs:1626
+#: src/model.rs:1767 src/ui/library.rs:20 src/ui/search.rs:1067
 msgid "Albums"
 msgstr "Álbuns"
 
-#: src/ui/sidebar.rs:1651 src/ui/sidebar.rs:1894 src/model.rs:1624
+#: src/ui/sidebar.rs:1651 src/ui/sidebar.rs:1894 src/model.rs:1625
 #: src/ui/library.rs:25 src/ui/search.rs:979
 msgid "Artists"
 msgstr "Artistas"
 
-#: src/ui/sidebar.rs:1652 src/ui/sidebar.rs:1895 src/model.rs:1627
+#: src/ui/sidebar.rs:1652 src/ui/sidebar.rs:1895 src/model.rs:1628
 #: src/ui/library.rs:30 src/ui/search.rs:1200
 msgid "Podcasts"
 msgstr "Podcasts"
@@ -164,7 +164,7 @@ msgstr ""
 msgid "Home"
 msgstr "Início"
 
-#: src/ui/sidebar.rs:1742 src/app.rs:12733 src/ui/keys.rs:331
+#: src/ui/sidebar.rs:1742 src/app.rs:12745 src/ui/keys.rs:331
 msgid "Search"
 msgstr "Pesquisar"
 
@@ -273,7 +273,7 @@ msgstr "Clique para mudar o visualizador"
 msgid "Nothing playing"
 msgstr "Nada em reprodução"
 
-#: src/ui/player_bar.rs:467 src/app.rs:14725
+#: src/ui/player_bar.rs:467 src/app.rs:14737
 msgid "Pick a song, album, or playlist"
 msgstr "Escolhe uma música, um álbum ou uma playlist"
 
@@ -301,7 +301,7 @@ msgstr ""
 
 #: src/ui/player_bar.rs:855 src/ui/player_bar.rs:1065 src/ui/queue.rs:433
 #: src/ui/queue.rs:840 src/ui/friends.rs:161 src/ui/widgets.rs:3482
-#: src/ui/widgets.rs:3556 src/ui/widgets.rs:3584 src/app.rs:20387
+#: src/ui/widgets.rs:3556 src/ui/widgets.rs:3584 src/app.rs:20399
 #: src/ui/collection.rs:1201
 msgid "Loading…"
 msgstr "A carregar…"
@@ -418,7 +418,7 @@ msgid "Couldn’t load queue"
 msgstr ""
 
 #: src/ui/queue.rs:453 src/ui/queue.rs:851 src/ui/queue.rs:877
-#: src/ui/widgets.rs:3618 src/app.rs:4822 src/app.rs:13199 src/app.rs:19155
+#: src/ui/widgets.rs:3618 src/app.rs:4822 src/app.rs:13211 src/app.rs:19167
 #: src/ui/settings.rs:1014 src/ui/collection.rs:1581 src/ui/dialogs.rs:639
 #: src/ui/home.rs:151 src/ui/stats.rs:529 src/ui/stats.rs:576
 #: src/ui/login.rs:678 src/ui/login.rs:976 src/ui/mod.rs:977
@@ -806,7 +806,7 @@ msgstr "REPRODUÇÕES"
 msgid "Sort by duration"
 msgstr "Ordenar por duração"
 
-#: src/ui/widgets.rs:3595 src/app.rs:20614 src/app.rs:20628
+#: src/ui/widgets.rs:3595 src/app.rs:20626 src/app.rs:20640
 msgid "Network connection error. Check your connection."
 msgstr "Erro de ligação à rede. Verifica a ligação."
 
@@ -916,7 +916,7 @@ msgid_plural "{count} unrecognized files were left in place."
 msgstr[0] "{count} ficheiro não reconhecido foi mantido no lugar."
 msgstr[1] "{count} ficheiros não reconhecidos foram mantidos no lugar."
 
-#: src/app.rs:3372 src/app.rs:9087
+#: src/app.rs:3372 src/app.rs:9099
 msgid "Playback is reconnecting. Try again once it is ready."
 msgstr ""
 "A reprodução está a restabelecer a ligação. Tente novamente quando estiver "
@@ -932,7 +932,7 @@ msgstr "A pasta da cache de áudio é uma ligação simbólica."
 msgid "Couldn't clear audio cache: {error}"
 msgstr "Não foi possível limpar a cache de áudio: {error}"
 
-#: src/app.rs:3427 src/app.rs:9785
+#: src/app.rs:3427 src/app.rs:9797
 msgid "Queue cleared"
 msgstr "Fila limpa"
 
@@ -942,7 +942,7 @@ msgid ""
 "updates."
 msgstr ""
 
-#: src/app.rs:3496 src/app.rs:15522
+#: src/app.rs:3496 src/app.rs:15534
 #, rust-format
 msgid "Couldn't update the queue: {error}"
 msgstr ""
@@ -967,7 +967,7 @@ msgstr ""
 msgid "Spotify is limiting Jam requests. Refreshing will resume automatically."
 msgstr ""
 
-#: src/app.rs:3646 src/app.rs:3660 src/app.rs:13519
+#: src/app.rs:3646 src/app.rs:3660 src/app.rs:13531
 msgid "You’re already in this Jam"
 msgstr ""
 
@@ -1135,27 +1135,27 @@ msgid "Album"
 msgstr "Álbum"
 
 #. Translators: {folder} is a folder path and {error} is an error message.
-#: src/app.rs:6345
+#: src/app.rs:6357
 #, rust-format
 msgid "Couldn't open {folder}: {error}"
 msgstr "Não foi possível abrir {folder}: {error}"
 
 #. Translators: {skin} is the name of a Winamp skin.
-#: src/app.rs:6623
+#: src/app.rs:6635
 #, rust-format
 msgid "Added {skin} skin"
 msgstr "Skin {skin} adicionada"
 
-#: src/app.rs:6724
+#: src/app.rs:6736
 msgid "Proxy applied. Restarting local playback."
 msgstr "Proxy aplicado. A reiniciar a reprodução local."
 
-#: src/app.rs:6726
+#: src/app.rs:6738
 msgid "Proxy settings applied"
 msgstr "Definições de proxy aplicadas"
 
 #. Translators: {error} is an error message.
-#: src/app.rs:6733
+#: src/app.rs:6745
 #, rust-format
 msgid ""
 "Proxy could not be applied: {error}. Previous connection settings are still "
@@ -1164,7 +1164,7 @@ msgstr ""
 "Não foi possível aplicar o proxy: {error}. As definições de ligação "
 "anteriores continuam em uso."
 
-#: src/app.rs:8831
+#: src/app.rs:8843
 msgid ""
 "Spotify hasn't confirmed your playlist changes yet. Try refreshing again."
 msgstr ""
@@ -1172,239 +1172,239 @@ msgstr ""
 "atualizar novamente."
 
 #. Translators: Keep {date} unchanged. It is a date in YYYY-MM-DD form.
-#: src/app.rs:9815 src/app.rs:34525
+#: src/app.rs:9827 src/app.rs:34555
 #, rust-format
 msgid "Queue {date}"
 msgstr "Fila {date}"
 
-#: src/app.rs:10642
+#: src/app.rs:10654
 #, rust-format
 msgid "Couldn't change playback speed: {error}"
 msgstr ""
 
-#: src/app.rs:10760
+#: src/app.rs:10772
 msgid "Your Spotify sign-in expired. Please sign in again."
 msgstr "A tua sessão do Spotify expirou. Inicia sessão novamente."
 
 #. Translators: {error} is an error message.
-#: src/app.rs:10767
+#: src/app.rs:10779
 #, rust-format
 msgid "Couldn't load your profile: {error}"
 msgstr "Não foi possível carregar o teu perfil: {error}"
 
 #. Translators: {error} is an error message.
-#: src/app.rs:10832
+#: src/app.rs:10844
 #, rust-format
 msgid "Couldn't list devices: {error}"
 msgstr "Não foi possível listar os dispositivos: {error}"
 
-#: src/app.rs:10951
+#: src/app.rs:10963
 msgid "Spotify did not confirm the shuffle change"
 msgstr ""
 
-#: src/app.rs:10984
+#: src/app.rs:10996
 msgid "Spotify did not confirm the repeat change"
 msgstr ""
 
-#: src/app.rs:11095
+#: src/app.rs:11107
 msgid "Couldn't refresh the queue. Keeping the last queue and retrying."
 msgstr ""
 
-#: src/app.rs:11586
+#: src/app.rs:11598
 msgid "Spotify returned no browse categories. Please retry."
 msgstr ""
 
 #. Translators: {error} is an error message.
-#: src/app.rs:11794
+#: src/app.rs:11806
 #, rust-format
 msgid "Couldn't load more playlists: {error}"
 msgstr "Não foi possível carregar mais playlists: {error}"
 
-#: src/app.rs:12098
+#: src/app.rs:12110
 msgid "Folder created"
 msgstr ""
 
-#: src/app.rs:12104
+#: src/app.rs:12116
 msgid "Library updated"
 msgstr ""
 
 #. Translators: {name} is a playlist name.
-#: src/app.rs:12131
+#: src/app.rs:12143
 #, rust-format
 msgid "Created {name}"
 msgstr "{name} criada"
 
 #. Translators: {error} is an error message.
-#: src/app.rs:12174
+#: src/app.rs:12186
 #, rust-format
 msgid "Couldn't create the playlist: {error}"
 msgstr "Não foi possível criar a playlist: {error}"
 
-#: src/app.rs:12229
+#: src/app.rs:12241
 msgid "Playlist cover updated"
 msgstr "Capa da playlist atualizada"
 
-#: src/app.rs:12270
+#: src/app.rs:12282
 msgid "Playlist updated"
 msgstr "Playlist atualizada"
 
 #. Translators: {error} is an error message.
-#: src/app.rs:12280 src/app.rs:12400
+#: src/app.rs:12292 src/app.rs:12412
 #, rust-format
 msgid "Couldn't update the playlist: {error}"
 msgstr "Não foi possível atualizar a playlist: {error}"
 
 #. Translators: {error} is an error message.
-#: src/app.rs:12356
+#: src/app.rs:12368
 #, rust-format
 msgid "Playlist change failed: {error}"
 msgstr "A alteração da playlist falhou: {error}"
 
-#: src/app.rs:12384
+#: src/app.rs:12396
 msgid "Added to Your Library"
 msgstr "Adicionado à tua biblioteca"
 
-#: src/app.rs:12386 src/app.rs:12611
+#: src/app.rs:12398 src/app.rs:12623
 msgid "Removed from Your Library"
 msgstr "Removido da tua biblioteca"
 
-#: src/app.rs:12604
+#: src/app.rs:12616
 msgid "Added to Liked Songs"
 msgstr "Adicionada às Músicas de que gostas"
 
-#: src/app.rs:12606
+#: src/app.rs:12618
 msgid "Removed from Liked Songs"
 msgstr "Removida das Músicas de que gostas"
 
-#: src/app.rs:12608
+#: src/app.rs:12620
 msgid "Following artist"
 msgstr "A seguir o artista"
 
-#: src/app.rs:12609
+#: src/app.rs:12621
 msgid "Unfollowed artist"
 msgstr "Deixaste de seguir o artista"
 
-#: src/app.rs:12610
+#: src/app.rs:12622
 msgid "Saved to Your Library"
 msgstr "Guardado na tua biblioteca"
 
 #. Translators: {error} is an error message.
-#: src/app.rs:12625
+#: src/app.rs:12637
 #, rust-format
 msgid "Couldn't update your library: {error}"
 msgstr "Não foi possível atualizar a tua biblioteca: {error}"
 
 #. Translators: {query} is the words someone searched for.
-#: src/app.rs:12677
+#: src/app.rs:12689
 #, rust-format
 msgid "Nothing on Spotify matches “{query}”"
 msgstr "Nada no Spotify corresponde a «{query}»"
 
 #. Translators: {query} is the words someone searched for; {error} is an error message.
-#: src/app.rs:12685
+#: src/app.rs:12697
 #, rust-format
 msgid "Couldn't search for “{query}”: {error}"
 msgstr "Não foi possível pesquisar «{query}»: {error}"
 
 #. Translators: {error} is an error message.
-#: src/app.rs:13017
+#: src/app.rs:13029
 #, rust-format
 msgid "Cannot open this song: {error}"
 msgstr "Não é possível abrir esta música: {error}"
 
-#: src/app.rs:13053
+#: src/app.rs:13065
 msgid "This episode's podcast is not on Spotify"
 msgstr "O podcast deste episódio não está no Spotify"
 
-#: src/app.rs:13063
+#: src/app.rs:13075
 #, rust-format
 msgid "Cannot open this episode: {error}"
 msgstr "Não é possível abrir este episódio: {error}"
 
-#: src/app.rs:13081
+#: src/app.rs:13093
 #, rust-format
 msgid "Could not change ad volume: {error}"
 msgstr ""
 
-#: src/app.rs:13162
+#: src/app.rs:13174
 msgid "Choose a device from the devices menu first."
 msgstr "Escolhe primeiro um dispositivo no menu de dispositivos."
 
-#: src/app.rs:13196
+#: src/app.rs:13208
 #, rust-format
 msgid "Couldn't switch device: {error}"
 msgstr "Não foi possível mudar de dispositivo: {error}"
 
-#: src/app.rs:13206
+#: src/app.rs:13218
 msgid "Added to queue"
 msgstr ""
 
 #. Translators: {error} is an error message.
-#: src/app.rs:13212 src/app.rs:13257
+#: src/app.rs:13224 src/app.rs:13269
 #, rust-format
 msgid "Couldn't add to queue: {error}"
 msgstr "Não foi possível adicionar à fila: {error}"
 
-#: src/app.rs:13239
+#: src/app.rs:13251
 #, rust-format
 msgid "{count} song added to queue"
 msgid_plural "{count} songs added to queue"
 msgstr[0] "{count} música adicionada à fila"
 msgstr[1] "{count} músicas adicionadas à fila"
 
-#: src/app.rs:13248
+#: src/app.rs:13260
 #, rust-format
 msgid "{count} song was added, but the rest couldn’t be queued."
 msgid_plural "{count} songs were added, but the rest couldn’t be queued."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/app.rs:13476
+#: src/app.rs:13488
 msgid "This song's album is not on Spotify"
 msgstr "O álbum desta música não está no Spotify"
 
-#: src/app.rs:13508 src/app.rs:16971
+#: src/app.rs:13520 src/app.rs:16983
 msgid "SpotDesk cannot open this kind of Spotify link"
 msgstr "O SpotDesk não consegue abrir este tipo de ligação do Spotify"
 
-#: src/app.rs:13861
+#: src/app.rs:13873
 msgid "Nothing is playing. Pick something first"
 msgstr "Nada está a tocar. Escolhe algo primeiro"
 
-#: src/app.rs:14304
+#: src/app.rs:14316
 msgid "Choose a device, or enable playback on this computer"
 msgstr "Escolhe um dispositivo ou ativa a reprodução neste computador"
 
-#: src/app.rs:14708 src/app.rs:14713
+#: src/app.rs:14720 src/app.rs:14725
 msgid "Pick something to play"
 msgstr "Escolhe algo para ouvir"
 
-#: src/app.rs:15345
+#: src/app.rs:15357
 #, rust-format
 msgid "Loading {name} to queue…"
 msgstr "A adicionar {name} à fila…"
 
-#: src/app.rs:15365
+#: src/app.rs:15377
 msgid "Playback device changed. Add the album to queue again"
 msgstr "O dispositivo de reprodução mudou. Adiciona o álbum à fila novamente"
 
-#: src/app.rs:15374 src/app.rs:15392 src/app.rs:15401
+#: src/app.rs:15386 src/app.rs:15404 src/app.rs:15413
 msgid "Couldn't load the album's songs in order. Try again"
 msgstr ""
 "Não foi possível carregar as músicas do álbum por ordem. Tenta novamente"
 
 #. Translators: {name} is an album name and {error} is an error message.
-#: src/app.rs:15381
+#: src/app.rs:15393
 #, rust-format
 msgid "Couldn't add {name} to queue: {error}"
 msgstr "Não foi possível adicionar {name} à fila: {error}"
 
-#: src/app.rs:15443
+#: src/app.rs:15455
 msgid "This album has no playable songs to queue"
 msgstr "Este álbum não tem músicas que possam ser adicionadas à fila"
 
 #. Translators: {count} is a number of songs and {name} is an album name.
-#: src/app.rs:15452
+#: src/app.rs:15464
 #, rust-format
 msgid "Adding {count} song from {name} to queue…"
 msgid_plural "Adding {count} songs from {name} to queue…"
@@ -1412,65 +1412,65 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. Translators: {count} is a number of songs.
-#: src/app.rs:15504
+#: src/app.rs:15516
 #, rust-format
 msgid "Adding {count} song to queue…"
 msgid_plural "Adding {count} songs to queue…"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/app.rs:15526
+#: src/app.rs:15538
 msgid "Queue updated"
 msgstr ""
 
-#: src/app.rs:15566
+#: src/app.rs:15578
 #, rust-format
 msgid "Adding {name} to queue…"
 msgstr ""
 
-#: src/app.rs:16197
+#: src/app.rs:16209
 msgid "The clipboard has no Spotify song links"
 msgstr "A área de transferência não tem ligações de músicas do Spotify"
 
 #. Translators: {count} is the number of pasted links that failed.
-#: src/app.rs:16278
+#: src/app.rs:16290
 #, rust-format
 msgid "{count} pasted link could not be added"
 msgid_plural "{count} pasted links could not be added"
 msgstr[0] "{count} ligação colada não pôde ser adicionada"
 msgstr[1] "{count} ligações coladas não puderam ser adicionadas"
 
-#: src/app.rs:16405 src/ui/devices.rs:134 src/ui/devices.rs:398
+#: src/app.rs:16417 src/ui/devices.rs:134 src/ui/devices.rs:398
 msgid "Leave the Jam to choose another playback device."
 msgstr ""
 
-#: src/app.rs:17854
+#: src/app.rs:17866
 msgid "Spotify doesn't let apps remove a playlist description, so it was kept"
 msgstr ""
 "O Spotify não permite que as apps removam a descrição de uma playlist, por "
 "isso foi mantida"
 
-#: src/app.rs:17892
+#: src/app.rs:17904
 msgid "the selected device"
 msgstr ""
 
-#: src/app.rs:17926 src/app.rs:17945
+#: src/app.rs:17938 src/app.rs:17957
 msgid "Link copied"
 msgstr "Ligação copiada"
 
-#: src/app.rs:17932
+#: src/app.rs:17944
 msgid "Copied"
 msgstr "Copiado"
 
 #. Translators: {count} is a number of song links, always more than one.
-#: src/app.rs:17949
+#: src/app.rs:17961
 #, rust-format
 msgid "{count} link copied"
 msgid_plural "{count} links copied"
 msgstr[0] "{count} ligação copiada"
 msgstr[1] "{count} ligações copiadas"
 
-#: src/app.rs:18511
+#: src/app.rs:18523
 msgid ""
 "Spotify doesn't let apps reorder your playlists, so this order is saved on "
 "this computer"
@@ -1478,138 +1478,138 @@ msgstr ""
 "O Spotify não permite que as apps reordenem as tuas playlists, por isso esta "
 "ordem é guardada neste computador"
 
-#: src/app.rs:18830
+#: src/app.rs:18842
 msgid "Play history cleared"
 msgstr "Histórico de reprodução apagado"
 
 #. Translators: {size} is a size in megabytes, such as 12.5.
-#: src/app.rs:18849
+#: src/app.rs:18861
 #, rust-format
 msgid "Cleared {size} MB of artwork"
 msgstr "{size} MB de capas apagados"
 
 #. Translators: {error} is an error message.
-#: src/app.rs:18855
+#: src/app.rs:18867
 #, rust-format
 msgid "Couldn't clear artwork: {error}"
 msgstr "Não foi possível apagar as capas: {error}"
 
-#: src/app.rs:19144
+#: src/app.rs:19156
 #, rust-format
 msgid "Playing on {name}"
 msgstr ""
 
-#: src/app.rs:19151
+#: src/app.rs:19163
 msgid "Spotify hasn’t confirmed the device switch yet."
 msgstr ""
 
-#: src/app.rs:19169
+#: src/app.rs:19181
 msgid "Couldn’t start the Jam. Refresh to check its current state."
 msgstr ""
 
-#: src/app.rs:19173
+#: src/app.rs:19185
 msgid "Couldn’t join the Jam. Refresh to check its current state."
 msgstr ""
 
-#: src/app.rs:19177
+#: src/app.rs:19189
 msgid "Couldn’t leave the Jam. Refresh to check its current state."
 msgstr ""
 
-#: src/app.rs:19181
+#: src/app.rs:19193
 msgid "Couldn’t end the Jam. Refresh to check its current state."
 msgstr ""
 
-#: src/app.rs:19185
+#: src/app.rs:19197
 msgid "Couldn’t remove the participant. Refresh to check the Jam."
 msgstr ""
 
-#: src/app.rs:19189
+#: src/app.rs:19201
 msgid "Couldn’t change Jam permissions. Refresh to check the Jam."
 msgstr ""
 
-#: src/app.rs:19193
+#: src/app.rs:19205
 msgid "Couldn’t refresh the Jam. It will retry automatically."
 msgstr ""
 
-#: src/app.rs:19200 src/ui/devices.rs:254
+#: src/app.rs:19212 src/ui/devices.rs:254
 msgid "Refresh"
 msgstr "Atualizar"
 
-#: src/app.rs:19220
+#: src/app.rs:19232
 msgid "Someone"
 msgstr ""
 
-#: src/app.rs:19225
+#: src/app.rs:19237
 #, rust-format
 msgid "{name} joined the Jam"
 msgstr ""
 
-#: src/app.rs:19227
+#: src/app.rs:19239
 #, rust-format
 msgid "{name} left the Jam"
 msgstr ""
 
-#: src/app.rs:19231
+#: src/app.rs:19243
 #, rust-format
 msgid "{name} and {other} joined the Jam"
 msgstr ""
 
-#: src/app.rs:19233
+#: src/app.rs:19245
 #, rust-format
 msgid "{name} and {other} left the Jam"
 msgstr ""
 
-#: src/app.rs:19240
+#: src/app.rs:19252
 #, rust-format
 msgid "{count} person joined the Jam"
 msgid_plural "{count} people joined the Jam"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/app.rs:19247
+#: src/app.rs:19259
 #, rust-format
 msgid "{count} person left the Jam"
 msgid_plural "{count} people left the Jam"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/app.rs:20544
+#: src/app.rs:20556
 msgid "Couldn't start playback"
 msgstr "Não foi possível iniciar a reprodução"
 
-#: src/app.rs:20545
+#: src/app.rs:20557
 msgid "Couldn't pause"
 msgstr "Não foi possível pausar"
 
-#: src/app.rs:20546
+#: src/app.rs:20558
 msgid "Couldn't skip"
 msgstr "Não foi possível avançar"
 
-#: src/app.rs:20547
+#: src/app.rs:20559
 msgid "Couldn't go back"
 msgstr "Não foi possível voltar"
 
-#: src/app.rs:20548
+#: src/app.rs:20560
 msgid "Couldn't seek"
 msgstr "Não foi possível mudar a posição"
 
-#: src/app.rs:20550
+#: src/app.rs:20562
 msgid "Couldn't change the volume"
 msgstr "Não foi possível alterar o volume"
 
-#: src/app.rs:20553
+#: src/app.rs:20565
 msgid "Couldn't change shuffle"
 msgstr "Não foi possível alterar a ordem aleatória"
 
-#: src/app.rs:20555
+#: src/app.rs:20567
 msgid "Couldn't change repeat"
 msgstr "Não foi possível alterar a repetição"
 
-#: src/app.rs:20598 src/ui/mod.rs:577
+#: src/app.rs:20610 src/ui/mod.rs:577
 msgid "Spotify won't let this computer play this song right now."
 msgstr "O Spotify não está a deixar este computador tocar esta música agora."
 
-#: src/app.rs:20605
+#: src/app.rs:20617
 msgid ""
 "No audio output device was found. Connect or enable one, then press play "
 "again."
@@ -1617,19 +1617,19 @@ msgstr ""
 "Não foi encontrado nenhum dispositivo de saída de áudio. Liga ou ativa um e "
 "carrega novamente em Reproduzir."
 
-#: src/app.rs:20619
+#: src/app.rs:20631
 msgid ""
 "Spotify doesn't make this playlist's songs available to third-party apps."
 msgstr ""
 "O Spotify não disponibiliza as músicas desta playlist a apps de terceiros."
 
-#: src/app.rs:20750
+#: src/app.rs:20762
 msgid "Spotify sign-in expired. Sign in again, then retry the cover upload."
 msgstr ""
 "A sessão do Spotify expirou. Inicia sessão novamente e volta a tentar "
 "carregar a capa."
 
-#: src/app.rs:20755
+#: src/app.rs:20767
 msgid ""
 "Spotify refused this cover. Check that you own the playlist, then sign in "
 "again to grant image upload permission. If you use your own Client ID, "
@@ -1639,20 +1639,20 @@ msgstr ""
 "novamente para dar permissão de carregamento de imagens. Se usas o teu "
 "próprio Client ID, autoriza-o novamente também nas Definições."
 
-#: src/app.rs:20759
+#: src/app.rs:20771
 msgid "Spotify rejected the image size. Choose a smaller image."
 msgstr ""
 "O Spotify rejeitou o tamanho da imagem. Escolhe uma imagem mais pequena."
 
 #. Translators: {error} is an error message.
-#: src/app.rs:20762
+#: src/app.rs:20774
 #, rust-format
 msgid "Couldn't upload the cover: {error}. Try again."
 msgstr "Não foi possível carregar a capa: {error}. Tenta novamente."
 
 #. Translators: Keep {track} unchanged. It is the name of the song,
 #. playlist, album, or artist the radio is based on, not translated.
-#: src/app.rs:34545 src/app/radio.rs:38
+#: src/app.rs:34575 src/app/radio.rs:38
 #, rust-format
 msgid "{track} Radio"
 msgstr "Rádio de {track}"
@@ -2638,70 +2638,70 @@ msgstr "Single"
 msgid "Compilation"
 msgstr "Compilação"
 
-#: src/api/models.rs:298 src/model.rs:1769
+#: src/api/models.rs:298 src/model.rs:1770
 msgid "Appears On"
 msgstr "Aparece em"
 
-#: src/model.rs:1363
+#: src/model.rs:1364
 msgid "Last 4 weeks"
 msgstr "Últimas 4 semanas"
 
-#: src/model.rs:1364
+#: src/model.rs:1365
 msgid "Last 6 months"
 msgstr "Últimos 6 meses"
 
-#: src/model.rs:1365 src/model.rs:1422
+#: src/model.rs:1366 src/model.rs:1423
 msgid "All Time"
 msgstr ""
 
-#: src/model.rs:1374
+#: src/model.rs:1375
 msgid "Calculated from your listening over approximately the last 4 weeks."
 msgstr ""
 "Calculado com base no que ouviste nas últimas 4 semanas, aproximadamente."
 
-#: src/model.rs:1378
+#: src/model.rs:1379
 msgid "Calculated from your listening over approximately the last 6 months."
 msgstr ""
 "Calculado com base no que ouviste nos últimos 6 meses, aproximadamente."
 
-#: src/model.rs:1382
+#: src/model.rs:1383
 msgid "Calculated from several years of listening history."
 msgstr "Calculado com base em vários anos de histórico de audição."
 
-#: src/model.rs:1423
+#: src/model.rs:1424
 msgid "Past 24 hours"
 msgstr ""
 
-#: src/model.rs:1424
+#: src/model.rs:1425
 msgid "Past week"
 msgstr ""
 
-#: src/model.rs:1425
+#: src/model.rs:1426
 msgid "Past month"
 msgstr ""
 
-#: src/model.rs:1426
+#: src/model.rs:1427
 msgid "Past year"
 msgstr "Último ano"
 
-#: src/model.rs:1622 src/model.rs:1765
+#: src/model.rs:1623 src/model.rs:1766
 msgctxt "filter"
 msgid "All"
 msgstr "Tudo"
 
-#: src/model.rs:1623 src/ui/search.rs:893
+#: src/model.rs:1624 src/ui/search.rs:893
 msgid "Songs"
 msgstr "Músicas"
 
-#: src/model.rs:1628 src/ui/library.rs:35 src/ui/search.rs:733
+#: src/model.rs:1629 src/ui/library.rs:35 src/ui/search.rs:733
 msgid "Episodes"
 msgstr "Episódios"
 
-#: src/model.rs:1767
+#: src/model.rs:1768
 msgid "Singles & EPs"
 msgstr "Singles e EPs"
 
-#: src/model.rs:1768
+#: src/model.rs:1769
 msgid "Compilations"
 msgstr "Compilações"
 
@@ -4231,23 +4231,28 @@ msgstr "Volume: {percent}%"
 msgid "Seek to: {position}/{duration} ({percent}%)"
 msgstr "Ir para: {position}/{duration} ({percent}%)"
 
-#: src/ui/winamp/mod.rs:1345
+#: src/ui/winamp/mod.rs:1351
 msgid "Bitrate is not reported by this player."
 msgstr ""
 
-#: src/ui/winamp/mod.rs:1347
+#: src/ui/winamp/mod.rs:1353
 msgid "Bitrate reported by the player."
 msgstr ""
 
-#: src/ui/winamp/mod.rs:1351
+#: src/ui/winamp/mod.rs:1357
 msgid "Estimated bitrate for the confirmed quality setting."
 msgstr ""
 
-#: src/ui/winamp/mod.rs:1369
+#: src/ui/winamp/mod.rs:1374
+#, rust-format
+msgid "Stream sample rate: {rate} Hz"
+msgstr ""
+
+#: src/ui/winamp/mod.rs:1376
 msgid "Sample rate is not reported by this player."
 msgstr ""
 
-#: src/ui/winamp/mod.rs:1570
+#: src/ui/winamp/mod.rs:1577
 msgid "Open the big window"
 msgstr "Abrir a janela grande"
 
