@@ -4735,6 +4735,15 @@ impl App {
 
     /// Retries the Home shelf when local playback becomes ready after Home.
     fn handle_playback(&mut self, status: LocalPlayback) {
+        if matches!(
+            status,
+            LocalPlayback::Connecting | LocalPlayback::WaitingForNetwork | LocalPlayback::Failed(_)
+        ) {
+            self.local.position_ms = self.local.position_now();
+            self.local.position_at = None;
+            self.local.playback = Playback::Paused;
+            self.optimistic_playing = None;
+        }
         match &status {
             LocalPlayback::Ready { device_id } => {
                 let restored = self.playback_restoring;
@@ -4799,6 +4808,21 @@ impl App {
             }
             LocalPlayback::Failed(message) => {
                 log::warn!("Local playback: {message}");
+                if self.playback_restoring
+                    && self.setup == crate::ui::login::Setup::Done
+                    && !matches!(self.local_playback, LocalPlayback::Failed(_))
+                {
+                    self.toast_action(
+                        gettext(
+                            self.locale,
+                            "Couldn’t reconnect playback. Check your connection and try again.",
+                        )
+                        .into_owned(),
+                        ToastKind::Error,
+                        gettext(self.locale, "Retry").into_owned(),
+                        Action::ReconnectPlayback,
+                    );
+                }
                 self.playback_restoring = true;
                 self.local_ready = false;
                 self.local.connected = false;
@@ -4818,6 +4842,9 @@ impl App {
                 }
             }
             LocalPlayback::Connecting | LocalPlayback::WaitingForNetwork => {
+                if !self.playback_restoring && self.setup == crate::ui::login::Setup::Done {
+                    self.toast_loading(gettext(self.locale, "Reconnecting playback…"));
+                }
                 self.setup_download = false;
                 self.playback_restoring = true;
                 self.local_ready = false;
@@ -18757,6 +18784,10 @@ impl App {
                     ctx.send_viewport_cmd(egui::ViewportCommand::Close);
                 }
             }
+            Action::ReconnectPlayback => {
+                self.handle_playback(LocalPlayback::Connecting);
+                self.backend.send(Command::Reconnect);
+            }
             Action::EnablePlayback => {
                 self.backend.send(Command::AuthorizePlayback);
             }
@@ -26781,6 +26812,34 @@ mod tests {
         app.open(Page::Show("your-episodes".into()));
         assert_eq!(app.page(), &Page::Episodes);
         assert!(!app.show_pages.contains_key("your-episodes"));
+        app.backend.shutdown();
+    }
+
+    #[test]
+    fn playback_recovery_freezes_position_and_retains_authentication() {
+        let mut app = headless_app();
+        app.setup = crate::ui::login::Setup::Done;
+        app.auth = AuthStatus::Connected {
+            username: "saved-account".into(),
+        };
+        let auth = app.auth.clone();
+        app.local.playback = Playback::Playing;
+        app.local.position_ms = 10_000;
+        app.local.position_at = Some(Instant::now() - Duration::from_secs(2));
+        app.optimistic_playing = Some((true, Instant::now()));
+        app.handle_playback(LocalPlayback::Connecting);
+        assert!(app.local.position_ms >= 12_000);
+        assert!(app.local.position_at.is_none());
+        assert_eq!(app.local.playback, Playback::Paused);
+        assert!(app.optimistic_playing.is_none());
+        assert_eq!(app.auth, auth);
+        app.handle_playback(LocalPlayback::Failed("connection lost".into()));
+        assert!(
+            app.toasts
+                .iter()
+                .any(|toast| toast.action.as_ref().is_some())
+        );
+        assert!(app.playback_restoring);
         app.backend.shutdown();
     }
 

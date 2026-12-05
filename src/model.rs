@@ -2384,6 +2384,7 @@ pub enum Action {
     ApplyProxy,
     ProxyEdited,
     EnablePlayback,
+    ReconnectPlayback,
     ShowWindow,
     HideWindow,
     ClearArtCache,

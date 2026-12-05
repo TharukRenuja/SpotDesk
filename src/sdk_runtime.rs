@@ -460,6 +460,47 @@ async fn connect_with_retries(
     unreachable!("the final attempt cannot retry")
 }
 
+#[derive(Default)]
+struct PlaybackRecovery {
+    active: bool,
+    attempts: usize,
+    next: Option<tokio::time::Instant>,
+}
+impl PlaybackRecovery {
+    fn begin(&mut self) -> bool {
+        if self.active || self.attempts >= 3 {
+            return false;
+        }
+        self.active = true;
+        self.next = Some(tokio::time::Instant::now());
+        true
+    }
+    fn failed(&mut self) -> bool {
+        self.attempts += 1;
+        self.active = self.attempts < 3;
+        self.next = self.active.then(|| {
+            tokio::time::Instant::now()
+                + std::time::Duration::from_secs(if self.attempts == 1 { 2 } else { 5 })
+        });
+        self.active
+    }
+    fn blocked(&self) -> bool {
+        self.active || self.attempts >= 3
+    }
+}
+async fn recovery_due(at: Option<tokio::time::Instant>) {
+    match at {
+        Some(at) => tokio::time::sleep_until(at).await,
+        None => std::future::pending::<()>().await,
+    }
+}
+fn lost_player_connection(error: &spotcore::Error) -> bool {
+    matches!(
+        error,
+        spotcore::Error::Disconnected | spotcore::Error::Timeout | spotcore::Error::EventsLagged(_)
+    ) || matches!(error, spotcore::Error::Backend(message) if message.contains("No such device") || message.contains("browser protocol"))
+}
+
 fn interrupts_login(command: &Command) -> bool {
     matches!(
         command,
@@ -519,6 +560,7 @@ enum ConnectionPurpose {
     Services,
     Playback,
     Setup,
+    Recovery,
 }
 
 async fn connected(
@@ -613,7 +655,14 @@ async fn connected(
     .unwrap_or(Err(spotcore::Error::Timeout));
     let (device_id, snapshot) = match ready {
         Ok(ready) => ready,
-        Err(error) if purpose == ConnectionPurpose::Setup => return Err(error),
+        Err(error)
+            if matches!(
+                purpose,
+                ConnectionPurpose::Setup | ConnectionPurpose::Recovery
+            ) =>
+        {
+            return Err(error);
+        }
         Err(error) => {
             emit(
                 events,
@@ -1017,23 +1066,83 @@ pub(crate) async fn run(
         emit(&events, &waker, Event::Auth(AuthStatus::SignedOut));
     }
     let mut event_stream_failed = false;
+    let mut recovery = PlaybackRecovery::default();
+    let mut deferred_play = None;
+    let mut health_at = tokio::time::Instant::now() + std::time::Duration::from_secs(15);
     let mut queue_context = None;
     let mut observed_state_floor = None;
     let mut queue_read: Option<tokio::task::JoinHandle<()>> = None;
     let mut jam_traffic = std::rc::Rc::new(tokio::sync::Mutex::new(JamTraffic::default()));
     let mut add_account_cancel: Option<tokio::sync::oneshot::Sender<()>> = None;
+    macro_rules! begin_recovery {
+        ($reason:expr) => {{
+            log::warn!("Playback connection needs recovery: {}", $reason);
+            event_stream_failed = true;
+            if recovery.begin() {
+                emit(&events, &waker, Event::Playback(LocalPlayback::Connecting));
+            }
+        }};
+    }
     loop {
         while reads.try_join_next().is_some() {}
         while let Ok(command) = commands.try_recv() {
             enqueue_playback_command(&mut pending, command);
         }
-        let message = if let Some(command) = pending.pop_front() {
+        if !recovery.blocked() && tokio::time::Instant::now() >= health_at {
+            health_at = tokio::time::Instant::now() + std::time::Duration::from_secs(15);
+            if let Some(api) = accounts
+                .session()
+                .filter(|sdk| {
+                    sdk.playback_mode() == spotcore::PlaybackMode::Web && sdk.api.browser().is_ok()
+                })
+                .map(|sdk| sdk.api.clone())
+            {
+                let observation = tokio::time::timeout(
+                    std::time::Duration::from_secs(5),
+                    api.local_playback_state(),
+                )
+                .await;
+                match observation {
+                    Ok(Ok(Some(snapshot)))
+                        if !snapshot_precedes(snapshot.timestamp_ms, observed_state_floor)
+                            && snapshot
+                                .device_name
+                                .as_deref()
+                                .is_none_or(|name| name == device_name) =>
+                    {
+                        emit(
+                            &events,
+                            &waker,
+                            Event::Local(Box::new(convert_player_snapshot_to_local_state(
+                                &snapshot,
+                            ))),
+                        );
+                    }
+                    Ok(Ok(_)) => {}
+                    Ok(Err(error)) => {
+                        begin_recovery!(error);
+                    }
+                    Err(_) => {
+                        begin_recovery!("player health check timed out");
+                    }
+                }
+            }
+        }
+        let retry_at = recovery.next;
+        let message = if let Some(index) = pending.iter().position(interrupts_login) {
+            pending.remove(index)
+        } else if retry_at.is_some_and(|at| at <= tokio::time::Instant::now()) {
+            recovery.next = None;
+            Some(Command::Reconnect)
+        } else if let Some(command) = pending.pop_front() {
             Some(command)
         } else if let Some(sdk) = accounts.session_mut().filter(|sdk| {
             !event_stream_failed && consumes_events(sdk.playback_mode(), sdk.api.browser().is_ok())
         }) {
             tokio::select! {
                 command = commands.recv() => command,
+                _ = recovery_due(retry_at) => { continue; },
+                _ = tokio::time::sleep_until(health_at), if sdk.playback_mode() == spotcore::PlaybackMode::Web && sdk.api.browser().is_ok() => { continue; },
                 event = sdk.next_event() => {
                     match event {
                         Ok(spotcore::PlaybackEvent::Snapshot(snapshot)) => {
@@ -1051,6 +1160,7 @@ pub(crate) async fn run(
                             emit(&events, &waker, Event::Local(Box::new(convert_player_snapshot_to_local_state(&snapshot))));
                         }
                         Ok(spotcore::PlaybackEvent::QueueChanged(_) | spotcore::PlaybackEvent::QueueInvalidated) => emit(&events, &waker, Event::QueueChanged),
+                        Ok(spotcore::PlaybackEvent::SessionChanged) => { begin_recovery!("browser session changed"); }
                         Ok(_) => emit(&events, &waker, Event::RemoteChanged),
                         Err(spotcore::Error::EventsLagged(_)) => {
                             match sdk.refresh_state().await {
@@ -1061,25 +1171,19 @@ pub(crate) async fn run(
                                     emit(&events, &waker, Event::RemoteChanged);
                                 },
                                 Ok(_) => emit(&events, &waker, Event::RemoteChanged),
-                                Err(error) => emit(&events, &waker, Event::Error(error.to_string())),
+                                Err(error) => { begin_recovery!(error); }
                             }
                         }
-                        Err(error) => {
-                            emit(&events, &waker, Event::Error(error.to_string()));
-                            if sdk.playback_mode() == spotcore::PlaybackMode::Native && sdk.api.browser().is_err() {
-                                event_stream_failed = true;
-                                emit(&events, &waker, Event::Playback(LocalPlayback::Failed(error.to_string())));
-                            } else {
-                                let _ = accounts.close().await;
-                                emit(&events, &waker, Event::Auth(AuthStatus::SignedOut));
-                            }
-                        }
+                        Err(error) => { begin_recovery!(error); }
                     }
                     continue;
                 }
             }
         } else {
-            commands.recv().await
+            tokio::select! {
+                command = commands.recv() => command,
+                _ = recovery_due(retry_at) => { continue; },
+            }
         };
         let Some(command) = message else { break };
         if matches!(
@@ -1096,6 +1200,10 @@ pub(crate) async fn run(
                 let _ = cancel.send(());
             }
             events.next_session();
+            recovery = PlaybackRecovery::default();
+            deferred_play = None;
+            event_stream_failed = false;
+            health_at = tokio::time::Instant::now() + std::time::Duration::from_secs(15);
             pending.retain(survives_account_change);
             reads.abort_all();
             if let Some(read) = queue_read.take() {
@@ -1108,6 +1216,10 @@ pub(crate) async fn run(
             &command,
             Command::SdkEngine { .. } | Command::Soloist { .. } | Command::CancelPlaybackSetup
         ) {
+            recovery = PlaybackRecovery::default();
+            deferred_play = None;
+            event_stream_failed = false;
+            health_at = tokio::time::Instant::now() + std::time::Duration::from_secs(15);
             events.next_playback();
         }
         match command {
@@ -1588,8 +1700,12 @@ pub(crate) async fn run(
                 }
             }
             Command::Player(command) => {
+                if recovery.blocked() && matches!(&command, crate::player::PlayerCommand::Load(_) | crate::player::PlayerCommand::PlayQueueItem { .. } | crate::player::PlayerCommand::SetPlaying(_)) {
+                    deferred_play = Some(command);
+                    continue;
+                }
                 if let Some(sdk) = accounts.session_mut() {
-                    let result = {
+                    let result = if recovery.blocked() { Err(spotcore::Error::Disconnected) } else {
                     let state_api = sdk.api.clone();
                     let observe_web = sdk.playback_mode() == spotcore::PlaybackMode::Web && state_api.browser().is_ok();
                     let operation = async {
@@ -1648,6 +1764,11 @@ pub(crate) async fn run(
                             }
                     result
                     };
+                    let connection_lost = result.as_ref().err().is_some_and(lost_player_connection);
+                    if connection_lost { begin_recovery!(result.as_ref().unwrap_err()); }
+                    let result = if connection_lost {
+                        Err(spotcore::Error::Backend("Playback is reconnecting. Try again when it’s ready.".into()))
+                    } else { result };
                     let succeeded = result.is_ok();
                     let queue_write = match &command {
                         crate::player::PlayerCommand::ReplaceQueue(uris) => Some(uris.clone()),
@@ -1667,7 +1788,9 @@ pub(crate) async fn run(
                         emit(&events, &waker, Event::ManualQueueWritten { uris, result: result.map_err(|error| error.to_string()) });
                     } else if let crate::player::PlayerCommand::AddToQueue(uri) = &command {
                         emit(&events, &waker, Event::QueueAppendWritten { uri: uri.clone(), result: result.map_err(|error| error.to_string()) });
-                    } else if let Err(error) = result { emit(&events, &waker, Event::Error(error.to_string())); }
+                    } else if let Err(error) = result && !connection_lost {
+                        emit(&events, &waker, Event::Error(error.to_string()));
+                    }
                     if (succeeded || matches!(command, crate::player::PlayerCommand::Load(_))) && matches!(command, crate::player::PlayerCommand::Load(_) | crate::player::PlayerCommand::PlayQueueItem { .. } | crate::player::PlayerCommand::Next | crate::player::PlayerCommand::Previous | crate::player::PlayerCommand::ReplaceQueue(_) | crate::player::PlayerCommand::ClearQueue | crate::player::PlayerCommand::AddToQueue(_) | crate::player::PlayerCommand::Shuffle(_) | crate::player::PlayerCommand::SmartShuffle | crate::player::PlayerCommand::SetShuffle { .. }) {
                         emit(&events, &waker, Event::QueueChanged);
                     }
@@ -1962,13 +2085,47 @@ pub(crate) async fn run(
                 }
             }
             Command::Reconnect => {
-                event_stream_failed = false;
-                let result = async {
+                if !recovery.active {
+                    recovery = PlaybackRecovery::default();
+                    recovery.begin();
+                    emit(&events, &waker, Event::Playback(LocalPlayback::Connecting));
+                }
+                recovery.next = None;
+                event_stream_failed = true;
+                pending.retain(|command| !matches!(command, Command::Reconnect));
+                let operation = async {
                     let username = accounts.active_account().or(playback_account.as_deref()).ok_or(spotcore::Error::NotAuthenticated)?.to_owned();
-                    accounts.switch_to(&username).await?;
-                    finish_connection!(true, true)
-                }.await;
-                if let Err(error) = result { emit(&events, &waker, Event::Playback(LocalPlayback::Failed(error.to_string()))); }
+                    playback_account = Some(username.clone());
+                    let existing = tokio::time::timeout(std::time::Duration::from_secs(12), async {
+                        accounts.session_mut().ok_or(spotcore::Error::Disconnected)?.refresh_state().await?;
+                        connected(&mut accounts, &dirs, &events, &waker, ConnectionPurpose::Recovery, false, false).await
+                    }).await;
+                    if matches!(existing, Ok(Ok(()))) { return Ok(()); }
+                    log::warn!("Existing playback session could not recover; rebuilding the owned player");
+                    tokio::time::timeout(std::time::Duration::from_secs(45), async {
+                        accounts.native_pairing(false);
+                        accounts.switch_to(&username).await?;
+                        connected(&mut accounts, &dirs, &events, &waker, ConnectionPurpose::Recovery, false, false).await
+                    }).await.unwrap_or(Err(spotcore::Error::Timeout))
+                };
+                let Some(result) = await_login(operation, &mut commands, &mut pending).await else { continue; };
+                match result {
+                    Ok(()) => {
+                        recovery = PlaybackRecovery::default();
+                        pending.retain(|command| !matches!(command, Command::Reconnect));
+                        event_stream_failed = false;
+                        queue_context = None;
+                        observed_state_floor = None;
+                        health_at = tokio::time::Instant::now() + std::time::Duration::from_secs(15);
+                        if let Some(command) = deferred_play.take() { pending.push_front(Command::Player(command)); }
+                    }
+                    Err(error) => {
+                        log::warn!("Playback recovery attempt failed: {error}");
+                        if !recovery.failed() {
+                            emit(&events, &waker, Event::Playback(LocalPlayback::Failed("Couldn’t reconnect playback. Check your connection and try again.".into())));
+                        }
+                    }
+                }
             }
             Command::CheckPlaylistCover { id, request, cover, images } => {
                 let art = art.clone(); let events = events.clone(); let waker = waker.clone();
@@ -2244,6 +2401,29 @@ pub(crate) async fn run(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[tokio::test(start_paused = true)]
+    async fn playback_recovery_is_bounded_and_does_not_restart_itself() {
+        let mut recovery = PlaybackRecovery::default();
+        assert!(recovery.begin());
+        assert!(!recovery.begin());
+        assert!(recovery.failed());
+        assert_eq!(
+            recovery.next.unwrap() - tokio::time::Instant::now(),
+            std::time::Duration::from_secs(2)
+        );
+        assert!(recovery.failed());
+        assert_eq!(
+            recovery.next.unwrap() - tokio::time::Instant::now(),
+            std::time::Duration::from_secs(5)
+        );
+        assert!(!recovery.failed());
+        assert!(recovery.blocked());
+        assert!(recovery.next.is_none());
+        assert!(!recovery.begin());
+        recovery = PlaybackRecovery::default();
+        assert!(recovery.begin());
+    }
 
     #[tokio::test(start_paused = true)]
     async fn native_setup_retries_three_times_then_returns_the_last_timeout() {
