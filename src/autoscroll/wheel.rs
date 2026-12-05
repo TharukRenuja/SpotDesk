@@ -136,12 +136,10 @@ pub fn show<R>(
     let output = area.show(ui, contents);
     ui.style_mut().always_scroll_the_only_direction = original;
     if horizontal {
-        // A shrink-wrapped row's inner_rect can still span the remaining page height.
+        // inner_rect is the space available before layout, not the row's final
+        // height. Lower shelves can extend past it inside a vertical ScrollArea.
         let mut visible_row = output.inner_rect;
-        visible_row.max.y = visible_row
-            .max
-            .y
-            .min(visible_row.min.y + output.content_size.y);
+        visible_row.max.y = visible_row.min.y + output.content_size.y;
         ui.ctx().data_mut(|data| {
             data.insert_temp(
                 key,

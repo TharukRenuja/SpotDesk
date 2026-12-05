@@ -5060,7 +5060,16 @@ mod tests {
 
     #[test]
     fn a_plain_wheel_scrolls_the_hovered_shelf_without_moving_the_page() {
-        for (caption, lower) in [(false, false), (false, true), (true, false), (true, true)] {
+        for (caption, lower, page_top) in [
+            (false, false, 0.0),
+            (false, true, 0.0),
+            (true, false, 0.0),
+            (true, true, 0.0),
+            (false, false, 350.0),
+            (false, true, 350.0),
+            (true, false, 350.0),
+            (true, true, 350.0),
+        ] {
             let ctx = egui::Context::default();
             theme::install(&ctx);
             let palette = Palette::dark();
@@ -5091,31 +5100,34 @@ mod tests {
                         ..Default::default()
                     },
                     |ui| {
-                        let page = egui::ScrollArea::vertical().show(ui, |ui| {
-                            if lower {
-                                shelf(ui, &palette, "first-shelf", "First shelf", |ui| {
-                                    ui.allocate_exact_size(vec2(1000.0, 40.0), Sense::hover());
-                                });
-                            }
-                            navigation = ui.make_persistent_id(("wheel-test", "navigation"));
-                            let contents = |ui: &mut Ui| {
-                                let (rect, _) =
-                                    ui.allocate_exact_size(vec2(1000.0, 40.0), Sense::hover());
-                                pointer = rect.left_top() + vec2(10.0, 10.0);
-                            };
-                            if caption {
-                                caption_shelf(
-                                    ui,
-                                    &palette,
-                                    "wheel-test",
-                                    "Skin previews",
-                                    contents,
-                                );
-                            } else {
-                                shelf(ui, &palette, "wheel-test", "Shelf", contents);
-                            }
-                            ui.allocate_space(vec2(1.0, 1000.0));
-                        });
+                        let page = egui::ScrollArea::vertical()
+                            .vertical_scroll_offset(page_top)
+                            .show(ui, |ui| {
+                                ui.allocate_space(vec2(1.0, page_top));
+                                if lower {
+                                    shelf(ui, &palette, "first-shelf", "First shelf", |ui| {
+                                        ui.allocate_exact_size(vec2(1000.0, 40.0), Sense::hover());
+                                    });
+                                }
+                                navigation = ui.make_persistent_id(("wheel-test", "navigation"));
+                                let contents = |ui: &mut Ui| {
+                                    let (rect, _) =
+                                        ui.allocate_exact_size(vec2(1000.0, 40.0), Sense::hover());
+                                    pointer = rect.left_top() + vec2(10.0, 10.0);
+                                };
+                                if caption {
+                                    caption_shelf(
+                                        ui,
+                                        &palette,
+                                        "wheel-test",
+                                        "Skin previews",
+                                        contents,
+                                    );
+                                } else {
+                                    shelf(ui, &palette, "wheel-test", "Shelf", contents);
+                                }
+                                ui.allocate_space(vec2(1.0, 1000.0));
+                            });
                         vertical = page.state.offset.y;
                     },
                 );
@@ -5124,8 +5136,8 @@ mod tests {
             let (offset, _, _) =
                 ctx.data(|data| data.get_temp::<(f32, f32, f32)>(navigation).unwrap());
             assert_eq!(
-                vertical, 0.0,
-                "caption={caption}: the horizontal row owns this gesture"
+                vertical, page_top,
+                "caption={caption}, lower={lower}, page_top={page_top}: the horizontal row owns this gesture"
             );
             assert!(offset > 0.0, "the plain wheel moves the hovered shelf");
         }
