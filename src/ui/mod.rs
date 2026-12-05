@@ -950,8 +950,7 @@ fn toasts(app: &mut App, ctx: &egui::Context, bottom_offset: f32) {
                                         palette.secondary,
                                         palette.text,
                                         &gettext(app.locale, "Dismiss notification"),
-                                    )
-                                    .on_hover_text(gettext(app.locale, "Dismiss notification"));
+                                    );
                                     close.widget_info(|| {
                                         egui::WidgetInfo::labeled(
                                             egui::WidgetType::Button,
