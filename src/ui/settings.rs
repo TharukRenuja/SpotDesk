@@ -2394,7 +2394,7 @@ pub(super) fn body(app: &mut App, ui: &mut egui::Ui) {
                             .collect();
                         let mut cards = vec![Card {
                             key: BUILT_IN,
-                            label: "SpotDesk",
+                            label: "Spotifast",
                         }];
                         cards.extend(kept.iter().map(|index| Card {
                             key: &choices[*index].name,
@@ -2425,6 +2425,17 @@ pub(super) fn body(app: &mut App, ui: &mut egui::Ui) {
                                     current,
                                 );
                             },
+                        );
+                        ui.add(
+                            egui::Label::new(
+                                egui::RichText::new(gettext(
+                                    locale,
+                                    "Original skin from Spotifast.",
+                                ))
+                                .small()
+                                .color(palette.secondary),
+                            )
+                            .wrap(),
                         );
                         if let Some(picked) = picked {
                             app.actions.push(Action::SetSkin(

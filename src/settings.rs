@@ -452,8 +452,7 @@ pub struct Settings {
     pub queue_width: f32,
     /// Use compact single-line rows without cover art in track lists.
     pub tracklist_compact: bool,
-    /// Linux: middle-click a list to autoscroll it. Off by default, because
-    /// Linux desktops usually paste the primary selection on middle click.
+    /// Linux: middle-click a list to autoscroll it. Enabled by default.
     /// Windows always autoscrolls and macOS never does.
     pub middle_click_autoscroll: bool,
     pub search_history: Vec<String>,
@@ -615,8 +614,8 @@ impl Default for Settings {
             accent_from_art: true,
             accent_source: AccentSource::Theme,
             custom_accent: None,
-            lyrics_follow_accent: true,
-            lyrics_accent_source: AccentSource::Theme,
+            lyrics_follow_accent: false,
+            lyrics_accent_source: AccentSource::Green,
             lyrics_custom_accent: None,
             player_bar_vis: PlayerBarVis::Off,
             player_bar_vis_click: true,
@@ -630,7 +629,7 @@ impl Default for Settings {
             lyrics_width: 360.0,
             queue_width: 320.0,
             tracklist_compact: false,
-            middle_click_autoscroll: false,
+            middle_click_autoscroll: cfg!(target_os = "linux"),
             search_history: Vec::new(),
             show_shortcut_hints: true,
             web_client_id: None,
@@ -1131,8 +1130,8 @@ mod tests {
     #[test]
     fn fullscreen_lyrics_colours_preserve_defaults_and_round_trip() {
         let old: super::Settings = serde_json::from_str("{}").unwrap();
-        assert!(old.lyrics_follow_accent);
-        assert_eq!(old.lyrics_accent_source, super::AccentSource::Theme);
+        assert!(!old.lyrics_follow_accent);
+        assert_eq!(old.lyrics_accent_source, super::AccentSource::Green);
         assert_eq!(old.lyrics_custom_accent, None);
         let settings = super::Settings {
             lyrics_follow_accent: false,
@@ -1145,6 +1144,11 @@ mod tests {
         assert!(!restored.lyrics_follow_accent);
         assert_eq!(restored.lyrics_accent_source, settings.lyrics_accent_source);
         assert_eq!(restored.lyrics_custom_accent, settings.lyrics_custom_accent);
+        let saved: super::Settings =
+            serde_json::from_str(r#"{"lyrics_follow_accent":true,"lyrics_accent_source":"theme"}"#)
+                .unwrap();
+        assert!(saved.lyrics_follow_accent);
+        assert_eq!(saved.lyrics_accent_source, super::AccentSource::Theme);
     }
 
     #[test]
@@ -1748,9 +1752,12 @@ mod tests {
     }
 
     #[test]
-    fn middle_click_autoscroll_is_opt_in_and_round_trips() {
+    fn middle_click_autoscroll_defaults_on_for_linux_and_preserves_choices() {
         let settings: Settings = serde_json::from_str("{}").unwrap();
-        assert!(!settings.middle_click_autoscroll);
+        assert_eq!(settings.middle_click_autoscroll, cfg!(target_os = "linux"));
+        let explicit_off: Settings =
+            serde_json::from_str(r#"{"middle_click_autoscroll":false}"#).unwrap();
+        assert!(!explicit_off.middle_click_autoscroll);
         let settings = Settings {
             middle_click_autoscroll: true,
             ..Settings::default()

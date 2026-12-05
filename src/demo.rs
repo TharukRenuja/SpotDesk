@@ -2621,8 +2621,7 @@ mod tests {
                 let back = text
                     .iter()
                     .find(|(label, _)| label == "Back")
-                    .expect("back action")
-                    .1;
+                    .map(|(_, bounds)| *bounds);
                 assert!(
                     button.height() < 30.0,
                     "{action_label} wraps at {width}: {button:?}"
@@ -2631,10 +2630,14 @@ mod tests {
                     button.left() >= 0.0 && button.right() <= width,
                     "{action_label} is outside the window"
                 );
-                assert!(
-                    !button.intersects(back),
-                    "footer actions overlap at {width}"
-                );
+                if step == crate::ui::login::Setup::Ready {
+                    assert!(back.is_none(), "completed setup has one centered action");
+                } else {
+                    assert!(
+                        !button.intersects(back.expect("back action")),
+                        "footer actions overlap at {width}"
+                    );
+                }
                 if step == crate::ui::login::Setup::Personalize {
                     for removed in ["Skip", "Interface size", "Your library"] {
                         assert!(
@@ -6517,7 +6520,10 @@ mod tests {
                 egui::vec2(900.0, 900.0),
             );
             assert!(text.iter().any(|(label, _)| label == heading), "{heading}");
-            assert!(text.iter().any(|(label, _)| label == "Back"));
+            assert_eq!(
+                text.iter().any(|(label, _)| label == "Back"),
+                step != crate::ui::login::Setup::Ready
+            );
         }
         app.setup = crate::ui::login::Setup::Web;
         app.local_playback =
@@ -7628,7 +7634,7 @@ mod tests {
     /// is saved; Windows always autoscrolls and macOS never does, so neither
     /// shows the row.
     #[test]
-    fn the_linux_autoscroll_switch_starts_off_and_is_saved() {
+    fn the_linux_autoscroll_switch_starts_on_and_can_be_disabled() {
         use egui::accesskit::{Role, Toggled};
         let (ctx, mut app) = accessible_app("autoscroll-setting");
         let text = settings_text(&ctx, &mut app, "Middle-click autoscroll");
@@ -7650,8 +7656,8 @@ mod tests {
                 .find(|(id, _)| *id == control)
                 .and_then(|(_, node)| node.toggled())
         };
-        assert_eq!(toggled(&tree), Some(Toggled::False));
-        assert!(!app.settings.middle_click_autoscroll);
+        assert_eq!(toggled(&tree), Some(Toggled::True));
+        assert!(app.settings.middle_click_autoscroll);
         accessible_frame(
             &ctx,
             &mut app,
@@ -7661,11 +7667,11 @@ mod tests {
                 None,
             )],
         );
-        assert!(app.settings.middle_click_autoscroll);
+        assert!(!app.settings.middle_click_autoscroll);
         let path = app.dirs.config.join("autoscroll-choice.json");
         app.settings.save(&path);
         app.settings = Settings::load(&path);
-        assert!(app.settings.middle_click_autoscroll);
+        assert!(!app.settings.middle_click_autoscroll);
         app.backend.shutdown();
     }
 
@@ -11331,6 +11337,7 @@ mod tests {
         app.attach(&ctx);
         populate(&mut app);
         app.show_lyrics_panel = true;
+        app.settings.lyrics_follow_accent = true;
         app.lyrics_fullscreen = Some(false);
         app.lyrics = Loadable::Loaded(Some(sample_lyrics()));
         app.lyrics_following = false;

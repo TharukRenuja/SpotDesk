@@ -4684,7 +4684,11 @@ impl App {
                 self.shared_grant = false;
                 self.user = None;
                 self.premium_notice_shown = false;
-                self.local = LocalState::default();
+                self.local = LocalState {
+                    volume: self.settings.volume,
+                    volume_unknown: true,
+                    ..LocalState::default()
+                };
                 self.local_ready = false;
                 self.local_device_id = None;
                 self.local_playback = LocalPlayback::Unavailable;
@@ -23853,11 +23857,11 @@ mod tests {
         };
         panel(&mut app, &ctx);
         assert!(
-            (app.settings.queue_width - 360.0).abs() < 1.0,
+            (app.settings.queue_width - Settings::default().queue_width).abs() < 1.0,
             "the panel opens at the default width"
         );
         assert!(
-            (stored_width(&ctx) - 360.0).abs() < 1.0,
+            (stored_width(&ctx) - Settings::default().queue_width).abs() < 1.0,
             "the panel draws at the default width"
         );
         // A fullscreen drag narrows the shared width while the side panel
@@ -32665,6 +32669,7 @@ mod tests {
             } else {
                 egui::Theme::Light
             });
+            app.settings.lyrics_follow_accent = true;
             app.settings.accent_source = crate::settings::AccentSource::Custom;
             app.settings.custom_accent = Some([255, 220, 0]);
             app.apply_theme(&ctx);
@@ -37106,6 +37111,33 @@ mod tests {
             "an owned native receiver can be observed over HTTP before its socket catches up"
         );
         assert!(app.backend.take_transfer_requests().is_empty());
+        app.backend.shutdown();
+    }
+
+    #[test]
+    fn signed_out_reset_preserves_volume_until_a_real_reading_arrives() {
+        let mut app = headless_app();
+        app.backend.set_offline(true);
+        let saved = percent_to_volume(35);
+        app.settings.volume = saved;
+        app.handle_auth(AuthStatus::SignedOut);
+        assert_eq!(app.local.volume, saved);
+        let mut state = LocalState {
+            volume: u16::MAX,
+            volume_unknown: true,
+            connected: true,
+            ..Default::default()
+        };
+        app.handle_local(state.clone());
+        assert_eq!(app.local.volume, saved);
+        assert_eq!(app.settings.volume, saved);
+        state.volume = 0;
+        state.volume_unknown = false;
+        app.handle_local(state);
+        assert_eq!(
+            app.local.volume, 0,
+            "a confirmed mute must still be accepted"
+        );
         app.backend.shutdown();
     }
 
