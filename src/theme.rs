@@ -73,10 +73,10 @@ pub struct Palette {
 }
 
 impl Palette {
-    /// Pinned controls cover scrolling text even when the main window is translucent.
+    /// Translucent pages already provide the glass backing; pinned rows clip content below them.
     pub fn sticky_background(&self) -> Color32 {
         if self.window.a() < 255 {
-            self.overlay.to_opaque()
+            Color32::TRANSPARENT
         } else {
             self.window
         }

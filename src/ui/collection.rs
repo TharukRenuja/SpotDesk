@@ -351,6 +351,10 @@ pub fn actions_row(
             vec2(ui.available_width(), 44.0),
         );
         ui.allocate_space(vec2(rect.width(), 70.0));
+        let header_clip = ui.clip_rect();
+        let mut content_clip = header_clip;
+        content_clip.min.y = content_clip.min.y.max(rect.bottom());
+        ui.set_clip_rect(content_clip);
         sticky_ui = ui.new_child(
             egui::UiBuilder::new()
                 .id_salt("sticky-collection-actions")
@@ -361,6 +365,7 @@ pub fn actions_row(
                 .max_rect(rect)
                 .layout(Layout::top_down(Align::Min)),
         );
+        sticky_ui.set_clip_rect(header_clip);
         sticky_ui
             .painter()
             .rect_filled(rect, 0.0, app.palette.sticky_background());

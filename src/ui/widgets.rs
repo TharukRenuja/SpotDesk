@@ -2785,6 +2785,10 @@ pub fn table_header(
             vec2(ui.available_width(), 34.0),
         );
         ui.allocate_space(vec2(rect.width(), 34.0));
+        let header_clip = ui.clip_rect();
+        let mut content_clip = header_clip;
+        content_clip.min.y = content_clip.min.y.max(rect.bottom());
+        ui.set_clip_rect(content_clip);
         sticky_ui = ui.new_child(
             UiBuilder::new()
                 .id_salt("sticky-table-header")
@@ -2794,6 +2798,7 @@ pub fn table_header(
                 ))
                 .max_rect(rect),
         );
+        sticky_ui.set_clip_rect(header_clip);
         sticky_ui
             .painter()
             .rect_filled(rect, 0.0, palette.sticky_background());
@@ -5819,11 +5824,15 @@ mod tests {
                             true,
                             None,
                         );
+                        assert!(
+                            ui.clip_rect().top() >= 114.0,
+                            "scrolling rows are clipped below the pinned header"
+                        );
                     },
                 );
                 output.textures_delta.clear();
                 assert!(output.shapes.iter().any(|shape| matches!(&shape.shape,
-                    egui::Shape::Rect(rect) if rect.fill == palette.sticky_background() && rect.fill.a() == 255 && rect.rect.height() == 34.0
+                    egui::Shape::Rect(rect) if rect.fill == palette.sticky_background() && rect.rect.height() == 34.0
                 )));
                 let separator = output
                     .shapes

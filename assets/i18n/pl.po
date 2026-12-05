@@ -6,7 +6,7 @@ msgstr ""
 "Project-Id-Version: SpotDesk\n"
 "Report-Msgid-Bugs-To: https://github.com/TharukRenuja/SpotDesk/issues/new?"
 "template=translation.yml\n"
-"POT-Creation-Date: 2026-12-05 17:04+0530\n"
+"POT-Creation-Date: 2026-12-05 17:10+0530\n"
 "PO-Revision-Date: 2026-09-09 13:30+0000\n"
 "Last-Translator: SpotDesk contributors\n"
 "Language-Team: Polish\n"
@@ -30,12 +30,12 @@ msgid "Play {name}"
 msgstr "Odtwórz {name}"
 
 #: src/ui/sidebar.rs:339 src/app.rs:5487 src/app.rs:34565
-#: src/ui/collection.rs:2563 src/ui/collection.rs:2790 src/ui/profile.rs:44
+#: src/ui/collection.rs:2568 src/ui/collection.rs:2795 src/ui/profile.rs:44
 msgid "Playlist"
 msgstr "Playlista"
 
 #: src/ui/sidebar.rs:349 src/ui/friends.rs:355 src/app.rs:5461 src/app.rs:34570
-#: src/ui/collection.rs:2783 src/ui/home.rs:307 src/ui/keys.rs:352
+#: src/ui/collection.rs:2788 src/ui/home.rs:307 src/ui/keys.rs:352
 #: src/ui/winamp/playlist.rs:658
 msgid "Liked Songs"
 msgstr "Polubione utwory"
@@ -208,7 +208,7 @@ msgid "Sort by recently played"
 msgstr "Sortuj według ostatnio odtwarzanych"
 
 #: src/ui/sidebar.rs:2936 src/ui/player_bar.rs:1086 src/ui/widgets.rs:1727
-#: src/ui/artist.rs:600 src/ui/collection.rs:425 src/ui/stats.rs:724
+#: src/ui/artist.rs:600 src/ui/collection.rs:430 src/ui/stats.rs:724
 #: src/ui/new_releases.rs:118 src/ui/prerelease.rs:369 src/ui/search.rs:858
 #: src/ui/show.rs:466
 msgid "Play"
@@ -234,7 +234,7 @@ msgstr[2] "Playlista • {count} utworów"
 #. Translators: Keep {count} exactly as written. It becomes a number of songs.
 #. Translators: Keep {count} exactly as written. It becomes the number of selected songs.
 #. Translators: {count} is a number of songs.
-#: src/i18n.rs:201 src/ui/widgets.rs:770 src/ui/collection.rs:2885
+#: src/i18n.rs:201 src/ui/widgets.rs:770 src/ui/collection.rs:2890
 #, rust-format
 msgid "{count} song"
 msgid_plural "{count} songs"
@@ -305,13 +305,13 @@ msgid "Playback speed"
 msgstr ""
 
 #: src/ui/player_bar.rs:855 src/ui/player_bar.rs:1065 src/ui/queue.rs:433
-#: src/ui/queue.rs:840 src/ui/friends.rs:161 src/ui/widgets.rs:3484
-#: src/ui/widgets.rs:3558 src/ui/widgets.rs:3586 src/app.rs:20399
-#: src/ui/collection.rs:1201
+#: src/ui/queue.rs:840 src/ui/friends.rs:161 src/ui/widgets.rs:3489
+#: src/ui/widgets.rs:3563 src/ui/widgets.rs:3591 src/app.rs:20399
+#: src/ui/collection.rs:1206
 msgid "Loading…"
 msgstr "Wczytywanie…"
 
-#: src/ui/player_bar.rs:1027 src/ui/collection.rs:499
+#: src/ui/player_bar.rs:1027 src/ui/collection.rs:504
 #: src/ui/new_releases.rs:149
 msgid "Shuffle"
 msgstr "Odtwarzanie losowe"
@@ -320,7 +320,7 @@ msgstr "Odtwarzanie losowe"
 msgid "Previous"
 msgstr "Poprzedni"
 
-#: src/ui/player_bar.rs:1084 src/ui/friends.rs:259 src/ui/collection.rs:423
+#: src/ui/player_bar.rs:1084 src/ui/friends.rs:259 src/ui/collection.rs:428
 msgid "Pause"
 msgstr "Wstrzymaj"
 
@@ -423,8 +423,8 @@ msgid "Couldn’t load queue"
 msgstr ""
 
 #: src/ui/queue.rs:453 src/ui/queue.rs:851 src/ui/queue.rs:877
-#: src/ui/widgets.rs:3620 src/app.rs:4822 src/app.rs:13211 src/app.rs:19167
-#: src/ui/settings.rs:1014 src/ui/collection.rs:1581 src/ui/dialogs.rs:639
+#: src/ui/widgets.rs:3625 src/app.rs:4822 src/app.rs:13211 src/app.rs:19167
+#: src/ui/settings.rs:1014 src/ui/collection.rs:1586 src/ui/dialogs.rs:639
 #: src/ui/home.rs:151 src/ui/stats.rs:529 src/ui/stats.rs:576
 #: src/ui/login.rs:678 src/ui/login.rs:976 src/ui/mod.rs:981
 #: src/ui/prerelease.rs:287 src/ui/search.rs:254 src/ui/search.rs:364
@@ -517,20 +517,20 @@ msgid "Play a song to see its lyrics."
 msgstr "Odtwórz utwór, aby zobaczyć jego tekst."
 
 #: src/ui/lyrics.rs:250 src/ui/lyrics.rs:267 src/ui/artist.rs:382
-#: src/ui/artist.rs:407 src/ui/collection.rs:985 src/ui/collection.rs:2030
-#: src/ui/collection.rs:2270 src/ui/collection.rs:2293
-#: src/ui/collection.rs:2357 src/ui/collection.rs:2474
-#: src/ui/collection.rs:2497 src/ui/collection.rs:2763 src/ui/home.rs:26
+#: src/ui/artist.rs:407 src/ui/collection.rs:990 src/ui/collection.rs:2035
+#: src/ui/collection.rs:2275 src/ui/collection.rs:2298
+#: src/ui/collection.rs:2362 src/ui/collection.rs:2479
+#: src/ui/collection.rs:2502 src/ui/collection.rs:2768 src/ui/home.rs:26
 #: src/ui/library.rs:261 src/ui/show.rs:91 src/ui/show.rs:138
 #: src/ui/show.rs:165
 msgid "You're offline"
 msgstr "Jesteś offline"
 
 #: src/ui/lyrics.rs:253 src/ui/lyrics.rs:270 src/ui/artist.rs:385
-#: src/ui/artist.rs:410 src/ui/collection.rs:988 src/ui/collection.rs:2033
-#: src/ui/collection.rs:2273 src/ui/collection.rs:2296
-#: src/ui/collection.rs:2360 src/ui/collection.rs:2477
-#: src/ui/collection.rs:2500 src/ui/collection.rs:2766 src/ui/home.rs:35
+#: src/ui/artist.rs:410 src/ui/collection.rs:993 src/ui/collection.rs:2038
+#: src/ui/collection.rs:2278 src/ui/collection.rs:2301
+#: src/ui/collection.rs:2365 src/ui/collection.rs:2482
+#: src/ui/collection.rs:2505 src/ui/collection.rs:2771 src/ui/home.rs:35
 #: src/ui/library.rs:264 src/ui/show.rs:94 src/ui/show.rs:141
 #: src/ui/show.rs:168
 msgid "SpotDesk will reconnect automatically when your connection returns."
@@ -737,12 +737,12 @@ msgctxt "artist"
 msgid "Follow"
 msgstr "Obserwuj"
 
-#: src/ui/widgets.rs:1778 src/ui/collection.rs:2612 src/ui/collection.rs:2634
+#: src/ui/widgets.rs:1778 src/ui/collection.rs:2617 src/ui/collection.rs:2639
 #: src/ui/show.rs:265
 msgid "Remove from Your Library"
 msgstr "Usuń z Twojej biblioteki"
 
-#: src/ui/widgets.rs:1779 src/ui/collection.rs:2611
+#: src/ui/widgets.rs:1779 src/ui/collection.rs:2616
 msgid "Add to Your Library"
 msgstr "Dodaj do Twojej biblioteki"
 
@@ -769,99 +769,99 @@ msgstr[1] "{name} + {count} inne"
 msgstr[2] "{name} + {count} innych"
 
 #. Translators: {column} is a column heading of a song list, such as Title.
-#: src/ui/widgets.rs:2833
+#: src/ui/widgets.rs:2838
 #, rust-format
 msgid "Sort by {column}"
 msgstr "Sortuj według: {column}"
 
-#: src/ui/widgets.rs:2883
+#: src/ui/widgets.rs:2888
 msgid "Sort by playlist order"
 msgstr "Sortuj według kolejności playlisty"
 
-#: src/ui/widgets.rs:2918
+#: src/ui/widgets.rs:2923
 msgid "Original order, reversed"
 msgstr "Oryginalna kolejność, odwrócona"
 
-#: src/ui/widgets.rs:2931
+#: src/ui/widgets.rs:2936
 msgctxt "column heading"
 msgid "TITLE"
 msgstr "TYTUŁ"
 
-#: src/ui/widgets.rs:2943
+#: src/ui/widgets.rs:2948
 msgctxt "column heading"
 msgid "ALBUM"
 msgstr "ALBUM"
 
-#: src/ui/widgets.rs:2952
+#: src/ui/widgets.rs:2957
 msgctxt "column heading"
 msgid "ADDED BY"
 msgstr "DODANE PRZEZ"
 
-#: src/ui/widgets.rs:2961
+#: src/ui/widgets.rs:2966
 msgctxt "column heading"
 msgid "DATE ADDED"
 msgstr "DATA DODANIA"
 
-#: src/ui/widgets.rs:2970
+#: src/ui/widgets.rs:2975
 msgctxt "column heading"
 msgid "PLAYS"
 msgstr "ODTWORZENIA"
 
-#: src/ui/widgets.rs:2991 src/ui/widgets.rs:3021
+#: src/ui/widgets.rs:2996 src/ui/widgets.rs:3026
 msgid "Sort by duration"
 msgstr "Sortuj według czasu trwania"
 
-#: src/ui/widgets.rs:3597 src/app.rs:20626 src/app.rs:20640
+#: src/ui/widgets.rs:3602 src/app.rs:20626 src/app.rs:20640
 msgid "Network connection error. Check your connection."
 msgstr "Błąd połączenia sieciowego. Sprawdź połączenie."
 
-#: src/ui/widgets.rs:4100
+#: src/ui/widgets.rs:4105
 msgid "Cut"
 msgstr "Wytnij"
 
-#: src/ui/widgets.rs:4105
+#: src/ui/widgets.rs:4110
 msgid "Copy"
 msgstr "Kopiuj"
 
-#: src/ui/widgets.rs:4110
+#: src/ui/widgets.rs:4115
 msgid "Paste"
 msgstr "Wklej"
 
-#: src/ui/widgets.rs:4127
+#: src/ui/widgets.rs:4132
 msgid "Select all"
 msgstr "Zaznacz wszystko"
 
-#: src/ui/widgets.rs:4153
+#: src/ui/widgets.rs:4158
 msgid "Filter"
 msgstr "Filtruj"
 
-#: src/ui/widgets.rs:4197 src/ui/widgets.rs:4424
+#: src/ui/widgets.rs:4202 src/ui/widgets.rs:4429
 msgid "Clear"
 msgstr "Wyczyść"
 
 #. Translators: {name} is replaced by the author's name, shown as a link.
-#: src/ui/widgets.rs:4483
+#: src/ui/widgets.rs:4488
 #, rust-format
 msgid "Built with love by {name}"
 msgstr "Stworzone z miłością przez {name}"
 
-#: src/ui/widgets.rs:4664
+#: src/ui/widgets.rs:4669
 msgid "Host"
 msgstr "Host"
 
-#: src/ui/widgets.rs:4681
+#: src/ui/widgets.rs:4686
 msgid "Port"
 msgstr "Port"
 
-#: src/ui/widgets.rs:4699
+#: src/ui/widgets.rs:4704
 msgid "Username"
 msgstr "Nazwa użytkownika"
 
-#: src/ui/widgets.rs:4710
+#: src/ui/widgets.rs:4715
 msgid "Password"
 msgstr "Hasło"
 
-#: src/ui/widgets.rs:4728
+#: src/ui/widgets.rs:4733
 msgid ""
 "Proxy login applies to Web requests. Local playback uses this proxy only "
 "without a login."
@@ -869,7 +869,7 @@ msgstr ""
 "Logowanie do proxy dotyczy żądań internetowych. Lokalne odtwarzanie używa "
 "tego proxy tylko bez logowania."
 
-#: src/ui/widgets.rs:4732
+#: src/ui/widgets.rs:4737
 msgid ""
 "Spotify hostnames are resolved by the proxy. Local playback connects "
 "directly."
@@ -2498,7 +2498,7 @@ msgstr ""
 msgid "Checking…"
 msgstr "Sprawdzanie…"
 
-#: src/ui/settings.rs:2627 src/ui/collection.rs:1193 src/ui/collection.rs:1220
+#: src/ui/settings.rs:2627 src/ui/collection.rs:1198 src/ui/collection.rs:1225
 msgid "Unavailable"
 msgstr "Niedostępne"
 
@@ -2831,7 +2831,7 @@ msgstr[0] "{count} obserwujący"
 msgstr[1] "{count} obserwujących"
 msgstr[2] "{count} obserwujących"
 
-#: src/ui/artist.rs:589 src/ui/collection.rs:407 src/ui/show.rs:238
+#: src/ui/artist.rs:589 src/ui/collection.rs:412 src/ui/show.rs:238
 #: src/ui/show.rs:451
 msgid "Starting…"
 msgstr "Uruchamianie…"
@@ -2845,35 +2845,35 @@ msgstr "Obserwujesz"
 msgid "Enlarge cover"
 msgstr "Powiększ okładkę"
 
-#: src/ui/collection.rs:495
+#: src/ui/collection.rs:500
 msgid "Smart Shuffle"
 msgstr ""
 
-#: src/ui/collection.rs:497 src/ui/new_releases.rs:147
+#: src/ui/collection.rs:502 src/ui/new_releases.rs:147
 msgid "Shuffle off"
 msgstr "Wyłącz odtwarzanie losowe"
 
-#: src/ui/collection.rs:547
+#: src/ui/collection.rs:552
 msgid "Save as playlist"
 msgstr "Zapisz jako playlistę"
 
-#: src/ui/collection.rs:602 src/ui/stats.rs:184
+#: src/ui/collection.rs:607 src/ui/stats.rs:184
 msgid "Sort"
 msgstr ""
 
-#: src/ui/collection.rs:1199
+#: src/ui/collection.rs:1204
 msgid "You're offline. Reconnect to load more songs."
 msgstr "Jesteś offline. Połącz się ponownie, aby wczytać więcej utworów."
 
-#: src/ui/collection.rs:1356 src/ui/stats.rs:591
+#: src/ui/collection.rs:1361 src/ui/stats.rs:591
 msgid "Nothing here yet"
 msgstr "Na razie nic tu nie ma"
 
-#: src/ui/collection.rs:1357
+#: src/ui/collection.rs:1362
 msgid "Added songs appear here."
 msgstr "Tutaj pojawią się dodane utwory."
 
-#: src/ui/collection.rs:2085
+#: src/ui/collection.rs:2090
 #, rust-format
 msgid "{count} audiobook"
 msgid_plural "{count} audiobooks"
@@ -2881,7 +2881,7 @@ msgstr[0] ""
 msgstr[1] ""
 msgstr[2] ""
 
-#: src/ui/collection.rs:2088 src/ui/show.rs:192
+#: src/ui/collection.rs:2093 src/ui/show.rs:192
 #, rust-format
 msgid "{count} episode"
 msgid_plural "{count} episodes"
@@ -2889,16 +2889,16 @@ msgstr[0] "{count} odcinek"
 msgstr[1] "{count} odcinki"
 msgstr[2] "{count} odcinków"
 
-#: src/ui/collection.rs:2561
+#: src/ui/collection.rs:2566
 msgid "Public Playlist"
 msgstr "Playlista publiczna"
 
-#: src/ui/collection.rs:2633
+#: src/ui/collection.rs:2638
 msgid "Save to Your Library"
 msgstr "Zapisz w Twojej bibliotece"
 
 #. Translators: {count} is the number of people who saved a playlist.
-#: src/ui/collection.rs:2897
+#: src/ui/collection.rs:2902
 #, rust-format
 msgid "{count} save"
 msgid_plural "{count} saves"
@@ -2908,7 +2908,7 @@ msgstr[2] "{count} zapisań"
 
 #. Translators: {count} is a number of songs and {duration} their total
 #. length, such as "2 hr 13 min".
-#: src/ui/collection.rs:2910
+#: src/ui/collection.rs:2915
 #, rust-format
 msgid "{count} song, {duration}"
 msgid_plural "{count} songs, {duration}"
@@ -2917,13 +2917,13 @@ msgstr[1] "{count} utwory, {duration}"
 msgstr[2] "{count} utworów, {duration}"
 
 #. Translators: {first} and {second} are names of people who added songs.
-#: src/ui/collection.rs:2981
+#: src/ui/collection.rs:2986
 #, rust-format
 msgid "{first} and {second}"
 msgstr ""
 
 #. Translators: {count} is how many other people added songs to the playlist.
-#: src/ui/collection.rs:2988
+#: src/ui/collection.rs:2993
 #, rust-format
 msgid "{name} and {count} other"
 msgid_plural "{name} and {count} others"
