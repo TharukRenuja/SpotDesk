@@ -2794,7 +2794,9 @@ pub fn table_header(
                 ))
                 .max_rect(rect),
         );
-        sticky_ui.painter().rect_filled(rect, 0.0, palette.window);
+        sticky_ui
+            .painter()
+            .rect_filled(rect, 0.0, palette.sticky_background());
         sticky_ui.interact(
             rect,
             egui::Id::new("sticky-table-background"),
@@ -5780,7 +5782,14 @@ mod tests {
 
     #[test]
     fn pinned_table_header_uses_page_colour_and_centres_its_separator() {
-        for palette in [Palette::dark(), Palette::light()] {
+        let glass =
+            theme::Modes::parse(include_str!("../../assets/themes/Liquid Glass.theme")).unwrap();
+        for palette in [
+            Palette::dark(),
+            Palette::light(),
+            glass.dark.unwrap(),
+            glass.light.unwrap(),
+        ] {
             for width in [600.0, 1200.0] {
                 let ctx = egui::Context::default();
                 theme::install(&ctx);
@@ -5814,7 +5823,7 @@ mod tests {
                 );
                 output.textures_delta.clear();
                 assert!(output.shapes.iter().any(|shape| matches!(&shape.shape,
-                    egui::Shape::Rect(rect) if rect.fill == palette.window && rect.rect.height() == 34.0
+                    egui::Shape::Rect(rect) if rect.fill == palette.sticky_background() && rect.fill.a() == 255 && rect.rect.height() == 34.0
                 )));
                 let separator = output
                     .shapes

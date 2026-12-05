@@ -73,6 +73,15 @@ pub struct Palette {
 }
 
 impl Palette {
+    /// Pinned controls cover scrolling text even when the main window is translucent.
+    pub fn sticky_background(&self) -> Color32 {
+        if self.window.a() < 255 {
+            self.overlay.to_opaque()
+        } else {
+            self.window
+        }
+    }
+
     pub fn dark() -> Self {
         Self {
             dark: true,

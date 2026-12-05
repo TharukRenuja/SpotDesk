@@ -6,7 +6,7 @@ msgstr ""
 "Project-Id-Version: SpotDesk\n"
 "Report-Msgid-Bugs-To: https://github.com/TharukRenuja/SpotDesk/issues/new?"
 "template=translation.yml\n"
-"POT-Creation-Date: 2026-12-05 15:23+0530\n"
+"POT-Creation-Date: 2026-12-05 16:33+0530\n"
 "PO-Revision-Date: 2026-10-02 20:30+0300\n"
 "Last-Translator: Barış Berke Çetin <brsberkectn@gmail.com>\n"
 "Language-Team: Turkish\n"
@@ -160,7 +160,7 @@ msgid "Audiobooks"
 msgstr ""
 
 #: src/ui/sidebar.rs:1731 src/i18n.rs:269 src/i18n.rs:272 src/ui/keys.rs:348
-#: src/ui/topbar.rs:259
+#: src/ui/topbar.rs:266
 msgid "Home"
 msgstr "Ana Sayfa"
 
@@ -300,8 +300,8 @@ msgid "Playback speed"
 msgstr ""
 
 #: src/ui/player_bar.rs:855 src/ui/player_bar.rs:1065 src/ui/queue.rs:433
-#: src/ui/queue.rs:840 src/ui/friends.rs:161 src/ui/widgets.rs:3482
-#: src/ui/widgets.rs:3556 src/ui/widgets.rs:3584 src/app.rs:20399
+#: src/ui/queue.rs:840 src/ui/friends.rs:161 src/ui/widgets.rs:3484
+#: src/ui/widgets.rs:3558 src/ui/widgets.rs:3586 src/app.rs:20399
 #: src/ui/collection.rs:1201
 msgid "Loading…"
 msgstr "Yükleniyor…"
@@ -382,7 +382,7 @@ msgstr "Geçmiş"
 
 #: src/ui/queue.rs:132 src/ui/queue.rs:281 src/ui/lyrics.rs:171
 #: src/ui/friends.rs:66 src/ui/dialogs.rs:272 src/ui/dialogs.rs:278
-#: src/ui/dialogs.rs:506 src/ui/login.rs:52 src/ui/mod.rs:801 src/window.rs:35
+#: src/ui/dialogs.rs:506 src/ui/login.rs:52 src/ui/mod.rs:805 src/window.rs:35
 #: src/ui/jam.rs:154
 msgid "Close"
 msgstr "Kapat"
@@ -418,10 +418,10 @@ msgid "Couldn’t load queue"
 msgstr ""
 
 #: src/ui/queue.rs:453 src/ui/queue.rs:851 src/ui/queue.rs:877
-#: src/ui/widgets.rs:3618 src/app.rs:4822 src/app.rs:13211 src/app.rs:19167
+#: src/ui/widgets.rs:3620 src/app.rs:4822 src/app.rs:13211 src/app.rs:19167
 #: src/ui/settings.rs:1014 src/ui/collection.rs:1581 src/ui/dialogs.rs:639
 #: src/ui/home.rs:151 src/ui/stats.rs:529 src/ui/stats.rs:576
-#: src/ui/login.rs:678 src/ui/login.rs:976 src/ui/mod.rs:977
+#: src/ui/login.rs:678 src/ui/login.rs:976 src/ui/mod.rs:981
 #: src/ui/prerelease.rs:287 src/ui/search.rs:254 src/ui/search.rs:364
 msgid "Retry"
 msgstr "Yeniden dene"
@@ -556,7 +556,7 @@ msgstr ""
 msgid "Leave full screen (Esc)"
 msgstr "Tam ekrandan çık (Esc)"
 
-#: src/ui/friends.rs:54 src/ui/topbar.rs:498
+#: src/ui/friends.rs:54 src/ui/topbar.rs:505
 msgid "Friends Activity"
 msgstr ""
 
@@ -763,99 +763,99 @@ msgstr[0] "{name} + {count} tane daha"
 msgstr[1] "{name} + {count} tane daha"
 
 #. Translators: {column} is a column heading of a song list, such as Title.
-#: src/ui/widgets.rs:2831
+#: src/ui/widgets.rs:2833
 #, rust-format
 msgid "Sort by {column}"
 msgstr "{column} sütununa göre sırala"
 
-#: src/ui/widgets.rs:2881
+#: src/ui/widgets.rs:2883
 msgid "Sort by playlist order"
 msgstr "Çalma listesi sırasına göre sırala"
 
-#: src/ui/widgets.rs:2916
+#: src/ui/widgets.rs:2918
 msgid "Original order, reversed"
 msgstr "Özgün sıra, ters çevrilmiş"
 
-#: src/ui/widgets.rs:2929
+#: src/ui/widgets.rs:2931
 msgctxt "column heading"
 msgid "TITLE"
 msgstr "BAŞLIK"
 
-#: src/ui/widgets.rs:2941
+#: src/ui/widgets.rs:2943
 msgctxt "column heading"
 msgid "ALBUM"
 msgstr "ALBÜM"
 
-#: src/ui/widgets.rs:2950
+#: src/ui/widgets.rs:2952
 msgctxt "column heading"
 msgid "ADDED BY"
 msgstr "EKLEYEN"
 
-#: src/ui/widgets.rs:2959
+#: src/ui/widgets.rs:2961
 msgctxt "column heading"
 msgid "DATE ADDED"
 msgstr "EKLENME TARİHİ"
 
-#: src/ui/widgets.rs:2968
+#: src/ui/widgets.rs:2970
 msgctxt "column heading"
 msgid "PLAYS"
 msgstr "DİNLENME"
 
-#: src/ui/widgets.rs:2989 src/ui/widgets.rs:3019
+#: src/ui/widgets.rs:2991 src/ui/widgets.rs:3021
 msgid "Sort by duration"
 msgstr "Süreye göre sırala"
 
-#: src/ui/widgets.rs:3595 src/app.rs:20626 src/app.rs:20640
+#: src/ui/widgets.rs:3597 src/app.rs:20626 src/app.rs:20640
 msgid "Network connection error. Check your connection."
 msgstr "Ağ bağlantısı hatası. Bağlantınızı kontrol edin."
 
-#: src/ui/widgets.rs:4098
+#: src/ui/widgets.rs:4100
 msgid "Cut"
 msgstr "Kes"
 
-#: src/ui/widgets.rs:4103
+#: src/ui/widgets.rs:4105
 msgid "Copy"
 msgstr "Kopyala"
 
-#: src/ui/widgets.rs:4108
+#: src/ui/widgets.rs:4110
 msgid "Paste"
 msgstr "Yapıştır"
 
-#: src/ui/widgets.rs:4125
+#: src/ui/widgets.rs:4127
 msgid "Select all"
 msgstr "Tümünü seç"
 
-#: src/ui/widgets.rs:4151
+#: src/ui/widgets.rs:4153
 msgid "Filter"
 msgstr "Filtrele"
 
-#: src/ui/widgets.rs:4195 src/ui/widgets.rs:4422
+#: src/ui/widgets.rs:4197 src/ui/widgets.rs:4424
 msgid "Clear"
 msgstr "Temizle"
 
 #. Translators: {name} is replaced by the author's name, shown as a link.
-#: src/ui/widgets.rs:4481
+#: src/ui/widgets.rs:4483
 #, rust-format
 msgid "Built with love by {name}"
 msgstr "{name} tarafından sevgiyle geliştirildi"
 
-#: src/ui/widgets.rs:4662
+#: src/ui/widgets.rs:4664
 msgid "Host"
 msgstr "Sunucu"
 
-#: src/ui/widgets.rs:4679
+#: src/ui/widgets.rs:4681
 msgid "Port"
 msgstr "Port"
 
-#: src/ui/widgets.rs:4697
+#: src/ui/widgets.rs:4699
 msgid "Username"
 msgstr "Kullanıcı adı"
 
-#: src/ui/widgets.rs:4708
+#: src/ui/widgets.rs:4710
 msgid "Password"
 msgstr "Parola"
 
-#: src/ui/widgets.rs:4726
+#: src/ui/widgets.rs:4728
 msgid ""
 "Proxy login applies to Web requests. Local playback uses this proxy only "
 "without a login."
@@ -863,7 +863,7 @@ msgstr ""
 "Proxy girişi web istekleri için geçerlidir. Yerel çalma bu proxy'yi yalnızca "
 "kimlik doğrulamasız kullanır."
 
-#: src/ui/widgets.rs:4730
+#: src/ui/widgets.rs:4732
 msgid ""
 "Spotify hostnames are resolved by the proxy. Local playback connects "
 "directly."
@@ -1883,7 +1883,7 @@ msgstr ""
 msgid "Not reported"
 msgstr ""
 
-#: src/ui/settings.rs:1135 src/ui/keys.rs:365 src/ui/topbar.rs:808
+#: src/ui/settings.rs:1135 src/ui/keys.rs:365 src/ui/topbar.rs:815
 msgid "Settings"
 msgstr "Ayarlar"
 
@@ -2721,11 +2721,11 @@ msgctxt "proxy"
 msgid "System"
 msgstr "Sistem"
 
-#: src/theme.rs:618
+#: src/theme.rs:627
 msgid "Loading local themes…"
 msgstr "Yerel temalar yükleniyor…"
 
-#: src/theme.rs:621
+#: src/theme.rs:630
 msgid ""
 "The selected theme is unavailable. Keeping the last usable appearance. See "
 "the log for details."
@@ -2733,11 +2733,11 @@ msgstr ""
 "Seçilen tema kullanılamıyor. Son geçerli görünüm korunuyor. Ayrıntılar için "
 "günlüğe bakın."
 
-#: src/theme.rs:625
+#: src/theme.rs:634
 msgid "The themes folder could not be read. See the log for details."
 msgstr "Temalar klasörü okunamadı. Ayrıntılar için günlüğe bakın."
 
-#: src/theme.rs:629
+#: src/theme.rs:638
 msgid ""
 "The themes folder has more than 512 entries. Keep fewer files there to list "
 "the custom palettes."
@@ -2745,7 +2745,7 @@ msgstr ""
 "Temalar klasöründe 512'den fazla öğe var. Özel paletleri listelemek için "
 "orada daha az dosya bulundurun."
 
-#: src/theme.rs:633
+#: src/theme.rs:642
 msgid ""
 "Only 128 custom palettes can be listed. Keep fewer JSON files in the themes "
 "folder to see the rest."
@@ -2753,7 +2753,7 @@ msgstr ""
 "Yalnızca 128 özel palet listelenebilir. Diğerlerini görmek için temalar "
 "klasöründe daha az JSON dosyası bulundurun."
 
-#: src/theme.rs:637
+#: src/theme.rs:646
 msgid ""
 "The Omarchy palette could not be loaded. Keeping the last usable appearance. "
 "See the log for details."
@@ -2761,7 +2761,7 @@ msgstr ""
 "Omarchy paleti yüklenemedi. Son geçerli görünüm korunuyor. Ayrıntılar için "
 "günlüğe bakın."
 
-#: src/theme.rs:641
+#: src/theme.rs:650
 msgid ""
 "Custom themes could not be loaded. Run spotifast reload-themes to try again."
 msgstr ""
@@ -3048,7 +3048,7 @@ msgstr "Şarkı bu çalma listesinde zaten var"
 msgid "Add anyway"
 msgstr "Yine de ekle"
 
-#: src/ui/dialogs.rs:378 src/ui/keys.rs:375 src/ui/topbar.rs:482
+#: src/ui/dialogs.rs:378 src/ui/keys.rs:375 src/ui/topbar.rs:489
 msgid "Keyboard shortcuts"
 msgstr "Klavye kısayolları"
 
@@ -3250,7 +3250,7 @@ msgstr ""
 msgid "Recents"
 msgstr ""
 
-#: src/ui/stats.rs:39 src/ui/stats.rs:101 src/ui/topbar.rs:473
+#: src/ui/stats.rs:39 src/ui/stats.rs:101 src/ui/topbar.rs:480
 msgid "History & Stats"
 msgstr ""
 
@@ -3494,7 +3494,7 @@ msgid "Keep listening with your current account, or switch to this one."
 msgstr ""
 
 #: src/ui/login.rs:125 src/ui/login.rs:1248 src/ui/login.rs:1259
-#: src/ui/topbar.rs:241
+#: src/ui/topbar.rs:248
 msgid "Back"
 msgstr "Geri"
 
@@ -3574,7 +3574,7 @@ msgid ""
 msgstr ""
 
 #: src/ui/login.rs:670 src/ui/login.rs:812 src/ui/login.rs:1042
-#: src/ui/mod.rs:996
+#: src/ui/mod.rs:1000
 msgid "Technical details"
 msgstr ""
 
@@ -3787,35 +3787,35 @@ msgstr "Neden?"
 msgid "Close banner"
 msgstr "Bildirimi kapat"
 
-#: src/ui/mod.rs:798
+#: src/ui/mod.rs:802
 msgid "Minimize"
 msgstr "Simge durumuna küçült"
 
-#: src/ui/mod.rs:799
+#: src/ui/mod.rs:803
 msgid "Maximize"
 msgstr "Ekranı kapla"
 
-#: src/ui/mod.rs:800
+#: src/ui/mod.rs:804
 msgid "Restore"
 msgstr "Önceki boyuta getir"
 
-#: src/ui/mod.rs:829
+#: src/ui/mod.rs:833
 msgid "Couldn't restore session. Try again."
 msgstr ""
 
-#: src/ui/mod.rs:833
+#: src/ui/mod.rs:837
 msgid "Couldn't restore playback. Try again."
 msgstr ""
 
-#: src/ui/mod.rs:837
+#: src/ui/mod.rs:841
 msgid "Restoring playback…"
 msgstr ""
 
-#: src/ui/mod.rs:841
+#: src/ui/mod.rs:845
 msgid "Restoring session…"
 msgstr ""
 
-#: src/ui/mod.rs:952 src/ui/mod.rs:958
+#: src/ui/mod.rs:956 src/ui/mod.rs:962
 msgid "Dismiss notification"
 msgstr ""
 
@@ -4019,63 +4019,63 @@ msgstr ""
 msgid "Played"
 msgstr "Oynatıldı"
 
-#: src/ui/topbar.rs:252
+#: src/ui/topbar.rs:259
 msgid "Forward"
 msgstr "İleri"
 
 #. Translators: {device} is the name of the device playing the music.
-#: src/ui/topbar.rs:278
+#: src/ui/topbar.rs:285
 #, rust-format
 msgid "Playing on {device}"
 msgstr "{device} üzerinde çalınıyor"
 
-#: src/ui/topbar.rs:280
+#: src/ui/topbar.rs:287
 msgid "Playing on another device"
 msgstr "Başka bir cihazda çalınıyor"
 
-#: src/ui/topbar.rs:289
+#: src/ui/topbar.rs:296
 msgid "Update ready"
 msgstr "Güncelleme hazır"
 
-#: src/ui/topbar.rs:292 src/ui/update.rs:74
+#: src/ui/topbar.rs:299 src/ui/update.rs:74
 msgid "Downloading update…"
 msgstr "Güncelleme indiriliyor…"
 
 #. Translators: {version} is a version number such as 1.2.0.
-#: src/ui/topbar.rs:296
+#: src/ui/topbar.rs:303
 #, rust-format
 msgid "Update to {version}"
 msgstr "{version} sürümüne güncelle"
 
-#: src/ui/topbar.rs:346
+#: src/ui/topbar.rs:353
 msgid "What do you want to play?"
 msgstr "Ne çalmak istersiniz?"
 
-#: src/ui/topbar.rs:395
+#: src/ui/topbar.rs:402
 msgid "Account"
 msgstr "Hesap"
 
-#: src/ui/topbar.rs:525
+#: src/ui/topbar.rs:532
 msgid ""
 "SpotDesk is offline. Reconnecting automatically when connection returns."
 msgstr ""
 "SpotDesk çevrimdışı. Bağlantı geri geldiğinde otomatik olarak yeniden "
 "bağlanacaktır."
 
-#: src/ui/topbar.rs:533
+#: src/ui/topbar.rs:540
 msgid "Updating your library…"
 msgstr "Kitaplığınız güncelleniyor…"
 
-#: src/ui/topbar.rs:534
+#: src/ui/topbar.rs:541
 msgid "Checking for updates…"
 msgstr "Güncellemeler denetleniyor…"
 
-#: src/ui/topbar.rs:535
+#: src/ui/topbar.rs:542
 msgid "Waiting for Spotify…"
 msgstr "Spotify bekleniyor…"
 
 #. Translators: {version} is a version number such as 1.2.0.
-#: src/ui/topbar.rs:569
+#: src/ui/topbar.rs:576
 #, rust-format
 msgid "Version {version} is available."
 msgstr "Sürüm {version} hazır."

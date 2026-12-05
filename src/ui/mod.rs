@@ -690,6 +690,10 @@ fn header_wash(
     art: Option<Color32>,
 ) -> Option<(Color32, Color32)> {
     if let Some(art) = art {
+        if palette.window.a() < 255 {
+            let strength = if overview { 0.12 } else { 0.24 };
+            return Some((art.linear_multiply(strength), Color32::TRANSPARENT));
+        }
         let strength = if overview { 0.45 } else { 0.85 };
         return Some((blend(palette.window, art, strength), palette.window));
     }
@@ -1035,6 +1039,27 @@ mod window_chrome_tests {
         right: 3.0 * 36.0 + 5.0,
         height: theme::CUSTOM_TOP_BAR_HEIGHT,
     };
+
+    #[test]
+    fn glass_header_tint_fades_without_repainting_the_window_surface() {
+        let modes =
+            theme::Modes::parse(include_str!("../../assets/themes/Liquid Glass.theme")).unwrap();
+        for palette in [modes.light.unwrap(), modes.dark.unwrap()] {
+            let art = Color32::from_rgb(110, 50, 230);
+            let (hero, bottom) = header_wash(&palette, false, Some(art)).unwrap();
+            let (overview, _) = header_wash(&palette, true, Some(art)).unwrap();
+            assert_eq!(bottom, Color32::TRANSPARENT);
+            assert!(hero.a() > overview.a());
+            assert!(
+                hero.a() < 70,
+                "artwork should tint glass without masking it"
+            );
+            assert!(
+                palette.window.a() >= 216,
+                "the main surface keeps sufficient frost"
+            );
+        }
+    }
 
     #[test]
     fn the_side_panels_drag_a_window_without_a_native_title_bar() {

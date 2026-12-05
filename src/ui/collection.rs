@@ -363,7 +363,7 @@ pub fn actions_row(
         );
         sticky_ui
             .painter()
-            .rect_filled(rect, 0.0, app.palette.window);
+            .rect_filled(rect, 0.0, app.palette.sticky_background());
         sticky_ui.interact(
             rect,
             egui::Id::new("sticky-collection-background"),

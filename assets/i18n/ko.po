@@ -6,7 +6,7 @@ msgstr ""
 "Project-Id-Version: SpotDesk\n"
 "Report-Msgid-Bugs-To: https://github.com/TharukRenuja/SpotDesk/issues/new?"
 "template=translation.yml\n"
-"POT-Creation-Date: 2026-12-05 15:23+0530\n"
+"POT-Creation-Date: 2026-12-05 16:33+0530\n"
 "PO-Revision-Date: 2026-10-15 12:00+0900\n"
 "Last-Translator: SpotDesk contributors\n"
 "Language-Team: Korean\n"
@@ -160,7 +160,7 @@ msgid "Audiobooks"
 msgstr ""
 
 #: src/ui/sidebar.rs:1731 src/i18n.rs:269 src/i18n.rs:272 src/ui/keys.rs:348
-#: src/ui/topbar.rs:259
+#: src/ui/topbar.rs:266
 msgid "Home"
 msgstr "홈"
 
@@ -296,8 +296,8 @@ msgid "Playback speed"
 msgstr ""
 
 #: src/ui/player_bar.rs:855 src/ui/player_bar.rs:1065 src/ui/queue.rs:433
-#: src/ui/queue.rs:840 src/ui/friends.rs:161 src/ui/widgets.rs:3482
-#: src/ui/widgets.rs:3556 src/ui/widgets.rs:3584 src/app.rs:20399
+#: src/ui/queue.rs:840 src/ui/friends.rs:161 src/ui/widgets.rs:3484
+#: src/ui/widgets.rs:3558 src/ui/widgets.rs:3586 src/app.rs:20399
 #: src/ui/collection.rs:1201
 msgid "Loading…"
 msgstr "불러오는 중…"
@@ -378,7 +378,7 @@ msgstr "최근 항목"
 
 #: src/ui/queue.rs:132 src/ui/queue.rs:281 src/ui/lyrics.rs:171
 #: src/ui/friends.rs:66 src/ui/dialogs.rs:272 src/ui/dialogs.rs:278
-#: src/ui/dialogs.rs:506 src/ui/login.rs:52 src/ui/mod.rs:801 src/window.rs:35
+#: src/ui/dialogs.rs:506 src/ui/login.rs:52 src/ui/mod.rs:805 src/window.rs:35
 #: src/ui/jam.rs:154
 msgid "Close"
 msgstr "닫기"
@@ -414,10 +414,10 @@ msgid "Couldn’t load queue"
 msgstr ""
 
 #: src/ui/queue.rs:453 src/ui/queue.rs:851 src/ui/queue.rs:877
-#: src/ui/widgets.rs:3618 src/app.rs:4822 src/app.rs:13211 src/app.rs:19167
+#: src/ui/widgets.rs:3620 src/app.rs:4822 src/app.rs:13211 src/app.rs:19167
 #: src/ui/settings.rs:1014 src/ui/collection.rs:1581 src/ui/dialogs.rs:639
 #: src/ui/home.rs:151 src/ui/stats.rs:529 src/ui/stats.rs:576
-#: src/ui/login.rs:678 src/ui/login.rs:976 src/ui/mod.rs:977
+#: src/ui/login.rs:678 src/ui/login.rs:976 src/ui/mod.rs:981
 #: src/ui/prerelease.rs:287 src/ui/search.rs:254 src/ui/search.rs:364
 msgid "Retry"
 msgstr "다시 시도"
@@ -551,7 +551,7 @@ msgstr ""
 msgid "Leave full screen (Esc)"
 msgstr "전체 화면 종료 (Esc)"
 
-#: src/ui/friends.rs:54 src/ui/topbar.rs:498
+#: src/ui/friends.rs:54 src/ui/topbar.rs:505
 msgid "Friends Activity"
 msgstr ""
 
@@ -757,99 +757,99 @@ msgid_plural "{name} + {count} more"
 msgstr[0] "{name} 외 {count}곡"
 
 #. Translators: {column} is a column heading of a song list, such as Title.
-#: src/ui/widgets.rs:2831
+#: src/ui/widgets.rs:2833
 #, rust-format
 msgid "Sort by {column}"
 msgstr "{column} 기준으로 정렬"
 
-#: src/ui/widgets.rs:2881
+#: src/ui/widgets.rs:2883
 msgid "Sort by playlist order"
 msgstr "플레이리스트 순서로 정렬"
 
-#: src/ui/widgets.rs:2916
+#: src/ui/widgets.rs:2918
 msgid "Original order, reversed"
 msgstr "원래 순서의 역순"
 
-#: src/ui/widgets.rs:2929
+#: src/ui/widgets.rs:2931
 msgctxt "column heading"
 msgid "TITLE"
 msgstr "제목"
 
-#: src/ui/widgets.rs:2941
+#: src/ui/widgets.rs:2943
 msgctxt "column heading"
 msgid "ALBUM"
 msgstr "앨범"
 
-#: src/ui/widgets.rs:2950
+#: src/ui/widgets.rs:2952
 msgctxt "column heading"
 msgid "ADDED BY"
 msgstr "추가한 사람"
 
-#: src/ui/widgets.rs:2959
+#: src/ui/widgets.rs:2961
 msgctxt "column heading"
 msgid "DATE ADDED"
 msgstr "추가한 날짜"
 
-#: src/ui/widgets.rs:2968
+#: src/ui/widgets.rs:2970
 msgctxt "column heading"
 msgid "PLAYS"
 msgstr "재생 횟수"
 
-#: src/ui/widgets.rs:2989 src/ui/widgets.rs:3019
+#: src/ui/widgets.rs:2991 src/ui/widgets.rs:3021
 msgid "Sort by duration"
 msgstr "재생 시간으로 정렬"
 
-#: src/ui/widgets.rs:3595 src/app.rs:20626 src/app.rs:20640
+#: src/ui/widgets.rs:3597 src/app.rs:20626 src/app.rs:20640
 msgid "Network connection error. Check your connection."
 msgstr "네트워크 연결 오류입니다. 연결 상태를 확인하세요."
 
-#: src/ui/widgets.rs:4098
+#: src/ui/widgets.rs:4100
 msgid "Cut"
 msgstr "잘라내기"
 
-#: src/ui/widgets.rs:4103
+#: src/ui/widgets.rs:4105
 msgid "Copy"
 msgstr "복사"
 
-#: src/ui/widgets.rs:4108
+#: src/ui/widgets.rs:4110
 msgid "Paste"
 msgstr "붙여넣기"
 
-#: src/ui/widgets.rs:4125
+#: src/ui/widgets.rs:4127
 msgid "Select all"
 msgstr "모두 선택"
 
-#: src/ui/widgets.rs:4151
+#: src/ui/widgets.rs:4153
 msgid "Filter"
 msgstr "필터"
 
-#: src/ui/widgets.rs:4195 src/ui/widgets.rs:4422
+#: src/ui/widgets.rs:4197 src/ui/widgets.rs:4424
 msgid "Clear"
 msgstr "지우기"
 
 #. Translators: {name} is replaced by the author's name, shown as a link.
-#: src/ui/widgets.rs:4481
+#: src/ui/widgets.rs:4483
 #, rust-format
 msgid "Built with love by {name}"
 msgstr "{name}이(가) 정성껏 만들었습니다"
 
-#: src/ui/widgets.rs:4662
+#: src/ui/widgets.rs:4664
 msgid "Host"
 msgstr "호스트"
 
-#: src/ui/widgets.rs:4679
+#: src/ui/widgets.rs:4681
 msgid "Port"
 msgstr "포트"
 
-#: src/ui/widgets.rs:4697
+#: src/ui/widgets.rs:4699
 msgid "Username"
 msgstr "사용자 이름"
 
-#: src/ui/widgets.rs:4708
+#: src/ui/widgets.rs:4710
 msgid "Password"
 msgstr "비밀번호"
 
-#: src/ui/widgets.rs:4726
+#: src/ui/widgets.rs:4728
 msgid ""
 "Proxy login applies to Web requests. Local playback uses this proxy only "
 "without a login."
@@ -857,7 +857,7 @@ msgstr ""
 "프록시 로그인은 웹 요청에 적용됩니다. 로컬 재생은 로그인이 없을 때만 이 프록"
 "시를 사용합니다."
 
-#: src/ui/widgets.rs:4730
+#: src/ui/widgets.rs:4732
 msgid ""
 "Spotify hostnames are resolved by the proxy. Local playback connects "
 "directly."
@@ -1862,7 +1862,7 @@ msgstr ""
 msgid "Not reported"
 msgstr ""
 
-#: src/ui/settings.rs:1135 src/ui/keys.rs:365 src/ui/topbar.rs:808
+#: src/ui/settings.rs:1135 src/ui/keys.rs:365 src/ui/topbar.rs:815
 msgid "Settings"
 msgstr "설정"
 
@@ -2689,11 +2689,11 @@ msgctxt "proxy"
 msgid "System"
 msgstr "시스템"
 
-#: src/theme.rs:618
+#: src/theme.rs:627
 msgid "Loading local themes…"
 msgstr "로컬 테마를 불러오는 중…"
 
-#: src/theme.rs:621
+#: src/theme.rs:630
 msgid ""
 "The selected theme is unavailable. Keeping the last usable appearance. See "
 "the log for details."
@@ -2701,11 +2701,11 @@ msgstr ""
 "선택한 테마를 사용할 수 없습니다. 마지막으로 사용 가능했던 화면을 유지합니"
 "다. 자세한 내용은 로그를 확인하세요."
 
-#: src/theme.rs:625
+#: src/theme.rs:634
 msgid "The themes folder could not be read. See the log for details."
 msgstr "테마 폴더를 읽을 수 없습니다. 자세한 내용은 로그를 확인하세요."
 
-#: src/theme.rs:629
+#: src/theme.rs:638
 msgid ""
 "The themes folder has more than 512 entries. Keep fewer files there to list "
 "the custom palettes."
@@ -2713,7 +2713,7 @@ msgstr ""
 "테마 폴더에 항목이 512개를 초과합니다. 사용자 지정 팔레트를 표시하려면 파일 "
 "수를 줄이세요."
 
-#: src/theme.rs:633
+#: src/theme.rs:642
 msgid ""
 "Only 128 custom palettes can be listed. Keep fewer JSON files in the themes "
 "folder to see the rest."
@@ -2721,7 +2721,7 @@ msgstr ""
 "사용자 지정 팔레트는 128개까지만 표시할 수 있습니다. 나머지를 보려면 테마 폴"
 "더의 JSON 파일 수를 줄이세요."
 
-#: src/theme.rs:637
+#: src/theme.rs:646
 msgid ""
 "The Omarchy palette could not be loaded. Keeping the last usable appearance. "
 "See the log for details."
@@ -2729,7 +2729,7 @@ msgstr ""
 "Omarchy 팔레트를 불러올 수 없습니다. 마지막으로 사용 가능했던 화면을 유지합니"
 "다. 자세한 내용은 로그를 확인하세요."
 
-#: src/theme.rs:641
+#: src/theme.rs:650
 msgid ""
 "Custom themes could not be loaded. Run spotifast reload-themes to try again."
 msgstr ""
@@ -3010,7 +3010,7 @@ msgstr "이미 이 플레이리스트에 있는 곡"
 msgid "Add anyway"
 msgstr "그래도 추가"
 
-#: src/ui/dialogs.rs:378 src/ui/keys.rs:375 src/ui/topbar.rs:482
+#: src/ui/dialogs.rs:378 src/ui/keys.rs:375 src/ui/topbar.rs:489
 msgid "Keyboard shortcuts"
 msgstr "키보드 단축키"
 
@@ -3210,7 +3210,7 @@ msgstr ""
 msgid "Recents"
 msgstr ""
 
-#: src/ui/stats.rs:39 src/ui/stats.rs:101 src/ui/topbar.rs:473
+#: src/ui/stats.rs:39 src/ui/stats.rs:101 src/ui/topbar.rs:480
 msgid "History & Stats"
 msgstr ""
 
@@ -3453,7 +3453,7 @@ msgid "Keep listening with your current account, or switch to this one."
 msgstr ""
 
 #: src/ui/login.rs:125 src/ui/login.rs:1248 src/ui/login.rs:1259
-#: src/ui/topbar.rs:241
+#: src/ui/topbar.rs:248
 msgid "Back"
 msgstr "뒤로"
 
@@ -3533,7 +3533,7 @@ msgid ""
 msgstr ""
 
 #: src/ui/login.rs:670 src/ui/login.rs:812 src/ui/login.rs:1042
-#: src/ui/mod.rs:996
+#: src/ui/mod.rs:1000
 msgid "Technical details"
 msgstr ""
 
@@ -3746,35 +3746,35 @@ msgstr "이유는?"
 msgid "Close banner"
 msgstr "배너 닫기"
 
-#: src/ui/mod.rs:798
+#: src/ui/mod.rs:802
 msgid "Minimize"
 msgstr "최소화"
 
-#: src/ui/mod.rs:799
+#: src/ui/mod.rs:803
 msgid "Maximize"
 msgstr "최대화"
 
-#: src/ui/mod.rs:800
+#: src/ui/mod.rs:804
 msgid "Restore"
 msgstr "복원"
 
-#: src/ui/mod.rs:829
+#: src/ui/mod.rs:833
 msgid "Couldn't restore session. Try again."
 msgstr ""
 
-#: src/ui/mod.rs:833
+#: src/ui/mod.rs:837
 msgid "Couldn't restore playback. Try again."
 msgstr ""
 
-#: src/ui/mod.rs:837
+#: src/ui/mod.rs:841
 msgid "Restoring playback…"
 msgstr ""
 
-#: src/ui/mod.rs:841
+#: src/ui/mod.rs:845
 msgid "Restoring session…"
 msgstr ""
 
-#: src/ui/mod.rs:952 src/ui/mod.rs:958
+#: src/ui/mod.rs:956 src/ui/mod.rs:962
 msgid "Dismiss notification"
 msgstr ""
 
@@ -3976,62 +3976,62 @@ msgstr ""
 msgid "Played"
 msgstr "재생함"
 
-#: src/ui/topbar.rs:252
+#: src/ui/topbar.rs:259
 msgid "Forward"
 msgstr "앞으로"
 
 #. Translators: {device} is the name of the device playing the music.
-#: src/ui/topbar.rs:278
+#: src/ui/topbar.rs:285
 #, rust-format
 msgid "Playing on {device}"
 msgstr "{device}에서 재생 중"
 
-#: src/ui/topbar.rs:280
+#: src/ui/topbar.rs:287
 msgid "Playing on another device"
 msgstr "다른 기기에서 재생 중"
 
-#: src/ui/topbar.rs:289
+#: src/ui/topbar.rs:296
 msgid "Update ready"
 msgstr "업데이트 준비됨"
 
-#: src/ui/topbar.rs:292 src/ui/update.rs:74
+#: src/ui/topbar.rs:299 src/ui/update.rs:74
 msgid "Downloading update…"
 msgstr "업데이트 다운로드 중…"
 
 #. Translators: {version} is a version number such as 1.2.0.
-#: src/ui/topbar.rs:296
+#: src/ui/topbar.rs:303
 #, rust-format
 msgid "Update to {version}"
 msgstr "{version}(으)로 업데이트"
 
-#: src/ui/topbar.rs:346
+#: src/ui/topbar.rs:353
 msgid "What do you want to play?"
 msgstr "무엇을 듣고 싶으세요?"
 
-#: src/ui/topbar.rs:395
+#: src/ui/topbar.rs:402
 msgid "Account"
 msgstr "계정"
 
-#: src/ui/topbar.rs:525
+#: src/ui/topbar.rs:532
 msgid ""
 "SpotDesk is offline. Reconnecting automatically when connection returns."
 msgstr ""
 "SpotDesk가 오프라인 상태입니다. 연결이 복구되면 자동으로 다시 연결합니다."
 
-#: src/ui/topbar.rs:533
+#: src/ui/topbar.rs:540
 msgid "Updating your library…"
 msgstr "라이브러리를 업데이트하는 중…"
 
-#: src/ui/topbar.rs:534
+#: src/ui/topbar.rs:541
 msgid "Checking for updates…"
 msgstr "업데이트를 확인하는 중…"
 
-#: src/ui/topbar.rs:535
+#: src/ui/topbar.rs:542
 msgid "Waiting for Spotify…"
 msgstr "Spotify를 기다리는 중…"
 
 #. Translators: {version} is a version number such as 1.2.0.
-#: src/ui/topbar.rs:569
+#: src/ui/topbar.rs:576
 #, rust-format
 msgid "Version {version} is available."
 msgstr "{version} 버전을 사용할 수 있습니다."

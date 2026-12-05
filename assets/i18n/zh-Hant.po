@@ -6,7 +6,7 @@ msgstr ""
 "Project-Id-Version: SpotDesk\n"
 "Report-Msgid-Bugs-To: https://github.com/TharukRenuja/SpotDesk/issues/new?"
 "template=translation.yml\n"
-"POT-Creation-Date: 2026-12-05 15:23+0530\n"
+"POT-Creation-Date: 2026-12-05 16:33+0530\n"
 "PO-Revision-Date: 2026-09-09 13:30+0000\n"
 "Last-Translator: SpotDesk contributors\n"
 "Language-Team: Traditional Chinese\n"
@@ -160,7 +160,7 @@ msgid "Audiobooks"
 msgstr ""
 
 #: src/ui/sidebar.rs:1731 src/i18n.rs:269 src/i18n.rs:272 src/ui/keys.rs:348
-#: src/ui/topbar.rs:259
+#: src/ui/topbar.rs:266
 msgid "Home"
 msgstr "首頁"
 
@@ -296,8 +296,8 @@ msgid "Playback speed"
 msgstr ""
 
 #: src/ui/player_bar.rs:855 src/ui/player_bar.rs:1065 src/ui/queue.rs:433
-#: src/ui/queue.rs:840 src/ui/friends.rs:161 src/ui/widgets.rs:3482
-#: src/ui/widgets.rs:3556 src/ui/widgets.rs:3584 src/app.rs:20399
+#: src/ui/queue.rs:840 src/ui/friends.rs:161 src/ui/widgets.rs:3484
+#: src/ui/widgets.rs:3558 src/ui/widgets.rs:3586 src/app.rs:20399
 #: src/ui/collection.rs:1201
 msgid "Loading…"
 msgstr "載入中…"
@@ -378,7 +378,7 @@ msgstr "最近播放"
 
 #: src/ui/queue.rs:132 src/ui/queue.rs:281 src/ui/lyrics.rs:171
 #: src/ui/friends.rs:66 src/ui/dialogs.rs:272 src/ui/dialogs.rs:278
-#: src/ui/dialogs.rs:506 src/ui/login.rs:52 src/ui/mod.rs:801 src/window.rs:35
+#: src/ui/dialogs.rs:506 src/ui/login.rs:52 src/ui/mod.rs:805 src/window.rs:35
 #: src/ui/jam.rs:154
 msgid "Close"
 msgstr "關閉"
@@ -414,10 +414,10 @@ msgid "Couldn’t load queue"
 msgstr ""
 
 #: src/ui/queue.rs:453 src/ui/queue.rs:851 src/ui/queue.rs:877
-#: src/ui/widgets.rs:3618 src/app.rs:4822 src/app.rs:13211 src/app.rs:19167
+#: src/ui/widgets.rs:3620 src/app.rs:4822 src/app.rs:13211 src/app.rs:19167
 #: src/ui/settings.rs:1014 src/ui/collection.rs:1581 src/ui/dialogs.rs:639
 #: src/ui/home.rs:151 src/ui/stats.rs:529 src/ui/stats.rs:576
-#: src/ui/login.rs:678 src/ui/login.rs:976 src/ui/mod.rs:977
+#: src/ui/login.rs:678 src/ui/login.rs:976 src/ui/mod.rs:981
 #: src/ui/prerelease.rs:287 src/ui/search.rs:254 src/ui/search.rs:364
 msgid "Retry"
 msgstr "重試"
@@ -551,7 +551,7 @@ msgstr ""
 msgid "Leave full screen (Esc)"
 msgstr "退出全螢幕 (Esc)"
 
-#: src/ui/friends.rs:54 src/ui/topbar.rs:498
+#: src/ui/friends.rs:54 src/ui/topbar.rs:505
 msgid "Friends Activity"
 msgstr ""
 
@@ -757,106 +757,106 @@ msgid_plural "{name} + {count} more"
 msgstr[0] "{name} 及其他 {count} 項"
 
 #. Translators: {column} is a column heading of a song list, such as Title.
-#: src/ui/widgets.rs:2831
+#: src/ui/widgets.rs:2833
 #, rust-format
 msgid "Sort by {column}"
 msgstr "依{column}排序"
 
-#: src/ui/widgets.rs:2881
+#: src/ui/widgets.rs:2883
 msgid "Sort by playlist order"
 msgstr "依播放清單順序排序"
 
-#: src/ui/widgets.rs:2916
+#: src/ui/widgets.rs:2918
 msgid "Original order, reversed"
 msgstr "原始順序，反向"
 
-#: src/ui/widgets.rs:2929
+#: src/ui/widgets.rs:2931
 msgctxt "column heading"
 msgid "TITLE"
 msgstr "標題"
 
-#: src/ui/widgets.rs:2941
+#: src/ui/widgets.rs:2943
 msgctxt "column heading"
 msgid "ALBUM"
 msgstr "專輯"
 
-#: src/ui/widgets.rs:2950
+#: src/ui/widgets.rs:2952
 msgctxt "column heading"
 msgid "ADDED BY"
 msgstr "新增者"
 
-#: src/ui/widgets.rs:2959
+#: src/ui/widgets.rs:2961
 msgctxt "column heading"
 msgid "DATE ADDED"
 msgstr "新增日期"
 
-#: src/ui/widgets.rs:2968
+#: src/ui/widgets.rs:2970
 msgctxt "column heading"
 msgid "PLAYS"
 msgstr "播放次數"
 
-#: src/ui/widgets.rs:2989 src/ui/widgets.rs:3019
+#: src/ui/widgets.rs:2991 src/ui/widgets.rs:3021
 msgid "Sort by duration"
 msgstr "依長度排序"
 
-#: src/ui/widgets.rs:3595 src/app.rs:20626 src/app.rs:20640
+#: src/ui/widgets.rs:3597 src/app.rs:20626 src/app.rs:20640
 msgid "Network connection error. Check your connection."
 msgstr "網路連線錯誤。請檢查連線。"
 
-#: src/ui/widgets.rs:4098
+#: src/ui/widgets.rs:4100
 msgid "Cut"
 msgstr "剪下"
 
-#: src/ui/widgets.rs:4103
+#: src/ui/widgets.rs:4105
 msgid "Copy"
 msgstr "複製"
 
-#: src/ui/widgets.rs:4108
+#: src/ui/widgets.rs:4110
 msgid "Paste"
 msgstr "貼上"
 
-#: src/ui/widgets.rs:4125
+#: src/ui/widgets.rs:4127
 msgid "Select all"
 msgstr "全選"
 
-#: src/ui/widgets.rs:4151
+#: src/ui/widgets.rs:4153
 msgid "Filter"
 msgstr "篩選"
 
-#: src/ui/widgets.rs:4195 src/ui/widgets.rs:4422
+#: src/ui/widgets.rs:4197 src/ui/widgets.rs:4424
 msgid "Clear"
 msgstr "清除"
 
 #. Translators: {name} is replaced by the author's name, shown as a link.
-#: src/ui/widgets.rs:4481
+#: src/ui/widgets.rs:4483
 #, rust-format
 msgid "Built with love by {name}"
 msgstr "由 {name} 用心打造"
 
-#: src/ui/widgets.rs:4662
+#: src/ui/widgets.rs:4664
 msgid "Host"
 msgstr "主機"
 
-#: src/ui/widgets.rs:4679
+#: src/ui/widgets.rs:4681
 msgid "Port"
 msgstr "連接埠"
 
-#: src/ui/widgets.rs:4697
+#: src/ui/widgets.rs:4699
 msgid "Username"
 msgstr "使用者名稱"
 
-#: src/ui/widgets.rs:4708
+#: src/ui/widgets.rs:4710
 msgid "Password"
 msgstr "密碼"
 
-#: src/ui/widgets.rs:4726
+#: src/ui/widgets.rs:4728
 msgid ""
 "Proxy login applies to Web requests. Local playback uses this proxy only "
 "without a login."
 msgstr ""
 "Proxy 登入資訊僅套用於 Web 要求。本機播放只會在不需登入時使用這個 Proxy。"
 
-#: src/ui/widgets.rs:4730
+#: src/ui/widgets.rs:4732
 msgid ""
 "Spotify hostnames are resolved by the proxy. Local playback connects "
 "directly."
@@ -1845,7 +1845,7 @@ msgstr ""
 msgid "Not reported"
 msgstr ""
 
-#: src/ui/settings.rs:1135 src/ui/keys.rs:365 src/ui/topbar.rs:808
+#: src/ui/settings.rs:1135 src/ui/keys.rs:365 src/ui/topbar.rs:815
 msgid "Settings"
 msgstr "設定"
 
@@ -2655,27 +2655,27 @@ msgctxt "proxy"
 msgid "System"
 msgstr "系統"
 
-#: src/theme.rs:618
+#: src/theme.rs:627
 msgid "Loading local themes…"
 msgstr "正在載入本機主題…"
 
-#: src/theme.rs:621
+#: src/theme.rs:630
 msgid ""
 "The selected theme is unavailable. Keeping the last usable appearance. See "
 "the log for details."
 msgstr "無法使用所選主題，將保留上次可用的外觀。詳情請查看記錄檔。"
 
-#: src/theme.rs:625
+#: src/theme.rs:634
 msgid "The themes folder could not be read. See the log for details."
 msgstr "無法讀取主題資料夾，詳情請查看記錄檔。"
 
-#: src/theme.rs:629
+#: src/theme.rs:638
 msgid ""
 "The themes folder has more than 512 entries. Keep fewer files there to list "
 "the custom palettes."
 msgstr "主題資料夾中的項目超過 512 個。請減少其中的檔案，才能列出自訂色盤。"
 
-#: src/theme.rs:633
+#: src/theme.rs:642
 msgid ""
 "Only 128 custom palettes can be listed. Keep fewer JSON files in the themes "
 "folder to see the rest."
@@ -2683,13 +2683,13 @@ msgstr ""
 "最多只能列出 128 個自訂色盤。請減少主題資料夾中的 JSON 檔案，才能看到其餘色"
 "盤。"
 
-#: src/theme.rs:637
+#: src/theme.rs:646
 msgid ""
 "The Omarchy palette could not be loaded. Keeping the last usable appearance. "
 "See the log for details."
 msgstr "無法載入 Omarchy 調色盤，將保留上次可用的外觀。詳情請查看記錄檔。"
 
-#: src/theme.rs:641
+#: src/theme.rs:650
 msgid ""
 "Custom themes could not be loaded. Run spotifast reload-themes to try again."
 msgstr "無法載入自訂主題。請執行 spotifast reload-themes 再試一次。"
@@ -2966,7 +2966,7 @@ msgstr "播放清單中已有這首歌曲"
 msgid "Add anyway"
 msgstr "仍要加入"
 
-#: src/ui/dialogs.rs:378 src/ui/keys.rs:375 src/ui/topbar.rs:482
+#: src/ui/dialogs.rs:378 src/ui/keys.rs:375 src/ui/topbar.rs:489
 msgid "Keyboard shortcuts"
 msgstr "鍵盤快捷鍵"
 
@@ -3163,7 +3163,7 @@ msgstr ""
 msgid "Recents"
 msgstr ""
 
-#: src/ui/stats.rs:39 src/ui/stats.rs:101 src/ui/topbar.rs:473
+#: src/ui/stats.rs:39 src/ui/stats.rs:101 src/ui/topbar.rs:480
 msgid "History & Stats"
 msgstr ""
 
@@ -3406,7 +3406,7 @@ msgid "Keep listening with your current account, or switch to this one."
 msgstr ""
 
 #: src/ui/login.rs:125 src/ui/login.rs:1248 src/ui/login.rs:1259
-#: src/ui/topbar.rs:241
+#: src/ui/topbar.rs:248
 msgid "Back"
 msgstr "上一頁"
 
@@ -3486,7 +3486,7 @@ msgid ""
 msgstr ""
 
 #: src/ui/login.rs:670 src/ui/login.rs:812 src/ui/login.rs:1042
-#: src/ui/mod.rs:996
+#: src/ui/mod.rs:1000
 msgid "Technical details"
 msgstr ""
 
@@ -3698,35 +3698,35 @@ msgstr "為什麼？"
 msgid "Close banner"
 msgstr "關閉橫幅"
 
-#: src/ui/mod.rs:798
+#: src/ui/mod.rs:802
 msgid "Minimize"
 msgstr "最小化"
 
-#: src/ui/mod.rs:799
+#: src/ui/mod.rs:803
 msgid "Maximize"
 msgstr "最大化"
 
-#: src/ui/mod.rs:800
+#: src/ui/mod.rs:804
 msgid "Restore"
 msgstr "還原"
 
-#: src/ui/mod.rs:829
+#: src/ui/mod.rs:833
 msgid "Couldn't restore session. Try again."
 msgstr ""
 
-#: src/ui/mod.rs:833
+#: src/ui/mod.rs:837
 msgid "Couldn't restore playback. Try again."
 msgstr ""
 
-#: src/ui/mod.rs:837
+#: src/ui/mod.rs:841
 msgid "Restoring playback…"
 msgstr ""
 
-#: src/ui/mod.rs:841
+#: src/ui/mod.rs:845
 msgid "Restoring session…"
 msgstr ""
 
-#: src/ui/mod.rs:952 src/ui/mod.rs:958
+#: src/ui/mod.rs:956 src/ui/mod.rs:962
 msgid "Dismiss notification"
 msgstr ""
 
@@ -3928,61 +3928,61 @@ msgstr ""
 msgid "Played"
 msgstr "已播放"
 
-#: src/ui/topbar.rs:252
+#: src/ui/topbar.rs:259
 msgid "Forward"
 msgstr "下一頁"
 
 #. Translators: {device} is the name of the device playing the music.
-#: src/ui/topbar.rs:278
+#: src/ui/topbar.rs:285
 #, rust-format
 msgid "Playing on {device}"
 msgstr "正在 {device} 上播放"
 
-#: src/ui/topbar.rs:280
+#: src/ui/topbar.rs:287
 msgid "Playing on another device"
 msgstr "正在其他裝置上播放"
 
-#: src/ui/topbar.rs:289
+#: src/ui/topbar.rs:296
 msgid "Update ready"
 msgstr "更新已就緒"
 
-#: src/ui/topbar.rs:292 src/ui/update.rs:74
+#: src/ui/topbar.rs:299 src/ui/update.rs:74
 msgid "Downloading update…"
 msgstr "正在下載更新…"
 
 #. Translators: {version} is a version number such as 1.2.0.
-#: src/ui/topbar.rs:296
+#: src/ui/topbar.rs:303
 #, rust-format
 msgid "Update to {version}"
 msgstr "更新至 {version}"
 
-#: src/ui/topbar.rs:346
+#: src/ui/topbar.rs:353
 msgid "What do you want to play?"
 msgstr "想播放什麼？"
 
-#: src/ui/topbar.rs:395
+#: src/ui/topbar.rs:402
 msgid "Account"
 msgstr "帳戶"
 
-#: src/ui/topbar.rs:525
+#: src/ui/topbar.rs:532
 msgid ""
 "SpotDesk is offline. Reconnecting automatically when connection returns."
 msgstr "SpotDesk 處於離線狀態。連線恢復後將自動重新連線。"
 
-#: src/ui/topbar.rs:533
+#: src/ui/topbar.rs:540
 msgid "Updating your library…"
 msgstr "正在更新音樂庫…"
 
-#: src/ui/topbar.rs:534
+#: src/ui/topbar.rs:541
 msgid "Checking for updates…"
 msgstr "正在檢查更新…"
 
-#: src/ui/topbar.rs:535
+#: src/ui/topbar.rs:542
 msgid "Waiting for Spotify…"
 msgstr "正在等待 Spotify…"
 
 #. Translators: {version} is a version number such as 1.2.0.
-#: src/ui/topbar.rs:569
+#: src/ui/topbar.rs:576
 #, rust-format
 msgid "Version {version} is available."
 msgstr "版本 {version} 現已推出。"
