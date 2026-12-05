@@ -2151,30 +2151,26 @@ pub fn playlist(app: &mut App, ui: &mut egui::Ui, id: &str) {
                     }
                 });
                 ui.add_space(16.0);
-                widgets::virtual_rows(
-                    ui,
-                    items.len(),
-                    super::show::EPISODE_ROW_HEIGHT,
-                    |ui, index| {
-                        if let PlayableItem::Episode(episode) = &items[index].0 {
-                            let context = RowContext::Context {
-                                uri: playlist.uri.clone(),
-                                editable_playlist: app
-                                    .can_edit_playlist(playlist)
-                                    .then(|| (playlist.id.clone(), playlist.snapshot_id.clone())),
-                            };
-                            super::show::episode_row_context(
-                                app,
-                                ui,
-                                episode,
-                                None,
-                                Some(&context),
-                                Some(index),
-                                positions.get(index).map(|position| *position as u32),
-                            );
-                        }
-                    },
-                );
+                let row_height = super::show::episode_row_height(ui);
+                widgets::virtual_rows(ui, items.len(), row_height, |ui, index| {
+                    if let PlayableItem::Episode(episode) = &items[index].0 {
+                        let context = RowContext::Context {
+                            uri: playlist.uri.clone(),
+                            editable_playlist: app
+                                .can_edit_playlist(playlist)
+                                .then(|| (playlist.id.clone(), playlist.snapshot_id.clone())),
+                        };
+                        super::show::episode_row_context(
+                            app,
+                            ui,
+                            episode,
+                            None,
+                            Some(&context),
+                            Some(index),
+                            positions.get(index).map(|position| *position as u32),
+                        );
+                    }
+                });
                 if let Some(error) = page.items.error.as_deref() {
                     widgets::error_row(ui, app, error, None);
                 }

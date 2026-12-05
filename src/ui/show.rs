@@ -14,7 +14,12 @@ use crate::util;
 use super::collection::{Hero, HeroArt, hero, hero_images};
 use super::widgets;
 
-pub const EPISODE_ROW_HEIGHT: f32 = 128.0;
+pub fn episode_row_height(ui: &egui::Ui) -> f32 {
+    let title = ui.fonts_mut(|fonts| fonts.row_height(&theme::semibold(15.0)));
+    let body = ui.fonts_mut(|fonts| fonts.row_height(&theme::regular(12.5)));
+    // Padding, title, byline, two description lines, and a separate control row.
+    (24.0 + title + 4.0 + body + 8.0 + body * 2.0 + 12.0 + 32.0).max(152.0)
+}
 /// The cover of an episode row.
 const EPISODE_ART: f32 = 96.0;
 
@@ -91,7 +96,8 @@ pub fn show(app: &mut App, ui: &mut egui::Ui, id: &str) {
                 );
             } else {
                 let render_episodes = |ui: &mut egui::Ui, app: &mut App| {
-                    widgets::virtual_rows(ui, episodes.len(), EPISODE_ROW_HEIGHT, |ui, index| {
+                    let row_height = episode_row_height(ui);
+                    widgets::virtual_rows(ui, episodes.len(), row_height, |ui, index| {
                         episode_row(app, ui, &episodes[index], show_image.as_deref());
                     });
                 };
@@ -294,10 +300,11 @@ pub fn episode_row_context(
 ) {
     let palette = app.palette;
     let locale = app.locale;
-    let (rect, response) = ui.allocate_exact_size(
-        vec2(ui.available_width(), EPISODE_ROW_HEIGHT),
-        Sense::click(),
-    );
+    let row_height = episode_row_height(ui);
+    let title_height = ui.fonts_mut(|fonts| fonts.row_height(&theme::semibold(15.0)));
+    let body_height = ui.fonts_mut(|fonts| fonts.row_height(&theme::regular(12.5)));
+    let (rect, response) =
+        ui.allocate_exact_size(vec2(ui.available_width(), row_height), Sense::click());
     if !ui.is_rect_visible(rect) {
         return;
     }
@@ -342,7 +349,7 @@ pub fn episode_row_context(
         &painter,
         text_left,
         text_rect.right(),
-        text_rect.top() + 10.0,
+        text_rect.top() + title_height / 2.0,
         &episode.name,
         theme::semibold(15.0),
         title_color,
@@ -356,7 +363,7 @@ pub fn episode_row_context(
             &painter,
             text_left,
             text_rect.right(),
-            text_rect.top() + 32.0,
+            text_rect.top() + title_height + 4.0 + body_height / 2.0,
             &format!(
                 "{} • {}",
                 if show.is_audiobook && episode.uri == show.uri {
@@ -378,8 +385,8 @@ pub fn episode_row_context(
     }
     if let Some(show) = episode.show.as_ref().filter(|show| !show.id.is_empty()) {
         let show_rect = Rect::from_min_size(
-            pos2(text_left, text_rect.top() + 25.0),
-            vec2(text_rect.width(), 20.0),
+            pos2(text_left, text_rect.top() + title_height + 4.0),
+            vec2(text_rect.width(), body_height),
         );
         let show_link = ui.interact(show_rect, response.id.with("show"), Sense::click());
         show_link.widget_info(|| {
@@ -411,9 +418,9 @@ pub fn episode_row_context(
     let description_rect = Rect::from_min_size(
         pos2(
             text_left,
-            text_rect.top() + if has_show { 48.0 } else { 26.0 },
+            text_rect.top() + title_height + if has_show { 4.0 + body_height } else { 0.0 } + 8.0,
         ),
-        vec2(text_rect.width(), 34.0),
+        vec2(text_rect.width(), body_height * 2.0),
     );
     ui.painter().with_clip_rect(description_rect).galley(
         crate::bidi::galley_pos(description_rect, &description_galley),
@@ -587,6 +594,74 @@ mod tests {
                 autostart: false,
             },
         )
+    }
+
+    #[test]
+    fn episode_descriptions_stay_above_controls_at_larger_font_sizes() {
+        for scale in [1.0, 1.5, 2.0] {
+            for width in [420.0, 760.0] {
+                let ctx = egui::Context::default();
+                theme::install(&ctx);
+                let mut app = test_app();
+                app.palette.style.font_scale = scale;
+                theme::apply(&ctx, &app.palette);
+                let episode = Episode {
+                    uri: "spotify:episode:spacing".into(),
+                    name: "An episode title".into(),
+                    description: "A detailed episode description with enough words to occupy both lines at narrow widths and with larger fonts.".into(),
+                    show: Some(Show { name: "A podcast".into(), ..Default::default() }),
+                    ..Default::default()
+                };
+                let mut height = 0.0;
+                let mut output = ctx.run_ui(
+                    egui::RawInput {
+                        screen_rect: Some(Rect::from_min_size(
+                            egui::Pos2::ZERO,
+                            vec2(width, 500.0),
+                        )),
+                        ..Default::default()
+                    },
+                    |ui| {
+                        height = episode_row_height(ui);
+                        episode_row(&mut app, ui, &episode, None);
+                    },
+                );
+                output.textures_delta.clear();
+                let description_bottom = output
+                    .shapes
+                    .iter()
+                    .find_map(|shape| match &shape.shape {
+                        egui::Shape::Text(text)
+                            if text
+                                .galley
+                                .text()
+                                .starts_with("A detailed episode description") =>
+                        {
+                            Some(text.pos.y + text.galley.size().y)
+                        }
+                        _ => None,
+                    })
+                    .expect("description is rendered");
+                let controls_top = output
+                    .shapes
+                    .iter()
+                    .filter_map(|shape| match &shape.shape {
+                        egui::Shape::Circle(circle) if circle.radius == 16.0 => {
+                            Some(circle.center.y - circle.radius)
+                        }
+                        _ => None,
+                    })
+                    .max_by(f32::total_cmp)
+                    .expect("play control is rendered");
+                assert!(height >= 152.0);
+                assert!(
+                    controls_top - description_bottom >= 11.0,
+                    "description crowds controls at scale {scale}, width {width}"
+                );
+                theme::apply(&ctx, &theme::Palette::dark());
+                app.backend.shutdown();
+            }
+        }
     }
 
     #[test]

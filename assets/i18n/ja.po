@@ -6,7 +6,7 @@ msgstr ""
 "Project-Id-Version: SpotDesk\n"
 "Report-Msgid-Bugs-To: https://github.com/TharukRenuja/SpotDesk/issues/new?"
 "template=translation.yml\n"
-"POT-Creation-Date: 2026-12-05 16:46+0530\n"
+"POT-Creation-Date: 2026-12-05 17:04+0530\n"
 "PO-Revision-Date: 2026-09-09 13:30+0000\n"
 "Last-Translator: SpotDesk contributors\n"
 "Language-Team: Japanese\n"
@@ -29,12 +29,12 @@ msgid "Play {name}"
 msgstr "{name}を再生"
 
 #: src/ui/sidebar.rs:339 src/app.rs:5487 src/app.rs:34565
-#: src/ui/collection.rs:2567 src/ui/collection.rs:2794 src/ui/profile.rs:44
+#: src/ui/collection.rs:2563 src/ui/collection.rs:2790 src/ui/profile.rs:44
 msgid "Playlist"
 msgstr "プレイリスト"
 
 #: src/ui/sidebar.rs:349 src/ui/friends.rs:355 src/app.rs:5461 src/app.rs:34570
-#: src/ui/collection.rs:2787 src/ui/home.rs:307 src/ui/keys.rs:352
+#: src/ui/collection.rs:2783 src/ui/home.rs:307 src/ui/keys.rs:352
 #: src/ui/winamp/playlist.rs:658
 msgid "Liked Songs"
 msgstr "お気に入りの曲"
@@ -179,7 +179,7 @@ msgstr ""
 msgid "Artist"
 msgstr "アーティスト"
 
-#: src/ui/sidebar.rs:2135 src/app.rs:5541 src/ui/show.rs:207
+#: src/ui/sidebar.rs:2135 src/app.rs:5541 src/ui/show.rs:213
 msgid "Podcast"
 msgstr "ポッドキャスト"
 
@@ -209,7 +209,7 @@ msgstr "最近再生した順に並べ替え"
 #: src/ui/sidebar.rs:2936 src/ui/player_bar.rs:1086 src/ui/widgets.rs:1727
 #: src/ui/artist.rs:600 src/ui/collection.rs:425 src/ui/stats.rs:724
 #: src/ui/new_releases.rs:118 src/ui/prerelease.rs:369 src/ui/search.rs:858
-#: src/ui/show.rs:459
+#: src/ui/show.rs:466
 msgid "Play"
 msgstr "再生"
 
@@ -231,7 +231,7 @@ msgstr[0] "プレイリスト • {count}曲"
 #. Translators: Keep {count} exactly as written. It becomes a number of songs.
 #. Translators: Keep {count} exactly as written. It becomes the number of selected songs.
 #. Translators: {count} is a number of songs.
-#: src/i18n.rs:201 src/ui/widgets.rs:770 src/ui/collection.rs:2889
+#: src/i18n.rs:201 src/ui/widgets.rs:770 src/ui/collection.rs:2885
 #, rust-format
 msgid "{count} song"
 msgid_plural "{count} songs"
@@ -509,21 +509,21 @@ msgstr "曲を再生すると歌詞が表示されます。"
 
 #: src/ui/lyrics.rs:250 src/ui/lyrics.rs:267 src/ui/artist.rs:382
 #: src/ui/artist.rs:407 src/ui/collection.rs:985 src/ui/collection.rs:2030
-#: src/ui/collection.rs:2274 src/ui/collection.rs:2297
-#: src/ui/collection.rs:2361 src/ui/collection.rs:2478
-#: src/ui/collection.rs:2501 src/ui/collection.rs:2767 src/ui/home.rs:26
-#: src/ui/library.rs:265 src/ui/show.rs:86 src/ui/show.rs:132
-#: src/ui/show.rs:159
+#: src/ui/collection.rs:2270 src/ui/collection.rs:2293
+#: src/ui/collection.rs:2357 src/ui/collection.rs:2474
+#: src/ui/collection.rs:2497 src/ui/collection.rs:2763 src/ui/home.rs:26
+#: src/ui/library.rs:261 src/ui/show.rs:91 src/ui/show.rs:138
+#: src/ui/show.rs:165
 msgid "You're offline"
 msgstr "オフラインです"
 
 #: src/ui/lyrics.rs:253 src/ui/lyrics.rs:270 src/ui/artist.rs:385
 #: src/ui/artist.rs:410 src/ui/collection.rs:988 src/ui/collection.rs:2033
-#: src/ui/collection.rs:2277 src/ui/collection.rs:2300
-#: src/ui/collection.rs:2364 src/ui/collection.rs:2481
-#: src/ui/collection.rs:2504 src/ui/collection.rs:2770 src/ui/home.rs:35
-#: src/ui/library.rs:268 src/ui/show.rs:89 src/ui/show.rs:135
-#: src/ui/show.rs:162
+#: src/ui/collection.rs:2273 src/ui/collection.rs:2296
+#: src/ui/collection.rs:2360 src/ui/collection.rs:2477
+#: src/ui/collection.rs:2500 src/ui/collection.rs:2766 src/ui/home.rs:35
+#: src/ui/library.rs:264 src/ui/show.rs:94 src/ui/show.rs:141
+#: src/ui/show.rs:168
 msgid "SpotDesk will reconnect automatically when your connection returns."
 msgstr "接続が回復すると、SpotDeskは自動的に再接続します。"
 
@@ -705,7 +705,7 @@ msgid "Filter folders"
 msgstr ""
 
 #: src/ui/widgets.rs:1619 src/ui/widgets.rs:1647 src/ui/widgets.rs:1704
-#: src/ui/widgets.rs:2528 src/ui/stats.rs:778 src/ui/show.rs:544
+#: src/ui/widgets.rs:2528 src/ui/stats.rs:778 src/ui/show.rs:551
 msgid "More"
 msgstr "その他"
 
@@ -727,12 +727,12 @@ msgctxt "artist"
 msgid "Follow"
 msgstr "フォロー"
 
-#: src/ui/widgets.rs:1778 src/ui/collection.rs:2616 src/ui/collection.rs:2638
-#: src/ui/show.rs:259
+#: src/ui/widgets.rs:1778 src/ui/collection.rs:2612 src/ui/collection.rs:2634
+#: src/ui/show.rs:265
 msgid "Remove from Your Library"
 msgstr "マイライブラリから削除"
 
-#: src/ui/widgets.rs:1779 src/ui/collection.rs:2615
+#: src/ui/widgets.rs:1779 src/ui/collection.rs:2611
 msgid "Add to Your Library"
 msgstr "マイライブラリに追加"
 
@@ -2493,7 +2493,7 @@ msgstr "音声を削除"
 msgid "Clear history"
 msgstr "履歴を消去"
 
-#: src/ui/settings.rs:2711 src/ui/show.rs:54
+#: src/ui/settings.rs:2711 src/ui/show.rs:59
 msgid "About"
 msgstr "このアプリについて"
 
@@ -2802,8 +2802,8 @@ msgid "{count} follower"
 msgid_plural "{count} followers"
 msgstr[0] "フォロワー{count}人"
 
-#: src/ui/artist.rs:589 src/ui/collection.rs:407 src/ui/show.rs:232
-#: src/ui/show.rs:444
+#: src/ui/artist.rs:589 src/ui/collection.rs:407 src/ui/show.rs:238
+#: src/ui/show.rs:451
 msgid "Starting…"
 msgstr "起動中…"
 
@@ -2850,22 +2850,22 @@ msgid "{count} audiobook"
 msgid_plural "{count} audiobooks"
 msgstr[0] ""
 
-#: src/ui/collection.rs:2088 src/ui/show.rs:186
+#: src/ui/collection.rs:2088 src/ui/show.rs:192
 #, rust-format
 msgid "{count} episode"
 msgid_plural "{count} episodes"
 msgstr[0] "{count}エピソード"
 
-#: src/ui/collection.rs:2565
+#: src/ui/collection.rs:2561
 msgid "Public Playlist"
 msgstr "公開プレイリスト"
 
-#: src/ui/collection.rs:2637
+#: src/ui/collection.rs:2633
 msgid "Save to Your Library"
 msgstr "マイライブラリに保存"
 
 #. Translators: {count} is the number of people who saved a playlist.
-#: src/ui/collection.rs:2901
+#: src/ui/collection.rs:2897
 #, rust-format
 msgid "{count} save"
 msgid_plural "{count} saves"
@@ -2873,20 +2873,20 @@ msgstr[0] "保存{count}件"
 
 #. Translators: {count} is a number of songs and {duration} their total
 #. length, such as "2 hr 13 min".
-#: src/ui/collection.rs:2914
+#: src/ui/collection.rs:2910
 #, rust-format
 msgid "{count} song, {duration}"
 msgid_plural "{count} songs, {duration}"
 msgstr[0] "{count}曲、{duration}"
 
 #. Translators: {first} and {second} are names of people who added songs.
-#: src/ui/collection.rs:2985
+#: src/ui/collection.rs:2981
 #, rust-format
 msgid "{first} and {second}"
 msgstr ""
 
 #. Translators: {count} is how many other people added songs to the playlist.
-#: src/ui/collection.rs:2992
+#: src/ui/collection.rs:2988
 #, rust-format
 msgid "{name} and {count} other"
 msgid_plural "{name} and {count} others"
@@ -3939,59 +3939,59 @@ msgstr "アルバム • {artists}"
 msgid "Song • "
 msgstr "曲 • "
 
-#: src/ui/show.rs:40
+#: src/ui/show.rs:45
 msgid "Content unavailable"
 msgstr ""
 
-#: src/ui/show.rs:43
+#: src/ui/show.rs:48
 msgid "Spotify does not offer this content for this account."
 msgstr ""
 
-#: src/ui/show.rs:73
+#: src/ui/show.rs:78
 msgid "Chapters"
 msgstr ""
 
-#: src/ui/show.rs:75
+#: src/ui/show.rs:80
 msgid "All episodes"
 msgstr "すべてのエピソード"
 
-#: src/ui/show.rs:184
+#: src/ui/show.rs:190
 #, rust-format
 msgid "{count} chapter"
 msgid_plural "{count} chapters"
 msgstr[0] ""
 
-#: src/ui/show.rs:205 src/ui/show.rs:363
+#: src/ui/show.rs:211 src/ui/show.rs:370
 msgid "Audiobook"
 msgstr ""
 
-#: src/ui/show.rs:243
+#: src/ui/show.rs:249
 msgid "Play latest episode"
 msgstr "最新のエピソードを再生"
 
-#: src/ui/show.rs:265
+#: src/ui/show.rs:271
 msgid "Follow podcast"
 msgstr "ポッドキャストをフォロー"
 
-#: src/ui/show.rs:365
+#: src/ui/show.rs:372
 msgid "Chapter"
 msgstr ""
 
-#: src/ui/show.rs:367
+#: src/ui/show.rs:374
 msgid "Episode"
 msgstr ""
 
 #. Translators: {duration} is the time left in an episode, such as "12 min".
-#: src/ui/show.rs:491
+#: src/ui/show.rs:498
 #, rust-format
 msgid "{duration} left"
 msgstr "残り{duration}"
 
-#: src/ui/show.rs:497
+#: src/ui/show.rs:504
 msgid "Duration unavailable"
 msgstr ""
 
-#: src/ui/show.rs:516
+#: src/ui/show.rs:523
 msgid "Played"
 msgstr "再生済み"
 
