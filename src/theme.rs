@@ -477,7 +477,7 @@ pub const BUNDLED_THEMES: [(&str, &str); 8] = [
     ),
 ];
 
-pub const BUNDLED_MODE_THEMES: [(&str, &str); 19] = [
+pub const BUNDLED_MODE_THEMES: [(&str, &str); 18] = [
     (
         "Amber CRT.theme",
         include_str!("../assets/themes/Amber CRT.theme"),
@@ -510,10 +510,6 @@ pub const BUNDLED_MODE_THEMES: [(&str, &str); 19] = [
     (
         "High Contrast.theme",
         include_str!("../assets/themes/High Contrast.theme"),
-    ),
-    (
-        "Liquid Glass.theme",
-        include_str!("../assets/themes/Liquid Glass.theme"),
     ),
     (
         "Material You.theme",
@@ -2053,9 +2049,16 @@ mod tests {
 mod bundled_theme_tests {
     use super::*;
     #[test]
-    fn liquid_glass_selection_keeps_a_translucent_surface_and_neutral_ink() {
-        let modes = Modes::parse(include_str!("../assets/themes/Liquid Glass.theme")).unwrap();
-        for palette in [modes.light.unwrap(), modes.dark.unwrap()] {
+    fn glassy_selection_keeps_a_translucent_surface_and_neutral_ink() {
+        let modes = Modes::parse(include_str!("../assets/themes/Glassy.theme")).unwrap();
+        assert!(modes.light.is_none());
+        assert!(!modes.both());
+        assert!(
+            !BUNDLED_MODE_THEMES
+                .iter()
+                .any(|(name, _)| matches!(*name, "Liquid Glass.theme" | "Glassy.theme"))
+        );
+        for palette in modes.light.into_iter().chain(modes.dark) {
             let ctx = egui::Context::default();
             install(&ctx);
             let mut output = ctx.run_ui(egui::RawInput::default(), |ui| {
@@ -2260,7 +2263,9 @@ mod bundled_theme_tests {
             assert_eq!(std::fs::read_to_string(root.join(name)).unwrap(), body);
         }
         assert!(!root.join("macOS Settings.theme").exists());
-        assert_eq!(std::fs::read_dir(&root).unwrap().count(), 27);
+        assert_eq!(std::fs::read_dir(&root).unwrap().count(), 26);
+        assert!(!root.join("Liquid Glass.theme").exists());
+        assert!(!root.join("Glassy.theme").exists());
         let style = root.join("macOS.theme");
         assert!(style.exists());
         std::fs::write(&style, "user edited style").unwrap();

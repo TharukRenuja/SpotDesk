@@ -5809,14 +5809,12 @@ mod tests {
 
     #[test]
     fn pinned_table_header_uses_page_colour_and_centres_its_separator() {
-        let glass =
-            theme::Modes::parse(include_str!("../../assets/themes/Liquid Glass.theme")).unwrap();
-        for palette in [
-            Palette::dark(),
-            Palette::light(),
-            glass.dark.unwrap(),
-            glass.light.unwrap(),
-        ] {
+        let glass = theme::Modes::parse(include_str!("../../assets/themes/Glassy.theme")).unwrap();
+        for palette in [Palette::dark(), Palette::light(), glass.dark.unwrap(), {
+            let mut light = Palette::light();
+            light.window = light.window.linear_multiply(0.75);
+            light
+        }] {
             for width in [600.0, 1200.0] {
                 let ctx = egui::Context::default();
                 theme::install(&ctx);

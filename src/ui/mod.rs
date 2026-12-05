@@ -1042,9 +1042,8 @@ mod window_chrome_tests {
 
     #[test]
     fn glass_header_tint_fades_without_repainting_the_window_surface() {
-        let modes =
-            theme::Modes::parse(include_str!("../../assets/themes/Liquid Glass.theme")).unwrap();
-        for palette in [modes.light.unwrap(), modes.dark.unwrap()] {
+        let modes = theme::Modes::parse(include_str!("../../assets/themes/Glassy.theme")).unwrap();
+        for palette in modes.light.into_iter().chain(modes.dark) {
             let art = Color32::from_rgb(110, 50, 230);
             let (hero, bottom) = header_wash(&palette, false, Some(art)).unwrap();
             let (overview, _) = header_wash(&palette, true, Some(art)).unwrap();

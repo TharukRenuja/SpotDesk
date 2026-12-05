@@ -944,9 +944,8 @@ mod native_window_tests {
     #[test]
     fn translucent_themes_have_no_opaque_renderer_underlay() {
         let modes =
-            spotdesk::theme::Modes::parse(include_str!("../assets/themes/Liquid Glass.theme"))
-                .unwrap();
-        for palette in [modes.light.unwrap(), modes.dark.unwrap()] {
+            spotdesk::theme::Modes::parse(include_str!("../assets/themes/Glassy.theme")).unwrap();
+        for palette in modes.light.into_iter().chain(modes.dark) {
             assert!(palette.window.a() < 255);
             assert_eq!(window_clear_color(palette, false), [0.0; 4]);
             assert!(

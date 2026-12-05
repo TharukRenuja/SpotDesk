@@ -22,37 +22,6 @@
     "monospace": false,
     "allow_accent_override": true
   },
-  "light": {
-    "colors": {
-      "window": "#D6D8DAB8",
-      "panel": "#ECEDEEAD",
-      "surface": "#FFFFFF48",
-      "surface_hover": "#FFFFFF80",
-      "surface_active": "#FFFFFFB0",
-      "outline": "#FFFFFFC8",
-      "text": "#20272B",
-      "secondary": "#273036",
-      "dim": "#2C343A",
-      "overlay": "#F0F2F4DC",
-      "shadow": "#20252D40",
-      "tint": "#FFFFFF06",
-      "player_bar": "#E7E9ECBF",
-      "accent": "#293239",
-      "accent_hover": "#202A31",
-      "on_accent": "#FFFFFF",
-      "primary": "#FFFFFFA8",
-      "primary_hover": "#FFFFFFD0",
-      "primary_pressed": "#FFFFFF80",
-      "on_primary": "#20272B",
-      "success": "#1F8F43",
-      "info": "#0A7CFF",
-      "warning": "#B85C00",
-      "danger": "#D1243A",
-      "focus": "#293239",
-      "control_knob": "#FFFFFF",
-      "on_image": "#FFFFFF"
-    }
-  },
   "dark": {
     "colors": {
       "window": "#17181AD8",
