@@ -651,6 +651,7 @@ pub(super) fn appearance_accent_picker(
     };
     ui.add_enabled_ui(allowed, |ui| {
         let response = egui::ComboBox::from_id_salt("accent-source")
+            .popup_style(ui.style().as_ref().clone().into())
             .selected_text(label(source))
             .show_ui(ui, |ui| {
                 for choice in [

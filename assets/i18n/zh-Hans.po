@@ -6,7 +6,7 @@ msgstr ""
 "Project-Id-Version: SpotDesk\n"
 "Report-Msgid-Bugs-To: https://github.com/TharukRenuja/SpotDesk/issues/new?"
 "template=translation.yml\n"
-"POT-Creation-Date: 2026-12-04 23:22+0530\n"
+"POT-Creation-Date: 2026-12-05 10:54+0530\n"
 "PO-Revision-Date: 2026-09-09 13:30+0000\n"
 "Last-Translator: SpotDesk contributors\n"
 "Language-Team: Simplified Chinese\n"
@@ -415,7 +415,7 @@ msgstr ""
 
 #: src/ui/queue.rs:453 src/ui/queue.rs:851 src/ui/queue.rs:877
 #: src/ui/widgets.rs:3618 src/app.rs:13167 src/app.rs:19119
-#: src/ui/settings.rs:1013 src/ui/collection.rs:1581 src/ui/dialogs.rs:639
+#: src/ui/settings.rs:1014 src/ui/collection.rs:1581 src/ui/dialogs.rs:639
 #: src/ui/home.rs:151 src/ui/stats.rs:529 src/ui/stats.rs:576
 #: src/ui/login.rs:668 src/ui/login.rs:966 src/ui/mod.rs:978
 #: src/ui/prerelease.rs:287 src/ui/search.rs:254 src/ui/search.rs:364
@@ -534,7 +534,7 @@ msgid "Couldn't fetch the lyrics: {error}"
 msgstr "无法获取歌词：{error}"
 
 #: src/ui/lyrics.rs:284 src/ui/lyrics.rs:612 src/ui/lyrics.rs:871
-#: src/ui/settings.rs:424 src/ui/settings.rs:1256 src/ui/login.rs:754
+#: src/ui/settings.rs:424 src/ui/settings.rs:1257 src/ui/login.rs:754
 #: src/ui/login.rs:1415
 msgid "Try again"
 msgstr "再试一次"
@@ -887,7 +887,7 @@ msgstr "正在从 Spotify 下载 Soloist…"
 msgid "Verifying Soloist…"
 msgstr "正在验证 Soloist…"
 
-#: src/app.rs:2391 src/ui/settings.rs:421 src/ui/settings.rs:1242
+#: src/app.rs:2391 src/ui/settings.rs:421 src/ui/settings.rs:1243
 msgid "Connecting to Spotify…"
 msgstr "正在连接 Spotify…"
 
@@ -1629,7 +1629,7 @@ msgstr "正在 {folder} 中查找歌曲…"
 msgid "Connected"
 msgstr "已连接"
 
-#: src/ui/settings.rs:417 src/ui/settings.rs:1237
+#: src/ui/settings.rs:417 src/ui/settings.rs:1238
 msgid "Finish authorizing in your browser."
 msgstr "请在浏览器中完成授权。"
 
@@ -1661,383 +1661,383 @@ msgstr "主题"
 msgid "Classic"
 msgstr ""
 
-#: src/ui/settings.rs:673 src/ui/login.rs:1484
+#: src/ui/settings.rs:674 src/ui/login.rs:1484
 msgid "This theme uses its own accent colors."
 msgstr ""
 
-#: src/ui/settings.rs:687
+#: src/ui/settings.rs:688
 msgid "Choose lyrics accent colour"
 msgstr ""
 
-#: src/ui/settings.rs:689
+#: src/ui/settings.rs:690
 msgid "Choose accent colour"
 msgstr ""
 
-#: src/ui/settings.rs:732
+#: src/ui/settings.rs:733
 msgid "Color"
 msgstr ""
 
-#: src/ui/settings.rs:771 src/ui/settings.rs:1583
+#: src/ui/settings.rs:772 src/ui/settings.rs:1584
 msgid "Automatic"
 msgstr ""
 
-#: src/ui/settings.rs:772
+#: src/ui/settings.rs:773
 msgid "Low"
 msgstr ""
 
-#: src/ui/settings.rs:773
+#: src/ui/settings.rs:774
 msgid "Normal"
 msgstr ""
 
-#: src/ui/settings.rs:774
+#: src/ui/settings.rs:775
 msgid "High"
 msgstr ""
 
-#: src/ui/settings.rs:775
+#: src/ui/settings.rs:776
 msgid "Very high"
 msgstr ""
 
-#: src/ui/settings.rs:776
+#: src/ui/settings.rs:777
 msgid "Lossless"
 msgstr ""
 
-#: src/ui/settings.rs:777
+#: src/ui/settings.rs:778
 msgid "Hi-Res Lossless"
 msgstr ""
 
-#: src/ui/settings.rs:778
+#: src/ui/settings.rs:779
 msgid "Unknown"
 msgstr ""
 
-#: src/ui/settings.rs:788
+#: src/ui/settings.rs:789
 msgid "Flat"
 msgstr ""
 
-#: src/ui/settings.rs:789
+#: src/ui/settings.rs:790
 msgid "Acoustic"
 msgstr ""
 
-#: src/ui/settings.rs:790
+#: src/ui/settings.rs:791
 msgid "Bass booster"
 msgstr ""
 
-#: src/ui/settings.rs:791
+#: src/ui/settings.rs:792
 msgid "Bass reducer"
 msgstr ""
 
-#: src/ui/settings.rs:792
+#: src/ui/settings.rs:793
 msgid "Classical"
 msgstr ""
 
-#: src/ui/settings.rs:793
+#: src/ui/settings.rs:794
 msgid "Dance"
 msgstr ""
 
-#: src/ui/settings.rs:794
+#: src/ui/settings.rs:795
 msgid "Deep"
 msgstr ""
 
-#: src/ui/settings.rs:795
+#: src/ui/settings.rs:796
 msgid "Electronic"
 msgstr ""
 
-#: src/ui/settings.rs:796
+#: src/ui/settings.rs:797
 msgid "HipHop"
 msgstr ""
 
-#: src/ui/settings.rs:797
+#: src/ui/settings.rs:798
 msgid "Jazz"
 msgstr ""
 
-#: src/ui/settings.rs:798
+#: src/ui/settings.rs:799
 msgid "Latin"
 msgstr ""
 
-#: src/ui/settings.rs:799
+#: src/ui/settings.rs:800
 msgid "Loudness"
 msgstr ""
 
-#: src/ui/settings.rs:800
+#: src/ui/settings.rs:801
 msgid "Lounge"
 msgstr ""
 
-#: src/ui/settings.rs:801
+#: src/ui/settings.rs:802
 msgid "Piano"
 msgstr ""
 
-#: src/ui/settings.rs:802
+#: src/ui/settings.rs:803
 msgid "Pop"
 msgstr ""
 
-#: src/ui/settings.rs:803
+#: src/ui/settings.rs:804
 msgid "RnB"
 msgstr ""
 
-#: src/ui/settings.rs:804
+#: src/ui/settings.rs:805
 msgid "Rock"
 msgstr ""
 
-#: src/ui/settings.rs:805
+#: src/ui/settings.rs:806
 msgid "Small speakers"
 msgstr ""
 
-#: src/ui/settings.rs:806
+#: src/ui/settings.rs:807
 msgid "Spoken word"
 msgstr ""
 
-#: src/ui/settings.rs:807
+#: src/ui/settings.rs:808
 msgid "Treble booster"
 msgstr ""
 
-#: src/ui/settings.rs:808
+#: src/ui/settings.rs:809
 msgid "Treble reducer"
 msgstr ""
 
-#: src/ui/settings.rs:809
+#: src/ui/settings.rs:810
 msgid "Vocal booster"
 msgstr ""
 
-#: src/ui/settings.rs:831
+#: src/ui/settings.rs:832
 msgid ""
 "Shape bass, mids and treble with a preset, or drag the points to adjust each "
 "frequency."
 msgstr ""
 
-#: src/ui/settings.rs:838 src/ui/settings.rs:849 src/ui/settings.rs:1281
+#: src/ui/settings.rs:839 src/ui/settings.rs:850 src/ui/settings.rs:1282
 msgid "Equalizer"
 msgstr "均衡器"
 
-#: src/ui/settings.rs:860
+#: src/ui/settings.rs:861
 msgid "Manual"
 msgstr ""
 
-#: src/ui/settings.rs:877
+#: src/ui/settings.rs:878
 msgid "Presets"
 msgstr "预设"
 
-#: src/ui/settings.rs:1043
+#: src/ui/settings.rs:1044
 msgid "Streaming quality"
 msgstr ""
 
-#: src/ui/settings.rs:1047
+#: src/ui/settings.rs:1048
 msgid ""
 "Choose from the quality preferences supported by this account and player. "
 "Spotify determines the actual audio quality."
 msgstr ""
 
-#: src/ui/settings.rs:1052
+#: src/ui/settings.rs:1053
 msgid ""
 "Saved for this account's Engine player and restored when it reconnects. "
 "Spotify determines the actual audio quality."
 msgstr ""
 
-#: src/ui/settings.rs:1061
+#: src/ui/settings.rs:1062
 msgid "Not reported"
 msgstr ""
 
-#: src/ui/settings.rs:1134 src/ui/keys.rs:365 src/ui/topbar.rs:808
+#: src/ui/settings.rs:1135 src/ui/keys.rs:365 src/ui/topbar.rs:808
 msgid "Settings"
 msgstr "设置"
 
-#: src/ui/settings.rs:1145
+#: src/ui/settings.rs:1146
 msgid "Search settings"
 msgstr "搜索设置"
 
-#: src/ui/settings.rs:1161
+#: src/ui/settings.rs:1162
 msgid "Mini Player"
 msgstr ""
 
-#: src/ui/settings.rs:1201
+#: src/ui/settings.rs:1202
 msgid "Open folder"
 msgstr "打开文件夹"
 
-#: src/ui/settings.rs:1231
+#: src/ui/settings.rs:1232
 msgctxt "playback status"
 msgid "Ready"
 msgstr "就绪"
 
-#: src/ui/settings.rs:1232
+#: src/ui/settings.rs:1233
 msgid "This computer is a Spotify Connect device."
 msgstr "这台电脑是一个 Spotify Connect 设备。"
 
-#: src/ui/settings.rs:1236
+#: src/ui/settings.rs:1237
 msgctxt "playback status"
 msgid "Setting up"
 msgstr "正在设置"
 
-#: src/ui/settings.rs:1241
+#: src/ui/settings.rs:1242
 msgctxt "playback status"
 msgid "Connecting"
 msgstr "正在连接"
 
-#: src/ui/settings.rs:1246
+#: src/ui/settings.rs:1247
 msgctxt "playback status"
 msgid "Waiting for network"
 msgstr "等待网络"
 
-#: src/ui/settings.rs:1249
+#: src/ui/settings.rs:1250
 msgid "Waiting for network connectivity to resume playback."
 msgstr "正在等待网络连接以继续播放。"
 
-#: src/ui/settings.rs:1254
+#: src/ui/settings.rs:1255
 msgctxt "playback status"
 msgid "Unavailable"
 msgstr "不可用"
 
-#: src/ui/settings.rs:1259
+#: src/ui/settings.rs:1260
 msgctxt "playback status"
 msgid "Not set up"
 msgstr "未设置"
 
-#: src/ui/settings.rs:1262
+#: src/ui/settings.rs:1263
 msgid "Sign in with your Spotify session cookie to prepare playback."
 msgstr ""
 
-#: src/ui/settings.rs:1264
+#: src/ui/settings.rs:1265
 msgid "Enable playback here"
 msgstr "在此启用播放"
 
-#: src/ui/settings.rs:1300 src/ui/settings.rs:1309 src/ui/settings.rs:1317
+#: src/ui/settings.rs:1301 src/ui/settings.rs:1310 src/ui/settings.rs:1318
 msgid "Mute ads"
 msgstr ""
 
-#: src/ui/settings.rs:1305
+#: src/ui/settings.rs:1306
 msgid "Advertisements"
 msgstr ""
 
-#: src/ui/settings.rs:1312
+#: src/ui/settings.rs:1313
 msgid ""
 "Set the engine volume to zero during detected ads, then restore it when "
 "music resumes."
 msgstr ""
 
-#: src/ui/settings.rs:1330
+#: src/ui/settings.rs:1331
 msgid "Playback on this computer"
 msgstr "在这台电脑上播放"
 
-#: src/ui/settings.rs:1332
+#: src/ui/settings.rs:1333
 msgid "General"
 msgstr ""
 
-#: src/ui/settings.rs:1334
+#: src/ui/settings.rs:1335
 msgid "Normalize volume"
 msgstr "音量均衡"
 
-#: src/ui/settings.rs:1335
+#: src/ui/settings.rs:1336
 msgid "Autoplay"
 msgstr "自动播放"
 
-#: src/ui/settings.rs:1336
+#: src/ui/settings.rs:1337
 msgid "Gapless playback"
 msgstr "无缝播放"
 
-#: src/ui/settings.rs:1337
+#: src/ui/settings.rs:1338
 msgid "Keep music playing when the window closes"
 msgstr "关闭窗口后继续播放音乐"
 
-#: src/ui/settings.rs:1338
+#: src/ui/settings.rs:1339
 msgid "Automatic update checks"
 msgstr "自动检查更新"
 
-#: src/ui/settings.rs:1339
+#: src/ui/settings.rs:1340
 msgid "Audio cache"
 msgstr "音频缓存"
 
-#: src/ui/settings.rs:1340
+#: src/ui/settings.rs:1341
 msgid "Apply and restart playback"
 msgstr "应用并重启播放"
 
-#: src/ui/settings.rs:1341
+#: src/ui/settings.rs:1342
 msgid "Restart local playback to apply these settings."
 msgstr "重启本地播放以应用这些设置。"
 
-#: src/ui/settings.rs:1342
+#: src/ui/settings.rs:1343
 msgid "Download updates automatically"
 msgstr "自动下载更新"
 
-#: src/ui/settings.rs:1343
+#: src/ui/settings.rs:1344
 msgid "Show in Dock"
 msgstr "在程序坞中显示"
 
-#: src/ui/settings.rs:1344
+#: src/ui/settings.rs:1345
 msgid "Start with your computer"
 msgstr "随电脑启动"
 
 #. Translators: {status} is a playback state such as Ready or Not set up.
-#: src/ui/settings.rs:1358
+#: src/ui/settings.rs:1359
 #, rust-format
 msgid "Status: {status}"
 msgstr "状态：{status}"
 
-#: src/ui/settings.rs:1362
+#: src/ui/settings.rs:1363
 msgid "Audio quality"
 msgstr "音质"
 
-#: src/ui/settings.rs:1363
+#: src/ui/settings.rs:1364
 msgid "Higher bitrates use more data and cache space."
 msgstr "比特率越高，占用的流量和缓存空间越多。"
 
-#: src/ui/settings.rs:1367
+#: src/ui/settings.rs:1368
 msgid "Keep loud and quiet tracks at a similar level."
 msgstr "让响亮和安静的歌曲保持相近的音量。"
 
-#: src/ui/settings.rs:1371
+#: src/ui/settings.rs:1372
 msgid "Keep playing similar songs when your music ends."
 msgstr "你的音乐播放完后，继续播放相似的歌曲。"
 
-#: src/ui/settings.rs:1375
+#: src/ui/settings.rs:1376
 msgid "Play tracks without silence between them."
 msgstr "歌曲之间不插入静音。"
 
-#: src/ui/settings.rs:1382
+#: src/ui/settings.rs:1383
 msgid ""
 "SpotDesk hides to the system tray. Quit from the tray menu or with Ctrl+Q."
 msgstr "SpotDesk 会隐藏到系统托盘。可通过托盘菜单或 Ctrl+Q 退出。"
 
-#: src/ui/settings.rs:1387
+#: src/ui/settings.rs:1388
 msgid ""
 "SpotDesk hides to the menu bar. Quit from its menu-bar icon or with Cmd+Q."
 msgstr "SpotDesk 会隐藏到菜单栏。可通过菜单栏图标或 Cmd+Q 退出。"
 
-#: src/ui/settings.rs:1394
+#: src/ui/settings.rs:1395
 msgid "Checks GitHub once a day. No personal data is sent."
 msgstr "每天检查一次 GitHub，不会发送任何个人数据。"
 
-#: src/ui/settings.rs:1397
+#: src/ui/settings.rs:1398
 msgid "Output buffer"
 msgstr "输出缓冲"
 
-#: src/ui/settings.rs:1400
+#: src/ui/settings.rs:1401
 msgid ""
 "More buffering can prevent clicks on busy computers. Less buffering makes "
 "controls respond sooner."
 msgstr "增加缓冲可以避免繁忙的电脑出现爆音，减少缓冲可以让控制响应更快。"
 
-#: src/ui/settings.rs:1406
+#: src/ui/settings.rs:1407
 msgid "Save downloaded audio for later playback."
 msgstr "保存已下载的音频，以便之后播放。"
 
-#: src/ui/settings.rs:1409
+#: src/ui/settings.rs:1410
 msgid "Playback settings applied"
 msgstr "播放设置已应用"
 
-#: src/ui/settings.rs:1414
+#: src/ui/settings.rs:1415
 msgid "Downloads in the background. You choose when to restart."
 msgstr "在后台下载，由你决定何时重启。"
 
-#: src/ui/settings.rs:1418 src/ui/settings.rs:1652
+#: src/ui/settings.rs:1419 src/ui/settings.rs:1653
 msgid "MacBook notch widget"
 msgstr "MacBook刘海小组件"
 
-#: src/ui/settings.rs:1421
+#: src/ui/settings.rs:1422
 msgid "Show interactive Now Playing widget when hovering over the notch."
 msgstr "悬停在刘海区域时显示交互式“正在播放”小组件。"
 
-#: src/ui/settings.rs:1425
+#: src/ui/settings.rs:1426
 msgid "Local files"
 msgstr "本地文件"
 
-#: src/ui/settings.rs:1430
+#: src/ui/settings.rs:1431
 msgid ""
 "When off, SpotDesk lives in the menu bar and leaves Cmd+Tab. Open it from "
 "its menu-bar icon."
@@ -2045,132 +2045,132 @@ msgstr ""
 "关闭后，SpotDesk 只留在菜单栏，也不会出现在 Cmd+Tab 中。请从菜单栏图标打开"
 "它。"
 
-#: src/ui/settings.rs:1436
+#: src/ui/settings.rs:1437
 msgid "Tray icon"
 msgstr "托盘图标"
 
-#: src/ui/settings.rs:1437
+#: src/ui/settings.rs:1438
 msgid "Automatic follows your system’s light or dark mode."
 msgstr ""
 
-#: src/ui/settings.rs:1466
+#: src/ui/settings.rs:1467
 msgid "Reconnect"
 msgstr "重新连接"
 
-#: src/ui/settings.rs:1477
+#: src/ui/settings.rs:1478
 msgid "Normal · 96 kbps"
 msgstr "普通 · 96 kbps"
 
-#: src/ui/settings.rs:1478
+#: src/ui/settings.rs:1479
 msgid "High · 160 kbps"
 msgstr "高 · 160 kbps"
 
-#: src/ui/settings.rs:1479
+#: src/ui/settings.rs:1480
 msgid "Very high · 320 kbps"
 msgstr "极高 · 320 kbps"
 
-#: src/ui/settings.rs:1584
+#: src/ui/settings.rs:1585
 msgctxt "tray icon"
 msgid "Colour"
 msgstr "彩色"
 
-#: src/ui/settings.rs:1585
+#: src/ui/settings.rs:1586
 msgctxt "tray icon"
 msgid "White"
 msgstr "白色"
 
-#: src/ui/settings.rs:1586
+#: src/ui/settings.rs:1587
 msgctxt "tray icon"
 msgid "Black"
 msgstr "黑色"
 
-#: src/ui/settings.rs:1677
+#: src/ui/settings.rs:1678
 msgid "Choose folder"
 msgstr "选择文件夹"
 
-#: src/ui/settings.rs:1678 src/ui/dialogs.rs:321 src/ui/jam.rs:183
+#: src/ui/settings.rs:1679 src/ui/dialogs.rs:321 src/ui/jam.rs:183
 msgid "Remove"
 msgstr "移除"
 
-#: src/ui/settings.rs:1775
+#: src/ui/settings.rs:1776
 msgid "Appearance"
 msgstr "外观"
 
-#: src/ui/settings.rs:1776
+#: src/ui/settings.rs:1777
 msgid "Open themes folder"
 msgstr "打开主题文件夹"
 
-#: src/ui/settings.rs:1777
+#: src/ui/settings.rs:1778
 msgid "Tint backgrounds with album art"
 msgstr ""
 
-#: src/ui/settings.rs:1778
+#: src/ui/settings.rs:1779
 msgid "Compact library sidebar"
 msgstr "紧凑的音乐库侧边栏"
 
-#: src/ui/settings.rs:1779
+#: src/ui/settings.rs:1780
 msgid "Compact track list"
 msgstr "紧凑的歌曲列表"
 
-#: src/ui/settings.rs:1780
+#: src/ui/settings.rs:1781
 msgid "Middle-click autoscroll"
 msgstr "中键自动滚动"
 
-#: src/ui/settings.rs:1781
+#: src/ui/settings.rs:1782
 msgid "Custom title bar"
 msgstr "自定义标题栏"
 
-#: src/ui/settings.rs:1783
+#: src/ui/settings.rs:1784
 msgid "Player bar visualizer"
 msgstr "播放栏可视化效果"
 
-#: src/ui/settings.rs:1784
+#: src/ui/settings.rs:1785
 msgid "Click player bar to change visualizer"
 msgstr "点击播放栏切换可视化效果"
 
-#: src/ui/settings.rs:1800
+#: src/ui/settings.rs:1801
 msgid "Follow system uses your Omarchy colours."
 msgstr "“跟随系统”会使用你的 Omarchy 配色。"
 
-#: src/ui/settings.rs:1804
+#: src/ui/settings.rs:1805
 msgid "Follow system uses your desktop's light or dark appearance."
 msgstr "“跟随系统”会使用桌面的浅色或深色外观。"
 
-#: src/ui/settings.rs:1809 src/ui/settings.rs:2999
+#: src/ui/settings.rs:1810 src/ui/settings.rs:3000
 msgid "Language"
 msgstr "语言"
 
-#: src/ui/settings.rs:1812
+#: src/ui/settings.rs:1813
 msgid ""
 "System follows your computer's language. Untranslated text stays in English."
 msgstr "“系统”会跟随电脑的语言。未翻译的文字将以英语显示。"
 
-#: src/ui/settings.rs:1819
+#: src/ui/settings.rs:1820
 msgid ""
 "Tint page headers and the player background. Separate from the accent colour."
 msgstr ""
 
-#: src/ui/settings.rs:1824
+#: src/ui/settings.rs:1825
 msgid "Show names without covers in the sidebar."
 msgstr "在侧边栏中只显示名称，不显示封面。"
 
-#: src/ui/settings.rs:1828
+#: src/ui/settings.rs:1829
 msgid "Show each track on one line without a cover."
 msgstr "每首歌曲显示为一行，不显示封面。"
 
-#: src/ui/settings.rs:1831
+#: src/ui/settings.rs:1832
 msgid "Interface zoom"
 msgstr "界面缩放"
 
-#: src/ui/settings.rs:1835
+#: src/ui/settings.rs:1836
 msgid "Ctrl+Plus and Ctrl+Minus work anywhere; Ctrl+0 resets."
 msgstr "Ctrl+加号和 Ctrl+减号随处可用，Ctrl+0 可重置。"
 
-#: src/ui/settings.rs:1839
+#: src/ui/settings.rs:1840
 msgid "Cmd+Plus and Cmd+Minus work anywhere; Cmd+0 resets."
 msgstr "Cmd+加号和 Cmd+减号随处可用，Cmd+0 可重置。"
 
-#: src/ui/settings.rs:1848
+#: src/ui/settings.rs:1849
 msgid ""
 "Middle-click a list, then move the pointer to scroll it. Off by default, "
 "because a middle click usually pastes on Linux."
@@ -2178,25 +2178,25 @@ msgstr ""
 "在列表上点击鼠标中键，然后移动指针即可滚动。默认关闭，因为在 Linux 上中键点击"
 "通常用于粘贴。"
 
-#: src/ui/settings.rs:1856
+#: src/ui/settings.rs:1857
 msgid ""
 "Draw SpotDesk's own title bar and window buttons instead of the desktop's."
 msgstr "使用 SpotDesk 自己的标题栏和窗口按钮，而不是桌面环境提供的。"
 
-#: src/ui/settings.rs:1864
+#: src/ui/settings.rs:1865
 msgid ""
 "Show the song moving behind the player bar's controls while it plays here."
 msgstr "歌曲在本机播放时，在播放栏控件后方显示它的律动。"
 
-#: src/ui/settings.rs:1869
+#: src/ui/settings.rs:1870
 msgid "Allow clicks on empty player bar space to cycle the visualizer."
 msgstr "允许点击播放栏的空白区域来切换可视化效果。"
 
-#: src/ui/settings.rs:1872
+#: src/ui/settings.rs:1873
 msgid "Frame rate"
 msgstr "帧率"
 
-#: src/ui/settings.rs:1875
+#: src/ui/settings.rs:1876
 msgid ""
 "How often the player bar and mini player visualizers draw. Lower rates use "
 "fewer resources. MilkDrop has its own."
@@ -2204,108 +2204,108 @@ msgstr ""
 "播放栏和迷你播放器可视化效果的绘制频率。帧率越低占用资源越少。MilkDrop 有单独"
 "的设置。"
 
-#: src/ui/settings.rs:1878 src/ui/settings.rs:1960 src/ui/login.rs:1068
+#: src/ui/settings.rs:1879 src/ui/settings.rs:1961 src/ui/login.rs:1068
 #: src/ui/login.rs:1073
 msgid "Colour mode"
 msgstr ""
 
-#: src/ui/settings.rs:1878
+#: src/ui/settings.rs:1879
 msgid "Use light mode, dark mode, or follow your computer."
 msgstr ""
 
-#: src/ui/settings.rs:1880 src/ui/login.rs:1475
+#: src/ui/settings.rs:1881 src/ui/login.rs:1475
 msgid "Accent colour"
 msgstr ""
 
-#: src/ui/settings.rs:1881
+#: src/ui/settings.rs:1882
 msgid ""
 "Use default green, the theme accent, a custom colour, or the current album "
 "artwork."
 msgstr ""
 
-#: src/ui/settings.rs:1882 src/ui/settings.rs:1992
+#: src/ui/settings.rs:1883 src/ui/settings.rs:1993
 msgid "Fullscreen lyrics: follow app accent"
 msgstr ""
 
-#: src/ui/settings.rs:1883
+#: src/ui/settings.rs:1884
 msgid ""
 "Use the app accent for highlighted lyrics. Turn off to choose a separate "
 "text colour."
 msgstr ""
 
-#: src/ui/settings.rs:1884
+#: src/ui/settings.rs:1885
 msgid "Fullscreen lyrics accent"
 msgstr ""
 
-#: src/ui/settings.rs:1885
+#: src/ui/settings.rs:1886
 msgid "Choose the highlighted text colour for fullscreen lyrics only."
 msgstr ""
 
-#: src/ui/settings.rs:1887 src/ui/settings.rs:3115
+#: src/ui/settings.rs:1888 src/ui/settings.rs:3116
 msgid "Font"
 msgstr ""
 
-#: src/ui/settings.rs:1888
+#: src/ui/settings.rs:1889
 msgid "Choose an installed font. Changes preview throughout the app."
 msgstr ""
 
-#: src/ui/settings.rs:1944 src/settings.rs:276
+#: src/ui/settings.rs:1945 src/settings.rs:276
 msgid "Follow system"
 msgstr "跟随系统"
 
-#: src/ui/settings.rs:1945
+#: src/ui/settings.rs:1946
 msgid "Light"
 msgstr ""
 
-#: src/ui/settings.rs:1946
+#: src/ui/settings.rs:1947
 msgid "Dark"
 msgstr ""
 
-#: src/ui/settings.rs:2012
+#: src/ui/settings.rs:2013
 msgid "Default"
 msgstr ""
 
-#: src/ui/settings.rs:2068
+#: src/ui/settings.rs:2069
 msgid "Off"
 msgstr "关闭"
 
-#: src/ui/settings.rs:2069
+#: src/ui/settings.rs:2070
 msgid "Spectrum"
 msgstr "频谱"
 
-#: src/ui/settings.rs:2070
+#: src/ui/settings.rs:2071
 msgid "Waveform"
 msgstr "波形"
 
-#: src/ui/settings.rs:2266 src/ui/keys.rs:362
+#: src/ui/settings.rs:2267 src/ui/keys.rs:362
 msgid "Mini player"
 msgstr "迷你播放器"
 
-#: src/ui/settings.rs:2267 src/ui/winamp/mod.rs:743 src/ui/winamp/mod.rs:881
+#: src/ui/settings.rs:2268 src/ui/winamp/mod.rs:743 src/ui/winamp/mod.rs:881
 msgid "Always on top"
 msgstr "窗口置顶"
 
-#: src/ui/settings.rs:2268
+#: src/ui/settings.rs:2269
 msgid "Show the mini player in taskbar"
 msgstr "在任务栏中显示迷你播放器"
 
-#: src/ui/settings.rs:2269
+#: src/ui/settings.rs:2270
 msgid "Random skin"
 msgstr "随机皮肤"
 
-#: src/ui/settings.rs:2270
+#: src/ui/settings.rs:2271
 msgid "Winamp"
 msgstr "Winamp"
 
-#: src/ui/settings.rs:2271
+#: src/ui/settings.rs:2272
 msgid "Windows Media Player"
 msgstr "Windows Media Player"
 
-#: src/ui/settings.rs:2283
+#: src/ui/settings.rs:2284
 msgid "Show the mini player"
 msgstr "显示迷你播放器"
 
-#: src/ui/settings.rs:2287
+#: src/ui/settings.rs:2288
 msgid ""
 "Use a Winamp or Windows Media Player skin. Press Ctrl+M to return. Drop a "
 "skin on either window to add it."
@@ -2313,7 +2313,7 @@ msgstr ""
 "使用 Winamp 或 Windows Media Player 皮肤。按 Ctrl+M 返回。将皮肤拖到任一窗口"
 "上即可添加。"
 
-#: src/ui/settings.rs:2291
+#: src/ui/settings.rs:2292
 msgid ""
 "Use a Winamp or Windows Media Player skin. Press Cmd+Shift+M to return. Drop "
 "a skin on either window to add it."
@@ -2321,132 +2321,132 @@ msgstr ""
 "使用 Winamp 或 Windows Media Player 皮肤。按 Cmd+Shift+M 返回。将皮肤拖到任一"
 "窗口上即可添加。"
 
-#: src/ui/settings.rs:2302 src/ui/settings.rs:2416
+#: src/ui/settings.rs:2303 src/ui/settings.rs:2417
 msgid "Classic .wsz skins. Find more at the Winamp Skin Museum."
 msgstr "经典 .wsz 皮肤。更多皮肤请到 Winamp Skin Museum 查找。"
 
-#: src/ui/settings.rs:2313 src/ui/settings.rs:2473 src/ui/settings.rs:2493
+#: src/ui/settings.rs:2314 src/ui/settings.rs:2474 src/ui/settings.rs:2494
 msgid ""
 "Windows Media Player .wmz skins. Find more in the Internet Archive's "
 "collection."
 msgstr ""
 "Windows Media Player .wmz 皮肤。可在 Internet Archive 的收藏中找到更多。"
 
-#: src/ui/settings.rs:2320
+#: src/ui/settings.rs:2321
 msgid "Pick another skin each time the mini player opens."
 msgstr "每次打开迷你播放器时换一个皮肤。"
 
-#: src/ui/settings.rs:2323 src/ui/winamp/mod.rs:730
+#: src/ui/settings.rs:2324 src/ui/winamp/mod.rs:730
 msgid "Size"
 msgstr "大小"
 
-#: src/ui/settings.rs:2324
+#: src/ui/settings.rs:2325
 msgid "Whole-number scaling keeps skin pixels sharp."
 msgstr "按整数倍缩放可使皮肤像素保持清晰。"
 
-#: src/ui/settings.rs:2329
+#: src/ui/settings.rs:2330
 msgid "Keep the mini player above everything else."
 msgstr "让迷你播放器显示在其他所有窗口之上。"
 
-#: src/ui/settings.rs:2335 src/ui/winamp/mod.rs:753
+#: src/ui/settings.rs:2336 src/ui/winamp/mod.rs:753
 msgid "Show in taskbar"
 msgstr "在任务栏中显示"
 
-#: src/ui/settings.rs:2338
+#: src/ui/settings.rs:2339
 msgid ""
 "Keep a taskbar button for the mini player. The tray icon stays available "
 "when hidden."
 msgstr "在任务栏中保留迷你播放器的按钮。隐藏后，托盘图标仍然可用。"
 
-#: src/ui/settings.rs:2343
+#: src/ui/settings.rs:2344
 msgid "Skins folder"
 msgstr "皮肤文件夹"
 
-#: src/ui/settings.rs:2346
+#: src/ui/settings.rs:2347
 msgid "Winamp and Windows Media Player skins are both kept here."
 msgstr "Winamp 和 Windows Media Player 皮肤都保存在这里。"
 
-#: src/ui/settings.rs:2356
+#: src/ui/settings.rs:2357
 msgid "Switch to it"
 msgstr "切换到此皮肤"
 
-#: src/ui/settings.rs:2389
+#: src/ui/settings.rs:2390
 msgid "Skin Museum"
 msgstr "Skin Museum"
 
-#: src/ui/settings.rs:2447
+#: src/ui/settings.rs:2448
 msgid "Windows Media Player Skins Collection"
 msgstr "Windows Media Player 皮肤合集"
 
-#: src/ui/settings.rs:2462
+#: src/ui/settings.rs:2463
 #, rust-format
 msgid "Installed skins are in {folder}. None of this kind yet."
 msgstr "已安装的皮肤位于 {folder}。目前还没有这一类皮肤。"
 
-#: src/ui/settings.rs:2573
+#: src/ui/settings.rs:2574
 msgid "Storage"
 msgstr "存储"
 
-#: src/ui/settings.rs:2583
+#: src/ui/settings.rs:2584
 msgid "Artwork cache"
 msgstr "封面图片缓存"
 
 #. Translators: {folder} is the path of a cache folder.
-#: src/ui/settings.rs:2585 src/ui/settings.rs:2591
+#: src/ui/settings.rs:2586 src/ui/settings.rs:2592
 #, rust-format
 msgid "Stored in {folder}"
 msgstr "存储于 {folder}"
 
-#: src/ui/settings.rs:2596
+#: src/ui/settings.rs:2597
 msgid "Play history"
 msgstr "播放记录"
 
 #. Translators: {file} is the path of the play history file.
-#: src/ui/settings.rs:2600
+#: src/ui/settings.rs:2601
 #, rust-format
 msgid "Tracks played here are stored in {file}. This file is never uploaded."
 msgstr "在此播放的歌曲会保存在 {file} 中。此文件永远不会上传。"
 
-#: src/ui/settings.rs:2613 src/ui/settings.rs:2715
+#: src/ui/settings.rs:2614 src/ui/settings.rs:2716
 msgid "Checking…"
 msgstr "正在检查…"
 
-#: src/ui/settings.rs:2615 src/ui/collection.rs:1193 src/ui/collection.rs:1220
+#: src/ui/settings.rs:2616 src/ui/collection.rs:1193 src/ui/collection.rs:1220
 msgid "Unavailable"
 msgstr "不可用"
 
-#: src/ui/settings.rs:2625
+#: src/ui/settings.rs:2626
 msgid "Clear artwork"
 msgstr "清除封面图片"
 
-#: src/ui/settings.rs:2635
+#: src/ui/settings.rs:2636
 msgid "Clearing…"
 msgstr "正在清除…"
 
-#: src/ui/settings.rs:2637
+#: src/ui/settings.rs:2638
 msgid "Clear audio"
 msgstr "清除音频"
 
-#: src/ui/settings.rs:2654
+#: src/ui/settings.rs:2655
 msgid "Clear history"
 msgstr "清除记录"
 
-#: src/ui/settings.rs:2699 src/ui/show.rs:54
+#: src/ui/settings.rs:2700 src/ui/show.rs:54
 msgid "About"
 msgstr "关于"
 
-#: src/ui/settings.rs:2700
+#: src/ui/settings.rs:2701
 msgid "Your Spotify. Your way."
 msgstr ""
 
-#: src/ui/settings.rs:2703
+#: src/ui/settings.rs:2704
 msgid ""
 "SpotDesk is an unofficial Spotify desktop client and is not affiliated with "
 "Spotify. Manage your Spotify library your way and customize SpotDesk to suit "
 "you."
 msgstr ""
 
-#: src/ui/settings.rs:2707
+#: src/ui/settings.rs:2708
 msgid ""
 "SpotDesk is an enhanced fork of Spotifast, originally developed by Carmine "
 "Paolino (crmne) and contributors. It builds upon their work with SpotCore-"
@@ -2454,96 +2454,96 @@ msgid ""
 "contributors for their work."
 msgstr ""
 
-#: src/ui/settings.rs:2711
+#: src/ui/settings.rs:2712
 msgid "Built with Rust, egui, fastframe and powered by SpotCore."
 msgstr ""
 
-#: src/ui/settings.rs:2713
+#: src/ui/settings.rs:2714
 msgid "Made with ❤️ by Tharuk Renuja."
 msgstr ""
 
-#: src/ui/settings.rs:2714
+#: src/ui/settings.rs:2715
 msgid "Check for updates"
 msgstr "检查更新"
 
-#: src/ui/settings.rs:2716
+#: src/ui/settings.rs:2717
 msgid "Source code"
 msgstr "源代码"
 
 #. Translators: {query} is the text typed into the settings search field.
-#: src/ui/settings.rs:2837
+#: src/ui/settings.rs:2838
 #, rust-format
 msgid "No settings for “{query}”"
 msgstr "没有与“{query}”相关的设置"
 
-#: src/ui/settings.rs:2838
+#: src/ui/settings.rs:2839
 msgid "Try fewer words, or check the spelling."
 msgstr "请减少字词，或检查拼写。"
 
-#: src/ui/settings.rs:2871
+#: src/ui/settings.rs:2872
 msgctxt "start with your computer"
 msgid "Off"
 msgstr "关闭"
 
-#: src/ui/settings.rs:2872
+#: src/ui/settings.rs:2873
 msgid "With the window"
 msgstr "打开窗口"
 
-#: src/ui/settings.rs:2876
+#: src/ui/settings.rs:2877
 msgid "In the menu bar"
 msgstr "在菜单栏中"
 
-#: src/ui/settings.rs:2878
+#: src/ui/settings.rs:2879
 msgid "In the tray"
 msgstr "在托盘中"
 
-#: src/ui/settings.rs:2897
+#: src/ui/settings.rs:2898
 msgid "Allow SpotDesk in System Settings, General, Login Items."
 msgstr "请在“系统设置”>“通用”>“登录项”中允许 SpotDesk。"
 
-#: src/ui/settings.rs:2903
+#: src/ui/settings.rs:2904
 msgid ""
 "Starting in the menu bar needs Keep music playing when the window closes. "
 "Until then, the window opens."
 msgstr ""
 "要在菜单栏中启动，需要开启“关闭窗口后继续播放音乐”。在此之前会打开窗口。"
 
-#: src/ui/settings.rs:2908
+#: src/ui/settings.rs:2909
 msgid ""
 "Starting in the tray needs Keep music playing when the window closes. Until "
 "then, the window opens."
 msgstr "要在托盘中启动，需要开启“关闭窗口后继续播放音乐”。在此之前会打开窗口。"
 
-#: src/ui/settings.rs:2914
+#: src/ui/settings.rs:2915
 msgid "Open SpotDesk when you log in, with its window or in the menu bar."
 msgstr "登录时打开 SpotDesk，显示窗口或留在菜单栏中。"
 
-#: src/ui/settings.rs:2919
+#: src/ui/settings.rs:2920
 msgid "Open SpotDesk when you log in, with its window or in the tray."
 msgstr "登录时打开 SpotDesk，显示窗口或留在托盘中。"
 
-#: src/ui/settings.rs:2972
+#: src/ui/settings.rs:2973
 msgctxt "language"
 msgid "System"
 msgstr "系统"
 
-#: src/ui/settings.rs:3071
+#: src/ui/settings.rs:3072
 msgid "Search fonts"
 msgstr ""
 
-#: src/ui/settings.rs:3083
+#: src/ui/settings.rs:3084
 msgid "No matching fonts."
 msgstr ""
 
-#: src/ui/settings.rs:3106
+#: src/ui/settings.rs:3107
 msgid "Finding installed fonts…"
 msgstr ""
 
-#: src/ui/settings.rs:3121
+#: src/ui/settings.rs:3122
 msgid "Loading font…"
 msgstr ""
 
-#: src/ui/settings.rs:3125
+#: src/ui/settings.rs:3126
 msgid "Font unavailable. Using SpotDesk."
 msgstr ""
 

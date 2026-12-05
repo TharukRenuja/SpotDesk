@@ -6,7 +6,7 @@ msgstr ""
 "Project-Id-Version: SpotDesk\n"
 "Report-Msgid-Bugs-To: https://github.com/TharukRenuja/SpotDesk/issues/new?"
 "template=translation.yml\n"
-"POT-Creation-Date: 2026-12-04 23:22+0530\n"
+"POT-Creation-Date: 2026-12-05 10:54+0530\n"
 "PO-Revision-Date: 2026-10-06 18:00+0300\n"
 "Last-Translator: SpotDesk contributors\n"
 "Language-Team: Ukrainian\n"
@@ -424,7 +424,7 @@ msgstr ""
 
 #: src/ui/queue.rs:453 src/ui/queue.rs:851 src/ui/queue.rs:877
 #: src/ui/widgets.rs:3618 src/app.rs:13167 src/app.rs:19119
-#: src/ui/settings.rs:1013 src/ui/collection.rs:1581 src/ui/dialogs.rs:639
+#: src/ui/settings.rs:1014 src/ui/collection.rs:1581 src/ui/dialogs.rs:639
 #: src/ui/home.rs:151 src/ui/stats.rs:529 src/ui/stats.rs:576
 #: src/ui/login.rs:668 src/ui/login.rs:966 src/ui/mod.rs:978
 #: src/ui/prerelease.rs:287 src/ui/search.rs:254 src/ui/search.rs:364
@@ -543,7 +543,7 @@ msgid "Couldn't fetch the lyrics: {error}"
 msgstr "Не вдалося отримати текст пісні: {error}"
 
 #: src/ui/lyrics.rs:284 src/ui/lyrics.rs:612 src/ui/lyrics.rs:871
-#: src/ui/settings.rs:424 src/ui/settings.rs:1256 src/ui/login.rs:754
+#: src/ui/settings.rs:424 src/ui/settings.rs:1257 src/ui/login.rs:754
 #: src/ui/login.rs:1415
 msgid "Try again"
 msgstr "Спробувати ще раз"
@@ -902,7 +902,7 @@ msgstr "Завантаження Soloist зі Spotify…"
 msgid "Verifying Soloist…"
 msgstr "Перевірка Soloist…"
 
-#: src/app.rs:2391 src/ui/settings.rs:421 src/ui/settings.rs:1242
+#: src/app.rs:2391 src/ui/settings.rs:421 src/ui/settings.rs:1243
 msgid "Connecting to Spotify…"
 msgstr "Під’єднання до Spotify…"
 
@@ -1682,7 +1682,7 @@ msgstr "Пошук пісень у {folder}…"
 msgid "Connected"
 msgstr "Підключено"
 
-#: src/ui/settings.rs:417 src/ui/settings.rs:1237
+#: src/ui/settings.rs:417 src/ui/settings.rs:1238
 msgid "Finish authorizing in your browser."
 msgstr "Завершіть авторизацію в браузері."
 
@@ -1714,357 +1714,357 @@ msgstr "Тема"
 msgid "Classic"
 msgstr ""
 
-#: src/ui/settings.rs:673 src/ui/login.rs:1484
+#: src/ui/settings.rs:674 src/ui/login.rs:1484
 msgid "This theme uses its own accent colors."
 msgstr ""
 
-#: src/ui/settings.rs:687
+#: src/ui/settings.rs:688
 msgid "Choose lyrics accent colour"
 msgstr ""
 
-#: src/ui/settings.rs:689
+#: src/ui/settings.rs:690
 msgid "Choose accent colour"
 msgstr ""
 
-#: src/ui/settings.rs:732
+#: src/ui/settings.rs:733
 msgid "Color"
 msgstr ""
 
-#: src/ui/settings.rs:771 src/ui/settings.rs:1583
+#: src/ui/settings.rs:772 src/ui/settings.rs:1584
 msgid "Automatic"
 msgstr ""
 
-#: src/ui/settings.rs:772
+#: src/ui/settings.rs:773
 msgid "Low"
 msgstr ""
 
-#: src/ui/settings.rs:773
+#: src/ui/settings.rs:774
 msgid "Normal"
 msgstr ""
 
-#: src/ui/settings.rs:774
+#: src/ui/settings.rs:775
 msgid "High"
 msgstr ""
 
-#: src/ui/settings.rs:775
+#: src/ui/settings.rs:776
 msgid "Very high"
 msgstr ""
 
-#: src/ui/settings.rs:776
+#: src/ui/settings.rs:777
 msgid "Lossless"
 msgstr ""
 
-#: src/ui/settings.rs:777
+#: src/ui/settings.rs:778
 msgid "Hi-Res Lossless"
 msgstr ""
 
-#: src/ui/settings.rs:778
+#: src/ui/settings.rs:779
 msgid "Unknown"
 msgstr ""
 
-#: src/ui/settings.rs:788
+#: src/ui/settings.rs:789
 msgid "Flat"
 msgstr ""
 
-#: src/ui/settings.rs:789
+#: src/ui/settings.rs:790
 msgid "Acoustic"
 msgstr ""
 
-#: src/ui/settings.rs:790
+#: src/ui/settings.rs:791
 msgid "Bass booster"
 msgstr ""
 
-#: src/ui/settings.rs:791
+#: src/ui/settings.rs:792
 msgid "Bass reducer"
 msgstr ""
 
-#: src/ui/settings.rs:792
+#: src/ui/settings.rs:793
 msgid "Classical"
 msgstr ""
 
-#: src/ui/settings.rs:793
+#: src/ui/settings.rs:794
 msgid "Dance"
 msgstr ""
 
-#: src/ui/settings.rs:794
+#: src/ui/settings.rs:795
 msgid "Deep"
 msgstr ""
 
-#: src/ui/settings.rs:795
+#: src/ui/settings.rs:796
 msgid "Electronic"
 msgstr ""
 
-#: src/ui/settings.rs:796
+#: src/ui/settings.rs:797
 msgid "HipHop"
 msgstr ""
 
-#: src/ui/settings.rs:797
+#: src/ui/settings.rs:798
 msgid "Jazz"
 msgstr ""
 
-#: src/ui/settings.rs:798
+#: src/ui/settings.rs:799
 msgid "Latin"
 msgstr ""
 
-#: src/ui/settings.rs:799
+#: src/ui/settings.rs:800
 msgid "Loudness"
 msgstr ""
 
-#: src/ui/settings.rs:800
+#: src/ui/settings.rs:801
 msgid "Lounge"
 msgstr ""
 
-#: src/ui/settings.rs:801
+#: src/ui/settings.rs:802
 msgid "Piano"
 msgstr ""
 
-#: src/ui/settings.rs:802
+#: src/ui/settings.rs:803
 msgid "Pop"
 msgstr ""
 
-#: src/ui/settings.rs:803
+#: src/ui/settings.rs:804
 msgid "RnB"
 msgstr ""
 
-#: src/ui/settings.rs:804
+#: src/ui/settings.rs:805
 msgid "Rock"
 msgstr ""
 
-#: src/ui/settings.rs:805
+#: src/ui/settings.rs:806
 msgid "Small speakers"
 msgstr ""
 
-#: src/ui/settings.rs:806
+#: src/ui/settings.rs:807
 msgid "Spoken word"
 msgstr ""
 
-#: src/ui/settings.rs:807
+#: src/ui/settings.rs:808
 msgid "Treble booster"
 msgstr ""
 
-#: src/ui/settings.rs:808
+#: src/ui/settings.rs:809
 msgid "Treble reducer"
 msgstr ""
 
-#: src/ui/settings.rs:809
+#: src/ui/settings.rs:810
 msgid "Vocal booster"
 msgstr ""
 
-#: src/ui/settings.rs:831
+#: src/ui/settings.rs:832
 msgid ""
 "Shape bass, mids and treble with a preset, or drag the points to adjust each "
 "frequency."
 msgstr ""
 
-#: src/ui/settings.rs:838 src/ui/settings.rs:849 src/ui/settings.rs:1281
+#: src/ui/settings.rs:839 src/ui/settings.rs:850 src/ui/settings.rs:1282
 msgid "Equalizer"
 msgstr "Еквалайзер"
 
-#: src/ui/settings.rs:860
+#: src/ui/settings.rs:861
 msgid "Manual"
 msgstr ""
 
-#: src/ui/settings.rs:877
+#: src/ui/settings.rs:878
 msgid "Presets"
 msgstr "Пресети"
 
-#: src/ui/settings.rs:1043
+#: src/ui/settings.rs:1044
 msgid "Streaming quality"
 msgstr ""
 
-#: src/ui/settings.rs:1047
+#: src/ui/settings.rs:1048
 msgid ""
 "Choose from the quality preferences supported by this account and player. "
 "Spotify determines the actual audio quality."
 msgstr ""
 
-#: src/ui/settings.rs:1052
+#: src/ui/settings.rs:1053
 msgid ""
 "Saved for this account's Engine player and restored when it reconnects. "
 "Spotify determines the actual audio quality."
 msgstr ""
 
-#: src/ui/settings.rs:1061
+#: src/ui/settings.rs:1062
 msgid "Not reported"
 msgstr ""
 
-#: src/ui/settings.rs:1134 src/ui/keys.rs:365 src/ui/topbar.rs:808
+#: src/ui/settings.rs:1135 src/ui/keys.rs:365 src/ui/topbar.rs:808
 msgid "Settings"
 msgstr "Налаштування"
 
-#: src/ui/settings.rs:1145
+#: src/ui/settings.rs:1146
 msgid "Search settings"
 msgstr "Пошук налаштувань"
 
-#: src/ui/settings.rs:1161
+#: src/ui/settings.rs:1162
 msgid "Mini Player"
 msgstr ""
 
-#: src/ui/settings.rs:1201
+#: src/ui/settings.rs:1202
 msgid "Open folder"
 msgstr "Відкрити папку"
 
-#: src/ui/settings.rs:1231
+#: src/ui/settings.rs:1232
 msgctxt "playback status"
 msgid "Ready"
 msgstr "Готово"
 
-#: src/ui/settings.rs:1232
+#: src/ui/settings.rs:1233
 msgid "This computer is a Spotify Connect device."
 msgstr "Цей комп’ютер є пристроєм Spotify Connect."
 
-#: src/ui/settings.rs:1236
+#: src/ui/settings.rs:1237
 msgctxt "playback status"
 msgid "Setting up"
 msgstr "Налаштовується"
 
-#: src/ui/settings.rs:1241
+#: src/ui/settings.rs:1242
 msgctxt "playback status"
 msgid "Connecting"
 msgstr "Під’єднується"
 
-#: src/ui/settings.rs:1246
+#: src/ui/settings.rs:1247
 msgctxt "playback status"
 msgid "Waiting for network"
 msgstr "Очікування мережі"
 
-#: src/ui/settings.rs:1249
+#: src/ui/settings.rs:1250
 msgid "Waiting for network connectivity to resume playback."
 msgstr "Очікування підключення до мережі для відновлення відтворення."
 
-#: src/ui/settings.rs:1254
+#: src/ui/settings.rs:1255
 msgctxt "playback status"
 msgid "Unavailable"
 msgstr "Недоступно"
 
-#: src/ui/settings.rs:1259
+#: src/ui/settings.rs:1260
 msgctxt "playback status"
 msgid "Not set up"
 msgstr "Не налаштовано"
 
-#: src/ui/settings.rs:1262
+#: src/ui/settings.rs:1263
 msgid "Sign in with your Spotify session cookie to prepare playback."
 msgstr ""
 
-#: src/ui/settings.rs:1264
+#: src/ui/settings.rs:1265
 msgid "Enable playback here"
 msgstr "Увімкнути відтворення тут"
 
-#: src/ui/settings.rs:1300 src/ui/settings.rs:1309 src/ui/settings.rs:1317
+#: src/ui/settings.rs:1301 src/ui/settings.rs:1310 src/ui/settings.rs:1318
 msgid "Mute ads"
 msgstr ""
 
-#: src/ui/settings.rs:1305
+#: src/ui/settings.rs:1306
 msgid "Advertisements"
 msgstr ""
 
-#: src/ui/settings.rs:1312
+#: src/ui/settings.rs:1313
 msgid ""
 "Set the engine volume to zero during detected ads, then restore it when "
 "music resumes."
 msgstr ""
 
-#: src/ui/settings.rs:1330
+#: src/ui/settings.rs:1331
 msgid "Playback on this computer"
 msgstr "Відтворення на цьому комп’ютері"
 
-#: src/ui/settings.rs:1332
+#: src/ui/settings.rs:1333
 msgid "General"
 msgstr ""
 
-#: src/ui/settings.rs:1334
+#: src/ui/settings.rs:1335
 msgid "Normalize volume"
 msgstr "Нормалізувати гучність"
 
-#: src/ui/settings.rs:1335
+#: src/ui/settings.rs:1336
 msgid "Autoplay"
 msgstr "Автовідтворення"
 
-#: src/ui/settings.rs:1336
+#: src/ui/settings.rs:1337
 msgid "Gapless playback"
 msgstr "Відтворення без пауз"
 
-#: src/ui/settings.rs:1337
+#: src/ui/settings.rs:1338
 msgid "Keep music playing when the window closes"
 msgstr "Продовжувати відтворення після закриття вікна"
 
-#: src/ui/settings.rs:1338
+#: src/ui/settings.rs:1339
 msgid "Automatic update checks"
 msgstr "Автоматично перевіряти оновлення"
 
-#: src/ui/settings.rs:1339
+#: src/ui/settings.rs:1340
 msgid "Audio cache"
 msgstr "Аудіокеш"
 
-#: src/ui/settings.rs:1340
+#: src/ui/settings.rs:1341
 msgid "Apply and restart playback"
 msgstr "Застосувати й перезапустити відтворення"
 
-#: src/ui/settings.rs:1341
+#: src/ui/settings.rs:1342
 msgid "Restart local playback to apply these settings."
 msgstr "Перезапустіть локальне відтворення, щоб застосувати ці налаштування."
 
-#: src/ui/settings.rs:1342
+#: src/ui/settings.rs:1343
 msgid "Download updates automatically"
 msgstr "Завантажувати оновлення автоматично"
 
-#: src/ui/settings.rs:1343
+#: src/ui/settings.rs:1344
 msgid "Show in Dock"
 msgstr "Показувати в Dock"
 
-#: src/ui/settings.rs:1344
+#: src/ui/settings.rs:1345
 msgid "Start with your computer"
 msgstr "Запускати разом із комп’ютером"
 
 #. Translators: {status} is a playback state such as Ready or Not set up.
-#: src/ui/settings.rs:1358
+#: src/ui/settings.rs:1359
 #, rust-format
 msgid "Status: {status}"
 msgstr "Стан: {status}"
 
-#: src/ui/settings.rs:1362
+#: src/ui/settings.rs:1363
 msgid "Audio quality"
 msgstr "Якість звуку"
 
-#: src/ui/settings.rs:1363
+#: src/ui/settings.rs:1364
 msgid "Higher bitrates use more data and cache space."
 msgstr "Вищий бітрейт витрачає більше трафіку та місця в кеші."
 
-#: src/ui/settings.rs:1367
+#: src/ui/settings.rs:1368
 msgid "Keep loud and quiet tracks at a similar level."
 msgstr "Утримувати гучні й тихі треки на схожому рівні гучності."
 
-#: src/ui/settings.rs:1371
+#: src/ui/settings.rs:1372
 msgid "Keep playing similar songs when your music ends."
 msgstr "Відтворювати схожі пісні, коли ваша музика закінчиться."
 
-#: src/ui/settings.rs:1375
+#: src/ui/settings.rs:1376
 msgid "Play tracks without silence between them."
 msgstr "Відтворювати треки без тиші між ними."
 
-#: src/ui/settings.rs:1382
+#: src/ui/settings.rs:1383
 msgid ""
 "SpotDesk hides to the system tray. Quit from the tray menu or with Ctrl+Q."
 msgstr ""
 "SpotDesk згортається в системний трей. Вийти можна через меню трею або за "
 "допомогою Ctrl+Q."
 
-#: src/ui/settings.rs:1387
+#: src/ui/settings.rs:1388
 msgid ""
 "SpotDesk hides to the menu bar. Quit from its menu-bar icon or with Cmd+Q."
 msgstr ""
 "SpotDesk згортається в рядок меню. Вийти можна через значок у рядку меню або "
 "за допомогою Cmd+Q."
 
-#: src/ui/settings.rs:1394
+#: src/ui/settings.rs:1395
 msgid "Checks GitHub once a day. No personal data is sent."
 msgstr "Перевіряє GitHub раз на день. Особисті дані не надсилаються."
 
-#: src/ui/settings.rs:1397
+#: src/ui/settings.rs:1398
 msgid "Output buffer"
 msgstr "Буфер виведення"
 
-#: src/ui/settings.rs:1400
+#: src/ui/settings.rs:1401
 msgid ""
 "More buffering can prevent clicks on busy computers. Less buffering makes "
 "controls respond sooner."
@@ -2072,32 +2072,32 @@ msgstr ""
 "Більший буфер може запобігти клацанням на завантаженому комп’ютері. Менший "
 "буфер пришвидшує реакцію елементів керування."
 
-#: src/ui/settings.rs:1406
+#: src/ui/settings.rs:1407
 msgid "Save downloaded audio for later playback."
 msgstr "Зберігати завантажений звук для подальшого відтворення."
 
-#: src/ui/settings.rs:1409
+#: src/ui/settings.rs:1410
 msgid "Playback settings applied"
 msgstr "Налаштування відтворення застосовано"
 
-#: src/ui/settings.rs:1414
+#: src/ui/settings.rs:1415
 msgid "Downloads in the background. You choose when to restart."
 msgstr "Завантажується у фоновому режимі. Ви вирішуєте, коли перезапустити."
 
-#: src/ui/settings.rs:1418 src/ui/settings.rs:1652
+#: src/ui/settings.rs:1419 src/ui/settings.rs:1653
 msgid "MacBook notch widget"
 msgstr "Віджет у вирізі MacBook"
 
-#: src/ui/settings.rs:1421
+#: src/ui/settings.rs:1422
 msgid "Show interactive Now Playing widget when hovering over the notch."
 msgstr ""
 "Показувати інтерактивний віджет «Відтворюється» під час наведення на виріз."
 
-#: src/ui/settings.rs:1425
+#: src/ui/settings.rs:1426
 msgid "Local files"
 msgstr "Локальні файли"
 
-#: src/ui/settings.rs:1430
+#: src/ui/settings.rs:1431
 msgid ""
 "When off, SpotDesk lives in the menu bar and leaves Cmd+Tab. Open it from "
 "its menu-bar icon."
@@ -2105,135 +2105,135 @@ msgstr ""
 "Якщо вимкнено, SpotDesk лишається тільки в рядку меню і не з’являється в "
 "Cmd+Tab. Відкривайте його через значок у рядку меню."
 
-#: src/ui/settings.rs:1436
+#: src/ui/settings.rs:1437
 msgid "Tray icon"
 msgstr "Значок у треї"
 
-#: src/ui/settings.rs:1437
+#: src/ui/settings.rs:1438
 msgid "Automatic follows your system’s light or dark mode."
 msgstr ""
 
-#: src/ui/settings.rs:1466
+#: src/ui/settings.rs:1467
 msgid "Reconnect"
 msgstr "Під’єднатися знову"
 
-#: src/ui/settings.rs:1477
+#: src/ui/settings.rs:1478
 msgid "Normal · 96 kbps"
 msgstr "Звичайна · 96 кбіт/с"
 
-#: src/ui/settings.rs:1478
+#: src/ui/settings.rs:1479
 msgid "High · 160 kbps"
 msgstr "Висока · 160 кбіт/с"
 
-#: src/ui/settings.rs:1479
+#: src/ui/settings.rs:1480
 msgid "Very high · 320 kbps"
 msgstr "Дуже висока · 320 кбіт/с"
 
-#: src/ui/settings.rs:1584
+#: src/ui/settings.rs:1585
 msgctxt "tray icon"
 msgid "Colour"
 msgstr "Кольоровий"
 
-#: src/ui/settings.rs:1585
+#: src/ui/settings.rs:1586
 msgctxt "tray icon"
 msgid "White"
 msgstr "Білий"
 
-#: src/ui/settings.rs:1586
+#: src/ui/settings.rs:1587
 msgctxt "tray icon"
 msgid "Black"
 msgstr "Чорний"
 
-#: src/ui/settings.rs:1677
+#: src/ui/settings.rs:1678
 msgid "Choose folder"
 msgstr "Вибрати папку"
 
-#: src/ui/settings.rs:1678 src/ui/dialogs.rs:321 src/ui/jam.rs:183
+#: src/ui/settings.rs:1679 src/ui/dialogs.rs:321 src/ui/jam.rs:183
 msgid "Remove"
 msgstr "Видалити"
 
-#: src/ui/settings.rs:1775
+#: src/ui/settings.rs:1776
 msgid "Appearance"
 msgstr "Оформлення"
 
-#: src/ui/settings.rs:1776
+#: src/ui/settings.rs:1777
 msgid "Open themes folder"
 msgstr "Відкрити папку тем"
 
-#: src/ui/settings.rs:1777
+#: src/ui/settings.rs:1778
 msgid "Tint backgrounds with album art"
 msgstr ""
 
-#: src/ui/settings.rs:1778
+#: src/ui/settings.rs:1779
 msgid "Compact library sidebar"
 msgstr "Компактна бічна панель бібліотеки"
 
-#: src/ui/settings.rs:1779
+#: src/ui/settings.rs:1780
 msgid "Compact track list"
 msgstr "Компактний список треків"
 
-#: src/ui/settings.rs:1780
+#: src/ui/settings.rs:1781
 msgid "Middle-click autoscroll"
 msgstr "Автопрокручування середньою кнопкою"
 
-#: src/ui/settings.rs:1781
+#: src/ui/settings.rs:1782
 msgid "Custom title bar"
 msgstr "Власний рядок заголовка"
 
-#: src/ui/settings.rs:1783
+#: src/ui/settings.rs:1784
 msgid "Player bar visualizer"
 msgstr "Візуалізатор на панелі плеєра"
 
-#: src/ui/settings.rs:1784
+#: src/ui/settings.rs:1785
 msgid "Click player bar to change visualizer"
 msgstr "Натискання на панель відтворення змінює візуалізацію"
 
-#: src/ui/settings.rs:1800
+#: src/ui/settings.rs:1801
 msgid "Follow system uses your Omarchy colours."
 msgstr "«Як у системі» використовує ваші кольори Omarchy."
 
-#: src/ui/settings.rs:1804
+#: src/ui/settings.rs:1805
 msgid "Follow system uses your desktop's light or dark appearance."
 msgstr ""
 "«Як у системі» використовує світле або темне оформлення вашої стільниці."
 
-#: src/ui/settings.rs:1809 src/ui/settings.rs:2999
+#: src/ui/settings.rs:1810 src/ui/settings.rs:3000
 msgid "Language"
 msgstr "Мова"
 
-#: src/ui/settings.rs:1812
+#: src/ui/settings.rs:1813
 msgid ""
 "System follows your computer's language. Untranslated text stays in English."
 msgstr ""
 "«Системна» відповідає мові вашого комп’ютера. Неперекладений текст "
 "залишається англійською."
 
-#: src/ui/settings.rs:1819
+#: src/ui/settings.rs:1820
 msgid ""
 "Tint page headers and the player background. Separate from the accent colour."
 msgstr ""
 
-#: src/ui/settings.rs:1824
+#: src/ui/settings.rs:1825
 msgid "Show names without covers in the sidebar."
 msgstr "Показувати назви без обкладинок на бічній панелі."
 
-#: src/ui/settings.rs:1828
+#: src/ui/settings.rs:1829
 msgid "Show each track on one line without a cover."
 msgstr "Показувати кожен трек в один рядок без обкладинки."
 
-#: src/ui/settings.rs:1831
+#: src/ui/settings.rs:1832
 msgid "Interface zoom"
 msgstr "Масштаб інтерфейсу"
 
-#: src/ui/settings.rs:1835
+#: src/ui/settings.rs:1836
 msgid "Ctrl+Plus and Ctrl+Minus work anywhere; Ctrl+0 resets."
 msgstr "Ctrl+Plus і Ctrl+Minus працюють будь-де; Ctrl+0 скидає масштаб."
 
-#: src/ui/settings.rs:1839
+#: src/ui/settings.rs:1840
 msgid "Cmd+Plus and Cmd+Minus work anywhere; Cmd+0 resets."
 msgstr "Cmd+Plus і Cmd+Minus працюють будь-де; Cmd+0 скидає масштаб."
 
-#: src/ui/settings.rs:1848
+#: src/ui/settings.rs:1849
 msgid ""
 "Middle-click a list, then move the pointer to scroll it. Off by default, "
 "because a middle click usually pastes on Linux."
@@ -2242,31 +2242,31 @@ msgstr ""
 "прокручувати його. Типово вимкнено, бо в Linux клацання середньою кнопкою "
 "зазвичай вставляє текст."
 
-#: src/ui/settings.rs:1856
+#: src/ui/settings.rs:1857
 msgid ""
 "Draw SpotDesk's own title bar and window buttons instead of the desktop's."
 msgstr ""
 "Використовувати власний рядок заголовка й кнопки вікна SpotDesk замість "
 "елементів стільниці."
 
-#: src/ui/settings.rs:1864
+#: src/ui/settings.rs:1865
 msgid ""
 "Show the song moving behind the player bar's controls while it plays here."
 msgstr ""
 "Показувати візуалізацію пісні за елементами керування на панелі плеєра, коли "
 "вона відтворюється на цьому комп’ютері."
 
-#: src/ui/settings.rs:1869
+#: src/ui/settings.rs:1870
 msgid "Allow clicks on empty player bar space to cycle the visualizer."
 msgstr ""
 "Дозволити перемикати візуалізацію натисканням на порожнє місце панелі "
 "відтворення."
 
-#: src/ui/settings.rs:1872
+#: src/ui/settings.rs:1873
 msgid "Frame rate"
 msgstr "Частота кадрів"
 
-#: src/ui/settings.rs:1875
+#: src/ui/settings.rs:1876
 msgid ""
 "How often the player bar and mini player visualizers draw. Lower rates use "
 "fewer resources. MilkDrop has its own."
@@ -2274,108 +2274,108 @@ msgstr ""
 "Як часто малюють візуалізації панелі плеєра та мініплеєра. Нижча частота "
 "використовує менше ресурсів. MilkDrop має власну."
 
-#: src/ui/settings.rs:1878 src/ui/settings.rs:1960 src/ui/login.rs:1068
+#: src/ui/settings.rs:1879 src/ui/settings.rs:1961 src/ui/login.rs:1068
 #: src/ui/login.rs:1073
 msgid "Colour mode"
 msgstr ""
 
-#: src/ui/settings.rs:1878
+#: src/ui/settings.rs:1879
 msgid "Use light mode, dark mode, or follow your computer."
 msgstr ""
 
-#: src/ui/settings.rs:1880 src/ui/login.rs:1475
+#: src/ui/settings.rs:1881 src/ui/login.rs:1475
 msgid "Accent colour"
 msgstr ""
 
-#: src/ui/settings.rs:1881
+#: src/ui/settings.rs:1882
 msgid ""
 "Use default green, the theme accent, a custom colour, or the current album "
 "artwork."
 msgstr ""
 
-#: src/ui/settings.rs:1882 src/ui/settings.rs:1992
+#: src/ui/settings.rs:1883 src/ui/settings.rs:1993
 msgid "Fullscreen lyrics: follow app accent"
 msgstr ""
 
-#: src/ui/settings.rs:1883
+#: src/ui/settings.rs:1884
 msgid ""
 "Use the app accent for highlighted lyrics. Turn off to choose a separate "
 "text colour."
 msgstr ""
 
-#: src/ui/settings.rs:1884
+#: src/ui/settings.rs:1885
 msgid "Fullscreen lyrics accent"
 msgstr ""
 
-#: src/ui/settings.rs:1885
+#: src/ui/settings.rs:1886
 msgid "Choose the highlighted text colour for fullscreen lyrics only."
 msgstr ""
 
-#: src/ui/settings.rs:1887 src/ui/settings.rs:3115
+#: src/ui/settings.rs:1888 src/ui/settings.rs:3116
 msgid "Font"
 msgstr ""
 
-#: src/ui/settings.rs:1888
+#: src/ui/settings.rs:1889
 msgid "Choose an installed font. Changes preview throughout the app."
 msgstr ""
 
-#: src/ui/settings.rs:1944 src/settings.rs:276
+#: src/ui/settings.rs:1945 src/settings.rs:276
 msgid "Follow system"
 msgstr "Як у системі"
 
-#: src/ui/settings.rs:1945
+#: src/ui/settings.rs:1946
 msgid "Light"
 msgstr ""
 
-#: src/ui/settings.rs:1946
+#: src/ui/settings.rs:1947
 msgid "Dark"
 msgstr ""
 
-#: src/ui/settings.rs:2012
+#: src/ui/settings.rs:2013
 msgid "Default"
 msgstr ""
 
-#: src/ui/settings.rs:2068
+#: src/ui/settings.rs:2069
 msgid "Off"
 msgstr "Вимкнено"
 
-#: src/ui/settings.rs:2069
+#: src/ui/settings.rs:2070
 msgid "Spectrum"
 msgstr "Спектр"
 
-#: src/ui/settings.rs:2070
+#: src/ui/settings.rs:2071
 msgid "Waveform"
 msgstr "Осцилограма"
 
-#: src/ui/settings.rs:2266 src/ui/keys.rs:362
+#: src/ui/settings.rs:2267 src/ui/keys.rs:362
 msgid "Mini player"
 msgstr "Мініплеєр"
 
-#: src/ui/settings.rs:2267 src/ui/winamp/mod.rs:743 src/ui/winamp/mod.rs:881
+#: src/ui/settings.rs:2268 src/ui/winamp/mod.rs:743 src/ui/winamp/mod.rs:881
 msgid "Always on top"
 msgstr "Поверх усіх вікон"
 
-#: src/ui/settings.rs:2268
+#: src/ui/settings.rs:2269
 msgid "Show the mini player in taskbar"
 msgstr "Показувати мініплеєр на панелі завдань"
 
-#: src/ui/settings.rs:2269
+#: src/ui/settings.rs:2270
 msgid "Random skin"
 msgstr "Випадковий скін"
 
-#: src/ui/settings.rs:2270
+#: src/ui/settings.rs:2271
 msgid "Winamp"
 msgstr "Winamp"
 
-#: src/ui/settings.rs:2271
+#: src/ui/settings.rs:2272
 msgid "Windows Media Player"
 msgstr "Windows Media Player"
 
-#: src/ui/settings.rs:2283
+#: src/ui/settings.rs:2284
 msgid "Show the mini player"
 msgstr "Показати мініплеєр"
 
-#: src/ui/settings.rs:2287
+#: src/ui/settings.rs:2288
 msgid ""
 "Use a Winamp or Windows Media Player skin. Press Ctrl+M to return. Drop a "
 "skin on either window to add it."
@@ -2383,7 +2383,7 @@ msgstr ""
 "Використовуйте скін Winamp або Windows Media Player. Натисніть Ctrl+M, щоб "
 "повернутися. Перетягніть скін на будь-яке з вікон, щоб додати його."
 
-#: src/ui/settings.rs:2291
+#: src/ui/settings.rs:2292
 msgid ""
 "Use a Winamp or Windows Media Player skin. Press Cmd+Shift+M to return. Drop "
 "a skin on either window to add it."
@@ -2391,11 +2391,11 @@ msgstr ""
 "Використовуйте скін Winamp або Windows Media Player. Натисніть Cmd+Shift+M, "
 "щоб повернутися. Перетягніть скін на будь-яке з вікон, щоб додати його."
 
-#: src/ui/settings.rs:2302 src/ui/settings.rs:2416
+#: src/ui/settings.rs:2303 src/ui/settings.rs:2417
 msgid "Classic .wsz skins. Find more at the Winamp Skin Museum."
 msgstr "Класичні скіни .wsz. Більше скінів можна знайти у Winamp Skin Museum."
 
-#: src/ui/settings.rs:2313 src/ui/settings.rs:2473 src/ui/settings.rs:2493
+#: src/ui/settings.rs:2314 src/ui/settings.rs:2474 src/ui/settings.rs:2494
 msgid ""
 "Windows Media Player .wmz skins. Find more in the Internet Archive's "
 "collection."
@@ -2403,27 +2403,27 @@ msgstr ""
 "Обкладинки .wmz для Windows Media Player. Більше — у колекції Internet "
 "Archive."
 
-#: src/ui/settings.rs:2320
+#: src/ui/settings.rs:2321
 msgid "Pick another skin each time the mini player opens."
 msgstr "Обирає інший скін щоразу, коли відкривається мініплеєр."
 
-#: src/ui/settings.rs:2323 src/ui/winamp/mod.rs:730
+#: src/ui/settings.rs:2324 src/ui/winamp/mod.rs:730
 msgid "Size"
 msgstr "Розмір"
 
-#: src/ui/settings.rs:2324
+#: src/ui/settings.rs:2325
 msgid "Whole-number scaling keeps skin pixels sharp."
 msgstr "Цілочисельне масштабування зберігає пікселі скіна чіткими."
 
-#: src/ui/settings.rs:2329
+#: src/ui/settings.rs:2330
 msgid "Keep the mini player above everything else."
 msgstr "Тримає мініплеєр поверх усіх інших вікон."
 
-#: src/ui/settings.rs:2335 src/ui/winamp/mod.rs:753
+#: src/ui/settings.rs:2336 src/ui/winamp/mod.rs:753
 msgid "Show in taskbar"
 msgstr "Показувати на панелі завдань"
 
-#: src/ui/settings.rs:2338
+#: src/ui/settings.rs:2339
 msgid ""
 "Keep a taskbar button for the mini player. The tray icon stays available "
 "when hidden."
@@ -2431,97 +2431,97 @@ msgstr ""
 "Залишати кнопку мініплеєра на панелі завдань. Якщо її сховати, значок у треї "
 "залишиться доступним."
 
-#: src/ui/settings.rs:2343
+#: src/ui/settings.rs:2344
 msgid "Skins folder"
 msgstr "Тека обкладинок"
 
-#: src/ui/settings.rs:2346
+#: src/ui/settings.rs:2347
 msgid "Winamp and Windows Media Player skins are both kept here."
 msgstr "Обкладинки Winamp і Windows Media Player зберігаються тут."
 
-#: src/ui/settings.rs:2356
+#: src/ui/settings.rs:2357
 msgid "Switch to it"
 msgstr "Перемкнутися на нього"
 
-#: src/ui/settings.rs:2389
+#: src/ui/settings.rs:2390
 msgid "Skin Museum"
 msgstr "Skin Museum"
 
-#: src/ui/settings.rs:2447
+#: src/ui/settings.rs:2448
 msgid "Windows Media Player Skins Collection"
 msgstr "Колекція обкладинок Windows Media Player"
 
-#: src/ui/settings.rs:2462
+#: src/ui/settings.rs:2463
 #, rust-format
 msgid "Installed skins are in {folder}. None of this kind yet."
 msgstr "Встановлені скіни лежать у {folder}. Скінів цього виду ще немає."
 
-#: src/ui/settings.rs:2573
+#: src/ui/settings.rs:2574
 msgid "Storage"
 msgstr "Сховище"
 
-#: src/ui/settings.rs:2583
+#: src/ui/settings.rs:2584
 msgid "Artwork cache"
 msgstr "Кеш обкладинок"
 
 #. Translators: {folder} is the path of a cache folder.
-#: src/ui/settings.rs:2585 src/ui/settings.rs:2591
+#: src/ui/settings.rs:2586 src/ui/settings.rs:2592
 #, rust-format
 msgid "Stored in {folder}"
 msgstr "Зберігається в {folder}"
 
-#: src/ui/settings.rs:2596
+#: src/ui/settings.rs:2597
 msgid "Play history"
 msgstr "Історія прослуховування"
 
 #. Translators: {file} is the path of the play history file.
-#: src/ui/settings.rs:2600
+#: src/ui/settings.rs:2601
 #, rust-format
 msgid "Tracks played here are stored in {file}. This file is never uploaded."
 msgstr ""
 "Треки, відтворені тут, зберігаються у {file}. Цей файл ніколи не "
 "вивантажується."
 
-#: src/ui/settings.rs:2613 src/ui/settings.rs:2715
+#: src/ui/settings.rs:2614 src/ui/settings.rs:2716
 msgid "Checking…"
 msgstr "Перевірка…"
 
-#: src/ui/settings.rs:2615 src/ui/collection.rs:1193 src/ui/collection.rs:1220
+#: src/ui/settings.rs:2616 src/ui/collection.rs:1193 src/ui/collection.rs:1220
 msgid "Unavailable"
 msgstr "Недоступно"
 
-#: src/ui/settings.rs:2625
+#: src/ui/settings.rs:2626
 msgid "Clear artwork"
 msgstr "Очистити обкладинки"
 
-#: src/ui/settings.rs:2635
+#: src/ui/settings.rs:2636
 msgid "Clearing…"
 msgstr "Очищення…"
 
-#: src/ui/settings.rs:2637
+#: src/ui/settings.rs:2638
 msgid "Clear audio"
 msgstr "Очистити аудіо"
 
-#: src/ui/settings.rs:2654
+#: src/ui/settings.rs:2655
 msgid "Clear history"
 msgstr "Очистити історію"
 
-#: src/ui/settings.rs:2699 src/ui/show.rs:54
+#: src/ui/settings.rs:2700 src/ui/show.rs:54
 msgid "About"
 msgstr "Про застосунок"
 
-#: src/ui/settings.rs:2700
+#: src/ui/settings.rs:2701
 msgid "Your Spotify. Your way."
 msgstr ""
 
-#: src/ui/settings.rs:2703
+#: src/ui/settings.rs:2704
 msgid ""
 "SpotDesk is an unofficial Spotify desktop client and is not affiliated with "
 "Spotify. Manage your Spotify library your way and customize SpotDesk to suit "
 "you."
 msgstr ""
 
-#: src/ui/settings.rs:2707
+#: src/ui/settings.rs:2708
 msgid ""
 "SpotDesk is an enhanced fork of Spotifast, originally developed by Carmine "
 "Paolino (crmne) and contributors. It builds upon their work with SpotCore-"
@@ -2529,54 +2529,54 @@ msgid ""
 "contributors for their work."
 msgstr ""
 
-#: src/ui/settings.rs:2711
+#: src/ui/settings.rs:2712
 msgid "Built with Rust, egui, fastframe and powered by SpotCore."
 msgstr ""
 
-#: src/ui/settings.rs:2713
+#: src/ui/settings.rs:2714
 msgid "Made with ❤️ by Tharuk Renuja."
 msgstr ""
 
-#: src/ui/settings.rs:2714
+#: src/ui/settings.rs:2715
 msgid "Check for updates"
 msgstr "Перевірити оновлення"
 
-#: src/ui/settings.rs:2716
+#: src/ui/settings.rs:2717
 msgid "Source code"
 msgstr "Вихідний код"
 
 #. Translators: {query} is the text typed into the settings search field.
-#: src/ui/settings.rs:2837
+#: src/ui/settings.rs:2838
 #, rust-format
 msgid "No settings for “{query}”"
 msgstr "За запитом «{query}» налаштувань не знайдено"
 
-#: src/ui/settings.rs:2838
+#: src/ui/settings.rs:2839
 msgid "Try fewer words, or check the spelling."
 msgstr "Спробуйте менше слів або перевірте правопис."
 
-#: src/ui/settings.rs:2871
+#: src/ui/settings.rs:2872
 msgctxt "start with your computer"
 msgid "Off"
 msgstr "Вимкнено"
 
-#: src/ui/settings.rs:2872
+#: src/ui/settings.rs:2873
 msgid "With the window"
 msgstr "З вікном"
 
-#: src/ui/settings.rs:2876
+#: src/ui/settings.rs:2877
 msgid "In the menu bar"
 msgstr "У рядку меню"
 
-#: src/ui/settings.rs:2878
+#: src/ui/settings.rs:2879
 msgid "In the tray"
 msgstr "У треї"
 
-#: src/ui/settings.rs:2897
+#: src/ui/settings.rs:2898
 msgid "Allow SpotDesk in System Settings, General, Login Items."
 msgstr "Дозвольте SpotDesk у Системних параметрах: Загальні, Елементи входу."
 
-#: src/ui/settings.rs:2903
+#: src/ui/settings.rs:2904
 msgid ""
 "Starting in the menu bar needs Keep music playing when the window closes. "
 "Until then, the window opens."
@@ -2584,7 +2584,7 @@ msgstr ""
 "Для запуску в рядку меню потрібне налаштування «Продовжувати відтворення "
 "після закриття вікна». Доти відкривається вікно."
 
-#: src/ui/settings.rs:2908
+#: src/ui/settings.rs:2909
 msgid ""
 "Starting in the tray needs Keep music playing when the window closes. Until "
 "then, the window opens."
@@ -2592,37 +2592,37 @@ msgstr ""
 "Для запуску в треї потрібне налаштування «Продовжувати відтворення після "
 "закриття вікна». Доти відкривається вікно."
 
-#: src/ui/settings.rs:2914
+#: src/ui/settings.rs:2915
 msgid "Open SpotDesk when you log in, with its window or in the menu bar."
 msgstr ""
 "Відкривати SpotDesk під час входу в систему: з вікном або в рядку меню."
 
-#: src/ui/settings.rs:2919
+#: src/ui/settings.rs:2920
 msgid "Open SpotDesk when you log in, with its window or in the tray."
 msgstr "Відкривати SpotDesk під час входу в систему: з вікном або в треї."
 
-#: src/ui/settings.rs:2972
+#: src/ui/settings.rs:2973
 msgctxt "language"
 msgid "System"
 msgstr "Системна"
 
-#: src/ui/settings.rs:3071
+#: src/ui/settings.rs:3072
 msgid "Search fonts"
 msgstr ""
 
-#: src/ui/settings.rs:3083
+#: src/ui/settings.rs:3084
 msgid "No matching fonts."
 msgstr ""
 
-#: src/ui/settings.rs:3106
+#: src/ui/settings.rs:3107
 msgid "Finding installed fonts…"
 msgstr ""
 
-#: src/ui/settings.rs:3121
+#: src/ui/settings.rs:3122
 msgid "Loading font…"
 msgstr ""
 
-#: src/ui/settings.rs:3125
+#: src/ui/settings.rs:3126
 msgid "Font unavailable. Using SpotDesk."
 msgstr ""
 
