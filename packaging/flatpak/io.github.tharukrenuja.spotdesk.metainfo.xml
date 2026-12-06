@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.tharukrenuja.spotdesk</id>
+  <name>SpotDesk</name>
+  <summary>A native Spotify client</summary>
+  <developer id="io.github.tharukrenuja">
+    <name>SpotDesk contributors</name>
+  </developer>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-only</project_license>
+  <description>
+    <p>
+      A Spotify client written in Rust. Play music on this computer or
+      control other Spotify Connect devices.
+    </p>
+    <p>
+      Browse your library, search Spotify, edit playlists, manage the queue,
+      and view lyrics. It also has keyboard shortcuts, media-key support,
+      background playback, and a mini player for classic Winamp skins.
+      Web playback requires a compatible installed browser or the optional Qt
+      engine. Native playback requires Spotify Premium and a Soloist API key.
+      Browser runtimes are not bundled.
+    </p>
+  </description>
+  <launchable type="desktop-id">io.github.tharukrenuja.spotdesk.desktop</launchable>
+  <url type="homepage">https://github.com/TharukRenuja/SpotDesk/</url>
+  <url type="bugtracker">https://github.com/TharukRenuja/SpotDesk/issues</url>
+  <url type="help">https://github.com/TharukRenuja/SpotDesk/blob/main/docs/getting-started.md</url>
+  <url type="vcs-browser">https://github.com/TharukRenuja/SpotDesk</url>
+  <screenshots>
+    <screenshot type="default">
+      <caption>A playlist, with the queue open and a track playing on a remote speaker</caption>
+      <image>https://raw.githubusercontent.com/TharukRenuja/SpotDesk/main/docs/screenshot.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>The mini player wearing the built-in Winamp skin</caption>
+      <image>https://raw.githubusercontent.com/TharukRenuja/SpotDesk/main/docs/assets/images/winamp.png</image>
+    </screenshot>
+  </screenshots>
+  <branding>
+    <color type="primary" scheme_preference="light">#1ed760</color>
+    <color type="primary" scheme_preference="dark">#144a2a</color>
+  </branding>
+  <content_rating type="oars-1.1" />
+  <requires>
+    <display_length compare="ge">760</display_length>
+    <internet>always</internet>
+  </requires>
+  <supports>
+    <control>pointing</control>
+    <control>keyboard</control>
+  </supports>
+  <releases>
+    <release version="0.9.0" type="stable" date="2026-12-06">
+      <url>https://github.com/TharukRenuja/SpotDesk/releases/tag/v0.9.0</url>
+    </release>
+  </releases>
+</component>

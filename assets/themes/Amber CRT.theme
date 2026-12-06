@@ -1,0 +1,68 @@
+{
+  "style": {
+    "button_radius": 0,
+    "button_padding": [
+      20,
+      8
+    ],
+    "chip_radius": 0,
+    "chip_padding": [
+      16,
+      8
+    ],
+    "input_radius": 0,
+    "search_radius": 0,
+    "control_padding": [
+      10,
+      7
+    ],
+    "menu_radius": 0,
+    "menu_padding": 3,
+    "menu_item_radius": 0,
+    "menu_item_padding": [
+      12,
+      6
+    ],
+    "menu_item_height": 32,
+    "dialog_radius": 0,
+    "dialog_padding": 20,
+    "border_width": 1,
+    "focus_width": 2,
+    "shadow_blur": 0,
+    "icon_size": 16,
+    "font_scale": 1,
+    "monospace": true,
+    "allow_accent_override": false,
+    "allow_font_override": false
+  },
+  "dark": {
+    "colors": {
+      "window": "#0B0700",
+      "panel": "#130D00",
+      "surface": "#1E1400",
+      "surface_hover": "#2C1D00",
+      "surface_active": "#3D2900",
+      "outline": "#6B4700",
+      "text": "#FFB000",
+      "secondary": "#D18F00",
+      "dim": "#966700",
+      "overlay": "#160F00",
+      "shadow": "#000000CC",
+      "player_bar": "#050300",
+      "accent": "#FFB000",
+      "accent_hover": "#FFC640",
+      "on_accent": "#0B0700",
+      "primary": "#FFB000",
+      "primary_hover": "#FFC640",
+      "primary_pressed": "#CC8D00",
+      "on_primary": "#0B0700",
+      "success": "#E8C000",
+      "info": "#FFD080",
+      "warning": "#FF8000",
+      "danger": "#FF4020",
+      "focus": "#FFD27A",
+      "control_knob": "#FFB000",
+      "on_image": "#FFB000"
+    }
+  }
+}

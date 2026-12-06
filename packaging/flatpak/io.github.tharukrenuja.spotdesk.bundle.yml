@@ -1,0 +1,40 @@
+# The release workflow's Flatpak: the binary the Linux job built, packaged
+# into the same sandbox as io.github.tharukrenuja.spotdesk.yml describes. The
+# job unpacks the release tarball into built/ beside this file first.
+id: io.github.tharukrenuja.spotdesk
+runtime: org.freedesktop.Platform
+runtime-version: '25.08'
+sdk: org.freedesktop.Sdk
+command: spotdesk
+finish-args:
+  - --socket=wayland
+  - --socket=fallback-x11
+  - --share=ipc
+  - --device=dri
+  - --socket=pulseaudio
+  # Soloist's private audio route, for its equalizer and visualizers.
+  - --filesystem=xdg-run/pipewire-0
+  - --share=network
+  # Platform storage for this application's Spotify grants.
+  - --talk-name=org.freedesktop.secrets
+  - --talk-name=org.kde.StatusNotifierWatcher
+  - --own-name=org.mpris.MediaPlayer2.spotdesk
+  - --persist=.local/state
+modules:
+  - name: spotdesk
+    buildsystem: simple
+    build-commands:
+      - install -Dm755 spotdesk /app/bin/spotdesk
+      - install -Dm644 packaging/applications/*.desktop /app/share/applications/io.github.tharukrenuja.spotdesk.desktop
+      - sed -i 's/^Icon=.*$/Icon=io.github.tharukrenuja.spotdesk/;s/^StartupWMClass=spotdesk$/StartupWMClass=io.github.tharukrenuja.spotdesk/' /app/share/applications/io.github.tharukrenuja.spotdesk.desktop
+      - install -Dm644 packaging/icons/spotdesk.png /app/share/icons/hicolor/512x512/apps/io.github.tharukrenuja.spotdesk.png
+      - install -Dm644 packaging/flatpak/io.github.tharukrenuja.spotdesk.metainfo.xml /app/share/metainfo/io.github.tharukrenuja.spotdesk.metainfo.xml
+      - install -Dm644 LICENSE /app/share/licenses/spotdesk/LICENSE
+      - install -Dm644 THIRD_PARTY_NOTICES.md /app/share/licenses/spotdesk/THIRD_PARTY_NOTICES.md
+    sources:
+      - type: dir
+        path: built
+      # Metainfo belongs to this packaging checkout, not the portable archive.
+      - type: file
+        path: io.github.tharukrenuja.spotdesk.metainfo.xml
+        dest: packaging/flatpak

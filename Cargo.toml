@@ -1,0 +1,262 @@
+[package]
+name = "spotdesk"
+default-run = "spotdesk"
+version = "0.9.0"
+edition = "2024"
+rust-version = "1.98"
+license = "GPL-3.0-only"
+description = "A native Spotify client"
+repository = "https://github.com/TharukRenuja/SpotDesk"
+keywords = ["spotify", "music", "egui", "spotcore", "player"]
+categories = ["multimedia::audio"]
+
+[lib]
+name = "spotdesk"
+path = "src/lib.rs"
+
+[[bin]]
+name = "spotdesk"
+path = "src/spotdesk.rs"
+
+[dependencies]
+anyhow = "1"
+thiserror = "2"
+spotcore = { git = "https://github.com/TharukRenuja/SpotCore.git", tag = "v0.3.0", features = ["native"] }
+clap = { version = "4.5", features = ["derive"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+# HCT tonal palettes and Material 3 colour roles from an artwork seed.
+material-colors = "0.5"
+# Encode Jam invite QR codes locally without sharing invite links with another service.
+qrcodegen = "1.8"
+protobuf = "3"
+log = "0.4"
+# One protected-store API, with only each target's native provider below.
+# Durable Spotify grants must not be copied into ordinary state JSON.
+keyring-core = "1"
+# The whole UI. glow keeps the binary and the dependency tree small; wgpu is
+# not needed for a 2D music client.
+# AccessKit connects egui's control names, states, and actions to native screen readers.
+eframe = { version = "0.36.2", default-features = false, features = ["accesskit", "glow", "default_fonts", "links", "wayland", "x11", "persistence"] }
+egui = "0.36.2"
+egui_extras = { version = "0.36.2", features = ["image", "svg"] }
+# The shared foundation of Spotifast, ZapFast, RekordFlash and TonePush
+# (crmne/fastframe). Every crate comes from the same revision; move them
+# together. Dock icons and badges share the same foundation as the tray.
+fastframe-text = { git = "https://github.com/crmne/fastframe", tag = "v0.15.4" }
+fastframe-fonts = { git = "https://github.com/crmne/fastframe", tag = "v0.15.4" }
+fastframe-icons = { git = "https://github.com/crmne/fastframe", tag = "v0.15.4" }
+fastframe-theme = { git = "https://github.com/crmne/fastframe", tag = "v0.15.4" }
+# Colour emoji in the platform's own style (Apple Color Emoji, Segoe UI
+# Emoji, the desktop's colour emoji font), in every text through its egui
+# plugin.
+fastframe-emoji = { git = "https://github.com/crmne/fastframe", tag = "v0.15.4" }
+# Catalogs compiled from PO files at build time (see build.rs) and the
+# system's preferred languages. No libintl or runtime catalog parsing.
+fastframe-i18n = { git = "https://github.com/crmne/fastframe", tag = "v0.15.4" }
+# The log file for bug reports and the panic log (env_logger underneath).
+fastframe-log = { git = "https://github.com/crmne/fastframe", tag = "v0.15.4" }
+# The tray item, so closing the window can keep the music playing:
+# StatusNotifier on Linux, the notification area on Windows, the menu bar
+# on macOS.
+fastframe-tray = { git = "https://github.com/crmne/fastframe", tag = "v0.15.4" }
+# Keeps the app running without a window around eframe::run_native.
+fastframe-shell = { git = "https://github.com/crmne/fastframe", tag = "v0.15.4" }
+# Opens the window, and says in a native dialog why when the computer has no
+# OpenGL 2. The interface uses glow.
+fastframe-graphics = { git = "https://github.com/crmne/fastframe", tag = "v0.15.4" }
+# The title bar the app draws itself: the header drag and double-click on
+# every platform, and on Windows and Linux the caption buttons and resizable
+# edges when the listener turns the platform's frame off.
+fastframe-titlebar = { git = "https://github.com/crmne/fastframe", tag = "v0.15.4" }
+# Self-update from GitHub releases, on the reqwest client below.
+fastframe-update = { git = "https://github.com/crmne/fastframe", tag = "v0.15.4", features = ["reqwest"] }
+# Settings, the session, the history, caches and the credential markers
+# are replaced whole: a temporary file beside each, synced to the disk, then
+# moved over it (written through on Windows), so a crash never leaves half.
+fastframe-file = { git = "https://github.com/crmne/fastframe", tag = "v0.15.4" }
+# The device's power, session and network state: energy saver, battery,
+# display, lock, the internet's reach and cost, sleep and wake, and the App
+# Nap activity local playback holds on macOS.
+fastframe-power = { git = "https://github.com/crmne/fastframe", tag = "v0.15.4" }
+# The wheel step, the Linux touchpad scale and glide, and the axis a scroll
+# gesture holds.
+fastframe-scroll = { git = "https://github.com/crmne/fastframe", tag = "v0.15.4" }
+# Starting at login, with the window or in the tray (#122).
+fastframe-autostart = { git = "https://github.com/crmne/fastframe", tag = "v0.15.4" }
+# One running copy per user: a lock and a private channel that a second
+# launch and the command line hand their requests to.
+fastframe-instance = { git = "https://github.com/crmne/fastframe", tag = "v0.15.4" }
+# The config, state and cache folders: the per-user ones, or for a copy from
+# the portable Windows zip, spotifast-data next to the executable (#703).
+fastframe-dirs = { git = "https://github.com/crmne/fastframe", tag = "v0.15.4" }
+# The desktop's media controls: MPRIS on Linux, the media overlay on
+# Windows, Now Playing on macOS. The media keys and those panels send
+# commands back, and closing the window keeps the music playing.
+fastframe-now-playing = { git = "https://github.com/crmne/fastframe", tag = "v0.15.4" }
+# Reading installed fonts for the Winamp playlist's
+# pixel text, and the playlist face. skrifa is the parser epaint already
+# rasterizes with, and the version has to track epaint's or the binary
+# compiles two copies of it; memmap2 keeps the search for the playlist face
+# to the few pages of each font that name it. fastframe-fonts uses both.
+skrifa = "0.44"
+memmap2 = "0.9"
+# Shape the Winamp playlist with the same shaper already used by epaint.
+harfrust = "0.12"
+# bmp is for Winamp skins, whose bitmaps are BMP files; gif is for Windows
+# Media Player skins, which are often drawn as GIFs. webp is for cover
+# URLs: Spotify's CDN sometimes serves the same cover as WebP, and without
+# this every size of it fails to decode and the placeholder is drawn.
+image = { version = "0.25", default-features = false, features = ["jpeg", "png", "bmp", "webp", "gif"] }
+# Inflating the zip a Winamp skin comes as (src/skin/zip.rs). Already
+# compiled for reqwest's gzip support, so this adds no code to the build.
+flate2 = "1"
+# Filling glyph outlines with no anti-aliasing for the Winamp playlist's
+# text (src/ui/winamp/pixel_text.rs). Already compiled for the SVG icons
+# through egui_extras and resvg, so this adds no code to the build.
+tiny-skia = "0.11"
+# Detect the live window backend. eframe already compiles this crate.
+raw-window-handle = "0.6"
+# Metadata for local rows retained in playlists and skin displays.
+symphonia = { version = "0.5", default-features = false, features = ["mp3", "flac"] }
+# Artwork, lyrics and updates follow the configured proxy.
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls-native-roots", "json", "gzip", "http2", "blocking", "socks", "system-proxy"] }
+hyper-util = { version = "0.1", default-features = false, features = ["client-proxy", "client-proxy-system"] }
+http = "1"
+tokio = { version = "1", features = ["rt-multi-thread", "sync", "time", "macros", "fs", "net", "io-util", "process"] }
+sha1 = "0.10"
+sha2 = "0.10"
+# Stable names for Cast devices already present in saved UI state.
+md-5 = "0.10"
+base64 = "0.22"
+# Native asynchronous file selection on macOS, Windows and Linux desktop portals.
+rfd = "0.17.2"
+rand = "0.9"
+open = "5"
+percent-encoding = "2"
+jiff = "0.2"
+unicode-bidi = "0.3"
+
+# Decode the existing WebM wall in-process, using platform VP9 acceleration
+# when available and an integrated software decoder otherwise. No player process.
+zvidlib-core = "=0.5.61"
+zvidlib-container = "=0.5.61"
+zvidlib-vp9-decoder = { version = "=0.5.61", default-features = false }
+pollster = "0.4"
+
+[target.'cfg(unix)'.dependencies]
+# Unix process and desktop integration.
+libc = "0.2"
+
+[target.'cfg(target_os = "macos")'.dependencies]
+zvidlib-vp9-syntax = "=0.5.61"
+# The packaged Dock artwork also identifies unbundled Cargo runs.
+fastframe-dock = { git = "https://github.com/crmne/fastframe", tag = "v0.15.4" }
+apple-native-keyring-store = { version = "1.0.2", features = ["keychain"] }
+# The application menus and Dock menu (src/mac_menu.rs). "exception" lets
+# src/mac_touchbar_crash_guard.rs catch a specific AppKit Objective-C
+# exception instead of letting it abort the process. NSWorkspace and
+# NSAccessibility answer whether the user asked for less motion
+# (src/motion.rs).
+objc2 = { version = "0.6", features = ["exception"] }
+objc2-app-kit = { version = "0.3", default-features = false, features = ["std", "NSAccessibility", "NSApplication", "NSEvent", "NSMenu", "NSMenuItem", "NSResponder", "NSRunningApplication", "NSWindow", "NSView", "NSScreen", "NSColor", "NSImage", "NSImageView", "NSButton", "NSControl", "NSTrackingArea", "NSVisualEffectView", "NSTextField", "NSBezierPath", "NSFont", "NSAnimation", "NSAnimationContext", "NSWorkspace"] }
+# NSAppleEventManager and NSAppleEventDescriptor carry the Spotify links
+# macOS hands an app registered for the scheme (src/mac_links.rs), and
+# NSRunLoop has the delayed perform that minimizes the window
+# (src/window.rs).
+objc2-foundation = { version = "0.3", default-features = false, features = ["std", "NSAppleEventDescriptor", "NSAppleEventManager", "NSDate", "NSObjCRuntime", "NSProcessInfo", "NSRunLoop", "NSString", "NSThread", "NSDictionary", "NSAttributedString", "NSData"] }
+
+[target.'cfg(windows)'.dependencies]
+# Select Media Foundation directly; the generic hardware factory also probes NVDEC.
+zvidlib-hardware = "=0.5.61"
+windows-native-keyring-store = { version = "1.1", default-features = false }
+# Message loops, the taskbar thumbnail buttons and window styles, and DPAPI
+# for the sealed copies of the grants (src/credentials.rs).
+windows-sys = { version = "0.60", features = ["Win32_Foundation", "Win32_Globalization", "Win32_Graphics_Gdi", "Win32_Security_Cryptography", "Win32_System_Com", "Win32_System_LibraryLoader", "Win32_System_Registry", "Win32_System_Threading", "Win32_System_Power", "Win32_UI_Accessibility", "Win32_UI_HiDpi", "Win32_UI_Shell", "Win32_UI_WindowsAndMessaging"] }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+# Reuses the zbus/Tokio stack already used for desktop integration.
+zbus-secret-service-keyring-store = { version = "1.0.1", features = ["rt-tokio-crypto-rust"] }
+# The session bus, for the desktop's light or dark preference
+# (src/appearance.rs). fastframe-now-playing's MPRIS already compiles this
+# version.
+zbus = { version = "5", default-features = false, features = ["tokio", "blocking-api"] }
+# Keeps the X11 mini player out of the taskbar with _NET_WM_STATE_SKIP_TASKBAR
+# (src/window.rs), which winit only offers on Windows. winit already
+# compiles this version.
+x11rb = { version = "0.13", default-features = false }
+
+[build-dependencies]
+# Drops unfinished PO entries and compiles catalog text and gettext plural
+# expressions to Rust. Ordinary builds do not need gettext tools.
+fastframe-i18n = { git = "https://github.com/crmne/fastframe", tag = "v0.15.4", features = ["build"] }
+
+[dev-dependencies]
+# Checks that every catalog covers the template and keeps its placeholders.
+polib = "0.3"
+# Run connection-deadline regressions with a virtual clock.
+tokio = { version = "1", features = ["test-util"] }
+# Pins that installed copies keep the folders they had before fastframe-dirs.
+directories = "6"
+
+# The icon and version information Windows shows for the executable.
+[target.'cfg(windows)'.build-dependencies]
+winresource = "0.1"
+
+[features]
+default = []
+# Sample data and screenshot flags; never part of a release build.
+demo = []
+[profile.release]
+lto = "fat"
+opt-level = "z"
+codegen-units = 1
+strip = true
+panic = "abort"
+
+# Audio decoding and immediate-mode layout are too slow at opt-level 0 to
+# audition the app in development. Keep every dependency optimized while the
+# application crate itself stays incremental.
+[profile.dev.package."*"]
+opt-level = 2
+
+[patch.crates-io]
+# crmne/egui apps-0.36.2, shared with ZapFast, RekordFlash and TonePush: egui
+# 0.36.2 with right-to-left runs shaped in their bidi direction and digits
+# shaped left to right in text without right-to-left letters
+# (emilk/egui#8577), egui's busy-loop fix (emilk/egui#8398), and eframe pacing
+# Wayland frames by the compositor's frame callbacks so a window the
+# compositor stops showing never blocks in a vsync swap (emilk/egui#8631,
+# #266), each emoji cluster laid out one emoji wide, and egui's clipboard
+# sharing its Wayland data device with winit's file drops (#614), accesskit
+# focus on a widget drawn a frame later (emilk/egui#8621), a compatibility
+# profile when a core GL context fails (emilk/egui#8655), and the zoom factor
+# saved with the window size so a zoomed window keeps its size
+# (emilk/egui#8656), RTL wrapping and input fixes, and no rectangular Windows
+# shadow on transparent skin windows (emilk/egui#8834). Every egui
+# crate comes from the same revision so they share one emath and epaint.
+# Drop this once egui releases these changes.
+ecolor = { git = "https://github.com/crmne/egui", rev = "96c9740d53bb388f4dd7d8303d404a8148836909" }
+eframe = { git = "https://github.com/crmne/egui", rev = "96c9740d53bb388f4dd7d8303d404a8148836909" }
+egui = { git = "https://github.com/crmne/egui", rev = "96c9740d53bb388f4dd7d8303d404a8148836909" }
+egui-wgpu = { git = "https://github.com/crmne/egui", rev = "96c9740d53bb388f4dd7d8303d404a8148836909" }
+egui-winit = { git = "https://github.com/crmne/egui", rev = "96c9740d53bb388f4dd7d8303d404a8148836909" }
+egui_extras = { git = "https://github.com/crmne/egui", rev = "96c9740d53bb388f4dd7d8303d404a8148836909" }
+egui_glow = { git = "https://github.com/crmne/egui", rev = "96c9740d53bb388f4dd7d8303d404a8148836909" }
+emath = { git = "https://github.com/crmne/egui", rev = "96c9740d53bb388f4dd7d8303d404a8148836909" }
+epaint = { git = "https://github.com/crmne/egui", rev = "96c9740d53bb388f4dd7d8303d404a8148836909" }
+epaint_default_fonts = { git = "https://github.com/crmne/egui", rev = "96c9740d53bb388f4dd7d8303d404a8148836909" }
+# crmne/winit apps-0.30, shared with the same apps: winit 0.30.13 plus Wayland
+# `Occluded` for the xdg-shell suspended state with commits on the app's behalf
+# while it isn't presenting (rust-windowing/winit#4709, #4710), macOS Quit
+# through close requests behind a feature Spotifast leaves off (winit#4692),
+# a macOS window ordered out and flushed before it closes, so a Touch Bar
+# cannot leave a ghost window behind (winit#4728), preserving the menu-bar
+# window when the event loop exits (winit#4754), starting the event loop after
+# a background tray has already launched AppKit (winit#4770), and file drag and drop on
+# Wayland through the one data device egui's
+# clipboard also uses, since Hyprland gives the clipboard and drags only to an
+# app's first data device (#614). eframe from the fork above calls the
+# Occluded API and shares that device. Move both forks together with the
+# other apps.
+winit = { git = "https://github.com/crmne/winit", rev = "59ebfb727b8c83fcd28f8ca59c3733e32b4b4e9b" }
