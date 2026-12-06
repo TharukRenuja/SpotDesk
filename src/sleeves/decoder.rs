@@ -32,6 +32,10 @@ pub(super) struct Decoder {
 
 impl Decoder {
     pub(super) fn open(path: &Path) -> Result<Self, String> {
+        Self::open_with_software(path, false)
+    }
+
+    fn open_with_software(path: &Path, software_only: bool) -> Result<Self, String> {
         let size = std::fs::metadata(path)
             .map_err(|error| error.to_string())?
             .len();
@@ -88,7 +92,7 @@ impl Decoder {
                 Ok(Duration::from_secs_f64(seconds))
             })
             .collect::<Result<Vec<_>, _>>()?;
-        let reader = Self::reader(&track, source.clone(), limits, false)?;
+        let reader = Self::reader(&track, source.clone(), limits, software_only)?;
         Ok(Self {
             reader,
             durations,
@@ -96,7 +100,7 @@ impl Decoder {
             track,
             source,
             limits,
-            retried_in_software: !cfg!(any(windows, target_os = "macos")),
+            retried_in_software: software_only || !cfg!(any(windows, target_os = "macos")),
         })
     }
 
@@ -136,7 +140,13 @@ impl Decoder {
         let frame = match self.reader.get(FrameIndex(self.next as u64), cancellation) {
             Ok(frame) => frame,
             Err(error) if !self.retried_in_software && !cancellation.is_canceled() => {
-                log::warn!("Wall decoder failed; retrying the frame with software only: {error}");
+                let message = format!(
+                    "Wall decoder failed at frame {}; retrying that frame with software only: {error}",
+                    self.next,
+                );
+                log::warn!("{message}");
+                #[cfg(test)]
+                eprintln!("{message}");
                 self.reader = Self::reader(&self.track, self.source.clone(), self.limits, true)?;
                 self.retried_in_software = true;
                 self.reader
@@ -228,12 +238,22 @@ impl zvidlib_core::codec::VideoDecoderFactory for NativeOrSoftware {
 mod tests {
     use super::*;
 
+    fn software_frames(path: &Path) -> Vec<Vec<u8>> {
+        let mut decoder = Decoder::open_with_software(path, true).unwrap();
+        let token = CancellationToken::new();
+        (0..decoder.durations.len())
+            .map(|_| decoder.next(&token).unwrap().0)
+            .collect()
+    }
+
     #[test]
     fn integrated_decoder_reads_webm_loops_and_obeys_cancellation() {
         let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/wall-vp9.webm");
         let mut decoder = Decoder::open(&path).unwrap();
+        let reference = software_frames(&path);
         let token = CancellationToken::new();
         let (first, duration) = decoder.next(&token).unwrap();
+        let first_software = decoder.retried_in_software;
         assert_eq!(first.len(), super::super::FRAME_BYTES);
         assert!((duration.as_secs_f64() - 1.0 / 15.0).abs() < 0.002);
         let (second, _) = decoder.next(&token).unwrap();
@@ -253,13 +273,25 @@ mod tests {
         let first_distance = distance(&first, &looped);
         let second_distance = distance(&second, &looped);
         let third_distance = distance(&third, &looped);
-        assert!(
-            first_distance <= first.len() as u64 * 2
-                && first_distance < second_distance
-                && first_distance < third_distance,
-            "loop must return the first picture: distances first={first_distance}, second={second_distance}, third={third_distance}, software={}",
-            decoder.retried_in_software,
-        );
+        if decoder.retried_in_software {
+            assert!(
+                looped == reference[0],
+                "software fallback must return exactly the first software picture"
+            );
+            if first_software {
+                assert!(
+                    first == looped,
+                    "software looping must preserve exact pixels"
+                );
+            }
+        } else {
+            assert!(
+                first_distance <= first.len() as u64 * 2
+                    && first_distance < second_distance
+                    && first_distance < third_distance,
+                "native loop must return the first picture: distances first={first_distance}, second={second_distance}, third={third_distance}",
+            );
+        }
         token.cancel();
         decoder.retried_in_software = false;
         assert!(decoder.next(&token).is_err());
@@ -272,10 +304,7 @@ mod tests {
     #[test]
     fn software_loop_restores_the_exact_first_picture() {
         let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/wall-vp9.webm");
-        let mut decoder = Decoder::open(&path).unwrap();
-        decoder.reader =
-            Decoder::reader(&decoder.track, decoder.source.clone(), decoder.limits, true).unwrap();
-        decoder.retried_in_software = true;
+        let mut decoder = Decoder::open_with_software(&path, true).unwrap();
         let token = CancellationToken::new();
         let (first, _) = decoder.next(&token).unwrap();
         decoder.next(&token).unwrap();
@@ -288,62 +317,83 @@ mod tests {
     }
 
     #[test]
-    fn decoder_failure_retries_the_same_frame_in_software() {
+    fn decoder_failure_retries_each_frame_and_loop_boundary_in_software() {
         use zvidlib_core::{
             api::{Error, ErrorKind},
             codec::{
-                CodecImplementation, CodecSupport, DecodedVideoFrame, EncodedVideoSample,
-                VideoDecoder, VideoDecoderFactory,
+                CodecSupport, DecodedVideoFrame, EncodedVideoSample, VideoDecoder,
+                VideoDecoderFactory,
             },
         };
-        struct Failing;
-        impl VideoDecoderFactory for Failing {
-            fn capability(&self, _: &VideoDecoderConfig) -> CodecSupport {
-                CodecSupport::Supported {
-                    implementation: CodecImplementation::Software,
-                }
+        struct Factory {
+            fail_at: usize,
+        }
+        struct DifferentRgb {
+            inner: Box<dyn VideoDecoder>,
+            submissions: usize,
+            fail_at: usize,
+        }
+        impl VideoDecoderFactory for Factory {
+            fn capability(&self, config: &VideoDecoderConfig) -> CodecSupport {
+                zvidlib_vp9_decoder::native_vp9_video_decoder_factory().capability(config)
             }
             fn create(
                 &self,
-                _: &VideoDecoderConfig,
-                _: &Limits,
+                config: &VideoDecoderConfig,
+                limits: &Limits,
             ) -> zvidlib_core::api::Result<Box<dyn VideoDecoder>> {
-                Ok(Box::new(Failing))
+                let mut config = config.clone();
+                config.hardware = HardwarePreference::Avoid;
+                Ok(Box::new(DifferentRgb {
+                    inner: zvidlib_vp9_decoder::native_vp9_video_decoder_factory()
+                        .create(&config, limits)?,
+                    submissions: 0,
+                    fail_at: self.fail_at,
+                }))
             }
         }
-        impl VideoDecoder for Failing {
+        impl VideoDecoder for DifferentRgb {
             fn submit(
                 &mut self,
-                _: &EncodedVideoSample,
-                _: &CancellationToken,
+                sample: &EncodedVideoSample,
+                token: &CancellationToken,
             ) -> zvidlib_core::api::Result<Vec<DecodedVideoFrame>> {
-                Err(Error::new(
-                    ErrorKind::Codec,
-                    "simulated platform decode failure",
-                ))
+                let submission = self.submissions;
+                self.submissions += 1;
+                if submission == self.fail_at {
+                    return Err(Error::new(
+                        ErrorKind::Codec,
+                        "simulated platform decode failure",
+                    ));
+                }
+                let mut frames = self.inner.submit(sample, token)?;
+                // Model a different native RGB conversion without changing frame identity.
+                for frame in &mut frames {
+                    for pixel in frame.frame.planes[0].data.as_chunks_mut::<4>().0 {
+                        for channel in &mut pixel[..3] {
+                            *channel /= 2;
+                        }
+                    }
+                }
+                Ok(frames)
             }
             fn drain(
                 &mut self,
-                _: &CancellationToken,
+                token: &CancellationToken,
             ) -> zvidlib_core::api::Result<Vec<DecodedVideoFrame>> {
-                Ok(vec![])
+                self.inner.drain(token)
             }
             fn reset(&mut self) -> zvidlib_core::api::Result<()> {
-                Ok(())
+                self.inner.reset()
             }
         }
         let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/wall-vp9.webm");
-        let mut decoder = Decoder::open(&path).unwrap();
+        let reference = software_frames(&path);
         let token = CancellationToken::new();
-        decoder.reader =
-            Decoder::reader(&decoder.track, decoder.source.clone(), decoder.limits, true).unwrap();
-        decoder.next(&token).unwrap();
-        let expected = decoder.next(&token).unwrap().0;
-        decoder.next = 1;
-        decoder.retried_in_software = false;
-        decoder.reader = ExactFrameReader::from_provider(
-            &Failing,
-            VideoDecoderConfig {
+        // Fail on every position in the initial pass and the following loop.
+        for fail_at in 0..reference.len() * 2 {
+            let mut decoder = Decoder::open_with_software(&path, true).unwrap();
+            let config = VideoDecoderConfig {
                 codec: Codec::Vp9,
                 profile: CodecProfile::Vp9Profile0,
                 coded_dimensions: decoder.track.dimensions.unwrap(),
@@ -351,16 +401,36 @@ mod tests {
                 color_range: ColorRange::Limited,
                 hardware: HardwarePreference::Prefer,
                 configuration: decoder.track.decoder_config.clone(),
-            },
-            Box::new(
-                TrackSampleProvider::new(decoder.track.clone(), decoder.source.clone()).unwrap(),
-            ),
-            decoder.limits,
-        )
-        .unwrap();
-        assert_eq!(decoder.next(&token).unwrap().0, expected);
-        assert!(decoder.retried_in_software);
-        assert_eq!(decoder.next, 2);
+            };
+            decoder.reader = ExactFrameReader::from_provider(
+                &Factory { fail_at },
+                config,
+                Box::new(
+                    TrackSampleProvider::new(decoder.track.clone(), decoder.source.clone())
+                        .unwrap(),
+                ),
+                decoder.limits,
+            )
+            .unwrap();
+            decoder.retried_in_software = false;
+            for step in 0..reference.len() * 3 {
+                let frame = decoder.next(&token).unwrap().0;
+                let expected = &reference[step % reference.len()];
+                assert_eq!(decoder.retried_in_software, step >= fail_at);
+                if step >= fail_at {
+                    assert!(
+                        frame == *expected,
+                        "fallback at {fail_at}, step {step}: wrong software picture"
+                    );
+                } else {
+                    assert!(
+                        frame != *expected,
+                        "the simulated native conversion must differ"
+                    );
+                }
+                assert_eq!(decoder.next, (step + 1) % reference.len());
+            }
+        }
     }
 
     #[test]
