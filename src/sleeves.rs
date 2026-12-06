@@ -439,7 +439,9 @@ mod tests {
             }
         }
         if rendered {
-            finished = result.recv_timeout(Duration::from_secs(3)).ok();
+            // Includes one in-flight native frame and VideoToolbox teardown on
+            // a shared runner; the visibility lease itself is already expired.
+            finished = result.recv_timeout(Duration::from_secs(30)).ok();
         }
         // Release a waiting worker even if an assertion below fails.
         shared.state.lock().unwrap().stopped = true;

@@ -238,11 +238,27 @@ mod tests {
         assert!((duration.as_secs_f64() - 1.0 / 15.0).abs() < 0.002);
         let (second, _) = decoder.next(&token).unwrap();
         assert_ne!(first, second, "successive VP9 pictures must be decoded");
-        decoder.next(&token).unwrap();
+        let (third, _) = decoder.next(&token).unwrap();
         let (looped, _) = decoder.next(&token).unwrap();
-        assert_eq!(
-            first, looped,
-            "looping must reset the decoder's reference frames"
+        // Native RGB conversion (or a switch to the software fallback) need
+        // not be bit-identical across sessions. The loop must return the first
+        // picture, rather than retain either later picture's reference state.
+        fn distance(a: &[u8], b: &[u8]) -> u64 {
+            assert_eq!(a.len(), b.len());
+            a.iter()
+                .zip(b)
+                .map(|(a, b)| u64::from(a.abs_diff(*b)))
+                .sum()
+        }
+        let first_distance = distance(&first, &looped);
+        let second_distance = distance(&second, &looped);
+        let third_distance = distance(&third, &looped);
+        assert!(
+            first_distance <= first.len() as u64 * 2
+                && first_distance < second_distance
+                && first_distance < third_distance,
+            "loop must return the first picture: distances first={first_distance}, second={second_distance}, third={third_distance}, software={}",
+            decoder.retried_in_software,
         );
         token.cancel();
         decoder.retried_in_software = false;
@@ -250,6 +266,24 @@ mod tests {
         assert!(
             !decoder.retried_in_software,
             "cancellation must not start another decoder"
+        );
+    }
+
+    #[test]
+    fn software_loop_restores_the_exact_first_picture() {
+        let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/wall-vp9.webm");
+        let mut decoder = Decoder::open(&path).unwrap();
+        decoder.reader =
+            Decoder::reader(&decoder.track, decoder.source.clone(), decoder.limits, true).unwrap();
+        decoder.retried_in_software = true;
+        let token = CancellationToken::new();
+        let (first, _) = decoder.next(&token).unwrap();
+        decoder.next(&token).unwrap();
+        decoder.next(&token).unwrap();
+        let (looped, _) = decoder.next(&token).unwrap();
+        assert!(
+            first == looped,
+            "software loop must restore identical pixels"
         );
     }
 

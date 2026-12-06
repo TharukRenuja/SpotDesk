@@ -11,7 +11,7 @@ pairs override the package's identity, which only test-msi.py does.
 
 Needs Windows, the WiX Toolset 5 command line
 (dotnet tool install --global wix --version 5.0.2) and the MSVC compiler for
-ARCH on PATH, from a Visual Studio developer prompt (CI uses VsDevCmd.bat), for the custom actions in running-copy.c and
+ARCH on PATH, from a Visual Studio developer prompt (CI uses Visual Studio Developer PowerShell), for the custom actions in running-copy.c and
 update-leftovers.c. It writes
 nothing beside PACKAGE: native-packages refuses any other output.
 """
