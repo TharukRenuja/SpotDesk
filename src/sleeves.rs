@@ -394,7 +394,7 @@ mod tests {
             state: Mutex::new(State {
                 started: true,
                 stopped: false,
-                active_until: Instant::now() + Duration::from_millis(100),
+                active_until: Instant::now() + Duration::from_secs(30),
                 animate: true,
                 poster: None,
                 frame: None,
@@ -403,18 +403,51 @@ mod tests {
             cancellation: CancellationToken::new(),
         });
         let (done, result) = std::sync::mpsc::channel();
+        let worker_shared = shared.clone();
         let worker = std::thread::spawn(move || {
             let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/wall-vp9.webm");
             let _ = done.send(decode(
                 &path,
-                shared,
+                worker_shared,
                 crate::backend::Waker::default(),
                 day(SystemTime::now()),
             ));
         });
+        // Hide only after a decoded frame proves the worker owns a live decoder.
+        let deadline = Instant::now() + Duration::from_secs(30);
+        let mut rendered = false;
+        let mut finished = None;
+        while Instant::now() < deadline {
+            {
+                let mut state = shared.state.lock().unwrap();
+                if state.frame.is_some() {
+                    state.active_until = Instant::now() - Duration::from_secs(1);
+                    rendered = true;
+                    shared.wake.notify_all();
+                    break;
+                }
+                state.active_until = Instant::now() + Duration::from_secs(30);
+                shared.wake.notify_one();
+            }
+            match result.recv_timeout(Duration::from_millis(10)) {
+                Ok(result) => {
+                    finished = Some(result);
+                    break;
+                }
+                Err(std::sync::mpsc::RecvTimeoutError::Timeout) => {}
+                Err(error) => panic!("decoder worker disconnected: {error}"),
+            }
+        }
+        if rendered {
+            finished = result.recv_timeout(Duration::from_secs(3)).ok();
+        }
+        // Release a waiting worker even if an assertion below fails.
+        shared.state.lock().unwrap().stopped = true;
+        shared.cancellation.cancel();
+        shared.wake.notify_all();
+        assert!(rendered, "decoder produced no frame: {finished:?}");
         assert!(
-            result
-                .recv_timeout(Duration::from_secs(3))
+            finished
                 .expect("decoder remained alive after visibility expired")
                 .is_ok()
         );

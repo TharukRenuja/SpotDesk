@@ -88,9 +88,8 @@ jobs:
             libwayland-dev libgl1-mesa-dev
       - name: MSVC environment
         if: runner.os == 'Windows'
-        uses: ilammy/msvc-dev-cmd@v1
-        with:
-          arch: ${{ matrix.msvc-arch }}
+        shell: pwsh
+        run: ./.github/scripts/msvc-env.ps1 -Architecture "${{ matrix.msvc-arch }}"
       # No compiler cache: published binaries never build from outputs
       # restored from an Actions cache.
       - run: cargo build --release --target ${{ matrix.target }}
@@ -224,9 +223,8 @@ jobs:
       # (PACKAGING.md, "Windows Installer package"). build-msi.py compiles its custom actions with the MSVC tools for the
       # package's architecture.
       - name: MSVC environment
-        uses: ilammy/msvc-dev-cmd@v1
-        with:
-          arch: ${{ matrix.msvc-arch }}
+        shell: pwsh
+        run: ./.github/scripts/msvc-env.ps1 -Architecture "${{ matrix.msvc-arch }}"
       # Windows packages are intentionally unsigned.
       - name: Windows Installer package
         shell: pwsh

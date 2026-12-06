@@ -152,7 +152,7 @@ fn inter_font(size: f64, bold: bool) -> Retained<NSFont> {
             release_data: Option<unsafe extern "C" fn(*mut std::ffi::c_void, *const u8, usize)>,
         ) -> *mut std::ffi::c_void;
         fn CGFontCreateWithDataProvider(provider: *mut std::ffi::c_void) -> *mut std::ffi::c_void;
-        fn CFRelease(cf: *mut std::ffi::c_void);
+        fn CFRelease(cf: *const std::ffi::c_void);
     }
 
     #[link(name = "CoreText", kind = "framework")]
@@ -215,7 +215,7 @@ fn inter_font(size: f64, bold: bool) -> Retained<NSFont> {
                 1 << 1, // kCTFontTraitBold
                 1 << 1,
             );
-            CFRelease(font_ptr as *mut std::ffi::c_void);
+            CFRelease(font_ptr.cast());
             if !bold_ptr.is_null()
                 && let Some(retained) = Retained::from_raw(bold_ptr)
             {
