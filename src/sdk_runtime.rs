@@ -616,6 +616,13 @@ enum ConnectionPurpose {
     Playback,
     Setup,
     Recovery,
+    RebuiltRecovery,
+}
+
+impl ConnectionPurpose {
+    fn recovering(self) -> bool {
+        matches!(self, Self::Recovery | Self::RebuiltRecovery)
+    }
 }
 
 async fn connected(
@@ -710,12 +717,7 @@ async fn connected(
     .unwrap_or(Err(spotcore::Error::Timeout));
     let (device_id, snapshot) = match ready {
         Ok(ready) => ready,
-        Err(error)
-            if matches!(
-                purpose,
-                ConnectionPurpose::Setup | ConnectionPurpose::Recovery
-            ) =>
-        {
+        Err(error) if purpose == ConnectionPurpose::Setup || purpose.recovering() => {
             return Err(error);
         }
         Err(error) => {
@@ -737,8 +739,11 @@ async fn connected(
     let updates = playback_ready_events(
         device_id,
         snapshot,
-        purpose == ConnectionPurpose::Recovery
-            && sdk.playback_mode() == spotcore::PlaybackMode::Web,
+        if sdk.playback_mode() == spotcore::PlaybackMode::Web {
+            purpose
+        } else {
+            ConnectionPurpose::Playback
+        },
     )?;
     for update in updates {
         emit(events, waker, update);
@@ -749,29 +754,30 @@ async fn connected(
 fn playback_ready_events(
     device_id: String,
     snapshot: Option<spotcore::PlayerSnapshot>,
-    require_snapshot: bool,
+    purpose: ConnectionPurpose,
 ) -> Result<Vec<Event>, spotcore::Error> {
-    if require_snapshot
+    if purpose == ConnectionPurpose::Recovery
         && snapshot
             .as_ref()
             .is_none_or(|state| state.device_id.is_none())
     {
         return Err(spotcore::Error::Disconnected);
     }
+
     let mut updates = Vec::new();
-    if let Some(snapshot) = snapshot {
-        if snapshot.device_id.as_deref() == Some(device_id.as_str()) {
-            updates.push(Event::Local(Box::new(
-                convert_player_snapshot_to_local_state(&snapshot),
-            )));
-        } else if require_snapshot {
-            // The fresh state belongs to another receiver; discard the frozen local display.
-            updates.push(Event::Local(Box::new(crate::player::LocalState {
-                volume_unknown: true,
-                ..Default::default()
-            })));
-            updates.push(Event::RemoteChanged);
-        }
+    if let Some(snapshot) = snapshot.filter(|state| state.device_id.as_deref() == Some(&device_id))
+    {
+        updates.push(Event::Local(Box::new(
+            convert_player_snapshot_to_local_state(&snapshot),
+        )));
+    } else if purpose.recovering() {
+        // A rebuilt receiver can register and answer a state read while idle.
+        // Clear the old local state when the read has no owned playback.
+        updates.push(Event::Local(Box::new(crate::player::LocalState {
+            volume_unknown: true,
+            ..Default::default()
+        })));
+        updates.push(Event::RemoteChanged);
     }
     updates.push(Event::Playback(LocalPlayback::Ready { device_id }));
     Ok(updates)
@@ -2229,12 +2235,21 @@ pub(crate) async fn run(
                         }).await;
                         if matches!(existing, Ok(Ok(()))) { return Ok(()); }
                     }
-                    log::warn!("Existing playback session could not recover; rebuilding the owned player");
-                    tokio::time::timeout(std::time::Duration::from_secs(45), async {
-                        accounts.native_pairing(false);
-                        accounts.switch_to(&username).await?;
-                        connected(&mut accounts, &dirs, &events, &waker, ConnectionPurpose::Recovery, false, false).await
-                    }).await.unwrap_or(Err(spotcore::Error::Timeout))
+                    rebuild_player = true;
+                    log::warn!("Rebuilding the owned playback session");
+                    accounts.native_pairing(false);
+                    // Launch and receiver registration have separate deadlines so a slow
+                    // launch does not use the time allotted for the readiness check.
+                    tokio::time::timeout(
+                        std::time::Duration::from_secs(60),
+                        accounts.switch_to(&username),
+                    )
+                    .await
+                    .map_err(|_| {
+                        log::warn!("The owned playback session did not launch within 60 seconds");
+                        spotcore::Error::Timeout
+                    })??;
+                    connected(&mut accounts, &dirs, &events, &waker, ConnectionPurpose::RebuiltRecovery, false, false).await
                 };
                 let Some(result) = await_login(operation, &mut commands, &mut pending).await else { continue; };
                 match result {
@@ -2654,12 +2669,19 @@ mod tests {
 
     #[test]
     fn recovery_requires_state_and_delivers_it_before_ready() {
-        assert!(playback_ready_events("local".into(), None, true).is_err());
+        assert!(playback_ready_events("local".into(), None, ConnectionPurpose::Recovery).is_err());
         assert!(
-            playback_ready_events("local".into(), Some(recovery_snapshot(None)), true).is_err()
+            playback_ready_events(
+                "local".into(),
+                Some(recovery_snapshot(None)),
+                ConnectionPurpose::Recovery
+            )
+            .is_err()
         );
         let snapshot = recovery_snapshot(Some("local"));
-        let events = playback_ready_events("local".into(), Some(snapshot), true).unwrap();
+        let events =
+            playback_ready_events("local".into(), Some(snapshot), ConnectionPurpose::Recovery)
+                .unwrap();
         assert!(
             matches!(&events[0], Event::Local(state) if state.playback == crate::player::Playback::Playing)
         );
@@ -2672,7 +2694,9 @@ mod tests {
     #[test]
     fn recovery_with_remote_playback_clears_frozen_local_state_without_transfer() {
         let snapshot = recovery_snapshot(Some("remote"));
-        let events = playback_ready_events("local".into(), Some(snapshot), true).unwrap();
+        let events =
+            playback_ready_events("local".into(), Some(snapshot), ConnectionPurpose::Recovery)
+                .unwrap();
         assert!(
             matches!(&events[0], Event::Local(state) if state.track.is_none() && state.volume_unknown)
         );
@@ -2681,6 +2705,29 @@ mod tests {
             &events[2],
             Event::Playback(LocalPlayback::Ready { .. })
         ));
+    }
+
+    #[test]
+    fn rebuilt_web_receiver_is_ready_when_spotify_reports_no_active_device() {
+        for snapshot in [
+            None,
+            Some(ad_health_snapshot()).map(|mut stale| {
+                stale.device_id = None;
+                stale
+            }),
+        ] {
+            let events = playback_ready_events(
+                "rebuilt".into(),
+                snapshot,
+                ConnectionPurpose::RebuiltRecovery,
+            )
+            .unwrap();
+            assert!(matches!(events.as_slice(), [
+                Event::Local(state),
+                Event::RemoteChanged,
+                Event::Playback(LocalPlayback::Ready { device_id }),
+            ] if state.track.is_none() && state.volume_unknown && device_id == "rebuilt"));
+        }
     }
 
     #[tokio::test(start_paused = true)]
