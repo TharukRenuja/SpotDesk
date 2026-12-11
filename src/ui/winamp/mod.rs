@@ -153,9 +153,10 @@ impl View<'_> {
             return;
         };
         let (width, height) = (bitmap.width as f32, bitmap.height as f32);
+        let mut mesh = egui::Mesh::with_texture(texture);
         // A piece of the sprite, `dx` in and `columns` wide, on one row or
         // all of them.
-        let piece = |dx: u32, dy: u32, columns: u32, rows: u32| {
+        let mut piece = |dx: u32, dy: u32, columns: u32, rows: u32| {
             let uv = Rect::from_min_max(
                 pos2(
                     (clipped.x + dx) as f32 / width,
@@ -170,7 +171,7 @@ impl View<'_> {
                 self.origin + vec2((x + dx) as f32, (y + dy) as f32) * self.unit,
                 vec2(columns as f32, rows as f32) * self.unit,
             );
-            painter.image(texture, dest, uv, Color32::WHITE);
+            mesh.add_rect_with_uv(dest, uv, Color32::WHITE);
         };
         match self.mask {
             None => piece(0, 0, clipped.width, clipped.height),
@@ -186,6 +187,7 @@ impl View<'_> {
                 }
             }
         }
+        painter.add(mesh);
     }
 
     fn sprite_at(&self, sprite: Sprite, x: u32, y: u32) {
@@ -201,12 +203,24 @@ impl View<'_> {
 
     /// A block of skin pixels in one colour.
     fn fill(&self, x: u32, y: u32, width: u32, height: u32, color: Color32) {
-        let block = |x: u32, y: u32, width: u32, height: u32| {
+        let mut mesh = egui::Mesh::default();
+        self.fill_mesh(&mut mesh, Area::new(x, y, width, height), color);
+        self.ui.painter().add(mesh);
+    }
+
+    fn fill_mesh(&self, mesh: &mut egui::Mesh, area: Area, color: Color32) {
+        let Area {
+            x,
+            y,
+            width,
+            height,
+        } = area;
+        let mut block = |x: u32, y: u32, width: u32, height: u32| {
             let rect = Rect::from_min_size(
                 self.origin + vec2(x as f32, y as f32) * self.unit,
                 vec2(width as f32, height as f32) * self.unit,
             );
-            self.ui.painter().rect_filled(rect, 0.0, color);
+            mesh.add_colored_rect(rect, color);
         };
         match self.mask {
             None => block(x, y, width, height),
@@ -967,21 +981,25 @@ fn visualiser(app: &mut App, view: &mut View, now: Option<&NowPlaying>, area: Ar
     if mode == VisMode::Off {
         return false;
     }
+    let mut mesh = egui::Mesh::default();
     let palette = view.skin.vis_colors;
     let color =
         |index: usize| Color32::from_rgb(palette[index][0], palette[index][1], palette[index][2]);
-    view.fill(area.x, area.y, area.width, area.height, color(0));
+    let mut fill = |x, y, width, height, color| {
+        view.fill_mesh(&mut mesh, Area::new(x, y, width, height), color);
+    };
+    fill(area.x, area.y, area.width, area.height, color(0));
     let compact = area == layout::SHADE_VISUALIZER;
     if !compact {
         for y in (0..area.height).step_by(2) {
             for x in (0..area.width).step_by(2) {
-                view.fill(area.x + x, area.y + y, 1, 1, color(1));
+                fill(area.x + x, area.y + y, 1, 1, color(1));
             }
         }
     }
     let row_at = |row: u8| u32::from(row) * area.height / u32::from(vis::ROWS);
     let sounding = app.visualizer_sounding(now);
-    match mode {
+    let moving = match mode {
         VisMode::Bars => {
             let samples = if sounding {
                 app.winamp
@@ -1001,11 +1019,11 @@ fn visualiser(app: &mut App, view: &mut View, now: Option<&NowPlaying>, area: Ar
                     } else {
                         2 + row as usize
                     };
-                    view.fill(x, area.y + row, stride - 1, 1, color(shade));
+                    fill(x, area.y + row, stride - 1, 1, color(shade));
                 }
                 if let Some(peak) = bar.peak {
                     let row = row_at(vis::ROWS - peak);
-                    view.fill(x, area.y + row, stride - 1, 1, color(23));
+                    fill(x, area.y + row, stride - 1, 1, color(23));
                 }
             }
             sounding || !app.winamp.analyser.settled()
@@ -1031,13 +1049,15 @@ fn visualiser(app: &mut App, view: &mut View, now: Option<&NowPlaying>, area: Ar
                 last = y;
                 let shade = color(18 + if compact { 0 } else { vis::scope_shade(source) });
                 for row in top..=bottom {
-                    view.fill(area.x + x, area.y + row, 1, 1, shade);
+                    fill(area.x + x, area.y + row, 1, 1, shade);
                 }
             }
             sounding
         }
         VisMode::Off => false,
-    }
+    };
+    view.ui.painter().add(mesh);
+    moving
 }
 
 /// Whether the player is stopped, as Winamp meant it: something loaded and
@@ -1616,6 +1636,62 @@ fn shuffle_repeat(app: &mut App, view: &mut View, now: Option<&NowPlaying>) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn batched_skin_pixels_preserve_mask_holes_and_sprite_uvs() {
+        let ctx = egui::Context::default();
+        let skin = Skin::builtin();
+        let textures = HashMap::from([(Sheet::Main, TextureId::Managed(42))]);
+        let mask = Mask::from_polygons(275, 116, &[vec![(0, 0), (10, 0), (10, 10), (0, 10)]]);
+        let mut output = ctx.run_ui(egui::RawInput::default(), |ui| {
+            let view = View {
+                origin: Pos2::ZERO,
+                unit: 2.0,
+                ui,
+                skin: &skin,
+                textures: &textures,
+                mask: Some(&mask),
+            };
+            let mut mesh = egui::Mesh::default();
+            view.fill_mesh(&mut mesh, Area::new(5, 5, 10, 10), Color32::RED);
+            assert_eq!(mesh.vertices.len(), 5 * 4);
+            for vertex in &mesh.vertices {
+                assert!((10.0..=20.0).contains(&vertex.pos.x));
+                assert!((10.0..=20.0).contains(&vertex.pos.y));
+                assert_eq!(vertex.color, Color32::RED);
+            }
+            view.sprite_at(sprites::MAIN_BACKGROUND, 0, 0);
+        });
+        output.textures_delta.clear();
+        let meshes: Vec<_> = output
+            .shapes
+            .iter()
+            .filter_map(|shape| match &shape.shape {
+                egui::Shape::Mesh(mesh) if mesh.texture_id == TextureId::Managed(42) => Some(mesh),
+                _ => None,
+            })
+            .collect();
+        assert_eq!(
+            meshes.len(),
+            1,
+            "masked sprite rows must share a single shape"
+        );
+        let mesh = meshes[0];
+        assert_eq!(mesh.vertices.len(), 10 * 4);
+        let (bitmap, source) = skin.sprite(sprites::MAIN_BACKGROUND).unwrap();
+        for vertex in &mesh.vertices {
+            assert!((0.0..=20.0).contains(&vertex.pos.x));
+            assert!((0.0..=20.0).contains(&vertex.pos.y));
+            assert!(
+                (vertex.uv.x - (source.x as f32 + vertex.pos.x / 2.0) / bitmap.width as f32).abs()
+                    < 0.0001
+            );
+            assert!(
+                (vertex.uv.y - (source.y as f32 + vertex.pos.y / 2.0) / bitmap.height as f32).abs()
+                    < 0.0001
+            );
+        }
+    }
 
     fn now(title: &str, subtitle: &str, duration_ms: u32) -> NowPlaying {
         NowPlaying {

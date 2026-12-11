@@ -957,8 +957,6 @@ fn fullscreen_contents(app: &mut App, ui: &mut egui::Ui) {
                 } else {
                     1.0
                 };
-                let wrap = ui.available_width() / SUNG_LINE_GROWTH * grown;
-                let font = theme::bold(size * grown);
                 // A timed line with no words is the band playing on.
                 let text = if line.text.is_empty() && lyrics.synced {
                     "\u{266a}"
@@ -968,8 +966,14 @@ fn fullscreen_contents(app: &mut App, ui: &mut egui::Ui) {
                 // Untimed words have nowhere to jump to, but a click on them
                 // is still on a line, so it must not reach the backdrop.
                 let sense = Sense::click();
-                let galley =
-                    crate::bidi::layout(ui.painter(), text, font, color, wrap, usize::MAX, None);
+                let galley = fullscreen_line_galley(
+                    ui.painter(),
+                    text,
+                    size,
+                    color,
+                    ui.available_width(),
+                    grown,
+                );
                 let center = ui.cursor().top() + galley.size().y * 0.5;
                 let edge = ((center - viewport.top()).min(viewport.bottom() - center)
                     / (size * 2.0))
@@ -1031,8 +1035,86 @@ fn fullscreen_contents(app: &mut App, ui: &mut egui::Ui) {
     }
 }
 
+fn fullscreen_line_galley(
+    painter: &egui::Painter,
+    text: &str,
+    size: f32,
+    color: Color32,
+    width: f32,
+    growth: f32,
+) -> std::sync::Arc<egui::Galley> {
+    // Rasterize once at full size; animation scales the mesh, not the font cache key.
+    let galley = crate::bidi::layout(
+        painter,
+        text,
+        theme::bold(size * SUNG_LINE_GROWTH),
+        color,
+        width,
+        usize::MAX,
+        None,
+    );
+    let mut shape = egui::epaint::TextShape::new(egui::Pos2::ZERO, galley, color);
+    shape.transform(egui::emath::TSTransform::from_scaling(
+        growth / SUNG_LINE_GROWTH,
+    ));
+    shape.galley
+}
+
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn fullscreen_growth_reuses_font_atlas_and_scales_line_bounds() {
+        let ctx = egui::Context::default();
+        crate::theme::set_interface_font(&ctx, None);
+        let mut initial_atlas = None;
+        for frame in 0..400 {
+            let input = egui::RawInput {
+                time: Some(frame as f64 / 60.0),
+                max_texture_side: Some(2048),
+                ..Default::default()
+            };
+            let mut output = ctx.run_ui(input, |ui| {
+                for text in ["A lyric that wraps across several words", "مرحبا بالعالم"]
+                {
+                    let growth = 1.0 + 0.15 * frame as f32 / 399.0;
+                    let line = super::fullscreen_line_galley(
+                        ui.painter(),
+                        text,
+                        42.0,
+                        egui::Color32::WHITE,
+                        240.0,
+                        growth,
+                    );
+                    let full = super::fullscreen_line_galley(
+                        ui.painter(),
+                        text,
+                        42.0,
+                        egui::Color32::WHITE,
+                        240.0,
+                        super::SUNG_LINE_GROWTH,
+                    );
+                    assert_eq!(line.rows.len(), full.rows.len());
+                    assert!(
+                        (line.size().y - full.size().y * growth / super::SUNG_LINE_GROWTH).abs()
+                            < 0.01
+                    );
+                    ui.add(egui::Label::new(line).sense(egui::Sense::click()));
+                }
+            });
+            output.textures_delta.clear();
+            let atlas = ctx.fonts(|fonts| fonts.font_image_size());
+            if frame == 2 {
+                initial_atlas = Some(atlas);
+            } else if frame > 2 {
+                assert_eq!(
+                    Some(atlas),
+                    initial_atlas,
+                    "animation must not allocate new glyphs"
+                );
+            }
+        }
+    }
+
     #[test]
     fn fullscreen_columns_have_balanced_margins_and_tight_gutters() {
         for size in [
