@@ -461,6 +461,61 @@ async fn connect_with_retries(
 }
 
 #[derive(Default)]
+struct WebAdHealth {
+    last: Option<(String, Vec<f64>, tokio::time::Instant)>,
+}
+
+impl WebAdHealth {
+    fn observe(
+        &mut self,
+        snapshot: &spotcore::PlayerSnapshot,
+        media: &serde_json::Value,
+        now: tokio::time::Instant,
+    ) -> bool {
+        let ad = snapshot
+            .track
+            .as_ref()
+            .filter(|track| track.metadata().advertisement);
+        let Some(ad) = ad.filter(|_| snapshot.state == spotcore::PlaybackState::Playing) else {
+            self.last = None;
+            return false;
+        };
+        let Some(elements) = media.as_array() else {
+            self.last = None;
+            return false;
+        };
+        let clocks: Vec<_> = elements
+            .iter()
+            .filter_map(|element| {
+                element
+                    .get("currentTime")
+                    .and_then(serde_json::Value::as_f64)
+                    .filter(|time| time.is_finite() && *time >= 0.0)
+            })
+            .collect();
+        if clocks.is_empty() {
+            self.last = None;
+            return false;
+        }
+        let unchanged = self.last.as_ref().is_some_and(|(uri, previous, _)| {
+            uri == &ad.uri
+                && previous.len() == clocks.len()
+                && previous
+                    .iter()
+                    .zip(&clocks)
+                    .all(|(left, right)| (left - right).abs() < 0.05)
+        });
+        if !unchanged {
+            self.last = Some((ad.uri.clone(), clocks, now));
+            return false;
+        }
+        self.last.as_ref().is_some_and(|(_, _, progressed)| {
+            now.duration_since(*progressed) >= std::time::Duration::from_secs(60)
+        })
+    }
+}
+
+#[derive(Default)]
 struct PlaybackRecovery {
     active: bool,
     attempts: usize,
@@ -1092,6 +1147,8 @@ pub(crate) async fn run(
     let mut health_at = tokio::time::Instant::now() + std::time::Duration::from_secs(15);
     let mut queue_context = None;
     let mut observed_state_floor = None;
+    let mut ad_health = WebAdHealth::default();
+    let mut rebuild_player = false;
     let mut queue_read: Option<tokio::task::JoinHandle<()>> = None;
     let mut jam_traffic = std::rc::Rc::new(tokio::sync::Mutex::new(JamTraffic::default()));
     let mut add_account_cancel: Option<tokio::sync::oneshot::Sender<()>> = None;
@@ -1131,6 +1188,32 @@ pub(crate) async fn run(
                                 .as_deref()
                                 .is_none_or(|name| name == device_name) =>
                     {
+                        let is_ad = snapshot
+                            .track
+                            .as_ref()
+                            .is_some_and(|track| track.metadata().advertisement)
+                            && snapshot.state == spotcore::PlaybackState::Playing;
+                        if is_ad {
+                            if let Ok(Ok(media)) = tokio::time::timeout(
+                                std::time::Duration::from_secs(5),
+                                api.call("media.state", serde_json::json!({})),
+                            )
+                            .await
+                            {
+                                if ad_health.observe(&snapshot, &media, tokio::time::Instant::now())
+                                {
+                                    rebuild_player = true;
+                                    begin_recovery!(
+                                        "ad media clock stopped advancing for 60 seconds"
+                                    );
+                                    continue;
+                                }
+                            } else {
+                                ad_health = WebAdHealth::default();
+                            }
+                        } else {
+                            ad_health = WebAdHealth::default();
+                        }
                         emit(
                             &events,
                             &waker,
@@ -1139,7 +1222,9 @@ pub(crate) async fn run(
                             ))),
                         );
                     }
-                    Ok(Ok(_)) => {}
+                    Ok(Ok(_)) => {
+                        ad_health = WebAdHealth::default();
+                    }
                     Ok(Err(error)) => {
                         begin_recovery!(error);
                     }
@@ -1222,6 +1307,8 @@ pub(crate) async fn run(
             }
             events.next_session();
             recovery = PlaybackRecovery::default();
+            ad_health = WebAdHealth::default();
+            rebuild_player = false;
             deferred_play = None;
             event_stream_failed = false;
             health_at = tokio::time::Instant::now() + std::time::Duration::from_secs(15);
@@ -1238,6 +1325,8 @@ pub(crate) async fn run(
             Command::SdkEngine { .. } | Command::Soloist { .. } | Command::CancelPlaybackSetup
         ) {
             recovery = PlaybackRecovery::default();
+            ad_health = WebAdHealth::default();
+            rebuild_player = false;
             deferred_play = None;
             event_stream_failed = false;
             health_at = tokio::time::Instant::now() + std::time::Duration::from_secs(15);
@@ -2133,11 +2222,13 @@ pub(crate) async fn run(
                 let operation = async {
                     let username = accounts.active_account().or(playback_account.as_deref()).ok_or(spotcore::Error::NotAuthenticated)?.to_owned();
                     playback_account = Some(username.clone());
-                    let existing = tokio::time::timeout(std::time::Duration::from_secs(12), async {
-                        accounts.session_mut().ok_or(spotcore::Error::Disconnected)?.refresh_state().await?;
-                        connected(&mut accounts, &dirs, &events, &waker, ConnectionPurpose::Recovery, false, false).await
-                    }).await;
-                    if matches!(existing, Ok(Ok(()))) { return Ok(()); }
+                    if !rebuild_player {
+                        let existing = tokio::time::timeout(std::time::Duration::from_secs(12), async {
+                            accounts.session_mut().ok_or(spotcore::Error::Disconnected)?.refresh_state().await?;
+                            connected(&mut accounts, &dirs, &events, &waker, ConnectionPurpose::Recovery, false, false).await
+                        }).await;
+                        if matches!(existing, Ok(Ok(()))) { return Ok(()); }
+                    }
                     log::warn!("Existing playback session could not recover; rebuilding the owned player");
                     tokio::time::timeout(std::time::Duration::from_secs(45), async {
                         accounts.native_pairing(false);
@@ -2148,6 +2239,9 @@ pub(crate) async fn run(
                 let Some(result) = await_login(operation, &mut commands, &mut pending).await else { continue; };
                 match result {
                     Ok(()) => {
+                        ad_health = WebAdHealth::default();
+                        rebuild_player = false;
+
                         recovery = PlaybackRecovery::default();
                         pending.retain(|command| !matches!(command, Command::Reconnect));
                         event_stream_failed = false;
@@ -2459,6 +2553,103 @@ mod tests {
             capabilities: spotcore::Capabilities::default(),
             raw: serde_json::Value::Null,
         }
+    }
+
+    fn ad_health_snapshot() -> spotcore::PlayerSnapshot {
+        let mut snapshot = recovery_snapshot(Some("owned"));
+        snapshot.track = Some(spotcore::MediaItem {
+            uri: "spotify:ad:one".into(),
+            name: "Ad".into(),
+            kind: spotcore::MediaKind::Ad,
+            images: Vec::new(),
+            duration_ms: Some(1000),
+            uid: None,
+            raw: serde_json::Value::Null,
+        });
+        snapshot.duration_ms = Some(1000);
+        snapshot.position_ms = 1000;
+        snapshot
+    }
+
+    #[test]
+    fn frozen_ad_is_detected_despite_successful_fresh_timestamped_state_reads() {
+        let mut health = WebAdHealth::default();
+        let mut snapshot = ad_health_snapshot();
+        let now = tokio::time::Instant::now();
+        let media = serde_json::json!([{"currentTime":1.0,"paused":true,"ended":true}]);
+        for seconds in [0, 15, 30, 45] {
+            snapshot.timestamp_ms = Some(1000 + seconds * 1000);
+            assert!(!health.observe(
+                &snapshot,
+                &media,
+                now + std::time::Duration::from_secs(seconds)
+            ));
+        }
+        assert!(health.observe(&snapshot, &media, now + std::time::Duration::from_secs(60)));
+    }
+
+    #[test]
+    fn advancing_ad_media_ignores_the_placeholder_duration_and_clock_resets() {
+        let mut health = WebAdHealth::default();
+        let snapshot = ad_health_snapshot();
+        let now = tokio::time::Instant::now();
+        for seconds in (0..180).step_by(15) {
+            let media =
+                serde_json::json!([{"currentTime":seconds as f64,"paused":false,"ended":false}]);
+            assert!(!health.observe(
+                &snapshot,
+                &media,
+                now + std::time::Duration::from_secs(seconds)
+            ));
+        }
+    }
+
+    #[test]
+    fn paused_missing_changed_and_non_ad_media_do_not_inherit_stall_time() {
+        let now = tokio::time::Instant::now();
+        let mut snapshot = ad_health_snapshot();
+        let frozen = serde_json::json!([{"currentTime":1.0,"paused":false,"ended":false}]);
+        for replacement in [serde_json::json!([]), serde_json::json!([{}])] {
+            let mut health = WebAdHealth::default();
+            assert!(!health.observe(&snapshot, &frozen, now));
+            assert!(!health.observe(
+                &snapshot,
+                &replacement,
+                now + std::time::Duration::from_secs(90)
+            ));
+            assert!(!health.observe(
+                &snapshot,
+                &frozen,
+                now + std::time::Duration::from_secs(120)
+            ));
+        }
+        let mut health = WebAdHealth::default();
+        assert!(!health.observe(&snapshot, &frozen, now));
+        snapshot.state = spotcore::PlaybackState::Paused;
+        assert!(!health.observe(&snapshot, &frozen, now + std::time::Duration::from_secs(90)));
+        snapshot.state = spotcore::PlaybackState::Playing;
+        assert!(!health.observe(
+            &snapshot,
+            &frozen,
+            now + std::time::Duration::from_secs(120)
+        ));
+        let mut health = WebAdHealth::default();
+        assert!(!health.observe(&snapshot, &frozen, now));
+        snapshot.track.as_mut().unwrap().uri = "spotify:ad:two".into();
+        assert!(!health.observe(&snapshot, &frozen, now + std::time::Duration::from_secs(90)));
+        snapshot.track.as_mut().unwrap().kind = spotcore::MediaKind::Track;
+        snapshot.track.as_mut().unwrap().uri = "spotify:track:song".into();
+        assert!(!health.observe(
+            &snapshot,
+            &frozen,
+            now + std::time::Duration::from_secs(180)
+        ));
+        snapshot.track.as_mut().unwrap().kind = spotcore::MediaKind::Ad;
+        assert!(!health.observe(
+            &snapshot,
+            &frozen,
+            now + std::time::Duration::from_secs(240)
+        ));
     }
 
     #[test]
