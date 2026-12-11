@@ -1263,8 +1263,24 @@ pub fn apply_flags(app: &mut App, page: Option<&str>, show: Option<&str>) {
                 app.user = None;
                 app.setup = crate::ui::login::Setup::SignIn;
             }
-            "setup-soloist" => app.setup = crate::ui::login::Setup::Soloist,
-            "setup-ready" => app.setup = crate::ui::login::Setup::Ready,
+            "setup-soloist" | "setup-soloist-pairing" | "setup-web" => {
+                app.setup = if surface == "setup-web" {
+                    crate::ui::login::Setup::Web
+                } else {
+                    crate::ui::login::Setup::Soloist
+                };
+                app.local_ready = false;
+                if surface == "setup-soloist-pairing" {
+                    app.local_playback = crate::backend::LocalPlayback::Authorizing;
+                    app.setup_native_stage = Some(spotcore::NativeSetupStage::Pairing);
+                }
+            }
+            "setup-ready" => {
+                app.setup = crate::ui::login::Setup::Ready;
+                if let Some(user) = app.user.as_mut() {
+                    user.product = Some("free".into());
+                }
+            }
             "setup-personalize" => app.setup = crate::ui::login::Setup::Personalize,
             "toast-kinds" => {
                 for (message, kind) in [
@@ -1754,6 +1770,9 @@ pub fn apply_flags(app: &mut App, page: Option<&str>, show: Option<&str>) {
                 app.actions.push(Action::SettingsChanged);
             }
             // Settings filtered down to the skin cards.
+            "settings-accent" => {
+                app.winamp.demo_settings_filter = Some("Accent colour".into());
+            }
             "settings-skins" => {
                 app.winamp.demo_settings_filter = Some("Mini player".into());
             }
@@ -2562,7 +2581,7 @@ mod tests {
                 for (step, title) in [
                     (crate::ui::login::Setup::SignIn, "Welcome to SpotDesk"),
                     (crate::ui::login::Setup::Soloist, "Choose playback"),
-                    (crate::ui::login::Setup::Ready, "Welcome aboard"),
+                    (crate::ui::login::Setup::Ready, "Almost there"),
                 ] {
                     app.setup = step;
                     app.user = if step == crate::ui::login::Setup::SignIn {
@@ -2605,7 +2624,7 @@ mod tests {
         for width in [320.0, 360.0, 480.0, 720.0, 1100.0] {
             for (step, action_label) in [
                 (crate::ui::login::Setup::Personalize, "Continue"),
-                (crate::ui::login::Setup::Ready, "Start listening"),
+                (crate::ui::login::Setup::Ready, "Let’s listen"),
             ] {
                 app.setup = step;
                 let size = egui::vec2(width, 1800.0);
@@ -2630,14 +2649,10 @@ mod tests {
                     button.left() >= 0.0 && button.right() <= width,
                     "{action_label} is outside the window"
                 );
-                if step == crate::ui::login::Setup::Ready {
-                    assert!(back.is_none(), "completed setup has one centered action");
-                } else {
-                    assert!(
-                        !button.intersects(back.expect("back action")),
-                        "footer actions overlap at {width}"
-                    );
-                }
+                assert!(
+                    !button.intersects(back.expect("back action")),
+                    "footer actions overlap at {width}"
+                );
                 if step == crate::ui::login::Setup::Personalize {
                     for removed in ["Skip", "Interface size", "Your library"] {
                         assert!(
@@ -2664,16 +2679,16 @@ mod tests {
     }
 
     #[test]
-    fn onboarding_theme_dropdown_keeps_miniatures_and_selects_a_theme() {
-        let (ctx, mut app) = accessible_app("onboarding-theme-dropdown");
+    fn onboarding_theme_gallery_selects_a_theme() {
+        let (ctx, mut app) = accessible_app("onboarding-theme-gallery");
         app.setup = crate::ui::login::Setup::Personalize;
-        let palette = crate::theme::Modes::parse(include_str!("../assets/themes/Windows.theme"))
+        let palette = crate::theme::Modes::parse(include_str!("../assets/themes/Glassy.theme"))
             .unwrap()
             .dark
             .unwrap();
         app.custom_themes = crate::theme::Catalog::preview(
             vec![crate::theme::CustomTheme {
-                filename: "Windows.theme".into(),
+                filename: "Glassy.theme".into(),
                 palette,
             }],
             false,
@@ -2683,23 +2698,9 @@ mod tests {
             view_frame_sized(&ctx, &mut app, vec![], crate::ui::login::setup, size);
         }
         let text = view_frame_sized(&ctx, &mut app, vec![], crate::ui::login::setup, size);
-        let dropdown = text
-            .iter()
-            .find(|(label, _)| label == "SpotDesk")
-            .expect("selected theme")
-            .1
-            .center();
-        view_frame_sized(
-            &ctx,
-            &mut app,
-            pointer_click(dropdown, egui::PointerButton::Primary),
-            crate::ui::login::setup,
-            size,
-        );
-        let text = view_frame_sized(&ctx, &mut app, vec![], crate::ui::login::setup, size);
         let choice = text
             .iter()
-            .find(|(label, _)| label == "Windows")
+            .find(|(label, _)| label == "Glassy")
             .expect("theme gallery option")
             .1
             .center();
@@ -2712,7 +2713,7 @@ mod tests {
             size,
         );
         assert!(app.actions.iter().any(
-            |action| matches!(action, Action::SetCustomTheme(name) if name == "Windows.theme")
+            |action| matches!(action, Action::SetCustomTheme(name) if name == "Glassy.theme")
         ));
         app.backend.shutdown();
     }
@@ -2732,7 +2733,7 @@ mod tests {
         let text = view_frame(&ctx, &mut app, vec![], login);
         let proceed = text
             .iter()
-            .find(|(label, _)| label == "Proceed")
+            .find(|(label, _)| label == "Continue")
             .unwrap()
             .1
             .center();
@@ -2859,7 +2860,7 @@ mod tests {
         let login: fn(&mut App, &mut egui::Ui) = |app, ui| crate::ui::login::show(app, ui, false);
         view_frame(&ctx, &mut app, vec![], login);
         let text = view_frame(&ctx, &mut app, vec![], login);
-        assert!(!text.iter().any(|(label, _)| label == "Proceed"));
+        assert!(!text.iter().any(|(label, _)| label == "Continue"));
         let button = text
             .iter()
             .find(|(label, _)| label == "Sign in with Spotify")
@@ -2885,8 +2886,28 @@ mod tests {
         }];
         app.user = Some(signed_in_user);
         app.local_ready = false;
-        app.setup = crate::ui::login::Setup::Web;
+        app.setup = crate::ui::login::Setup::Soloist;
         app.local_playback = crate::backend::LocalPlayback::Unavailable;
+        view_frame(&ctx, &mut app, vec![], crate::ui::login::setup);
+        let text = view_frame(&ctx, &mut app, vec![], crate::ui::login::setup);
+        let web_card = text
+            .iter()
+            .find(|(label, _)| label == "No API key required")
+            .expect("visible Web playback card caption")
+            .1
+            .center();
+        view_frame(
+            &ctx,
+            &mut app,
+            pointer_click(web_card, egui::PointerButton::Primary),
+            crate::ui::login::setup,
+        );
+        assert!(matches!(
+            app.actions.as_slice(),
+            [Action::SetupStep(crate::ui::login::Setup::Web)]
+        ));
+        app.actions.clear();
+        app.setup = crate::ui::login::Setup::Web;
         view_frame(&ctx, &mut app, vec![], crate::ui::login::setup);
         let text = view_frame(&ctx, &mut app, vec![], crate::ui::login::setup);
         let skip = text
@@ -2949,7 +2970,7 @@ mod tests {
         let text = view_frame(&ctx, &mut app, vec![], crate::ui::login::setup);
         let start = text
             .iter()
-            .find(|(label, _)| label == "Start listening")
+            .find(|(label, _)| label == "Let’s listen")
             .unwrap()
             .1
             .center();
@@ -2974,8 +2995,7 @@ mod tests {
         assert!(
             !text
                 .iter()
-                .any(|(label, _)| label == "Sign in with Spotify"
-                    || label == "Enter cookies instead")
+                .any(|(label, _)| label == "Sign in with Spotify" || label == "Use cookie instead")
         );
         let cancel = text
             .iter()
@@ -3076,7 +3096,7 @@ mod tests {
         let text = view_frame(&ctx, &mut app, vec![], login);
         let cookie = text
             .iter()
-            .find(|(label, _)| label == "Enter cookies instead")
+            .find(|(label, _)| label == "Use cookie instead")
             .unwrap()
             .1
             .center();
@@ -3095,7 +3115,7 @@ mod tests {
         );
         let proceed = text
             .iter()
-            .find(|(label, _)| label == "Proceed")
+            .find(|(label, _)| label == "Continue")
             .unwrap()
             .1
             .center();
@@ -3146,7 +3166,7 @@ mod tests {
         let text = view_frame(&ctx, &mut app, vec![], crate::ui::login::setup);
         assert!(
             text.iter()
-                .any(|(label, _)| label == "Waiting for Spotify pairing…")
+                .any(|(label, _)| label == "Select SpotDesk in Spotify")
         );
         assert!(
             text.iter()
@@ -5709,7 +5729,7 @@ mod tests {
         app.playback_restoring = true;
         accessible_frame(&ctx, &mut app, vec![]);
         let tree = accessible_frame(&ctx, &mut app, vec![]);
-        accessible_node(&tree, "Couldn't restore your session", Role::Label);
+        accessible_node(&tree, "Couldn’t restore your session", Role::Label);
         assert!(!tree.nodes.iter().any(|(_, node)| {
             accessible_name(node).is_some_and(|text| {
                 text.contains("5 candidates rejected")
@@ -5904,7 +5924,7 @@ mod tests {
         }];
         accessible_frame(&ctx, &mut app, vec![]);
         let tree = accessible_frame(&ctx, &mut app, vec![]);
-        let login = accessible_node(&tree, "Log in", Role::Button);
+        let login = accessible_node(&tree, "Sign in", Role::Button);
         let login_bounds = tree
             .nodes
             .iter()
@@ -5966,7 +5986,7 @@ mod tests {
             "Expand playback settings",
             "Sign out of Saved listener",
             "Sign in with Spotify",
-            "Enter cookies instead",
+            "Use cookie instead",
         ] {
             assert!(
                 !tree
@@ -5985,12 +6005,12 @@ mod tests {
         accessible_frame(&ctx, &mut app, vec![]);
         let tree = accessible_frame(&ctx, &mut app, vec![]);
         accessible_node(&tree, "Sign in with Spotify", Role::Button);
-        accessible_node(&tree, "Enter cookies instead", Role::Button);
+        accessible_node(&tree, "Use cookie instead", Role::Button);
         assert!(!tree.nodes.iter().any(|(_, node)| accessible_name(node)
             == Some("Your current account and playback stay connected.")));
         app.apply(Action::CloseAddAccount, &ctx);
         let tree = accessible_frame(&ctx, &mut app, vec![]);
-        let proceed = accessible_node(&tree, "Log in", Role::Button);
+        let proceed = accessible_node(&tree, "Sign in", Role::Button);
         accessible_frame(
             &ctx,
             &mut app,
@@ -6214,14 +6234,14 @@ mod tests {
         assert!(
             tree.nodes
                 .iter()
-                .any(|(_, node)| accessible_name(node) == Some("Switching session with…"))
+                .any(|(_, node)| accessible_name(node) == Some("Switching accounts…"))
         );
         accessible_node(&tree, "Destination listener", Role::Label);
         assert!(
             !tree
                 .nodes
                 .iter()
-                .any(|(_, node)| accessible_name(node) == Some("Log in"))
+                .any(|(_, node)| accessible_name(node) == Some("Sign in"))
         );
         app.auth = AuthStatus::Failed("Temporary connection failure".into());
         app.apply(Action::SwitchAccount("destination".into()), &ctx);
@@ -6233,7 +6253,7 @@ mod tests {
         assert!(
             tree.nodes
                 .iter()
-                .any(|(_, node)| accessible_name(node) == Some("Switching session with…"))
+                .any(|(_, node)| accessible_name(node) == Some("Switching accounts…"))
         );
         app.backend.shutdown();
     }
@@ -6249,7 +6269,7 @@ mod tests {
         accessible_frame(&ctx, &mut app, vec![]);
         let tree = accessible_frame(&ctx, &mut app, vec![]);
         accessible_node(&tree, "Sign in with Spotify", Role::Button);
-        accessible_node(&tree, "Enter cookies instead", Role::Button);
+        accessible_node(&tree, "Use cookie instead", Role::Button);
         app.apply(Action::AddAccount, &ctx);
         app.add_account.as_mut().unwrap().added = Some(("new".into(), "New listener".into()));
         accessible_frame(&ctx, &mut app, vec![]);
@@ -6287,7 +6307,7 @@ mod tests {
         accessible_frame(&ctx, &mut app, vec![]);
         let tree = accessible_frame(&ctx, &mut app, vec![]);
         let field = accessible_node(&tree, "Spotify session cookie", Role::TextInput);
-        let proceed = accessible_node(&tree, "Proceed", Role::Button);
+        let proceed = accessible_node(&tree, "Continue", Role::Button);
         let bounds = |id| {
             tree.nodes
                 .iter()
@@ -6502,7 +6522,7 @@ mod tests {
         for (step, heading) in [
             (crate::ui::login::Setup::Soloist, "Choose playback"),
             (crate::ui::login::Setup::Personalize, "Make it yours"),
-            (crate::ui::login::Setup::Ready, "Welcome aboard"),
+            (crate::ui::login::Setup::Ready, "Almost there"),
         ] {
             app.setup = step;
             view_frame_sized(
@@ -6520,10 +6540,7 @@ mod tests {
                 egui::vec2(900.0, 900.0),
             );
             assert!(text.iter().any(|(label, _)| label == heading), "{heading}");
-            assert_eq!(
-                text.iter().any(|(label, _)| label == "Back"),
-                step != crate::ui::login::Setup::Ready
-            );
+            assert!(text.iter().any(|(label, _)| label == "Back"));
         }
         app.setup = crate::ui::login::Setup::Web;
         app.local_playback =

@@ -921,6 +921,7 @@ fastframe_icons::icons! {
         Car => "car",
         Cast => "cast",
         Check => lucide "check",
+        Star => "star",
         ChevronDown => lucide "chevron-down",
         ChevronLeft => lucide "chevron-left",
         ChevronRight => lucide "chevron-right",

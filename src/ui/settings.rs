@@ -511,7 +511,7 @@ fn accent_spectrum(
         egui::WidgetInfo::labeled(
             egui::WidgetType::Slider,
             ui.is_enabled(),
-            gettext(locale, "Colour spectrum"),
+            gettext(locale, "Color spectrum"),
         )
     });
     if (spectrum.dragged() || spectrum.clicked())
@@ -678,7 +678,7 @@ fn accent_picker(app: &mut App, ui: &mut egui::Ui, lyrics: bool, palette: crate:
     let picker_label = if lyrics {
         gettext(locale, "Choose lyrics accent colour")
     } else {
-        gettext(locale, "Choose accent colour")
+        gettext(locale, "Choose accent color")
     };
     let [r, g, b, _] = palette.primary().to_array();
     let original = if lyrics {
@@ -1926,12 +1926,14 @@ pub(super) fn body(app: &mut App, ui: &mut egui::Ui) {
                 &appearance_rows[16],
                 240.0,
                 |ui| {
-                    ui.add_enabled_ui(palette.style.allow_font_override, |ui| font_picker(app, ui))
-                        .response
-                        .on_disabled_hover_text(gettext(
-                            app.locale,
-                            "This theme controls the interface font.",
-                        ));
+                    ui.add_enabled_ui(palette.style.allow_font_override, |ui| {
+                        font_picker(app, ui, Align::Max, 200.0)
+                    })
+                    .response
+                    .on_disabled_hover_text(gettext(
+                        app.locale,
+                        "This theme controls the interface font.",
+                    ));
                 },
             );
             filtered_row(
@@ -2045,7 +2047,7 @@ pub(super) fn body(app: &mut App, ui: &mut egui::Ui) {
                 &needle,
                 &appearance,
                 &appearance_rows[1],
-                |ui| language_picker(app, ui),
+                |ui| language_picker(app, ui, 200.0),
             );
             filtered_row(
                 ui,
@@ -3001,7 +3003,7 @@ fn start_with_computer_row(
 
 /// The interface language: System first, then each language by its own name,
 /// so a reader can find theirs whatever language the app is showing.
-fn language_picker(app: &mut App, ui: &mut egui::Ui) {
+pub(super) fn language_picker(app: &mut App, ui: &mut egui::Ui, width: f32) {
     let locale = app.locale;
     let system = pgettext(locale, "language", "System");
     let current = app.settings.language;
@@ -3011,7 +3013,8 @@ fn language_picker(app: &mut App, ui: &mut egui::Ui) {
     };
     let response = egui::ComboBox::from_id_salt("interface_language")
         .selected_text(selected.as_ref())
-        .width(200.0_f32.min(ui.available_width()))
+        .width(width.min(ui.available_width()))
+        .truncate()
         // As many languages as a menu holds before it scrolls, not five.
         .height(1000.0)
         .show_ui(ui, |ui| {
@@ -3057,9 +3060,9 @@ fn font_option(
     response
 }
 
-fn font_picker(app: &mut App, ui: &mut egui::Ui) {
-    ui.with_layout(Layout::top_down(Align::Max), |ui| {
-        ui.set_width(240.0_f32.min(ui.available_width()));
+pub(super) fn font_picker(app: &mut App, ui: &mut egui::Ui, align: Align, width: f32) {
+    ui.with_layout(Layout::top_down(align), |ui| {
+        ui.set_width(width.max(240.0).min(ui.available_width()));
         let locale = app.locale;
         let selected = if app.palette.style.allow_font_override {
             app.settings
@@ -3073,7 +3076,7 @@ fn font_picker(app: &mut App, ui: &mut egui::Ui) {
         let families = crate::system_fonts::families(ui.ctx());
         let response = egui::ComboBox::from_id_salt("interface-font")
             .selected_text(&selected)
-            .width(200.0_f32.min(ui.available_width()))
+            .width(width.min(ui.available_width()))
             .truncate()
             .height(500.0)
             .close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside)
@@ -3159,7 +3162,7 @@ fn font_picker(app: &mut App, ui: &mut egui::Ui) {
         } else if app.interface_font.failed {
             ui.colored_label(
                 app.palette.secondary,
-                gettext(locale, "Font unavailable. Using SpotDesk."),
+                gettext(locale, "Font unavailable. Using the default font."),
             );
         }
     });

@@ -117,7 +117,7 @@ pub fn add_account_modal(app: &mut App, ctx: &egui::Context) {
                         } else {
                             gettext(
                                 app.locale,
-                                "Keep listening with your current account, or switch to this one.",
+                                "Keep listening with your current account or switch to the new one.",
                             )
                         });
                         ui.add_space(16.0);
@@ -210,7 +210,7 @@ pub fn add_account_modal(app: &mut App, ctx: &egui::Context) {
                     if app.user.is_some() {
                         ui.label(gettext(
                             app.locale,
-                            "Your music will keep playing while you sign in.",
+                            "Your current playback will continue while you sign in.",
                         ));
                     }
                     ui.add_space(24.0);
@@ -255,7 +255,7 @@ fn content_frame(palette: &crate::theme::Palette, padding: f32) -> egui::Frame {
     egui::Frame::new()
         .fill(palette.window.gamma_multiply(0.97))
         .stroke(egui::Stroke::new(1.0, palette.outline))
-        .corner_radius(18.0)
+        .corner_radius(palette.style.dialog_radius.unwrap_or(12))
         .inner_margin(padding)
 }
 
@@ -432,7 +432,7 @@ fn sign_in_controls(
         if action_button(
             ui,
             palette,
-            &gettext(locale, "Enter cookies instead"),
+            &gettext(locale, "Use cookie instead"),
             Some(crate::theme::Icon::Cookie),
             true,
             false,
@@ -460,7 +460,7 @@ fn sign_in_controls(
             .password(true)
             .char_limit(8192)
             .frame(secret_frame(palette))
-            .hint_text(gettext(locale, "Paste sp_dc cookie")),
+            .hint_text(gettext(locale, "Paste your sp_dc cookie")),
     );
     edit.widget_info(|| {
         egui::WidgetInfo::labeled(
@@ -481,7 +481,7 @@ fn sign_in_controls(
     let submitted = action_button(
         ui,
         palette,
-        &gettext(locale, "Proceed"),
+        &gettext(locale, "Continue"),
         Some(crate::theme::Icon::ArrowRight),
         !cookie.trim().is_empty(),
         true,
@@ -599,40 +599,9 @@ fn secondary(ui: &mut egui::Ui, palette: &crate::theme::Palette, text: &str) -> 
     action_button(ui, palette, text, None, true, false, false)
 }
 
-fn progress(
-    ui: &mut egui::Ui,
-    locale: crate::i18n::Locale,
-    step: Setup,
-    premium: Option<bool>,
-    palette: &crate::theme::Palette,
-) {
+fn progress(ui: &mut egui::Ui, locale: crate::i18n::Locale, step: Setup, premium: Option<bool>) {
     ui.vertical_centered(|ui| {
-        if step == Setup::Ready {
-            let color = palette.success();
-            let gap = ui.spacing().item_spacing.x;
-            let text = ui.painter().layout(
-                gettext(locale, "Setup complete").into_owned(),
-                crate::theme::regular(12.0),
-                color,
-                (ui.available_width() - 24.0 - 16.0 - gap).max(1.0),
-            );
-            let content_width = 16.0 + gap + text.size().x;
-            let badge_width = content_width + 24.0;
-            ui.horizontal(|ui| {
-                ui.add_space(((ui.available_width() - badge_width) / 2.0).max(0.0));
-                egui::Frame::new()
-                    .fill(color.gamma_multiply(0.12))
-                    .corner_radius(127.0)
-                    .inner_margin(egui::Margin::symmetric(12, 6))
-                    .show(ui, |ui| {
-                        ui.set_width(content_width);
-                        ui.horizontal(|ui| {
-                            ui.add(crate::theme::Icon::CircleCheck.image(color, 16.0));
-                            ui.add(egui::Label::new(text));
-                        });
-                    });
-            });
-        } else if let Some(premium) = premium {
+        if let Some(premium) = premium {
             let (number, total) = step.progress(premium);
             ui.small(
                 gettext(locale, "Step {step} of {total}")
@@ -650,7 +619,7 @@ fn heading(ui: &mut egui::Ui, title: &str, description: &str) {
     ui.vertical_centered(|ui| {
         ui.label(RichText::new(title).size(26.0).strong());
         if !description.is_empty() {
-            ui.label(description);
+            ui.label(RichText::new(description).size(16.0));
         }
     });
     ui.add_space(20.0);
@@ -664,8 +633,8 @@ pub fn restoring(app: &mut App, ui: &mut egui::Ui) {
     if let AuthStatus::Failed(message) = &app.auth {
         let message = message.clone();
         centered(ui, |ui| {
-            ui.heading(gettext(app.locale, "Couldn't restore your session"));
-            ui.label(gettext(app.locale, "SpotDesk could not reconnect to your account and player. Try again, or check the technical details."));
+            ui.heading(gettext(app.locale, "Couldn’t restore your session"));
+            ui.label(gettext(app.locale, "SpotDesk couldn’t reconnect to your account and playback. Try again, or check the technical details."));
             ui.add_space(12.0);
             egui::CollapsingHeader::new(gettext(app.locale, "Technical details")).show(ui, |ui| {
                 egui::ScrollArea::vertical()
@@ -675,7 +644,7 @@ pub fn restoring(app: &mut App, ui: &mut egui::Ui) {
                     });
             });
             ui.add_space(16.0);
-            if primary(ui, &app.palette, &gettext(app.locale, "Retry"), true) {
+            if primary(ui, &app.palette, &gettext(app.locale, "Try again"), true) {
                 app.actions.push(Action::RestartEngine);
             }
             if ui.link(gettext(app.locale, "Sign out")).clicked() {
@@ -710,14 +679,17 @@ pub fn restoring(app: &mut App, ui: &mut egui::Ui) {
                         Some(app.backend.art()),
                     );
                     ui.add_space(16.0);
-                    ui.heading("Switching session with…");
+                    ui.heading(gettext(app.locale, "Switching accounts…"));
                     ui.add_space(4.0);
                     crate::theme::text(ui, name, crate::theme::bold(28.0), app.palette.text);
                 } else {
                     crate::theme::spinner(ui, 48.0, app.palette.accent);
                     ui.add_space(16.0);
-                    ui.heading("Restoring your session…");
-                    ui.label("Loading your account and reconnecting playback.");
+                    ui.heading(gettext(app.locale, "Restoring your session…"));
+                    ui.label(gettext(
+                        app.locale,
+                        "Loading your account and reconnecting playback…",
+                    ));
                 }
             },
         );
@@ -763,7 +735,7 @@ fn welcome_accounts(app: &mut App, ui: &mut egui::Ui, connecting: bool) {
                         } else if failed {
                             gettext(app.locale, "Try again")
                         } else {
-                            gettext(app.locale, "Log in")
+                            gettext(app.locale, "Sign in")
                         };
                         let action_width =
                             crate::theme::soft_button_width(ui, &action_label) + 40.0;
@@ -854,7 +826,7 @@ pub fn show(app: &mut App, ui: &mut egui::Ui, connecting: bool) {
                     app.locale,
                     "Your Spotify. Your way.\nSign in to make yourself at home.",
                 ))
-                .size(15.0)
+                .size(16.0)
                 .color(app.palette.secondary),
             );
         });
@@ -923,7 +895,7 @@ pub fn setup(app: &mut App, ui: &mut egui::Ui) {
         .is_some_and(|user| user.product.as_deref() == Some("premium"));
     let width = match app.setup {
         Setup::Soloist | Setup::Web if premium => 640.0,
-        Setup::Personalize => 680.0,
+        Setup::Personalize | Setup::Ready => 680.0,
         _ => 480.0,
     };
     onboarding_shell(ui, &screen, width, Some(app.palette), |ui| {
@@ -934,17 +906,13 @@ pub fn setup(app: &mut App, ui: &mut egui::Ui) {
             ui.ctx()
                 .data_mut(|data| data.remove::<String>(soloist_key_id(app)));
         }
-        if step != Setup::Ready {
-            ui.ctx()
-                .data_mut(|data| data.remove::<f64>(egui::Id::new("onboarding-celebration-start")));
-        }
         if step == Setup::Ready && !app.local_ready {
             ui.vertical_centered(|ui| {
                 ui.small(gettext(locale, "Playback needs attention"));
             });
             ui.add_space(12.0);
         } else {
-            progress(ui, locale, step, Some(premium), &palette);
+            progress(ui, locale, step, Some(premium));
         }
         match step {
             Setup::Soloist | Setup::Web => {
@@ -958,11 +926,13 @@ pub fn setup(app: &mut App, ui: &mut egui::Ui) {
                     heading(
                         ui,
                         &gettext(locale, "Connecting your account"),
-                        &gettext(locale, "Setting up Spotify Web playback."),
+                        &gettext(locale, "Setting up Spotify Web playback…"),
                     );
                     if preparing {
                         ui.vertical_centered(|ui| {
-                            ui.spinner();
+                            if !crate::motion::reduced(ui.ctx()) {
+                                ui.spinner();
+                            }
                             ui.label(gettext(locale, "Connecting playback…"));
                         });
                     } else {
@@ -973,48 +943,81 @@ pub fn setup(app: &mut App, ui: &mut egui::Ui) {
                                 true,
                             )
                         } else {
-                            (gettext(locale, "Retry"), Action::SkipSoloist, true)
+                            (gettext(locale, "Try again"), Action::SkipSoloist, true)
                         });
                     }
                 } else {
-                    heading(
-                        ui,
-                        &gettext(locale, "Choose playback"),
-                        &gettext(
-                            locale,
-                            if app
-                                .setup_requirements
-                                .as_ref()
-                                .is_none_or(|requirements| requirements.native_supported)
-                            {
-                                "Native is recommended for your Premium account."
-                            } else {
-                                "Use Web playback on this computer."
-                            },
-                        ),
-                    );
+                    if !preparing {
+                        heading(
+                            ui,
+                            &gettext(locale, "Choose playback"),
+                            &gettext(
+                                locale,
+                                if app
+                                    .setup_requirements
+                                    .as_ref()
+                                    .is_none_or(|requirements| requirements.native_supported)
+                                {
+                                    "Choose how you want to play music with SpotDesk."
+                                } else {
+                                    "Use Web playback on this computer."
+                                },
+                            ),
+                        );
+                    }
                     if preparing {
-                        ui.vertical_centered(|ui| {
-                            if app.setup_download {
-                                ui.strong(gettext(locale, "Downloading Native playback…"));
-                                if let Some((received, Some(total))) = app.setup_download_progress.filter(|(_, total)| total.is_some_and(|total| total > 0)) {
-                                    let fraction = (received as f64 / total as f64).clamp(0.0, 1.0) as f32;
-                                    ui.add(egui::ProgressBar::new(fraction).show_percentage());
-                                } else { ui.spinner(); }
-                            } else {
-                                ui.spinner();
-                                let stage = if step == Setup::Soloist { app.setup_native_stage } else { None };
-                                ui.strong(gettext(locale, match stage {
-                                    Some(spotcore::NativeSetupStage::Starting) => "Starting Native playback…",
-                                    Some(spotcore::NativeSetupStage::Pairing) => "Waiting for Spotify pairing…",
-                                    Some(spotcore::NativeSetupStage::Verifying) => "Verifying playback…",
-                                    None => "Connecting playback…",
-                                }));
-                                if stage == Some(spotcore::NativeSetupStage::Pairing) {
-                                    ui.label(gettext(locale, "Open Spotify’s mobile or desktop app using this account on the same network. Select SpotDesk from the device picker when it appears, and keep Spotify open while we verify pairing."));
+                        let stage = if step == Setup::Soloist {
+                            app.setup_native_stage
+                        } else {
+                            None
+                        };
+                        let title = if app.setup_download {
+                            "Downloading Native playback…"
+                        } else {
+                            match stage {
+                                Some(spotcore::NativeSetupStage::Starting) => {
+                                    "Starting Native playback…"
                                 }
+                                Some(spotcore::NativeSetupStage::Pairing) => {
+                                    "Select SpotDesk in Spotify"
+                                }
+                                Some(spotcore::NativeSetupStage::Verifying) => {
+                                    "Verifying playback…"
+                                }
+                                None => "Connecting playback…",
                             }
-                            ui.add_space(12.0);
+                        };
+                        let pairing = stage == Some(spotcore::NativeSetupStage::Pairing);
+                        let description = if pairing {
+                            "Open Spotify on a device connected to the same network."
+                        } else {
+                            "You can cancel and choose a different playback method."
+                        };
+                        heading(ui, &gettext(locale, title), &gettext(locale, description));
+                        if pairing {
+                            for instruction in [
+                                "1. Open Spotify with the same account.",
+                                "2. Open the device picker and choose SpotDesk.",
+                                "3. Keep Spotify open while SpotDesk verifies playback.",
+                            ] {
+                                ui.label(gettext(locale, instruction));
+                            }
+                        }
+                        ui.add_space(8.0);
+                        if let Some((received, Some(total))) =
+                            app.setup_download_progress.filter(|(_, total)| {
+                                app.setup_download && total.is_some_and(|total| total > 0)
+                            })
+                        {
+                            let fraction = (received as f64 / total as f64).clamp(0.0, 1.0) as f32;
+                            ui.add(egui::ProgressBar::new(fraction).show_percentage());
+                        } else if !crate::motion::reduced(ui.ctx()) {
+                            ui.vertical_centered(|ui| {
+                                ui.spinner();
+                            });
+                        }
+                        ui.add_space(12.0);
+                        ui.vertical_centered(|ui| {
                             if secondary(ui, &palette, &gettext(locale, "Cancel")) {
                                 app.actions.push(Action::CancelPlaybackSetup);
                             }
@@ -1035,10 +1038,10 @@ pub fn setup(app: &mut App, ui: &mut egui::Ui) {
                     LocalPlayback::Failed(error) => Some(error.as_str()),
                     _ => app.sdk_native_fallback.as_deref(),
                 };
-                if let Some(error) = failure {
+                if let Some(error) = failure.filter(|_| !preparing) {
                     ui.colored_label(palette.danger, gettext(locale, if step == Setup::Soloist {
-                        "Native playback could not connect. Check your key and Spotify connection, then try again."
-                    } else { "Web playback could not connect. Check your browser’s protected-content support and try again." }));
+                        "Native playback couldn’t connect. Try again or switch to Web playback."
+                    } else { "Web playback could not connect." }));
                     egui::CollapsingHeader::new(gettext(locale, "Technical details")).show(
                         ui,
                         |ui| {
@@ -1070,20 +1073,54 @@ pub fn setup(app: &mut App, ui: &mut egui::Ui) {
                         "Choose your look. You can change these settings later.",
                     ),
                 );
-                ui.label(gettext(locale, "Theme"));
                 onboarding_theme_picker(app, ui);
                 ui.add_space(16.0);
-                if ui.available_width() >= 520.0 {
+                let mode = |app: &mut App, ui: &mut egui::Ui| {
+                    ui.label(
+                        RichText::new(gettext(app.locale, "Color mode"))
+                            .font(crate::theme::semibold(16.0)),
+                    );
+                    colour_mode_picker(app, ui);
+                };
+                let font = |app: &mut App, ui: &mut egui::Ui| {
+                    ui.label(
+                        RichText::new(gettext(app.locale, "App font"))
+                            .font(crate::theme::semibold(16.0)),
+                    );
+                    ui.add_enabled_ui(
+                        preview_palette(app, ui.ctx()).style.allow_font_override,
+                        |ui| {
+                            super::settings::font_picker(
+                                app,
+                                ui,
+                                egui::Align::Min,
+                                ui.available_width(),
+                            )
+                        },
+                    );
+                };
+                let language = |app: &mut App, ui: &mut egui::Ui| {
+                    ui.label(
+                        RichText::new(gettext(app.locale, "Language"))
+                            .font(crate::theme::semibold(16.0)),
+                    );
+                    super::settings::language_picker(app, ui, ui.available_width());
+                };
+                if ui.available_width() >= 540.0 {
                     ui.columns(2, |columns| {
-                        columns[0].label(gettext(locale, "Colour mode"));
-                        colour_mode_picker(app, &mut columns[0]);
+                        mode(app, &mut columns[0]);
                         onboarding_accent_picker(app, &mut columns[1]);
                     });
-                } else {
-                    ui.label(gettext(locale, "Colour mode"));
-                    colour_mode_picker(app, ui);
                     ui.add_space(12.0);
+                    ui.columns(2, |columns| {
+                        font(app, &mut columns[0]);
+                        language(app, &mut columns[1]);
+                    });
+                } else {
+                    mode(app, ui);
                     onboarding_accent_picker(app, ui);
+                    font(app, ui);
+                    language(app, ui);
                 }
                 let back = if premium {
                     if app.sdk_native {
@@ -1107,113 +1144,100 @@ pub fn setup(app: &mut App, ui: &mut egui::Ui) {
                 );
             }
             Setup::Ready => {
-                ui.vertical_centered(|ui| {
-                    ui.label(
-                        RichText::new(gettext(locale, "Welcome aboard"))
-                            .size(26.0)
-                            .strong(),
-                    );
-                    if let Some(user) = &app.user {
-                        let (area, _) = ui.allocate_exact_size(
-                            Vec2::new(224.0_f32.min(ui.available_width()), 190.0),
-                            egui::Sense::hover(),
-                        );
-                        let avatar =
-                            egui::Rect::from_center_size(area.center(), Vec2::splat(108.0));
-                        celebration(ui, area, &palette);
-                        super::widgets::paint_cover(
-                            ui,
-                            &palette,
-                            user.images.first().map(|image| image.url.as_str()),
-                            avatar,
-                            54.0,
-                            crate::theme::Icon::User,
-                            Some(app.backend.art()),
-                        );
-                        ui.label(
-                            RichText::new(user.display_name.as_deref().unwrap_or(&user.id))
-                                .size(22.0)
-                                .strong(),
-                        );
-                    }
-                    ui.label(gettext(
+                heading(
+                    ui,
+                    &gettext(locale, "Almost there"),
+                    &gettext(
                         locale,
-                        if app.local_ready {
-                            "You’re all set."
-                        } else {
-                            "Reconnect playback to finish setup."
-                        },
-                    ));
-                    if app.local_ready {
-                        let (icon, text) = if app.sdk_native {
-                            (
-                                crate::theme::Icon::Headphones,
-                                gettext(locale, "Native playback is ready"),
-                            )
-                        } else {
-                            (
-                                crate::theme::Icon::Globe,
-                                gettext(locale, "Web playback is ready"),
-                            )
-                        };
-                        let width = ui
-                            .painter()
-                            .layout_no_wrap(
-                                text.to_string(),
-                                egui::TextStyle::Body.resolve(ui.style()),
-                                palette.secondary,
-                            )
-                            .size()
-                            .x
-                            + 16.0
-                            + ui.spacing().item_spacing.x;
-                        ui.horizontal(|ui| {
-                            ui.add_space(((ui.available_width() - width) / 2.0).max(0.0));
-                            ui.add(icon.image(palette.secondary, 16.0));
-                            ui.label(RichText::new(text).color(palette.secondary));
-                        });
-                    } else {
-                        ui.colored_label(
-                            palette.warning,
-                            gettext(locale, "Playback is not connected yet"),
-                        );
+                        "Fine-tune your library, playback and update preferences. You can change these anytime.",
+                    ),
+                );
+                ui.label(
+                    RichText::new(gettext(locale, "Library")).font(crate::theme::semibold(17.0)),
+                );
+                let mut changed = false;
+                for (label, value) in [
+                    ("Compact library sidebar", &mut app.settings.sidebar_compact),
+                    ("Compact track list", &mut app.settings.tracklist_compact),
+                ] {
+                    changed |= setup_switch(ui, &palette, &gettext(locale, label), value);
+                }
+                if !premium {
+                    ui.separator();
+                    ui.label(
+                        RichText::new(gettext(locale, "Playback"))
+                            .font(crate::theme::semibold(17.0)),
+                    );
+                    let mut mute = app.settings.mute_ads;
+                    if setup_switch(ui, &palette, &gettext(locale, "Mute ads"), &mut mute) {
+                        app.actions.push(Action::SetMuteAds(mute));
                     }
-                });
-                let ready = app.local_ready;
-                let next_action = if ready {
-                    Action::StartListening
+                    ui.small(gettext(locale, "Restore volume when playback resumes."));
+                }
+                ui.separator();
+                ui.label(
+                    RichText::new(gettext(locale, "Updates")).font(crate::theme::semibold(17.0)),
+                );
+                for (label, value) in [
+                    (
+                        "Automatic update checks",
+                        &mut app.settings.check_for_updates,
+                    ),
+                    (
+                        "Download updates automatically",
+                        &mut app.settings.download_updates_automatically,
+                    ),
+                ] {
+                    changed |= setup_switch(ui, &palette, &gettext(locale, label), value);
+                }
+                if changed {
+                    app.mark_settings_dirty();
+                }
+                let (label, action) = if app.local_ready {
+                    (gettext(locale, "Let’s listen"), Action::StartListening)
                 } else {
-                    Action::SetupStep(if app.sdk_native {
-                        Setup::Soloist
-                    } else {
-                        Setup::Web
-                    })
+                    (
+                        gettext(locale, "Reconnect playback"),
+                        Action::SetupStep(if app.sdk_native {
+                            Setup::Soloist
+                        } else {
+                            Setup::Web
+                        }),
+                    )
                 };
-                ui.add_space(24.0);
-                ui.vertical_centered(|ui| {
-                    if action_button(
-                        ui,
-                        &palette,
-                        &gettext(
-                            locale,
-                            if ready {
-                                "Start listening"
-                            } else {
-                                "Reconnect playback"
-                            },
-                        ),
-                        Some(crate::theme::Icon::ArrowRight),
-                        true,
-                        true,
-                        false,
-                    ) {
-                        app.actions.push(next_action);
-                    }
-                });
+                setup_footer(
+                    app,
+                    ui,
+                    Setup::Personalize,
+                    None,
+                    Some((&label, action)),
+                    true,
+                );
             }
             _ => {}
         }
     });
+}
+
+fn setup_switch(
+    ui: &mut egui::Ui,
+    palette: &crate::theme::Palette,
+    label: &str,
+    value: &mut bool,
+) -> bool {
+    ui.horizontal(|ui| {
+        let label_width = (ui.available_width() - 40.0 - ui.spacing().item_spacing.x).max(1.0);
+        ui.allocate_ui_with_layout(
+            Vec2::new(label_width, 22.0),
+            egui::Layout::left_to_right(egui::Align::Center),
+            |ui| {
+                ui.set_min_width(label_width);
+                ui.add(egui::Label::new(label).wrap());
+            },
+        );
+        super::widgets::switch(ui, palette, label, value).changed()
+    })
+    .inner
 }
 
 fn setup_footer(
@@ -1224,28 +1248,36 @@ fn setup_footer(
     next: Option<(&str, Action)>,
     enabled: bool,
 ) {
+    let retry = matches!(app.local_playback, LocalPlayback::Failed(_));
+    let icon = next.as_ref().map(|(_, action)| match action {
+        Action::SetupSoloist(_) | Action::SkipSoloist if retry => crate::theme::Icon::Refresh,
+        Action::SetupSoloist(_) => crate::theme::Icon::Headphones,
+        Action::SkipSoloist => crate::theme::Icon::Globe,
+        Action::StartListening => crate::theme::Icon::Play,
+        _ => crate::theme::Icon::ArrowRight,
+    });
     ui.add_space(20.0);
     if ui.available_width() < 360.0 {
         ui.with_layout(
             egui::Layout::top_down_justified(egui::Align::Center),
             |ui| {
                 if let Some((label, action)) = next
-                    && action_button(
-                        ui,
-                        &app.palette,
-                        label,
-                        Some(crate::theme::Icon::ArrowRight),
-                        enabled,
-                        true,
-                        false,
-                    )
+                    && action_button(ui, &app.palette, label, icon, enabled, true, false)
                 {
                     app.actions.push(action);
                 }
             },
         );
         ui.horizontal(|ui| {
-            if secondary(ui, &app.palette, &gettext(app.locale, "Back")) {
+            if action_button(
+                ui,
+                &app.palette,
+                &gettext(app.locale, "Back"),
+                Some(crate::theme::Icon::ChevronLeft),
+                true,
+                false,
+                false,
+            ) {
                 app.actions.push(Action::SetupStep(back));
             }
             if let Some(step) = skip
@@ -1256,20 +1288,20 @@ fn setup_footer(
         });
     } else {
         ui.horizontal(|ui| {
-            if secondary(ui, &app.palette, &gettext(app.locale, "Back")) {
+            if action_button(
+                ui,
+                &app.palette,
+                &gettext(app.locale, "Back"),
+                Some(crate::theme::Icon::ChevronLeft),
+                true,
+                false,
+                false,
+            ) {
                 app.actions.push(Action::SetupStep(back));
             }
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                 if let Some((label, action)) = next
-                    && action_button(
-                        ui,
-                        &app.palette,
-                        label,
-                        Some(crate::theme::Icon::ArrowRight),
-                        enabled,
-                        true,
-                        false,
-                    )
+                    && action_button(ui, &app.palette, label, icon, enabled, true, false)
                 {
                     app.actions.push(action);
                 }
@@ -1284,69 +1316,118 @@ fn setup_footer(
 }
 
 fn playback_choices(app: &mut App, ui: &mut egui::Ui, native_available: bool) {
-    ui.columns(2, |columns| {
-        for (column, step, title, icon, available) in [
-            (
-                0,
-                Setup::Soloist,
-                "Native",
-                crate::theme::Icon::Headphones,
-                native_available,
-            ),
-            (
-                1,
-                Setup::Web,
-                "Web playback",
-                crate::theme::Icon::Globe,
-                true,
-            ),
-        ] {
-            let ui = &mut columns[column];
-            let palette = app.palette;
-            let selected = app.setup == step;
-            let width = ui.available_width();
-            let mut button = egui::Button::new((
-                icon.image(palette.text, 24.0),
-                RichText::new(gettext(app.locale, title)).font(crate::theme::bold(16.0)),
-            ))
-            .selected(selected)
-            .fill(palette.surface)
-            .stroke(egui::Stroke::new(
-                if selected { 2.0 } else { 1.0 },
-                if selected {
-                    palette.primary()
-                } else {
-                    palette.outline
-                },
-            ))
-            .corner_radius(10.0)
-            .min_size(Vec2::new(width, 64.0));
-            if selected {
-                button =
-                    button.right_text(crate::theme::Icon::Check.image(palette.primary(), 16.0));
-            }
-            if ui.add_enabled(available, button).clicked() {
-                app.actions.push(Action::SetupStep(step));
-            }
-            if step == Setup::Soloist && native_available {
+    let locale = app.locale;
+    let palette = app.palette;
+    let mut card = |ui: &mut egui::Ui,
+                    step,
+                    title: &'static str,
+                    description: std::borrow::Cow<'static, str>,
+                    icon: crate::theme::Icon,
+                    available| {
+        let selected = app.setup == step;
+        let recommended = step == Setup::Soloist && available;
+        let title = gettext(locale, title);
+        let description = if available {
+            description
+        } else {
+            gettext(locale, "Unavailable on this computer")
+        };
+        let response = ui
+            .add_enabled_ui(available, |ui| {
                 egui::Frame::new()
-                    .fill(palette.primary().gamma_multiply(0.12))
-                    .corner_radius(6.0)
-                    .inner_margin(egui::Margin::symmetric(8, 3))
+                    .fill(palette.surface)
+                    .stroke(if selected {
+                        egui::Stroke::new(1.0, palette.primary())
+                    } else {
+                        egui::Stroke::new(1.0, palette.outline)
+                    })
+                    .corner_radius(palette.style.button_radius.unwrap_or(8))
+                    .inner_margin(egui::Margin::symmetric(12, 9))
                     .show(ui, |ui| {
-                        ui.label(
-                            RichText::new(gettext(app.locale, "Recommended for Premium"))
-                                .small()
-                                .color(palette.primary()),
+                        ui.set_min_width(ui.available_width());
+                        ui.spacing_mut().item_spacing.y = 4.0;
+                        ui.horizontal(|ui| {
+                            ui.add(icon.image(palette.text, 20.0));
+                            ui.add(
+                                egui::Label::new(
+                                    RichText::new(title.as_ref())
+                                        .font(crate::theme::semibold(15.0)),
+                                )
+                                .truncate(),
+                            );
+                            ui.with_layout(
+                                egui::Layout::right_to_left(egui::Align::Center),
+                                |ui| {
+                                    if selected {
+                                        ui.add(
+                                            crate::theme::Icon::Check
+                                                .image(palette.primary(), 16.0),
+                                        );
+                                    }
+                                    if recommended {
+                                        ui.add(
+                                            crate::theme::Icon::Star.image(palette.warning, 17.0),
+                                        );
+                                    }
+                                },
+                            );
+                        });
+                        ui.add(
+                            egui::Label::new(
+                                RichText::new(description.as_ref()).color(palette.secondary),
+                            )
+                            .wrap(),
                         );
-                    });
-            } else if step == Setup::Web {
-                ui.small(gettext(app.locale, "No API key needed"));
-            } else {
-                ui.small(gettext(app.locale, "Unavailable on this computer"));
-            }
+                    })
+                    .response
+                    .interact(egui::Sense::click())
+            })
+            .inner;
+        response.widget_info(|| {
+            egui::WidgetInfo::selected(
+                egui::WidgetType::Button,
+                available,
+                selected,
+                title.as_ref(),
+            )
+        });
+        crate::theme::focus_ring(ui, &response);
+        if recommended {
+            response
+                .clone()
+                .on_hover_text(gettext(locale, "Recommended for Spotify Premium"));
         }
-    });
+        if response.clicked() {
+            app.actions.push(Action::SetupStep(step));
+        }
+    };
+    let mut draw = |ui: &mut egui::Ui, step| match step {
+        Setup::Soloist => card(
+            ui,
+            step,
+            "Native",
+            gettext(locale, "Requires a Soloist API key"),
+            crate::theme::Icon::Headphones,
+            native_available,
+        ),
+        _ => card(
+            ui,
+            step,
+            "Web playback",
+            gettext(locale, "No API key required"),
+            crate::theme::Icon::Globe,
+            true,
+        ),
+    };
+    if ui.available_width() >= 420.0 {
+        ui.columns(2, |columns| {
+            draw(&mut columns[0], Setup::Soloist);
+            draw(&mut columns[1], Setup::Web);
+        });
+    } else {
+        draw(ui, Setup::Soloist);
+        draw(ui, Setup::Web);
+    }
 }
 
 fn playback_details(
@@ -1364,23 +1445,31 @@ fn playback_details(
             true,
         )
     } else if app.setup == Setup::Soloist {
-        ui.label(gettext(locale, "Native playback needs Spotify Premium and a Soloist API key issued by Spotify. Your Spotify password is not an API key."));
-        ui.hyperlink_to(
-            gettext(locale, "How to get a Soloist API key"),
-            "https://developer.spotify.com/documentation/soloist",
+        ui.label(
+            RichText::new(gettext(locale, "Soloist API key")).font(crate::theme::semibold(17.0)),
         );
-        ui.small(gettext(
+        // Translators: {dashboard} is the clickable name of the Spotify Soloist dashboard.
+        let instruction = gettext(
             locale,
-            "If you don’t have a key, choose Web playback. No API key is needed.",
-        ));
-        ui.horizontal(|ui| {
-            ui.label(gettext(locale, "Soloist API key"));
-            let help = gettext(locale, "Use the API key issued for your Soloist integration. Your key is saved in the system credential store.");
-            let info = crate::theme::icon_button(ui, crate::theme::Icon::Info, 16.0, palette.secondary, palette.text, help.as_ref());
-            egui::Popup::menu(&info).show(|ui| {
-                ui.label(help.as_ref());
-                ui.hyperlink_to(gettext(locale, "Soloist documentation"), "https://developer.spotify.com/documentation/soloist");
-            });
+            "Get your API key from the {dashboard} and paste it below.",
+        );
+        let (before, after) = instruction
+            .split_once("{dashboard}")
+            .unwrap_or((instruction.as_ref(), ""));
+        ui.horizontal_wrapped(|ui| {
+            ui.spacing_mut().item_spacing.x = 0.0;
+            if !before.is_empty() {
+                ui.label(before);
+            }
+            ui.hyperlink_to(
+                RichText::new(gettext(locale, "Spotify Soloist dashboard"))
+                    .color(palette.primary())
+                    .underline(),
+                "https://developer.spotify.com/dashboard/soloist",
+            );
+            if !after.is_empty() {
+                ui.label(after);
+            }
         });
         let id = soloist_key_id(app);
         let mut key = ui
@@ -1399,9 +1488,9 @@ fn playback_details(
                     .hint_text(gettext(
                         locale,
                         if saved {
-                            "Use saved key or enter a new key"
+                            "Use a saved key or enter a new one"
                         } else {
-                            "Enter your API key"
+                            "Paste your Soloist API key"
                         },
                     ))
                     .frame(secret_frame(&palette)),
@@ -1415,23 +1504,24 @@ fn playback_details(
             });
             crate::theme::focus_ring(ui, &response);
         });
+        ui.small(gettext(
+            locale,
+            "Don’t have a key? You can use Web playback instead.",
+        ));
         let action = Action::SetupSoloist(key.trim().to_owned());
         let enabled = native_available && (saved || !key.trim().is_empty());
         ui.ctx().data_mut(|data| data.insert_temp(id, key));
         if !native_available {
             ui.colored_label(palette.warning, gettext(locale, "Native playback is unavailable on this platform. Choose Web playback to continue."));
         }
-        let label = if matches!(app.local_playback, LocalPlayback::Failed(_)) && saved {
+        let label = if matches!(app.local_playback, LocalPlayback::Failed(_)) {
             gettext(locale, "Try again")
         } else {
             gettext(locale, "Connect Native")
         };
         (label, action, enabled)
     } else {
-        ui.label(gettext(
-            locale,
-            "Play with Spotify’s Web Player. No API key is needed.",
-        ));
+        ui.label(gettext(locale, "Play music using Spotify’s Web Player."));
         (gettext(locale, "Connect Web"), Action::SkipSoloist, true)
     };
     if matches!(app.local_playback, LocalPlayback::Failed(_)) || app.sdk_native_fallback.is_some() {
@@ -1448,7 +1538,7 @@ fn playback_details(
                 } else if cfg!(target_os = "linux") {
                     ui.label(gettext(
                         locale,
-                        "Web playback needs Widevine. Connecting checks for missing requirements.",
+                        "Web playback requires Widevine. SpotDesk will check for missing requirements when you connect.",
                     ));
                 }
             }
@@ -1485,12 +1575,18 @@ fn onboarding_accent_picker(app: &mut App, ui: &mut egui::Ui) {
     {
         return;
     }
-    ui.label(gettext(app.locale, "Accent colour"));
-    let preview = preview_palette(app, ui.ctx());
-    ui.horizontal(|ui| {
-        ui.spacing_mut().combo_width = (ui.available_width() - 36.0).clamp(40.0, 200.0);
-        super::settings::appearance_accent_picker(app, ui, &preview);
-    });
+    use crate::settings::AccentSource;
+    let locale = app.locale;
+    let source = app.settings.accent_source;
+    ui.label(RichText::new(gettext(locale, "Accent color")).font(crate::theme::semibold(16.0)));
+    let choices = [
+        (AccentSource::Theme, "Theme", None),
+        (AccentSource::Green, "Classic", None),
+        (AccentSource::Artwork, "Artwork", None),
+    ];
+    if let Some(choice) = setup_segments(ui, &app.palette, locale, source, choices) {
+        app.actions.push(Action::SetAccentSource(choice));
+    }
 }
 
 fn paint_theme_miniature(ui: &egui::Ui, rect: egui::Rect, palette: crate::theme::Palette) {
@@ -1559,187 +1655,182 @@ fn paint_theme_miniature(ui: &egui::Ui, rect: egui::Rect, palette: crate::theme:
 }
 
 fn onboarding_theme_picker(app: &mut App, ui: &mut egui::Ui) {
-    let selected_name = app
-        .settings
-        .custom_theme
-        .as_deref()
-        .map(crate::theme::display_name)
-        .unwrap_or("SpotDesk")
-        .to_owned();
-    let (rect, response) =
-        ui.allocate_exact_size(Vec2::new(ui.available_width(), 96.0), egui::Sense::click());
-    response.widget_info(|| {
-        let mut info = egui::WidgetInfo::labeled(
-            egui::WidgetType::ComboBox,
-            ui.is_enabled(),
-            gettext(app.locale, "Theme"),
+    let dark = preview_palette(app, ui.ctx()).dark;
+    let platform = if cfg!(target_os = "macos") {
+        "macOS.theme"
+    } else if cfg!(windows) {
+        "Windows.theme"
+    } else {
+        "Material You.theme"
+    };
+    let default = if dark {
+        crate::theme::Palette::dark()
+    } else {
+        crate::theme::Palette::light()
+    };
+    let mut choices = vec![(None, "SpotDesk".to_owned(), default)];
+    for filename in [
+        platform,
+        "Glassy.theme",
+        "Nord.json",
+        "Rose Pine.json",
+        "Tokyo Night.json",
+    ] {
+        if let Some(theme) = app
+            .custom_themes
+            .picker_themes()
+            .find(|theme| theme.filename == filename)
+        {
+            let preview = app
+                .custom_themes
+                .modes(filename)
+                .and_then(|modes| modes.palette(dark))
+                .unwrap_or(theme.palette);
+            choices.push((
+                Some(filename.to_owned()),
+                crate::theme::display_name(filename).to_owned(),
+                preview,
+            ));
+        }
+    }
+    // Keep a previously chosen custom theme visible when resuming setup.
+    if let Some(filename) = &app.settings.custom_theme
+        && !choices
+            .iter()
+            .any(|(name, _, _)| name.as_ref() == Some(filename))
+    {
+        choices.insert(
+            0,
+            (
+                Some(filename.clone()),
+                crate::theme::display_name(filename).to_owned(),
+                preview_palette(app, ui.ctx()),
+            ),
         );
-        info.current_text_value = Some(selected_name.clone());
-        info
+    }
+
+    let palette = app.palette;
+    let width = ui.available_width().clamp(112.0, 146.0);
+    let spacing = ui.spacing().item_spacing.x;
+    let overflows = choices.len() as f32 * (width + spacing) - spacing > ui.available_width();
+    let mut scroll = 0.0;
+    ui.horizontal(|ui| {
+        ui.label(RichText::new(gettext(app.locale, "Theme")).font(crate::theme::semibold(16.0)));
+        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+            if overflows {
+                for (icon, label, direction) in [
+                    (crate::theme::Icon::ChevronRight, "Next themes", -1.0),
+                    (crate::theme::Icon::ChevronLeft, "Previous themes", 1.0),
+                ] {
+                    if crate::theme::icon_button(
+                        ui,
+                        icon,
+                        18.0,
+                        palette.secondary,
+                        palette.text,
+                        &gettext(app.locale, label),
+                    )
+                    .clicked()
+                    {
+                        scroll = direction * (width + ui.spacing().item_spacing.x);
+                    }
+                }
+            }
+        });
     });
-    ui.painter().rect_filled(
-        rect,
-        10.0,
-        if response.hovered() {
-            app.palette.surface_hover
-        } else {
-            app.palette.surface
-        },
-    );
-    ui.painter().rect_stroke(
-        rect,
-        10.0,
-        egui::Stroke::new(1.0, app.palette.outline),
-        egui::StrokeKind::Inside,
-    );
-    let miniature = egui::Rect::from_min_size(
-        rect.min + egui::vec2(12.0, 12.0),
-        Vec2::new((rect.width() * 0.3).min(128.0), 72.0),
-    );
-    paint_theme_miniature(ui, miniature, preview_palette(app, ui.ctx()));
-    let text_rect = egui::Rect::from_min_max(
-        egui::pos2(miniature.right() + 16.0, rect.top()),
-        rect.max - egui::vec2(36.0, 0.0),
-    );
-    let galley = crate::bidi::layout(
-        ui.painter(),
-        &selected_name,
-        crate::theme::semibold(15.0),
-        app.palette.text,
-        text_rect.width(),
-        2,
-        Some('…'),
-    );
-    ui.painter().galley(
-        egui::pos2(
-            text_rect.left(),
-            text_rect.center().y - galley.size().y / 2.0,
-        ),
-        galley,
-        app.palette.text,
-    );
-    crate::theme::paint_icon(
-        ui,
-        crate::theme::Icon::ChevronDown,
-        egui::Rect::from_center_size(
-            egui::pos2(rect.right() - 20.0, rect.center().y),
-            Vec2::splat(18.0),
-        ),
-        18.0,
-        app.palette.secondary,
-    );
-    crate::theme::focus_ring(ui, &response);
-    let popup_width = rect.width().min(ui.ctx().content_rect().width() - 32.0);
-    egui::Popup::menu(&response)
-        .frame(super::widgets::menu_frame(&app.palette))
-        .width(popup_width)
-        .show(|ui| {
-            crate::theme::apply_local(ui, &app.palette);
-            ui.set_width((popup_width - 16.0).max(120.0));
-            let dark = ui.ctx().theme() == egui::Theme::Dark;
-            let base = fastframe_theme::Base::from_dark(dark);
-            let default = if app.settings.theme == crate::settings::ThemeChoice::System
-                && app.settings.theme_pair.slot(base).is_some()
-            {
-                app.settings.theme_pair.palette(base)
-            } else if dark {
-                crate::theme::Palette::dark()
-            } else {
-                crate::theme::Palette::light()
-            };
-            let mut choices = vec![(None, "SpotDesk".to_owned(), default)];
-            choices.extend(app.custom_themes.picker_themes().map(|theme| {
-                let palette = app
-                    .custom_themes
-                    .modes(&theme.filename)
-                    .and_then(|modes| modes.palette(dark))
-                    .unwrap_or(theme.palette);
-                (
-                    Some(theme.filename.clone()),
-                    crate::theme::display_name(&theme.filename).to_owned(),
-                    palette,
-                )
-            }));
-            let columns = ((ui.available_width() + 10.0) / 170.0)
-                .floor()
-                .clamp(1.0, 3.0) as usize;
-            let width = (ui.available_width() - (columns - 1) as f32 * 10.0) / columns as f32;
-            egui::ScrollArea::vertical()
-                .max_height(234.0)
-                .show(ui, |ui| {
-                    egui::Grid::new("onboarding-theme-gallery")
-                        .num_columns(columns)
-                        .spacing(egui::vec2(10.0, 10.0))
-                        .show(ui, |ui| {
-                            for (index, (filename, name, palette)) in
-                                choices.into_iter().enumerate()
-                            {
-                                let selected = app.settings.custom_theme == filename;
-                                let (card, response) = ui.allocate_exact_size(
-                                    Vec2::new(width, 112.0),
-                                    egui::Sense::click(),
-                                );
-                                response.widget_info(|| {
-                                    egui::WidgetInfo::selected(
-                                        egui::WidgetType::Button,
-                                        ui.is_enabled(),
-                                        selected,
-                                        &name,
-                                    )
-                                });
-                                paint_theme_miniature(
-                                    ui,
-                                    egui::Rect::from_min_max(
-                                        card.min + egui::vec2(6.0, 6.0),
-                                        card.max - egui::vec2(6.0, 30.0),
-                                    ),
-                                    palette,
-                                );
-                                let galley = crate::bidi::layout(
-                                    ui.painter(),
-                                    &name,
-                                    crate::theme::regular(13.0),
-                                    app.palette.text,
-                                    width - 12.0,
-                                    1,
-                                    Some('…'),
-                                );
-                                ui.painter().galley(
-                                    egui::pos2(card.left() + 6.0, card.bottom() - 23.0),
-                                    galley,
-                                    app.palette.text,
-                                );
-                                ui.painter().rect_stroke(
-                                    card,
-                                    8.0,
-                                    egui::Stroke::new(
-                                        if selected { 2.0 } else { 1.0 },
-                                        if selected {
-                                            app.palette.focus()
-                                        } else {
-                                            app.palette.outline
-                                        },
-                                    ),
-                                    egui::StrokeKind::Inside,
-                                );
-                                crate::theme::focus_ring(ui, &response);
-                                if response.has_focus() {
-                                    response.scroll_to_me(Some(egui::Align::Center));
-                                }
-                                if response.clicked() {
-                                    app.actions.push(filename.map_or(
-                                        Action::SetTheme(app.settings.theme),
-                                        Action::SetCustomTheme,
-                                    ));
-                                    ui.close();
-                                }
-                                response.on_hover_text(name);
-                                if (index + 1) % columns == 0 {
-                                    ui.end_row();
-                                }
-                            }
+    egui::ScrollArea::horizontal()
+        .id_salt("onboarding-theme-gallery")
+        .scroll_bar_visibility(egui::scroll_area::ScrollBarVisibility::AlwaysHidden)
+        .auto_shrink([false, true])
+        .show(ui, |ui| {
+            if scroll != 0.0 {
+                ui.scroll_with_delta(egui::vec2(scroll, 0.0));
+            }
+            ui.horizontal(|ui| {
+                for (filename, name, preview) in choices {
+                    ui.push_id(egui::Id::new(&filename), |ui| {
+                        let selected = app.settings.custom_theme == filename;
+                        let (card, response) =
+                            ui.allocate_exact_size(Vec2::new(width, 108.0), egui::Sense::click());
+                        response.widget_info(|| {
+                            egui::WidgetInfo::selected(
+                                egui::WidgetType::Button,
+                                ui.is_enabled(),
+                                selected,
+                                &name,
+                            )
                         });
-                });
+                        let radius = palette.style.button_radius.unwrap_or(8);
+                        ui.painter().rect_filled(
+                            card,
+                            radius,
+                            if response.hovered() {
+                                palette.surface_hover
+                            } else {
+                                palette.surface
+                            },
+                        );
+                        paint_theme_miniature(
+                            ui,
+                            egui::Rect::from_min_max(
+                                card.min + egui::vec2(6.0, 6.0),
+                                card.max - egui::vec2(6.0, 30.0),
+                            ),
+                            preview,
+                        );
+                        let galley = crate::bidi::layout(
+                            ui.painter(),
+                            &name,
+                            crate::theme::regular(13.0),
+                            palette.text,
+                            width - if selected { 32.0 } else { 12.0 },
+                            1,
+                            Some('…'),
+                        );
+                        ui.painter().galley(
+                            egui::pos2(card.left() + 8.0, card.bottom() - 22.0),
+                            galley,
+                            palette.text,
+                        );
+                        if selected {
+                            crate::theme::paint_icon(
+                                ui,
+                                crate::theme::Icon::Check,
+                                egui::Rect::from_center_size(
+                                    egui::pos2(card.right() - 14.0, card.bottom() - 15.0),
+                                    Vec2::splat(14.0),
+                                ),
+                                14.0,
+                                palette.focus(),
+                            );
+                        }
+                        ui.painter().rect_stroke(
+                            card,
+                            radius,
+                            egui::Stroke::new(
+                                if selected { 2.0 } else { 1.0 },
+                                if selected {
+                                    palette.focus()
+                                } else {
+                                    palette.outline
+                                },
+                            ),
+                            egui::StrokeKind::Inside,
+                        );
+                        crate::theme::focus_ring(ui, &response);
+                        if response.gained_focus() {
+                            response.scroll_to_me(Some(egui::Align::Center));
+                        }
+                        if response.clicked() {
+                            app.actions.push(filename.map_or(
+                                Action::SetTheme(app.settings.theme),
+                                Action::SetCustomTheme,
+                            ));
+                        }
+                        response.on_hover_text(name);
+                    });
+                }
+            });
         });
 }
 
@@ -1752,125 +1843,90 @@ fn colour_mode_picker(app: &mut App, ui: &mut egui::Ui) {
     } else {
         crate::settings::ThemeChoice::Light
     };
-    let available = ui.available_width().min(280.0);
-    let width = ((available - 16.0) / 3.0).max(32.0);
     let response = ui
         .add_enabled_ui(allowed, |ui| {
-            egui::Frame::new()
-                .stroke(egui::Stroke::new(1.0, app.palette.outline))
-                .corner_radius(10.0)
-                .inner_margin(4.0)
-                .show(ui, |ui| {
-                    ui.spacing_mut().item_spacing.x = 4.0;
-                    ui.horizontal(|ui| {
-                        for (mode, label, icon) in [
-                            (
-                                crate::settings::ThemeChoice::Light,
-                                "Light",
-                                crate::theme::Icon::Sun,
-                            ),
-                            (
-                                crate::settings::ThemeChoice::Dark,
-                                "Dark",
-                                crate::theme::Icon::Moon,
-                            ),
-                            (
-                                crate::settings::ThemeChoice::System,
-                                "System",
-                                crate::theme::Icon::Monitor,
-                            ),
-                        ] {
-                            let label = gettext(app.locale, label);
-                            let compact = width < 74.0;
-                            let text = if compact { "" } else { label.as_ref() };
-                            let response = ui
-                                .add(
-                                    egui::Button::selectable(
-                                        selected == mode,
-                                        (icon.image(app.palette.text, 16.0), RichText::new(text)),
-                                    )
-                                    .min_size(Vec2::new(width, 40.0))
-                                    .corner_radius(6.0),
-                                )
-                                .on_hover_text(label.as_ref());
-                            response.widget_info(|| {
-                                egui::WidgetInfo::labeled(
-                                    egui::WidgetType::Button,
-                                    ui.is_enabled(),
-                                    label.as_ref(),
-                                )
-                            });
-                            if response.clicked() {
-                                app.actions.push(Action::SetThemeMode(mode));
-                            }
-                        }
-                    });
-                });
+            if let Some(mode) = setup_segments(
+                ui,
+                &app.palette,
+                app.locale,
+                selected,
+                [
+                    (
+                        crate::settings::ThemeChoice::System,
+                        "System",
+                        Some(crate::theme::Icon::Monitor),
+                    ),
+                    (
+                        crate::settings::ThemeChoice::Light,
+                        "Light",
+                        Some(crate::theme::Icon::Sun),
+                    ),
+                    (
+                        crate::settings::ThemeChoice::Dark,
+                        "Dark",
+                        Some(crate::theme::Icon::Moon),
+                    ),
+                ],
+            ) {
+                app.actions.push(Action::SetThemeMode(mode));
+            }
         })
         .response;
     if !allowed {
-        response.on_disabled_hover_text(gettext(app.locale, "This theme has a fixed colour mode."));
+        response.on_disabled_hover_text(gettext(app.locale, "This theme uses a fixed color mode."));
     }
 }
 
-const CELEBRATION_SECONDS: f32 = 1.4;
-
-fn confetti_position(index: usize, elapsed: f32) -> Option<([f32; 2], f32)> {
-    if !(0.0..CELEBRATION_SECONDS).contains(&elapsed) {
-        return None;
-    }
-    let t = elapsed / CELEBRATION_SECONDS;
-    let angle = index as f32 * std::f32::consts::TAU / 24.0;
-    let radius = 43.0 + (1.0 - (1.0 - t).powi(3)) * (16.0 + (index % 4) as f32 * 2.0);
-    Some((
-        [
-            angle.cos() * radius,
-            angle.sin() * radius * 0.85 + 14.0 * t * t,
-        ],
-        (1.0 - t).min(0.6) / 0.6,
-    ))
-}
-
-fn celebration(ui: &mut egui::Ui, area: egui::Rect, palette: &crate::theme::Palette) {
-    let reduced = crate::motion::reduced(ui.ctx());
-    let now = ui.input(|input| input.time);
-    let start = ui.ctx().data_mut(|data| {
-        *data.get_temp_mut_or_insert_with(egui::Id::new("onboarding-celebration-start"), || now)
-    });
-    let cycle = ((now - start) as f32).rem_euclid(4.0);
-    let elapsed = if reduced { 0.3 } else { cycle };
-    let painter = ui.painter().with_clip_rect(area.intersect(ui.clip_rect()));
-    for index in 0..24 {
-        if reduced && index % 4 != 0 {
-            continue;
-        }
-        let Some((offset, opacity)) = confetti_position(index, elapsed) else {
-            continue;
-        };
-        let colors = [
-            palette.primary(),
-            egui::Color32::from_rgb(242, 190, 75),
-            egui::Color32::from_rgb(215, 110, 153),
-            egui::Color32::from_rgb(97, 177, 210),
-        ];
-        let color = colors[index % colors.len()].gamma_multiply(opacity);
-        let center = area.center() + egui::vec2(offset[0], offset[1]) * 1.4;
-        let angle = index as f32 * 1.7 + if reduced { 0.0 } else { elapsed * 3.0 };
-        let direction = egui::vec2(angle.cos(), angle.sin()) * 2.5;
-        painter.line_segment(
-            [center - direction, center + direction],
-            egui::Stroke::new(2.5, color),
-        );
-    }
-    if !reduced && ui.input(|input| input.viewport().focused != Some(false)) {
-        let delay = if cycle < CELEBRATION_SECONDS {
-            1.0 / 30.0
-        } else {
-            4.0 - cycle
-        };
-        ui.ctx()
-            .request_repaint_after(std::time::Duration::from_secs_f32(delay));
-    }
+fn setup_segments<T: Copy + Eq, const N: usize>(
+    ui: &mut egui::Ui,
+    palette: &crate::theme::Palette,
+    locale: crate::i18n::Locale,
+    selected: T,
+    options: [(T, &'static str, Option<crate::theme::Icon>); N],
+) -> Option<T> {
+    egui::Frame::new()
+        .stroke(egui::Stroke::new(1.0, palette.outline))
+        .corner_radius(8.0)
+        .inner_margin(4.0)
+        .show(ui, |ui| {
+            ui.spacing_mut().item_spacing.x = 4.0;
+            ui.spacing_mut().button_padding.x = 5.0;
+            ui.horizontal(|ui| {
+                let width = ((ui.available_width() - 4.0 * (N - 1) as f32) / N as f32).max(1.0);
+                let mut choice = None;
+                for (value, label, icon) in options {
+                    let label = gettext(locale, label);
+                    let button = if let Some(icon) = icon.filter(|_| width >= 94.0) {
+                        egui::Button::selectable(
+                            value == selected,
+                            (
+                                icon.image(palette.text, 16.0),
+                                RichText::new(label.as_ref()),
+                            ),
+                        )
+                    } else {
+                        egui::Button::selectable(value == selected, label.as_ref())
+                    };
+                    let response = ui
+                        .add_sized([width, 36.0], button.truncate().corner_radius(5.0))
+                        .on_hover_text(label.as_ref());
+                    response.widget_info(|| {
+                        egui::WidgetInfo::selected(
+                            egui::WidgetType::Button,
+                            ui.is_enabled(),
+                            value == selected,
+                            label.as_ref(),
+                        )
+                    });
+                    if response.clicked() {
+                        choice = Some(value);
+                    }
+                }
+                choice
+            })
+            .inner
+        })
+        .inner
 }
 
 const WALL_TEXTURE: &str = "sleeves-wall-video";
@@ -2279,21 +2335,6 @@ fn account_key(
 mod tests {
     use super::*;
     #[test]
-    fn confetti_stays_around_avatar_and_finishes() {
-        for index in 0..24 {
-            for frame in 0..84 {
-                let ([x, y], opacity) = confetti_position(index, frame as f32 / 60.0).unwrap();
-                assert!(x.abs() <= 65.0 && y.abs() <= 70.0);
-                assert!(x.hypot(y) >= 36.0);
-                assert!((0.0..=1.0).contains(&opacity));
-            }
-        }
-        assert!(confetti_position(0, -0.1).is_none());
-        assert!(confetti_position(0, CELEBRATION_SECONDS).is_none());
-        assert!(confetti_position(0, 10.0).is_none());
-    }
-
-    #[test]
     fn onboarding_keeps_readable_dark_controls_when_light_mode_is_selected() {
         let ctx = egui::Context::default();
         ctx.set_theme(egui::ThemePreference::Light);
@@ -2306,47 +2347,6 @@ mod tests {
         });
         output.textures_delta.clear();
         assert_eq!(ctx.theme(), egui::Theme::Light);
-    }
-
-    #[test]
-    fn setup_complete_badge_is_compact_and_centered() {
-        let ctx = egui::Context::default();
-        crate::theme::install(&ctx);
-        let palette = crate::theme::Palette::dark();
-        let mut center = 0.0;
-        let mut output = ctx.run_ui(
-            egui::RawInput {
-                screen_rect: Some(egui::Rect::from_min_size(
-                    egui::Pos2::ZERO,
-                    egui::vec2(480.0, 300.0),
-                )),
-                ..Default::default()
-            },
-            |ui| {
-                center = ui.available_rect_before_wrap().center().x;
-                progress(
-                    ui,
-                    crate::i18n::Locale::English,
-                    Setup::Ready,
-                    Some(false),
-                    &palette,
-                );
-            },
-        );
-        let badge = output
-            .shapes
-            .iter()
-            .find_map(|shape| match &shape.shape {
-                egui::Shape::Rect(rect) if rect.fill == palette.success().gamma_multiply(0.12) => {
-                    Some(rect)
-                }
-                _ => None,
-            })
-            .expect("success badge");
-        assert!((badge.rect.center().x - center).abs() <= 1.0);
-        assert!(badge.rect.width() < 200.0);
-        assert!(f32::from(badge.corner_radius.nw) >= badge.rect.height() / 2.0);
-        output.textures_delta.clear();
     }
 
     #[test]

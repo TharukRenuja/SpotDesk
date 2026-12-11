@@ -27557,7 +27557,7 @@ mod tests {
             assert!(!labels.contains(&"Make the most of Premium"));
             assert!(
                 labels.contains(&"Restoring your session…")
-                    || labels.contains(&"Couldn't restore your session")
+                    || labels.contains(&"Couldn’t restore your session")
             );
             app.backend.shutdown();
         }
