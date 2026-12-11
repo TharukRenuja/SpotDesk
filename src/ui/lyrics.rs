@@ -897,6 +897,16 @@ fn fullscreen_contents(app: &mut App, ui: &mut egui::Ui) {
         Loadable::Loaded(Some(lyrics)) => lyrics.clone(),
     };
 
+    let cache_id = egui::Id::new("fullscreen-quiet-lyrics");
+    let mut quiet_cache = ui
+        .data_mut(|data| data.remove_temp::<QuietLyrics>(cache_id))
+        .unwrap_or_default();
+    let changed_track = quiet_cache.track != now.uri;
+    if changed_track {
+        quiet_cache.track = now.uri.clone();
+        quiet_cache.lines.clear();
+    }
+    quiet_cache.lines.resize(lyrics.lines.len(), None);
     let active = lyrics.active_line(now.position_ms);
     // A Follow click resets the remembered line after drawing. Other frames
     // record the shown line before any line-click action restores following.
@@ -943,9 +953,13 @@ fn fullscreen_contents(app: &mut App, ui: &mut egui::Ui) {
             for (index, line) in lyrics.lines.iter().enumerate() {
                 let is_active = active == Some(index);
                 let lit = ui.ctx().animate_bool_with_time(
-                    egui::Id::new("lyric-line").with(("fullscreen", &now.uri, index)),
+                    egui::Id::new("lyric-line").with(("fullscreen", index)),
                     is_active,
-                    crate::motion::seconds(ui.ctx(), 0.3),
+                    if changed_track {
+                        0.0
+                    } else {
+                        crate::motion::seconds(ui.ctx(), 0.3)
+                    },
                 );
                 let color = if lyrics.synced {
                     blend(quiet, accent, lit)
@@ -973,6 +987,7 @@ fn fullscreen_contents(app: &mut App, ui: &mut egui::Ui) {
                     color,
                     ui.available_width(),
                     grown,
+                    &mut quiet_cache.lines[index],
                 );
                 let center = ui.cursor().top() + galley.size().y * 0.5;
                 let edge = ((center - viewport.top()).min(viewport.bottom() - center)
@@ -1015,6 +1030,7 @@ fn fullscreen_contents(app: &mut App, ui: &mut egui::Ui) {
             }
             ui.add_space(below);
         });
+    ui.data_mut(|data| data.insert_temp(cache_id, quiet_cache));
     // Scrolling by hand means the reader wants to look elsewhere; the
     // Follow button in the header picks the song back up.
     if manual_scroll && app.lyrics_following {
@@ -1035,6 +1051,18 @@ fn fullscreen_contents(app: &mut App, ui: &mut egui::Ui) {
     }
 }
 
+pub(crate) fn clear_fullscreen_layout(ctx: &egui::Context) {
+    ctx.data_mut(|data| data.remove::<QuietLyrics>(egui::Id::new("fullscreen-quiet-lyrics")));
+}
+
+type QuietLine = Option<(std::sync::Arc<egui::Galley>, std::sync::Arc<egui::Galley>)>;
+
+#[derive(Clone, Default)]
+struct QuietLyrics {
+    track: String,
+    lines: Vec<QuietLine>,
+}
+
 fn fullscreen_line_galley(
     painter: &egui::Painter,
     text: &str,
@@ -1042,6 +1070,7 @@ fn fullscreen_line_galley(
     color: Color32,
     width: f32,
     growth: f32,
+    quiet: &mut QuietLine,
 ) -> std::sync::Arc<egui::Galley> {
     // Rasterize once at full size; animation scales the mesh, not the font cache key.
     let galley = crate::bidi::layout(
@@ -1053,10 +1082,23 @@ fn fullscreen_line_galley(
         usize::MAX,
         None,
     );
+    if growth == SUNG_LINE_GROWTH {
+        return galley;
+    }
+    if growth == 1.0
+        && let Some((source, scaled)) = quiet
+        && std::sync::Arc::ptr_eq(source, &galley)
+    {
+        return scaled.clone();
+    }
+    let source = galley.clone();
     let mut shape = egui::epaint::TextShape::new(egui::Pos2::ZERO, galley, color);
     shape.transform(egui::emath::TSTransform::from_scaling(
         growth / SUNG_LINE_GROWTH,
     ));
+    if growth == 1.0 {
+        *quiet = Some((source, shape.galley.clone()));
+    }
     shape.galley
 }
 
@@ -1074,6 +1116,26 @@ mod tests {
                 ..Default::default()
             };
             let mut output = ctx.run_ui(input, |ui| {
+                let mut quiet = None;
+                let first = super::fullscreen_line_galley(
+                    ui.painter(),
+                    "Quiet",
+                    42.0,
+                    egui::Color32::WHITE,
+                    240.0,
+                    1.0,
+                    &mut quiet,
+                );
+                let second = super::fullscreen_line_galley(
+                    ui.painter(),
+                    "Quiet",
+                    42.0,
+                    egui::Color32::WHITE,
+                    240.0,
+                    1.0,
+                    &mut quiet,
+                );
+                assert!(std::sync::Arc::ptr_eq(&first, &second));
                 for text in ["A lyric that wraps across several words", "مرحبا بالعالم"]
                 {
                     let growth = 1.0 + 0.15 * frame as f32 / 399.0;
@@ -1084,6 +1146,7 @@ mod tests {
                         egui::Color32::WHITE,
                         240.0,
                         growth,
+                        &mut None,
                     );
                     let full = super::fullscreen_line_galley(
                         ui.painter(),
@@ -1092,6 +1155,7 @@ mod tests {
                         egui::Color32::WHITE,
                         240.0,
                         super::SUNG_LINE_GROWTH,
+                        &mut None,
                     );
                     assert_eq!(line.rows.len(), full.rows.len());
                     assert!(

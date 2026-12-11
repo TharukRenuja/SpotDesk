@@ -978,7 +978,7 @@ fn visualiser(app: &mut App, view: &mut View, now: Option<&NowPlaying>, area: Ar
         app.actions.push(Action::CycleVisualiser);
     }
     let mode = app.settings.vis;
-    if mode == VisMode::Off {
+    if mode == VisMode::Off || !app.visualizers_available() {
         return false;
     }
     let mut mesh = egui::Mesh::default();

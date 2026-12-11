@@ -1493,6 +1493,8 @@ impl CachedHomeFeed {
 
 #[derive(Default)]
 pub struct HomeData {
+    /// Missing artwork in priority order; invalidated when feeds or artwork change.
+    pub artwork_missing: Option<Vec<String>>,
     pub artwork: std::collections::HashMap<String, Vec<spotcore::Image>>,
     pub artwork_attempts: std::collections::HashMap<String, u8>,
     pub artwork_loading: bool,

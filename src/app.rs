@@ -441,6 +441,7 @@ pub struct App {
     /// from. Finding the file touches the disk and the controls are synced
     /// every frame, so the answer is kept until the artwork changes.
     media_art: Option<(String, PathBuf)>,
+    media_sync: Option<(u64, Instant)>,
     tray: Option<fastframe_tray::Tray>,
     /// A hidden start's deadline for a panel to show the tray item: a start
     /// at login can beat the desktop's tray host, and without one by then
@@ -1223,6 +1224,37 @@ fn link_recording(
     recording_uris.entry(key).or_default().insert(uri);
 }
 
+fn media_state_key(now: Option<&NowPlaying>, art_file: Option<&std::path::Path>) -> u64 {
+    use std::hash::{Hash, Hasher};
+    let mut key = std::collections::hash_map::DefaultHasher::new();
+    now.is_some().hash(&mut key);
+    if let Some(now) = now {
+        (
+            &now.uri,
+            &now.title,
+            &now.album_name,
+            now.duration_ms,
+            &now.art_url,
+            art_file,
+        )
+            .hash(&mut key);
+        (
+            now.playing,
+            now.volume_percent,
+            now.shuffle,
+            now.repeat as u8,
+        )
+            .hash(&mut key);
+        if !now.playing {
+            now.position_ms.hash(&mut key);
+        }
+        for artist in &now.artists {
+            artist.name.hash(&mut key);
+        }
+    }
+    key.finish()
+}
+
 impl App {
     pub fn new(waker: &Waker, dirs: AppDirs, mut settings: Settings, options: AppOptions) -> Self {
         // Playback ownership moved to the SDK; old per-engine switches must not gate the UI.
@@ -1338,6 +1370,7 @@ impl App {
             #[cfg(target_os = "linux")]
             system_appearance,
             media_art: None,
+            media_sync: None,
             tray,
             tray_wait: None,
             autostart: None,
@@ -2360,10 +2393,11 @@ impl App {
     }
 
     pub fn visualizer_sounding(&self, now: Option<&NowPlaying>) -> bool {
-        now.is_some_and(|now| {
-            (now.playing || now.loading)
-                && (now.local || (self.soloist_audio && self.targets_own_soloist()))
-        })
+        self.visualizers_available()
+            && now.is_some_and(|now| {
+                (now.playing || now.loading)
+                    && (now.local || (self.soloist_audio && self.targets_own_soloist()))
+            })
     }
 
     pub fn visualizer_lag(&self) -> usize {
@@ -3141,6 +3175,26 @@ impl App {
         None
     }
 
+    fn trim_art_palettes(&mut self) {
+        let now = self.now_playing();
+        while self.art_palettes.len() > 256 {
+            let victim = self
+                .art_palettes
+                .keys()
+                .find(|url| {
+                    now.as_ref().is_none_or(|now| {
+                        now.art_url.as_ref() != Some(*url) && now.art_small.as_ref() != Some(*url)
+                    })
+                })
+                .cloned();
+            let Some(url) = victim else {
+                break;
+            };
+            self.art_palettes.remove(&url);
+            self.accents.remove(&url);
+        }
+    }
+
     fn request_art_palette(&mut self, url: &str) {
         if !self.art_palettes.contains_key(url) && self.accent_pending.insert(url.to_string()) {
             self.backend.send(Command::Accent {
@@ -3595,6 +3649,7 @@ impl App {
                     let tint = self.palette.tint_from_art(color);
                     self.art_palettes.insert(url.clone(), palette);
                     self.accents.insert(url, tint);
+                    self.trim_art_palettes();
                 }
                 Event::ProxyRestored { config, password } => {
                     self.handle_proxy_restored(config, password)
@@ -6059,6 +6114,7 @@ impl App {
         self.update_transfer_notice(ctx);
         self.restore_streaming_quality(ctx);
         self.refresh_playback_extras(ctx);
+        self.backend.art().maintain(ctx);
         self.prefetch_queue_art(ctx);
         self.poll_custom_themes(ctx);
         self.retry_soloist_when_due(ctx);
@@ -6219,7 +6275,8 @@ impl App {
                 self.refresh_devices();
             }
             let playlist_open = self.settings.winamp_window && self.settings.playlist_open;
-            if (self.queue_panel_open() || matches!(self.page(), Page::Queue) || playlist_open)
+            if self.budget != crate::power::Budget::Background
+                && (self.queue_panel_open() || matches!(self.page(), Page::Queue) || playlist_open)
                 && !self.queue.is_loading()
                 && self
                     .queue_fetched_at
@@ -7297,6 +7354,7 @@ impl App {
         }
         match self.backend.art().cached_file(url) {
             Some(file) => {
+                self.backend.art().pin_disk_file(Some(file.clone()));
                 self.media_art = Some((url.to_owned(), file.clone()));
                 Some(file)
             }
@@ -7338,57 +7396,72 @@ impl App {
     }
 
     fn sync_media_controls(&mut self, ctx: &egui::Context) {
-        let art_file = self
-            .now_playing()
-            .and_then(|now| now.art_url)
-            .and_then(|url| self.media_art_file(ctx, &url));
-        let state = match self.now_playing() {
-            Some(now) => MediaState {
-                // Still loading reads as paused: Play resumes it.
-                playback: if now.playing {
-                    MediaPlayback::Playing
-                } else {
-                    MediaPlayback::Paused
-                },
-                track: Some(MediaTrack {
-                    id: now.uri.clone(),
-                    title: now.title.clone(),
-                    artists: now
-                        .artists
-                        .iter()
-                        .map(|artist| artist.name.clone())
-                        .collect(),
-                    album: now.album_name.clone(),
-                    duration: Some(Duration::from_millis(u64::from(now.duration_ms))),
-                    art_file,
-                    art_url: now
-                        .art_url
-                        .clone()
-                        .filter(|url| !url.starts_with(crate::local_tags::ART_SCHEME)),
-                    url: Some(now.uri.clone()),
-                    ..MediaTrack::default()
-                }),
-                position: Duration::from_millis(u64::from(now.position_ms)),
-                volume: Some(f64::from(now.volume_percent) / 100.0),
-                shuffle: Some(now.shuffle),
-                repeat: Some(match now.repeat {
-                    RepeatMode::Off => MediaRepeat::Off,
-                    RepeatMode::Track => MediaRepeat::Track,
-                    RepeatMode::Context => MediaRepeat::Playlist,
-                }),
-                ..MediaState::default()
-            },
-            None => MediaState {
-                volume: Some(1.0),
-                shuffle: Some(false),
-                repeat: Some(MediaRepeat::Off),
-                ..MediaState::default()
-            },
-        };
-        if let Some(controls) = &mut self.media_controls {
-            controls.update(state);
+        let now = self.now_playing();
+        if now.as_ref().and_then(|now| now.art_url.as_ref()).is_none()
+            && self.media_art.take().is_some()
+        {
+            self.backend.art().pin_disk_file(None);
         }
-        let playing = self.now_playing().is_some_and(|now| now.playing);
+        let art_file = now
+            .as_ref()
+            .and_then(|now| now.art_url.as_deref())
+            .filter(|_| self.media_controls.is_some())
+            .and_then(|url| self.media_art_file(ctx, url));
+        let key = media_state_key(now.as_ref(), art_file.as_deref());
+        if self.media_controls.is_some()
+            && self.media_sync.is_none_or(|(previous, at)| {
+                previous != key || at.elapsed() >= Duration::from_secs(1)
+            })
+        {
+            let state = match now.as_ref() {
+                Some(now) => MediaState {
+                    // Still loading reads as paused: Play resumes it.
+                    playback: if now.playing {
+                        MediaPlayback::Playing
+                    } else {
+                        MediaPlayback::Paused
+                    },
+                    track: Some(MediaTrack {
+                        id: now.uri.clone(),
+                        title: now.title.clone(),
+                        artists: now
+                            .artists
+                            .iter()
+                            .map(|artist| artist.name.clone())
+                            .collect(),
+                        album: now.album_name.clone(),
+                        duration: Some(Duration::from_millis(u64::from(now.duration_ms))),
+                        art_file,
+                        art_url: now
+                            .art_url
+                            .clone()
+                            .filter(|url| !url.starts_with(crate::local_tags::ART_SCHEME)),
+                        url: Some(now.uri.clone()),
+                        ..MediaTrack::default()
+                    }),
+                    position: Duration::from_millis(u64::from(now.position_ms)),
+                    volume: Some(f64::from(now.volume_percent) / 100.0),
+                    shuffle: Some(now.shuffle),
+                    repeat: Some(match now.repeat {
+                        RepeatMode::Off => MediaRepeat::Off,
+                        RepeatMode::Track => MediaRepeat::Track,
+                        RepeatMode::Context => MediaRepeat::Playlist,
+                    }),
+                    ..MediaState::default()
+                },
+                None => MediaState {
+                    volume: Some(1.0),
+                    shuffle: Some(false),
+                    repeat: Some(MediaRepeat::Off),
+                    ..MediaState::default()
+                },
+            };
+            if let Some(controls) = &mut self.media_controls {
+                controls.update(state);
+            }
+            self.media_sync = Some((key, Instant::now()));
+        }
+        let playing = now.as_ref().is_some_and(|now| now.playing);
         if let Some(tray) = &mut self.tray
             && self.tray_playing != playing
         {
@@ -7862,6 +7935,7 @@ impl App {
             }
         }
         let home = &mut self.home;
+        home.artwork_missing = None;
         for (key, feed) in cached.feeds {
             home.feeds.entry(key).or_insert(feed);
         }
@@ -7869,6 +7943,7 @@ impl App {
             && let Some(cached) = home.feeds.get(home.facet.as_deref().unwrap_or("music"))
         {
             home.feed_filters = cached.feed.filters.clone();
+            home.artwork_missing = None;
             home.feed = Loadable::Loaded(Arc::new(cached.feed.clone()));
         }
         if !home.feed_loading
@@ -8294,6 +8369,7 @@ impl App {
         self.home.facet = facet;
         let key = self.home.facet.as_deref().unwrap_or("music");
         if changed || self.home.feed.get().is_none() {
+            self.home.artwork_missing = None;
             self.home.feed = self
                 .home
                 .feeds
@@ -8336,44 +8412,54 @@ impl App {
 
     fn refresh_home_artwork(&mut self, ctx: &egui::Context) {
         use crate::home_feed::{has_artwork, merge_artwork};
-        let mut missing = Vec::new();
-        let artwork = &mut self.home.artwork;
-        let mut observe = |shelves: &[spotcore::web::Shelf]| {
-            for shelf in shelves {
-                for item in &shelf.items.items {
-                    if has_artwork(item) {
-                        artwork
-                            .entry(item.uri.clone())
-                            .or_insert_with(|| item.images.clone());
-                    } else if !missing.contains(&item.uri) {
-                        missing.push(item.uri.clone());
+        if self.home.artwork_missing.is_none() {
+            let mut missing = Vec::new();
+            let mut referenced = HashSet::new();
+            let mut missing_seen = HashSet::new();
+            let artwork = &mut self.home.artwork;
+            let mut observe = |shelves: &[spotcore::web::Shelf]| {
+                for shelf in shelves {
+                    for item in &shelf.items.items {
+                        referenced.insert(item.uri.clone());
+                        if has_artwork(item) {
+                            artwork
+                                .entry(item.uri.clone())
+                                .or_insert_with(|| item.images.clone());
+                        } else if missing_seen.insert(item.uri.clone()) {
+                            missing.push(item.uri.clone());
+                        }
                     }
                 }
+            };
+            // The open grid and selected view take priority over inactive cached views.
+            if let Loadable::Loaded(page) = &self.search.browse_page {
+                observe(&page.shelves.items);
             }
-        };
-        // The open grid and selected view take priority over inactive cached views.
-        if let Loadable::Loaded(page) = &self.search.browse_page {
-            observe(&page.shelves.items);
-        }
-        if let Loadable::Loaded(feed) = &self.home.feed {
-            observe(&feed.shelves.items);
-        }
-        for cached in self.home.feeds.values() {
-            observe(&cached.feed.shelves.items);
-        }
-        let known = &self.home.artwork;
-        let mut changed = false;
-        if let Loadable::Loaded(feed) = &mut self.home.feed {
-            changed |= merge_artwork(&mut Arc::make_mut(feed).shelves.items, known);
-        }
-        for cached in self.home.feeds.values_mut() {
-            changed |= merge_artwork(&mut cached.feed.shelves.items, known);
-        }
-        if let Loadable::Loaded(page) = &mut self.search.browse_page {
-            merge_artwork(&mut Arc::make_mut(page).shelves.items, known);
-        }
-        if changed {
-            self.store_home_cache();
+            if let Loadable::Loaded(feed) = &self.home.feed {
+                observe(&feed.shelves.items);
+            }
+            for cached in self.home.feeds.values() {
+                observe(&cached.feed.shelves.items);
+            }
+            let known = &self.home.artwork;
+            let mut changed = false;
+            if let Loadable::Loaded(feed) = &mut self.home.feed {
+                changed |= merge_artwork(&mut Arc::make_mut(feed).shelves.items, known);
+            }
+            for cached in self.home.feeds.values_mut() {
+                changed |= merge_artwork(&mut cached.feed.shelves.items, known);
+            }
+            if let Loadable::Loaded(page) = &mut self.search.browse_page {
+                merge_artwork(&mut Arc::make_mut(page).shelves.items, known);
+            }
+            if changed {
+                self.store_home_cache();
+            }
+            self.home.artwork.retain(|uri, _| referenced.contains(uri));
+            self.home
+                .artwork_attempts
+                .retain(|uri, _| referenced.contains(uri));
+            self.home.artwork_missing = Some(missing);
         }
         if self.home.artwork_loading
             || !self.is_connected()
@@ -8389,13 +8475,18 @@ impl App {
             ctx.request_repaint_after(due.saturating_duration_since(Instant::now()));
             return;
         }
-        let uris: Vec<_> = missing
-            .into_iter()
+        let uris: Vec<_> = self
+            .home
+            .artwork_missing
+            .as_deref()
+            .unwrap_or_default()
+            .iter()
             .filter(|uri| {
-                !self.home.artwork.contains_key(uri)
-                    && self.home.artwork_attempts.get(uri).copied().unwrap_or(0) < 3
+                !self.home.artwork.contains_key(*uri)
+                    && self.home.artwork_attempts.get(*uri).copied().unwrap_or(0) < 3
             })
             .take(4)
+            .cloned()
             .collect();
         if uris.is_empty() {
             return;
@@ -10100,6 +10191,7 @@ impl App {
                 })
             });
             if let Some(page) = cached {
+                self.home.artwork_missing = None;
                 self.search.browse_page = Loadable::Loaded(Arc::new(page));
                 self.search.browse_loading = false;
                 self.search.browse_error = None;
@@ -11499,6 +11591,7 @@ impl App {
                     return;
                 }
                 self.home.artwork_loading = false;
+                self.home.artwork_missing = None;
                 let mut delay = Duration::from_millis(250);
                 for (uri, result) in results {
                     match result {
@@ -11552,6 +11645,7 @@ impl App {
                                 raw.remove("sectionItems");
                             }
                         }
+                        self.home.artwork_missing = None;
                         self.home.feeds.insert(
                             facet.as_deref().unwrap_or("music").to_owned(),
                             crate::model::CachedHomeFeed {
@@ -11623,6 +11717,7 @@ impl App {
                     return;
                 }
                 self.search.browse_loading = false;
+                self.home.artwork_missing = None;
                 match result {
                     Ok(mut page) => {
                         if offset > 0 {
@@ -11655,6 +11750,7 @@ impl App {
                                 existing.shelves.total = page.shelves.total;
                             }
                         } else {
+                            self.home.artwork_missing = None;
                             self.search.browse_page = Loadable::Loaded(Arc::new(page));
                         }
                         self.search.browse_error = None;
@@ -16357,6 +16453,7 @@ impl App {
     }
 
     fn leave_lyrics_fullscreen(&mut self, ctx: &egui::Context) {
+        crate::ui::clear_fullscreen_layout(ctx);
         if let Some(was_fullscreen) = self.lyrics_fullscreen.take() {
             ctx.send_viewport_cmd(egui::ViewportCommand::Fullscreen(was_fullscreen));
             if self.lyrics_restore_maximized {
@@ -19762,10 +19859,13 @@ impl App {
     /// The soonest that playback, a pending play or polling needs the logic
     /// to run again, if any of them does.
     fn next_pass(&self) -> Option<Duration> {
-        let playing = self
-            .now_playing()
-            .is_some_and(|now| now.playing)
-            .then_some(Duration::from_millis(250));
+        let playing = self.now_playing().is_some_and(|now| now.playing).then_some(
+            if self.budget == crate::power::Budget::Background {
+                Duration::from_secs(1)
+            } else {
+                Duration::from_millis(250)
+            },
+        );
         let pending = self
             .any_play_pending()
             .then_some(Duration::from_millis(120));
@@ -19777,9 +19877,10 @@ impl App {
             .map(|due| due.saturating_duration_since(Instant::now()));
         let queue =
             if self.is_connected() && self.network_reachable && self.queue_in_flight.is_none() {
-                let visible = self.queue_panel_open()
-                    || matches!(self.page(), Page::Queue)
-                    || (self.settings.winamp_window && self.settings.playlist_open);
+                let visible = self.budget != crate::power::Budget::Background
+                    && (self.queue_panel_open()
+                        || matches!(self.page(), Page::Queue)
+                        || (self.settings.winamp_window && self.settings.playlist_open));
                 let due = (visible && !self.resume_only() && !self.queue.is_loading()).then(|| {
                     self.queue_fetched_at
                         .map_or(Instant::now(), |at| at + self.queue_poll_interval())
@@ -43812,6 +43913,92 @@ mod tests {
         assert_eq!(app.home.made_for_you_generation, serial);
         assert!(app.backend.take_home_feed_requests().is_empty());
         assert!(!app.home.made_for_you_loading);
+    }
+
+    #[test]
+    fn media_metadata_key_ignores_progress_but_tracks_controls_and_cover_arrival() {
+        let mut app = headless_app();
+        app.local.track = Some(crate::player::LocalTrack {
+            uri: "spotify:track:a".into(),
+            ..Default::default()
+        });
+        app.local.playback = Playback::Playing;
+        let mut now = app.now_playing().unwrap();
+        now.playing = true;
+        let original = media_state_key(Some(&now), None);
+        now.position_ms += 250;
+        assert_eq!(original, media_state_key(Some(&now), None));
+        now.volume_percent = now.volume_percent.saturating_add(1);
+        assert_ne!(original, media_state_key(Some(&now), None));
+        assert_ne!(
+            media_state_key(Some(&now), None),
+            media_state_key(Some(&now), Some(std::path::Path::new("cover")))
+        );
+        assert_ne!(original, media_state_key(None, None));
+        now.playing = false;
+        let paused = media_state_key(Some(&now), None);
+        now.position_ms += 5000;
+        assert_ne!(paused, media_state_key(Some(&now), None));
+    }
+
+    #[test]
+    fn palette_metadata_budget_preserves_the_playing_cover() {
+        let mut app = headless_app();
+        app.local.track = Some(crate::player::LocalTrack {
+            uri: "spotify:track:a".into(),
+            art_url: Some("current".into()),
+            ..Default::default()
+        });
+        app.local.playback = Playback::Playing;
+        assert_eq!(
+            app.now_playing().unwrap().art_url.as_deref(),
+            Some("current")
+        );
+        for key in
+            std::iter::once("current".to_owned()).chain((0..300).map(|n| format!("cover-{n}")))
+        {
+            app.art_palettes.insert(key.clone(), vec![[1, 2, 3]]);
+            app.accents.insert(key, Color32::RED);
+        }
+        app.trim_art_palettes();
+        assert_eq!(app.art_palettes.len(), 256);
+        assert_eq!(app.accents.len(), 256);
+        assert!(app.art_palettes.contains_key("current"));
+    }
+
+    #[test]
+    fn unchanged_home_artwork_does_not_copy_or_rescan_feed() {
+        let mut app = headless_app();
+        let ctx = egui::Context::default();
+        app.home.feed = Loadable::Loaded(Arc::new(sample_personalized_feed(&["a", "b"])));
+        app.home.artwork.insert("stale".into(), Vec::new());
+        app.home.artwork_attempts.insert("stale".into(), 3);
+        app.refresh_home_artwork(&ctx);
+        assert!(!app.home.artwork.contains_key("stale"));
+        assert!(!app.home.artwork_attempts.contains_key("stale"));
+        let feed = app.home.feed.get().unwrap().clone();
+        for _ in 0..20 {
+            app.refresh_home_artwork(&ctx);
+            assert!(Arc::ptr_eq(&feed, app.home.feed.get().unwrap()));
+        }
+        assert_eq!(app.home.artwork_missing.as_ref().unwrap().len(), 2);
+    }
+
+    #[test]
+    fn unsupported_visualizers_stay_idle_and_hidden_progress_uses_media_deadline() {
+        let mut app = headless_app();
+        app.local.track = Some(crate::player::LocalTrack {
+            uri: "spotify:track:a".into(),
+            ..Default::default()
+        });
+        app.local.playback = Playback::Playing;
+        let now = app.now_playing().unwrap();
+        assert!(now.playing);
+        assert!(!app.visualizer_sounding(Some(&now)));
+        app.budget = crate::power::Budget::Normal;
+        assert_eq!(app.next_pass(), Some(Duration::from_millis(250)));
+        app.budget = crate::power::Budget::Background;
+        assert_eq!(app.next_pass(), Some(Duration::from_secs(1)));
     }
 
     #[test]

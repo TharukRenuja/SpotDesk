@@ -92,7 +92,7 @@ pub struct Loaded {
 
 struct WmpTexture {
     handle: egui::TextureHandle,
-    _picture: Arc<crate::skin::wmp::picture::Picture>,
+    picture: std::sync::Weak<crate::skin::wmp::picture::Picture>,
     bytes: usize,
     used: u64,
 }
@@ -119,7 +119,7 @@ pub struct WinampState {
     /// Its saved preferences, read with the skin, until it starts.
     skin_preferences: HashMap<String, String>,
     /// Its pictures' frames on the graphics card, keyed by which picture
-    /// and frame; holding the picture keeps its address from being reused.
+    /// and frame; weak references keep addresses unique without retaining decoded pixels.
     wmp_textures: HashMap<(usize, usize), WmpTexture>,
     wmp_texture_bytes: usize,
     wmp_texture_clock: u64,
@@ -306,7 +306,7 @@ impl WinampState {
             key,
             WmpTexture {
                 handle,
-                _picture: picture.clone(),
+                picture: Arc::downgrade(picture),
                 bytes: bitmap.rgba.len(),
                 used: clock,
             },
@@ -317,6 +317,15 @@ impl WinampState {
     /// Lets go of the longest unused frames once too many are held: a skin
     /// that plays an intro of hundreds of pictures needs them only once.
     pub fn trim_wmp_textures(&mut self) {
+        self.wmp_textures.retain(|_, texture| {
+            if texture.picture.strong_count() == 0 {
+                self.wmp_texture_bytes = self.wmp_texture_bytes.saturating_sub(texture.bytes);
+                false
+            } else {
+                true
+            }
+        });
+
         while self.wmp_texture_bytes > MAX_WMP_TEXTURES && self.wmp_textures.len() > 1 {
             let Some(oldest) = self
                 .wmp_textures
@@ -620,6 +629,30 @@ mod tests {
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         dir
+    }
+
+    #[test]
+    fn cached_texture_does_not_pin_a_decoded_picture() {
+        let files = HashMap::from([(
+            "cover.png".into(),
+            include_bytes!("../assets/spotdesk.png").to_vec(),
+        )]);
+        let key = crate::skin::wmp::picture::ImageKey {
+            file: "cover.png".into(),
+            ..Default::default()
+        };
+        let picture = Arc::new(crate::skin::wmp::picture::decode(&files, &key).unwrap());
+        let weak = Arc::downgrade(&picture);
+        let ctx = egui::Context::default();
+        let mut state = WinampState::new(None, AudioTap::new(), crate::eq::shared());
+        state.wmp_texture(&ctx, &picture, 0);
+        assert_eq!(Arc::strong_count(&picture), 1);
+        assert!(state.wmp_texture_bytes > 0);
+        drop(picture);
+        assert!(weak.upgrade().is_none());
+        state.trim_wmp_textures();
+        assert!(state.wmp_textures.is_empty());
+        assert_eq!(state.wmp_texture_bytes, 0);
     }
 
     #[test]

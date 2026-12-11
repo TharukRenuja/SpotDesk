@@ -4,6 +4,7 @@
 
 use std::collections::{HashMap, HashSet};
 use std::path::PathBuf;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
@@ -150,6 +151,9 @@ struct Inner {
     blocked_until: Mutex<Option<Instant>>,
     /// Local files found to hold no cover, so they are not read again.
     coverless: Mutex<HashSet<String>>,
+    changed: AtomicBool,
+    disk_maintenance: Mutex<Option<Instant>>,
+    pinned_disk_file: Mutex<Option<PathBuf>>,
 }
 
 #[derive(Clone)]
@@ -170,6 +174,9 @@ impl ArtLoader {
                 downloads: tokio::sync::Semaphore::new(4),
                 blocked_until: Mutex::new(None),
                 coverless: Mutex::new(HashSet::new()),
+                changed: AtomicBool::new(false),
+                disk_maintenance: Mutex::new(None),
+                pinned_disk_file: Mutex::new(None),
             }),
         }
     }
@@ -219,10 +226,18 @@ impl ArtLoader {
         }
     }
 
+    /// Enforces the artwork budget once per batch of new downloads or textures.
+    pub(crate) fn maintain(&self, ctx: &egui::Context) {
+        if self.inner.changed.swap(false, Ordering::Relaxed) {
+            self.evict(ctx);
+        }
+    }
+
     /// Evicts failed entries, copies of a cover no longer painted at their
     /// size, and the oldest artwork above the memory limit, with every
     /// scaled copy of it on the GPU.
     pub fn evict(&self, ctx: &egui::Context) {
+        self.prune_disk_when_due();
         let superseded = superseded(
             &mut self
                 .inner
@@ -344,6 +359,7 @@ impl ArtLoader {
                 painted: now,
             },
         );
+        self.inner.changed.store(true, Ordering::Relaxed);
         true
     }
 
@@ -380,6 +396,47 @@ impl ArtLoader {
             .is_some_and(|copies| !copies.is_empty())
     }
 
+    pub(crate) fn pin_disk_file(&self, file: Option<PathBuf>) {
+        *self
+            .inner
+            .pinned_disk_file
+            .lock()
+            .unwrap_or_else(|p| p.into_inner()) = file;
+    }
+
+    fn prune_disk_when_due(&self) {
+        let mut last = self
+            .inner
+            .disk_maintenance
+            .lock()
+            .unwrap_or_else(|p| p.into_inner());
+        if last.is_some_and(|at| at.elapsed() < Duration::from_secs(3600)) {
+            return;
+        }
+        *last = Some(Instant::now());
+        drop(last);
+        let mut protected: HashSet<_> = self
+            .inner
+            .entries
+            .lock()
+            .unwrap_or_else(|p| p.into_inner())
+            .keys()
+            .map(|url| self.inner.cache_path(url))
+            .collect();
+        protected.extend(
+            self.inner
+                .pinned_disk_file
+                .lock()
+                .unwrap_or_else(|p| p.into_inner())
+                .iter()
+                .cloned(),
+        );
+        let directory = self.inner.cache_dir.clone();
+        self.inner.runtime.spawn_blocking(move || {
+            prune_artwork_disk(&directory, 512 * 1024 * 1024, &protected);
+        });
+    }
+
     pub fn clear_disk_cache(&self) -> std::io::Result<u64> {
         let mut removed = 0;
         for entry in std::fs::read_dir(&self.inner.cache_dir)? {
@@ -390,6 +447,45 @@ impl ArtLoader {
             }
         }
         Ok(removed)
+    }
+}
+
+fn prune_artwork_disk(directory: &std::path::Path, budget: u64, protected: &HashSet<PathBuf>) {
+    let Ok(entries) = std::fs::read_dir(directory) else {
+        return;
+    };
+    let mut files = Vec::new();
+    let mut total = 0_u64;
+    for entry in entries.flatten() {
+        let name = entry.file_name();
+        let Some(name) = name.to_str() else {
+            continue;
+        };
+        if name.len() != 40
+            || !name.bytes().all(|byte| byte.is_ascii_hexdigit())
+            || !entry.file_type().is_ok_and(|kind| kind.is_file())
+        {
+            continue;
+        }
+        let Ok(metadata) = entry.metadata() else {
+            continue;
+        };
+        total = total.saturating_add(metadata.len());
+        if !protected.contains(&entry.path()) {
+            files.push((metadata.modified().ok(), entry.path(), metadata.len()));
+        }
+    }
+    files.sort();
+    for (modified, path, bytes) in files {
+        if total <= budget {
+            break;
+        }
+        // A download that replaced a file after the scan owns the new copy.
+        if std::fs::metadata(&path).is_ok_and(|metadata| metadata.modified().ok() == modified)
+            && std::fs::remove_file(path).is_ok()
+        {
+            total = total.saturating_sub(bytes);
+        }
     }
 }
 
@@ -621,6 +717,7 @@ impl Inner {
                 .lock()
                 .unwrap_or_else(|p| p.into_inner())
                 .insert(url, entry);
+            loader.changed.store(true, Ordering::Relaxed);
             ctx.request_repaint();
         });
     }
@@ -1365,6 +1462,54 @@ impl ImageLoader for CoverScaler {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn disk_pruning_keeps_active_artwork_and_incomplete_or_unrelated_files() {
+        let directory =
+            std::env::temp_dir().join(format!("spotdesk-art-prune-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&directory);
+        std::fs::create_dir_all(&directory).unwrap();
+        let active = directory.join("a".repeat(40));
+        let second = directory.join("b".repeat(40));
+        let third = directory.join("c".repeat(40));
+        for path in [&active, &second, &third] {
+            std::fs::write(path, [0; 4]).unwrap();
+        }
+        let partial = directory.join(format!("{}.part", "d".repeat(40)));
+        let foreign = directory.join("README");
+        std::fs::write(&partial, [0; 20]).unwrap();
+        std::fs::write(&foreign, [0; 20]).unwrap();
+        super::prune_artwork_disk(
+            &directory,
+            8,
+            &std::collections::HashSet::from([active.clone()]),
+        );
+        assert!(active.exists() && partial.exists() && foreign.exists());
+        assert_ne!(second.exists(), third.exists());
+        std::fs::remove_dir_all(directory).unwrap();
+    }
+
+    #[test]
+    fn completed_artwork_enforces_memory_budget_without_waiting_for_timer() {
+        let runtime = artwork_test_runtime();
+        let directory =
+            std::env::temp_dir().join(format!("spotdesk-art-pressure-{}", std::process::id()));
+        let loader = artwork_test_loader(&runtime, directory.clone());
+        loader.inner.entries.lock().unwrap().insert(
+            "https://example.org/large".into(),
+            Entry::Ready {
+                bytes: None,
+                retained: HELD_BYTES + 1,
+                last_used: Instant::now(),
+            },
+        );
+        loader.inner.changed.store(true, Ordering::Relaxed);
+        loader.maintain(&egui::Context::default());
+        assert!(loader.inner.entries.lock().unwrap().is_empty());
+        assert!(!loader.inner.changed.load(Ordering::Relaxed));
+        runtime.shutdown_timeout(std::time::Duration::from_secs(1));
+        let _ = std::fs::remove_dir_all(directory);
+    }
+
     #[test]
     fn forgetting_a_failed_source_clears_all_its_failed_scaled_variants() {
         let runtime = artwork_test_runtime();

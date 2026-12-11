@@ -547,9 +547,10 @@ fn wave_shapes(
     alpha: u8,
     unit: f32,
 ) -> (Vec<Shape>, bool) {
-    let sounding = app
-        .now_playing()
-        .is_some_and(|now| (now.playing || now.loading) && now.local);
+    if !app.visualizers_available() {
+        return (Vec::new(), false);
+    }
+    let sounding = app.visualizer_sounding(app.now_playing().as_ref());
     let samples = if sounding {
         app.winamp.tap.window(vis::SCOPE_SAMPLES, vis::LAG)
     } else {
@@ -585,10 +586,11 @@ pub(super) fn effect_shapes(
     unit: f32,
     now: Instant,
 ) -> (Vec<Shape>, bool) {
+    if !app.visualizers_available() {
+        return (Vec::new(), false);
+    }
     let now_playing = app.now_playing();
-    let sounding = now_playing
-        .as_ref()
-        .is_some_and(|now| (now.playing || now.loading) && now.local);
+    let sounding = app.visualizer_sounding(now_playing.as_ref());
     let palette = app.winamp.skin.vis_colors;
     let color = |index: usize| {
         let [r, g, b] = palette[index.min(palette.len() - 1)];

@@ -18,6 +18,7 @@ use crate::util;
 use super::View;
 
 /// One line of the list.
+#[derive(Clone)]
 struct Row {
     uri: String,
     label: String,
@@ -31,6 +32,42 @@ struct Row {
     /// The pages the MISC menu can open for it.
     album_id: Option<String>,
     artist_id: Option<String>,
+}
+
+#[derive(Clone, Default)]
+struct RowsCache {
+    queue: Option<crate::api::models::Queue>,
+    now: Option<NowPlaying>,
+    rows: Vec<Row>,
+    uris: Vec<String>,
+}
+
+impl RowsCache {
+    fn refresh(&mut self, app: &App, now: Option<&NowPlaying>) -> bool {
+        if self.queue.as_ref() == app.queue.get() && same_row_now(self.now.as_ref(), now) {
+            return false;
+        }
+        (self.rows, self.uris) = rows(app, now);
+        self.queue = app.queue.get().cloned();
+        self.now = now.cloned();
+        true
+    }
+}
+
+fn same_row_now(left: Option<&NowPlaying>, right: Option<&NowPlaying>) -> bool {
+    match (left, right) {
+        (Some(left), Some(right)) => {
+            left.uri == right.uri
+                && left.title == right.title
+                && left.subtitle == right.subtitle
+                && left.duration_ms == right.duration_ms
+                && left.album_id == right.album_id
+                && left.artists.first().and_then(|artist| artist.id.as_ref())
+                    == right.artists.first().and_then(|artist| artist.id.as_ref())
+        }
+        (None, None) => true,
+        _ => false,
+    }
 }
 
 /// The whole panel, `height` skin pixels tall, drawn into a view whose
@@ -79,13 +116,20 @@ pub(super) fn show(app: &mut App, view: &mut View, now: Option<&NowPlaying>, foc
         app.actions.push(Action::ToggleWinampPlaylistShade);
     }
 
-    let (rows, queue_uris) = rows(app, now);
-    list(app, view, &rows, height);
+    let cache_id = egui::Id::new("mini-playlist-rows");
+    let mut cache = view
+        .ui
+        .data_mut(|data| data.remove_temp::<RowsCache>(cache_id))
+        .unwrap_or_default();
+    cache.refresh(app, now);
+    let rows = &cache.rows;
+    list(app, view, rows, height);
     scrollbar(app, view, rows.len(), height);
     grip(app, view, height);
-    times(app, view, now, &rows, height);
+    times(app, view, now, rows, height);
     mini_transport(app, view, now, height);
-    menus(app, view, &rows, &queue_uris, height);
+    menus(app, view, rows, &cache.uris, height);
+    view.ui.data_mut(|data| data.insert_temp(cache_id, cache));
 }
 
 /// The little transport in the bottom right: the same as the big one,
@@ -904,6 +948,14 @@ mod tests {
             .map(|item| item.uri().to_string())
             .collect();
         app.manual_queue = queued.clone();
+        let mut cache = RowsCache::default();
+        assert!(cache.refresh(&app, now.as_ref()));
+        let mut progressed = now.clone().unwrap();
+        progressed.position_ms += 1000;
+        assert!(!cache.refresh(&app, Some(&progressed)));
+        app.queue.get_mut().unwrap().queue.swap(0, 1);
+        assert!(cache.refresh(&app, now.as_ref()));
+        app.queue.get_mut().unwrap().queue.swap(0, 1);
         let (rows, _) = rows(&app, now.as_ref());
         assert!(rows[0].current);
         // The second queued song, and the first song of Next up after it.
