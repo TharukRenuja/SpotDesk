@@ -2182,8 +2182,10 @@ mod tests {
                 text.iter()
                     .any(|(label, _)| label == "Lyrics highlight colour")
             );
-            let selected = if follow { "App accent" } else { "Default" };
-            assert!(text.iter().any(|(label, _)| label == selected));
+            for choice in ["Default", "Theme", "Artwork", "Custom"] {
+                assert!(text.iter().any(|(label, _)| label == choice));
+            }
+            assert!(!text.iter().any(|(label, _)| label == "App accent"));
         }
         app.backend.shutdown();
     }
@@ -6821,6 +6823,10 @@ mod tests {
                 key_visible,
                 "{text:?}"
             );
+            assert_eq!(
+                text.iter().any(|text| text == "Key: Not required"),
+                !key_visible
+            );
             let input = egui::Id::new(("account-editor", &active_id)).with("key-input");
             assert_eq!(ctx.read_response(input).is_some(), key_visible, "{text:?}");
             assert_eq!(
@@ -7062,10 +7068,9 @@ mod tests {
                 "removed About control: {removed}"
             );
         }
-        let title = sidebar_text(
-            &texts,
-            &format!("SpotDesk · Version {}", env!("CARGO_PKG_VERSION")),
-        );
+        let title = sidebar_text(&texts, "SpotDesk");
+        let version = sidebar_text(&texts, &format!("Version {}", env!("CARGO_PKG_VERSION")));
+        assert!(version.top() >= title.top() && version.center().y > title.center().y);
         let source_bounds = sidebar_text(&texts, "Source code");
         assert!(source_bounds.left() > title.right());
         assert!((source_bounds.center().y - title.center().y).abs() < 25.0);
@@ -7110,10 +7115,7 @@ mod tests {
                 crate::ui::settings::show,
                 egui::vec2(width, 1800.0),
             );
-            let title = sidebar_text(
-                &text,
-                &format!("SpotDesk · Version {}", env!("CARGO_PKG_VERSION")),
-            );
+            let title = sidebar_text(&text, "SpotDesk");
             let source = sidebar_text(&text, "Source code");
             let update = sidebar_text(&text, "Check for updates");
             assert!(source.top() > title.bottom());

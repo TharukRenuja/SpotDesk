@@ -1990,9 +1990,6 @@ fn account_key_width(
     editing: bool,
     locale: crate::i18n::Locale,
 ) -> f32 {
-    if !account.premium || !account.native {
-        return 0.0;
-    }
     let gap = ui.spacing().item_spacing.x;
     let icon = 16.0 + crate::theme::ICON_BUTTON_PAD;
     let text_width = |text: &str| {
@@ -2005,6 +2002,9 @@ fn account_key_width(
             .size()
             .x
     };
+    if !account.premium || !account.native {
+        return text_width(&gettext(locale, "Key: Not required"));
+    }
     let key_label = text_width(&gettext(locale, "Soloist key"));
     if editing {
         return (key_label + ACCOUNT_KEY_INPUT_WIDTH + icon + gap * 2.0).ceil();
@@ -2210,19 +2210,9 @@ pub(super) fn account_editor(
             );
         } else {
             action = account_mode(ui, account, palette, locale);
-            if account.premium && account.native {
-                ui.horizontal(|ui| right_aligned_account_key(app, ui, account, editing));
-            }
+            ui.horizontal(|ui| right_aligned_account_key(app, ui, account, editing));
         }
     });
-    crate::theme::subtle(
-        ui,
-        &palette,
-        &gettext(
-            locale,
-            "Native playback requires Spotify Premium and a Soloist key.",
-        ),
-    );
     if let Some(action) = action {
         if matches!(action, Action::SaveAccountPlayback { .. }) {
             ui.ctx().data_mut(|data| {
@@ -2243,7 +2233,9 @@ fn account_key(
     let open_id = egui::Id::new(("account-editor", &account.id));
     let edit_id = open_id.with("key-edit");
     let input_id = open_id.with("key-input");
-    if account.premium && account.native {
+    if !account.premium || !account.native {
+        crate::theme::subtle(ui, &app.palette, &gettext(app.locale, "Key: Not required"));
+    } else {
         ui.label(gettext(app.locale, "Soloist key"));
         if editing {
             let mut key = ui

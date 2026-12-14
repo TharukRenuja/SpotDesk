@@ -515,7 +515,7 @@ through a translucent white veil rather than a nearly opaque wash. Titles,
 artists and queue rows use dark foregrounds in light mode. Playback discs and
 seeking use the fullscreen lyrics accent, with contrasting play/pause icons. Light-mode accent
 text is checked against the darkest backdrop allowed by the veil. In Appearance,
-Lyrics highlight colour offers App accent, Default, Theme, Artwork, and Custom. Custom uses the colour picker with hex entry. This override
+Lyrics highlight colour offers Default, Theme, Artwork, and Custom. Custom uses the colour picker with hex entry. This override
 changes highlighted lyrics and fullscreen playback controls, including when the app theme locks its own accent.
 Accent changes request a repaint immediately. Selecting artwork colours requests
 the full extracted palette even when a previous session restored only its tint;

@@ -1872,7 +1872,7 @@ pub(super) fn body(app: &mut App, ui: &mut egui::Ui) {
             .when(palette.style.allows_accent_override()),
         RowText::new(
             gettext(locale, "Lyrics highlight colour"),
-            gettext(locale, "Choose the colour of the active line in fullscreen lyrics. App accent follows the main interface."),
+            gettext(locale, "Choose the colour of the active line in fullscreen lyrics. Theme uses the theme’s highlight colour."),
         )
         .with_keywords("fullscreen lyrics accent app accent lyrics highlight color"),
         RowText::new(
@@ -2050,60 +2050,39 @@ pub(super) fn body(app: &mut App, ui: &mut egui::Ui) {
     if appearance_rows[14].matches(appearance_needle, &group) {
         any_visible = true;
         section(ui, &palette, &group, |ui| {
+            use crate::settings::AccentSource;
+            let choices = [
+                (AccentSource::Green, gettext(locale, "Default")),
+                (AccentSource::Theme, gettext(locale, "Theme")),
+                (AccentSource::Artwork, gettext(locale, "Artwork")),
+                (AccentSource::Custom, gettext(locale, "Custom")),
+            ];
+            let width =
+                choice_pills_width(ui, &choices) + ACCENT_SWATCH_SIZE + ui.spacing().item_spacing.x;
             filtered_row_sized(
                 ui,
                 &palette,
                 appearance_needle,
                 &group,
                 &appearance_rows[14],
-                230.0,
+                width,
                 |ui| {
-                    use crate::settings::AccentSource;
-                    let choices = [
-                        (None, gettext(locale, "App accent")),
-                        (Some(AccentSource::Green), gettext(locale, "Default")),
-                        (Some(AccentSource::Theme), gettext(locale, "Theme")),
-                        (Some(AccentSource::Artwork), gettext(locale, "Artwork")),
-                        (Some(AccentSource::Custom), gettext(locale, "Custom")),
-                    ];
-                    let current = (!app.settings.lyrics_follow_accent)
-                        .then_some(app.settings.lyrics_accent_source);
-                    let mut selected = current;
-                    let label = choices
-                        .iter()
-                        .find(|(source, _)| *source == current)
-                        .map(|(_, label)| label.as_ref())
-                        .unwrap_or_default();
-                    egui::ComboBox::from_id_salt("lyrics-accent-source")
-                        .selected_text(label)
-                        .show_ui(ui, |ui| {
-                            for (source, label) in &choices {
-                                ui.selectable_value(&mut selected, *source, label.as_ref());
-                            }
-                        })
-                        .response
-                        .widget_info(|| {
-                            let mut info = egui::WidgetInfo::labeled(
-                                egui::WidgetType::ComboBox,
-                                ui.is_enabled(),
-                                gettext(locale, "Lyrics highlight colour"),
-                            );
-                            info.current_text_value = Some(label.to_owned());
-                            info
-                        });
-                    if selected != current {
-                        if let Some(source) = selected {
-                            if source != app.settings.lyrics_accent_source {
-                                app.actions.push(Action::SetLyricsAccentSource(source));
-                            }
-                        }
-                        if selected.is_none() != app.settings.lyrics_follow_accent {
-                            app.actions
-                                .push(Action::SetLyricsFollowAccent(selected.is_none()));
-                        }
-                    }
-                    if current == Some(AccentSource::Custom) {
+                    let current = if app.settings.lyrics_follow_accent {
+                        AccentSource::Theme
+                    } else {
+                        app.settings.lyrics_accent_source
+                    };
+                    if current == AccentSource::Custom {
                         accent_picker(app, ui, true, palette);
+                    }
+                    let selected = choice_pills(ui, &palette, &choices, current);
+                    if selected != current {
+                        if selected != app.settings.lyrics_accent_source {
+                            app.actions.push(Action::SetLyricsAccentSource(selected));
+                        }
+                        if app.settings.lyrics_follow_accent {
+                            app.actions.push(Action::SetLyricsFollowAccent(false));
+                        }
                     }
                 },
             );
@@ -2730,11 +2709,10 @@ pub(super) fn body(app: &mut App, ui: &mut egui::Ui) {
     let source_code = gettext(locale, "Source code");
     let version =
         gettext(locale, "Version {version}").replace("{version}", env!("CARGO_PKG_VERSION"));
-    let about_title = format!("SpotDesk · {version}");
     let about_rows = [
         RowText::new(
-            about_title.as_str(),
-            format!("{introduction} {attribution} {made_by}"),
+            "SpotDesk",
+            format!("{version} {introduction} {attribution} {made_by}"),
         ),
         RowText::new(
             format!("{check_for_updates} {checking}"),
@@ -2746,81 +2724,105 @@ pub(super) fn body(app: &mut App, ui: &mut egui::Ui) {
     {
         any_visible = true;
         section(ui, &palette, &about, |ui| {
-            let controls_width = theme::soft_button_width(ui, &check_for_updates)
-                .max(theme::soft_button_width(ui, &checking))
-                + theme::soft_button_width(ui, &source_code)
-                + 2.0 * (palette.style.icon_size * 15.0 / 16.0 + 6.0)
-                + 8.0;
-            let heading = |ui: &mut egui::Ui| {
-                ui.horizontal(|ui| {
-                    let (logo, _) = ui.allocate_exact_size(Vec2::splat(40.0), egui::Sense::hover());
-                    theme::logo(ui, logo.center(), 40.0);
-                    theme::text(ui, &about_title, theme::semibold(15.0), palette.text);
+            egui::Frame::new()
+                .fill(palette.surface)
+                .corner_radius(12)
+                .inner_margin(14)
+                .show(ui, |ui| {
+                    ui.set_width(ui.available_width());
+                    let controls_width = theme::soft_button_width(ui, &check_for_updates)
+                        .max(theme::soft_button_width(ui, &checking))
+                        + theme::soft_button_width(ui, &source_code)
+                        + 2.0 * (palette.style.icon_size * 15.0 / 16.0 + 6.0)
+                        + 8.0;
+                    let heading = |ui: &mut egui::Ui| {
+                        ui.horizontal(|ui| {
+                            let (logo, _) =
+                                ui.allocate_exact_size(Vec2::splat(40.0), egui::Sense::hover());
+                            theme::logo(ui, logo.center(), 40.0);
+                            ui.vertical(|ui| {
+                                ui.spacing_mut().item_spacing.y = 2.0;
+                                theme::text(ui, "SpotDesk", theme::semibold(15.0), palette.text);
+                                theme::text(ui, &version, theme::regular(12.0), palette.secondary);
+                            });
+                        });
+                    };
+                    let buttons = |ui: &mut egui::Ui| {
+                        ui.spacing_mut().item_spacing.x = 8.0;
+                        let check_label = if app.update_checking {
+                            &checking
+                        } else {
+                            &check_for_updates
+                        };
+                        if ui
+                            .add_enabled_ui(!app.update_checking, |ui| {
+                                theme::soft_button(
+                                    ui,
+                                    &palette,
+                                    Some(Icon::Refresh),
+                                    check_label,
+                                    false,
+                                )
+                            })
+                            .inner
+                            .clicked()
+                        {
+                            app.actions.push(Action::CheckForUpdates);
+                        }
+                        if theme::soft_button(
+                            ui,
+                            &palette,
+                            Some(Icon::ExternalLink),
+                            &source_code,
+                            false,
+                        )
+                        .clicked()
+                        {
+                            ui.ctx()
+                                .open_url(egui::OpenUrl::new_tab(env!("CARGO_PKG_REPOSITORY")));
+                        }
+                    };
+                    if ui.available_width() >= controls_width + 260.0 + 16.0 {
+                        egui::Sides::new().shrink_left().show(ui, heading, |ui| {
+                            ui.allocate_ui_with_layout(
+                                vec2(controls_width, 40.0),
+                                Layout::left_to_right(Align::Center),
+                                buttons,
+                            );
+                        });
+                    } else {
+                        heading(ui);
+                        ui.add_space(8.0);
+                        ui.horizontal_wrapped(buttons);
+                    }
+                    ui.add_space(14.0);
+                    for text in [&introduction, &attribution] {
+                        ui.add(
+                            egui::Label::new(
+                                egui::RichText::new(text.as_ref())
+                                    .font(theme::regular(13.0))
+                                    .color(palette.secondary),
+                            )
+                            .wrap(),
+                        );
+                        ui.add_space(6.0);
+                    }
+                    // The heart stays red in every theme and colour mode, and takes its
+                    // own colour even where the emoji font draws it monochrome.
+                    let font = theme::regular(13.0);
+                    let plain = egui::TextFormat::simple(font.clone(), palette.secondary);
+                    let mut job = egui::text::LayoutJob::default();
+                    match heart_parts(&made_by) {
+                        Some((before, heart, after)) => {
+                            job.append(before, 0.0, plain.clone());
+                            job.append(heart, 0.0, egui::TextFormat::simple(font, HEART_RED));
+                            job.append(after, 0.0, plain);
+                        }
+                        None => job.append(made_by.as_ref(), 0.0, plain),
+                    }
+                    job.wrap = egui::text::TextWrapping::wrap_at_width(ui.available_width());
+                    ui.add(egui::Label::new(ui.painter().layout_job(job)));
                 });
-            };
-            let buttons = |ui: &mut egui::Ui| {
-                ui.spacing_mut().item_spacing.x = 8.0;
-                let check_label = if app.update_checking {
-                    &checking
-                } else {
-                    &check_for_updates
-                };
-                if ui
-                    .add_enabled_ui(!app.update_checking, |ui| {
-                        theme::soft_button(ui, &palette, Some(Icon::Refresh), check_label, false)
-                    })
-                    .inner
-                    .clicked()
-                {
-                    app.actions.push(Action::CheckForUpdates);
-                }
-                if theme::soft_button(ui, &palette, Some(Icon::ExternalLink), &source_code, false)
-                    .clicked()
-                {
-                    ui.ctx()
-                        .open_url(egui::OpenUrl::new_tab(env!("CARGO_PKG_REPOSITORY")));
-                }
-            };
-            if ui.available_width() >= controls_width + 260.0 + 16.0 {
-                egui::Sides::new().shrink_left().show(ui, heading, |ui| {
-                    ui.allocate_ui_with_layout(
-                        vec2(controls_width, 40.0),
-                        Layout::left_to_right(Align::Center),
-                        buttons,
-                    );
-                });
-            } else {
-                heading(ui);
-                ui.add_space(8.0);
-                ui.horizontal_wrapped(buttons);
-            }
-            ui.add_space(14.0);
-            for text in [&introduction, &attribution] {
-                ui.add(
-                    egui::Label::new(
-                        egui::RichText::new(text.as_ref())
-                            .font(theme::regular(13.0))
-                            .color(palette.secondary),
-                    )
-                    .wrap(),
-                );
-                ui.add_space(6.0);
-            }
-            // The heart stays red in every theme and colour mode, and takes its
-            // own colour even where the emoji font draws it monochrome.
-            let font = theme::regular(13.0);
-            let plain = egui::TextFormat::simple(font.clone(), palette.secondary);
-            let mut job = egui::text::LayoutJob::default();
-            match heart_parts(&made_by) {
-                Some((before, heart, after)) => {
-                    job.append(before, 0.0, plain.clone());
-                    job.append(heart, 0.0, egui::TextFormat::simple(font, HEART_RED));
-                    job.append(after, 0.0, plain);
-                }
-                None => job.append(made_by.as_ref(), 0.0, plain),
-            }
-            job.wrap = egui::text::TextWrapping::wrap_at_width(ui.available_width());
-            ui.add(egui::Label::new(ui.painter().layout_job(job)));
         });
     }
 
