@@ -6,7 +6,7 @@ msgstr ""
 "Project-Id-Version: SpotDesk\n"
 "Report-Msgid-Bugs-To: https://github.com/TharukRenuja/SpotDesk/issues/new?"
 "template=translation.yml\n"
-"POT-Creation-Date: 2026-12-12 00:16+0530\n"
+"POT-Creation-Date: 2026-12-14 15:35+0530\n"
 "PO-Revision-Date: 2026-10-15 12:00+0900\n"
 "Last-Translator: SpotDesk contributors\n"
 "Language-Team: Korean\n"
@@ -421,7 +421,7 @@ msgstr ""
 
 #: src/ui/queue.rs:453 src/ui/queue.rs:851 src/ui/queue.rs:877
 #: src/ui/widgets.rs:3650 src/app.rs:4881 src/app.rs:13316 src/app.rs:19298
-#: src/ui/settings.rs:1005 src/ui/collection.rs:1591 src/ui/dialogs.rs:639
+#: src/ui/settings.rs:1034 src/ui/collection.rs:1591 src/ui/dialogs.rs:639
 #: src/ui/home.rs:151 src/ui/stats.rs:529 src/ui/stats.rs:576 src/ui/mod.rs:982
 #: src/ui/prerelease.rs:287 src/ui/search.rs:254 src/ui/search.rs:364
 msgid "Retry"
@@ -539,7 +539,7 @@ msgid "Couldn't fetch the lyrics: {error}"
 msgstr "가사를 가져오지 못했습니다: {error}"
 
 #: src/ui/lyrics.rs:284 src/ui/lyrics.rs:612 src/ui/lyrics.rs:871
-#: src/ui/settings.rs:424 src/ui/settings.rs:1248 src/ui/login.rs:647
+#: src/ui/settings.rs:432 src/ui/settings.rs:1277 src/ui/login.rs:647
 #: src/ui/login.rs:736 src/ui/login.rs:946 src/ui/login.rs:1518
 msgid "Try again"
 msgstr "다시 시도"
@@ -895,7 +895,7 @@ msgstr "Spotify에서 Soloist 다운로드 중…"
 msgid "Verifying Soloist…"
 msgstr "Soloist 확인 중…"
 
-#: src/app.rs:2429 src/ui/settings.rs:421 src/ui/settings.rs:1234
+#: src/app.rs:2429 src/ui/settings.rs:429 src/ui/settings.rs:1263
 msgid "Connecting to Spotify…"
 msgstr "Spotify에 연결하는 중…"
 
@@ -1639,406 +1639,406 @@ msgstr "커버를 업로드하지 못했습니다: {error}. 다시 시도하세�
 msgid "{track} Radio"
 msgstr "{track} 라디오"
 
-#: src/ui/settings.rs:388
-msgid ""
-"Play the local files your playlists list from a folder on this computer."
-msgstr "플레이리스트에 있는 로컬 파일을 이 컴퓨터의 폴더에서 재생합니다."
+#: src/ui/settings.rs:396
+msgid "Choose a folder for local tracks in your playlists."
+msgstr ""
 
 #. Translators: {count} is a number of songs, {folder} a folder on this computer.
-#: src/ui/settings.rs:397
+#: src/ui/settings.rs:405
 #, rust-format
 msgid "{count} song in {folder}"
 msgid_plural "{count} songs in {folder}"
 msgstr[0] "{folder}에 {count}곡"
 
 #. Translators: {folder} is a folder on this computer.
-#: src/ui/settings.rs:404
+#: src/ui/settings.rs:412
 #, rust-format
 msgid "Looking for songs in {folder}…"
 msgstr "{folder}에서 곡을 찾는 중…"
 
-#: src/ui/settings.rs:415
+#: src/ui/settings.rs:423
 msgid "Connected"
 msgstr "연결됨"
 
-#: src/ui/settings.rs:417 src/ui/settings.rs:1229
+#: src/ui/settings.rs:425 src/ui/settings.rs:1258
 msgid "Finish authorizing in your browser."
 msgstr "브라우저에서 승인을 완료하세요."
 
-#: src/ui/settings.rs:422
+#: src/ui/settings.rs:430
 msgid "Waiting for network…"
 msgstr "네트워크 대기 중…"
 
-#: src/ui/settings.rs:423
+#: src/ui/settings.rs:431
 msgid "Authorize"
 msgstr "승인"
 
-#: src/ui/settings.rs:514
+#: src/ui/settings.rs:522
 msgid "Color spectrum"
 msgstr ""
 
-#: src/ui/settings.rs:557
+#: src/ui/settings.rs:565
 msgid "Hue"
 msgstr ""
 
-#: src/ui/settings.rs:594
+#: src/ui/settings.rs:602
 msgid "SpotDesk"
 msgstr ""
 
-#: src/ui/settings.rs:625 src/ui/login.rs:1718
+#: src/ui/settings.rs:633 src/ui/settings.rs:691 src/ui/settings.rs:1790
+#: src/ui/settings.rs:2052 src/ui/login.rs:1718
 msgid "Theme"
 msgstr "테마"
 
-#: src/ui/settings.rs:641
-msgid "Classic"
+#: src/ui/settings.rs:690
+msgid "Classic green"
 msgstr ""
 
-#: src/ui/settings.rs:679
+#: src/ui/settings.rs:692 src/ui/settings.rs:2053
+msgid "Custom"
+msgstr ""
+
+#: src/ui/settings.rs:693 src/ui/settings.rs:2054
+msgid "Album art"
+msgstr ""
+
+#: src/ui/settings.rs:708
 msgid "Choose lyrics accent colour"
 msgstr ""
 
-#: src/ui/settings.rs:681
+#: src/ui/settings.rs:710
 msgid "Choose accent color"
 msgstr ""
 
-#: src/ui/settings.rs:724
+#: src/ui/settings.rs:753
 msgid "Color"
 msgstr ""
 
-#: src/ui/settings.rs:763 src/ui/settings.rs:1575
+#: src/ui/settings.rs:792
 msgid "Automatic"
 msgstr ""
 
-#: src/ui/settings.rs:764
+#: src/ui/settings.rs:793
 msgid "Low"
 msgstr ""
 
-#: src/ui/settings.rs:765
+#: src/ui/settings.rs:794
 msgid "Normal"
 msgstr ""
 
-#: src/ui/settings.rs:766
+#: src/ui/settings.rs:795
 msgid "High"
 msgstr ""
 
-#: src/ui/settings.rs:767
+#: src/ui/settings.rs:796
 msgid "Very high"
 msgstr ""
 
-#: src/ui/settings.rs:768
+#: src/ui/settings.rs:797
 msgid "Lossless"
 msgstr ""
 
-#: src/ui/settings.rs:769
+#: src/ui/settings.rs:798
 msgid "Hi-Res Lossless"
 msgstr ""
 
-#: src/ui/settings.rs:770
+#: src/ui/settings.rs:799
 msgid "Unknown"
 msgstr ""
 
-#: src/ui/settings.rs:780
+#: src/ui/settings.rs:809
 msgid "Flat"
 msgstr ""
 
-#: src/ui/settings.rs:781
+#: src/ui/settings.rs:810
 msgid "Acoustic"
 msgstr ""
 
-#: src/ui/settings.rs:782
+#: src/ui/settings.rs:811
 msgid "Bass booster"
 msgstr ""
 
-#: src/ui/settings.rs:783
+#: src/ui/settings.rs:812
 msgid "Bass reducer"
 msgstr ""
 
-#: src/ui/settings.rs:784
+#: src/ui/settings.rs:813
 msgid "Classical"
 msgstr ""
 
-#: src/ui/settings.rs:785
+#: src/ui/settings.rs:814
 msgid "Dance"
 msgstr ""
 
-#: src/ui/settings.rs:786
+#: src/ui/settings.rs:815
 msgid "Deep"
 msgstr ""
 
-#: src/ui/settings.rs:787
+#: src/ui/settings.rs:816
 msgid "Electronic"
 msgstr ""
 
-#: src/ui/settings.rs:788
+#: src/ui/settings.rs:817
 msgid "HipHop"
 msgstr ""
 
-#: src/ui/settings.rs:789
+#: src/ui/settings.rs:818
 msgid "Jazz"
 msgstr ""
 
-#: src/ui/settings.rs:790
+#: src/ui/settings.rs:819
 msgid "Latin"
 msgstr ""
 
-#: src/ui/settings.rs:791
+#: src/ui/settings.rs:820
 msgid "Loudness"
 msgstr ""
 
-#: src/ui/settings.rs:792
+#: src/ui/settings.rs:821
 msgid "Lounge"
 msgstr ""
 
-#: src/ui/settings.rs:793
+#: src/ui/settings.rs:822
 msgid "Piano"
 msgstr ""
 
-#: src/ui/settings.rs:794
+#: src/ui/settings.rs:823
 msgid "Pop"
 msgstr ""
 
-#: src/ui/settings.rs:795
+#: src/ui/settings.rs:824
 msgid "RnB"
 msgstr ""
 
-#: src/ui/settings.rs:796
+#: src/ui/settings.rs:825
 msgid "Rock"
 msgstr ""
 
-#: src/ui/settings.rs:797
+#: src/ui/settings.rs:826
 msgid "Small speakers"
 msgstr ""
 
-#: src/ui/settings.rs:798
+#: src/ui/settings.rs:827
 msgid "Spoken word"
 msgstr ""
 
-#: src/ui/settings.rs:799
+#: src/ui/settings.rs:828
 msgid "Treble booster"
 msgstr ""
 
-#: src/ui/settings.rs:800
+#: src/ui/settings.rs:829
 msgid "Treble reducer"
 msgstr ""
 
-#: src/ui/settings.rs:801
+#: src/ui/settings.rs:830
 msgid "Vocal booster"
 msgstr ""
 
-#: src/ui/settings.rs:823
-msgid ""
-"Shape bass, mids and treble with a preset, or drag the points to adjust each "
-"frequency."
+#: src/ui/settings.rs:852
+msgid "Choose a preset or drag the points to adjust the sound."
 msgstr ""
 
-#: src/ui/settings.rs:830 src/ui/settings.rs:841 src/ui/settings.rs:1273
+#: src/ui/settings.rs:859 src/ui/settings.rs:870 src/ui/settings.rs:1302
 msgid "Equalizer"
 msgstr "이퀄라이저"
 
-#: src/ui/settings.rs:852
+#: src/ui/settings.rs:881
 msgid "Manual"
 msgstr ""
 
-#: src/ui/settings.rs:869
+#: src/ui/settings.rs:898
 msgid "Presets"
 msgstr "프리셋"
 
-#: src/ui/settings.rs:1035
+#: src/ui/settings.rs:1064
 msgid "Streaming quality"
 msgstr ""
 
-#: src/ui/settings.rs:1039
+#: src/ui/settings.rs:1068
 msgid ""
 "Choose from the quality preferences supported by this account and player. "
 "Spotify determines the actual audio quality."
 msgstr ""
 
-#: src/ui/settings.rs:1044
+#: src/ui/settings.rs:1073
 msgid ""
 "Saved for this account's Engine player and restored when it reconnects. "
 "Spotify determines the actual audio quality."
 msgstr ""
 
-#: src/ui/settings.rs:1053
+#: src/ui/settings.rs:1082
 msgid "Not reported"
 msgstr ""
 
-#: src/ui/settings.rs:1126 src/ui/keys.rs:365 src/ui/topbar.rs:808
+#: src/ui/settings.rs:1155 src/ui/keys.rs:365 src/ui/topbar.rs:808
 msgid "Settings"
 msgstr "설정"
 
-#: src/ui/settings.rs:1137
+#: src/ui/settings.rs:1166
 msgid "Search settings"
 msgstr "설정 검색"
 
-#: src/ui/settings.rs:1153
+#: src/ui/settings.rs:1182
 msgid "Mini Player"
 msgstr ""
 
-#: src/ui/settings.rs:1193
+#: src/ui/settings.rs:1222
 msgid "Open folder"
 msgstr "폴더 열기"
 
-#: src/ui/settings.rs:1223
+#: src/ui/settings.rs:1252
 msgctxt "playback status"
 msgid "Ready"
 msgstr "준비됨"
 
-#: src/ui/settings.rs:1224
+#: src/ui/settings.rs:1253
 msgid "This computer is a Spotify Connect device."
 msgstr "이 컴퓨터는 Spotify Connect 기기입니다."
 
-#: src/ui/settings.rs:1228
+#: src/ui/settings.rs:1257
 msgctxt "playback status"
 msgid "Setting up"
 msgstr "설정 중"
 
-#: src/ui/settings.rs:1233
+#: src/ui/settings.rs:1262
 msgctxt "playback status"
 msgid "Connecting"
 msgstr "연결 중"
 
-#: src/ui/settings.rs:1238
+#: src/ui/settings.rs:1267
 msgctxt "playback status"
 msgid "Waiting for network"
 msgstr "네트워크 대기 중"
 
-#: src/ui/settings.rs:1241
+#: src/ui/settings.rs:1270
 msgid "Waiting for network connectivity to resume playback."
 msgstr "재생을 재개하기 위해 네트워크 연결을 기다리는 중입니다."
 
-#: src/ui/settings.rs:1246
+#: src/ui/settings.rs:1275
 msgctxt "playback status"
 msgid "Unavailable"
 msgstr "사용할 수 없음"
 
-#: src/ui/settings.rs:1251
+#: src/ui/settings.rs:1280
 msgctxt "playback status"
 msgid "Not set up"
 msgstr "설정되지 않음"
 
-#: src/ui/settings.rs:1254
+#: src/ui/settings.rs:1283
 msgid "Sign in with your Spotify session cookie to prepare playback."
 msgstr ""
 
-#: src/ui/settings.rs:1256
+#: src/ui/settings.rs:1285
 msgid "Enable playback here"
 msgstr "여기에서 재생 활성화"
 
-#: src/ui/settings.rs:1292 src/ui/settings.rs:1301 src/ui/settings.rs:1309
+#: src/ui/settings.rs:1321 src/ui/settings.rs:1330 src/ui/settings.rs:1338
 #: src/ui/login.rs:1172
 msgid "Mute ads"
 msgstr ""
 
-#: src/ui/settings.rs:1297
+#: src/ui/settings.rs:1326
 msgid "Advertisements"
 msgstr ""
 
-#: src/ui/settings.rs:1304
-msgid ""
-"Set the engine volume to zero during detected ads, then restore it when "
-"music resumes."
+#: src/ui/settings.rs:1333
+msgid "Mutes detected ads and restores your volume when music resumes."
 msgstr ""
 
-#: src/ui/settings.rs:1322
+#: src/ui/settings.rs:1351
 msgid "Playback on this computer"
 msgstr "이 컴퓨터에서 재생"
 
-#: src/ui/settings.rs:1324
+#: src/ui/settings.rs:1353
 msgid "General"
 msgstr ""
 
-#: src/ui/settings.rs:1326
+#: src/ui/settings.rs:1355
 msgid "Normalize volume"
 msgstr "볼륨 표준화하기"
 
-#: src/ui/settings.rs:1327
+#: src/ui/settings.rs:1356
 msgid "Autoplay"
 msgstr "자동 재생"
 
-#: src/ui/settings.rs:1328
+#: src/ui/settings.rs:1357
 msgid "Gapless playback"
 msgstr "갭리스 재생"
 
-#: src/ui/settings.rs:1329
-msgid "Keep music playing when the window closes"
-msgstr "창을 닫아도 음악 계속 재생"
+#: src/ui/settings.rs:1358
+msgid "Keep playing when closed"
+msgstr ""
 
-#: src/ui/settings.rs:1330
+#: src/ui/settings.rs:1359
 msgid "Automatic update checks"
 msgstr "자동 업데이트 확인"
 
-#: src/ui/settings.rs:1331
+#: src/ui/settings.rs:1360
 msgid "Audio cache"
 msgstr "오디오 캐시"
 
-#: src/ui/settings.rs:1332
+#: src/ui/settings.rs:1361
 msgid "Apply and restart playback"
 msgstr "적용하고 재생 다시 시작"
 
-#: src/ui/settings.rs:1333
+#: src/ui/settings.rs:1362
 msgid "Restart local playback to apply these settings."
 msgstr "이 설정을 적용하려면 로컬 재생을 다시 시작하세요."
 
-#: src/ui/settings.rs:1334
+#: src/ui/settings.rs:1363
 msgid "Download updates automatically"
 msgstr "업데이트 자동 다운로드"
 
-#: src/ui/settings.rs:1335
+#: src/ui/settings.rs:1364
 msgid "Show in Dock"
 msgstr "Dock에 표시"
 
-#: src/ui/settings.rs:1336
+#: src/ui/settings.rs:1365
 msgid "Start with your computer"
 msgstr "컴퓨터와 함께 시작"
 
 #. Translators: {status} is a playback state such as Ready or Not set up.
-#: src/ui/settings.rs:1350
+#: src/ui/settings.rs:1379
 #, rust-format
 msgid "Status: {status}"
 msgstr "상태: {status}"
 
-#: src/ui/settings.rs:1354
+#: src/ui/settings.rs:1383
 msgid "Audio quality"
 msgstr "음질"
 
-#: src/ui/settings.rs:1355
+#: src/ui/settings.rs:1384
 msgid "Higher bitrates use more data and cache space."
 msgstr "비트레이트가 높을수록 데이터와 캐시 공간을 더 많이 사용합니다."
 
-#: src/ui/settings.rs:1359
+#: src/ui/settings.rs:1388
 msgid "Keep loud and quiet tracks at a similar level."
 msgstr "큰 소리와 작은 소리의 트랙을 비슷한 음량으로 유지합니다."
 
-#: src/ui/settings.rs:1363
-msgid "Keep playing similar songs when your music ends."
-msgstr "음악이 끝나면 비슷한 곡을 계속 재생합니다."
+#: src/ui/settings.rs:1392
+msgid "Play similar songs when your music ends."
+msgstr ""
 
-#: src/ui/settings.rs:1367
+#: src/ui/settings.rs:1396
 msgid "Play tracks without silence between them."
 msgstr "트랙 사이에 무음 구간 없이 재생합니다."
 
-#: src/ui/settings.rs:1374
-msgid ""
-"SpotDesk hides to the system tray. Quit from the tray menu or with Ctrl+Q."
+#: src/ui/settings.rs:1403
+msgid "Quit SpotDesk from the tray menu or press Ctrl+Q."
 msgstr ""
-"SpotDesk가 시스템 트레이로 숨겨집니다. 트레이 메뉴나 Ctrl+Q로 종료하세요."
 
-#: src/ui/settings.rs:1379
-msgid ""
-"SpotDesk hides to the menu bar. Quit from its menu-bar icon or with Cmd+Q."
+#: src/ui/settings.rs:1408
+msgid "Quit SpotDesk from its menu bar icon or press Cmd+Q."
 msgstr ""
-"SpotDesk가 메뉴 막대로 숨겨집니다. 메뉴 막대 아이콘이나 Cmd+Q로 종료하세요."
 
-#: src/ui/settings.rs:1386
-msgid "Checks GitHub once a day. No personal data is sent."
-msgstr "하루에 한 번 GitHub를 확인합니다. 개인 정보는 전송되지 않습니다."
+#: src/ui/settings.rs:1415
+msgid "Checks GitHub daily without sending personal data."
+msgstr ""
 
-#: src/ui/settings.rs:1389
+#: src/ui/settings.rs:1418
 msgid "Output buffer"
 msgstr "출력 버퍼"
 
-#: src/ui/settings.rs:1392
+#: src/ui/settings.rs:1421
 msgid ""
 "More buffering can prevent clicks on busy computers. Less buffering makes "
 "controls respond sooner."
@@ -2046,572 +2046,487 @@ msgstr ""
 "버퍼를 늘리면 부하가 많은 컴퓨터에서 잡음을 막을 수 있습니다. 버퍼를 줄이면 "
 "컨트롤 반응이 빨라집니다."
 
-#: src/ui/settings.rs:1398
+#: src/ui/settings.rs:1427
 msgid "Save downloaded audio for later playback."
 msgstr "다운로드한 오디오를 저장하여 나중에 재생합니다."
 
-#: src/ui/settings.rs:1401
+#: src/ui/settings.rs:1430
 msgid "Playback settings applied"
 msgstr "재생 설정을 적용했습니다"
 
-#: src/ui/settings.rs:1406
-msgid "Downloads in the background. You choose when to restart."
-msgstr "백그라운드에서 다운로드합니다. 다시 시작할 시점은 직접 선택합니다."
+#: src/ui/settings.rs:1435
+msgid "You choose when to restart."
+msgstr ""
 
-#: src/ui/settings.rs:1410 src/ui/settings.rs:1644
+#: src/ui/settings.rs:1439 src/ui/settings.rs:1675
 msgid "MacBook notch widget"
 msgstr "MacBook 노치 위젯"
 
-#: src/ui/settings.rs:1413
-msgid "Show interactive Now Playing widget when hovering over the notch."
-msgstr "노치에 마우스를 올리면 대화형 지금 재생 중 위젯을 표시합니다."
+#: src/ui/settings.rs:1442
+msgid "Hover over the notch to see Now Playing."
+msgstr ""
 
-#: src/ui/settings.rs:1417
+#: src/ui/settings.rs:1446
 msgid "Local files"
 msgstr "로컬 파일"
 
-#: src/ui/settings.rs:1422
-msgid ""
-"When off, SpotDesk lives in the menu bar and leaves Cmd+Tab. Open it from "
-"its menu-bar icon."
+#: src/ui/settings.rs:1451
+msgid "Turning this off also hides SpotDesk from Cmd+Tab."
 msgstr ""
-"끄면 SpotDesk가 메뉴 막대에만 있고 Cmd+Tab에도 나타나지 않습니다. 메뉴 막대 "
-"아이콘에서 여세요."
 
-#: src/ui/settings.rs:1428
+#: src/ui/settings.rs:1457
 msgid "Tray icon"
 msgstr "트레이 아이콘"
 
-#: src/ui/settings.rs:1429
-msgid "Automatic follows your system’s light or dark mode."
-msgstr ""
-
-#: src/ui/settings.rs:1458
+#: src/ui/settings.rs:1489
 msgid "Reconnect"
 msgstr "다시 연결"
 
-#: src/ui/settings.rs:1469
+#: src/ui/settings.rs:1500
 msgid "Normal · 96 kbps"
 msgstr "보통 · 96kbps"
 
-#: src/ui/settings.rs:1470
+#: src/ui/settings.rs:1501
 msgid "High · 160 kbps"
 msgstr "높음 · 160kbps"
 
-#: src/ui/settings.rs:1471
+#: src/ui/settings.rs:1502
 msgid "Very high · 320 kbps"
 msgstr "매우 높음 · 320kbps"
 
-#: src/ui/settings.rs:1576
+#: src/ui/settings.rs:1606 src/ui/settings.rs:1937 src/settings.rs:276
+msgid "Follow system"
+msgstr "시스템 설정 따르기"
+
+#: src/ui/settings.rs:1607
 msgctxt "tray icon"
 msgid "Colour"
 msgstr "컬러"
 
-#: src/ui/settings.rs:1577
+#: src/ui/settings.rs:1608
 msgctxt "tray icon"
 msgid "White"
 msgstr "흰색"
 
-#: src/ui/settings.rs:1578
+#: src/ui/settings.rs:1609
 msgctxt "tray icon"
 msgid "Black"
 msgstr "검은색"
 
-#: src/ui/settings.rs:1669
+#: src/ui/settings.rs:1700
 msgid "Choose folder"
 msgstr "폴더 선택"
 
-#: src/ui/settings.rs:1670 src/ui/dialogs.rs:321 src/ui/jam.rs:183
+#: src/ui/settings.rs:1701 src/ui/dialogs.rs:321 src/ui/jam.rs:183
 msgid "Remove"
 msgstr "삭제"
 
-#: src/ui/settings.rs:1767
-msgid "Appearance"
-msgstr "화면 표시"
-
-#: src/ui/settings.rs:1768
+#: src/ui/settings.rs:1791
 msgid "Open themes folder"
 msgstr "테마 폴더 열기"
 
-#: src/ui/settings.rs:1769
+#: src/ui/settings.rs:1792
 msgid "Tint backgrounds with album art"
 msgstr ""
 
-#: src/ui/settings.rs:1770
+#: src/ui/settings.rs:1793
 msgid "Compact library sidebar"
 msgstr "간결한 라이브러리 사이드바"
 
-#: src/ui/settings.rs:1771
+#: src/ui/settings.rs:1794
 msgid "Compact track list"
 msgstr "간결한 트랙 목록"
 
-#: src/ui/settings.rs:1772
+#: src/ui/settings.rs:1795
 msgid "Keep screen awake in fullscreen"
 msgstr ""
 
-#: src/ui/settings.rs:1773
+#: src/ui/settings.rs:1796
 msgid "Middle-click autoscroll"
 msgstr "가운데 클릭 자동 스크롤"
 
-#: src/ui/settings.rs:1774
+#: src/ui/settings.rs:1797
 msgid "Custom title bar"
 msgstr "사용자 지정 제목 표시줄"
 
-#: src/ui/settings.rs:1776
+#: src/ui/settings.rs:1799
 msgid "Player bar visualizer"
 msgstr "플레이어 바 시각화"
 
-#: src/ui/settings.rs:1777
+#: src/ui/settings.rs:1800
 msgid "Click player bar to change visualizer"
 msgstr "플레이어 바를 클릭하여 시각화 변경"
 
-#: src/ui/settings.rs:1793
+#: src/ui/settings.rs:1816
 msgid "Follow system uses your Omarchy colours."
 msgstr "시스템 설정 따르기는 Omarchy 색상을 사용합니다."
 
-#: src/ui/settings.rs:1797
-msgid "Follow system uses your desktop's light or dark appearance."
-msgstr "시스템 설정 따르기는 데스크톱의 라이트 또는 다크 모드를 사용합니다."
-
-#: src/ui/settings.rs:1802 src/ui/settings.rs:3036 src/ui/login.rs:1104
+#: src/ui/settings.rs:1822 src/ui/settings.rs:2962 src/ui/login.rs:1104
 msgid "Language"
 msgstr "언어"
 
-#: src/ui/settings.rs:1805
-msgid ""
-"System follows your computer's language. Untranslated text stays in English."
-msgstr ""
-"시스템은 컴퓨터의 언어를 따릅니다. 번역되지 않은 텍스트는 영어로 표시됩니다."
-
-#: src/ui/settings.rs:1812
-msgid ""
-"Tint page headers and the player background. Separate from the accent colour."
+#: src/ui/settings.rs:1823
+msgid "Untranslated text appears in English."
 msgstr ""
 
-#: src/ui/settings.rs:1817
-msgid "Show names without covers in the sidebar."
-msgstr "사이드바에 커버 없이 이름만 표시합니다."
+#: src/ui/settings.rs:1827
+msgid "Applies to page headers and the player background."
+msgstr ""
 
-#: src/ui/settings.rs:1821
-msgid "Show each track on one line without a cover."
-msgstr "각 트랙을 커버 없이 한 줄로 표시합니다."
+#: src/ui/settings.rs:1831
+msgid "Hide cover art in the sidebar."
+msgstr ""
 
-#: src/ui/settings.rs:1824
+#: src/ui/settings.rs:1835
+msgid "Show one line per track and hide cover art."
+msgstr ""
+
+#: src/ui/settings.rs:1838
 msgid "Interface zoom"
 msgstr "인터페이스 확대/축소"
 
-#: src/ui/settings.rs:1828
-msgid "Ctrl+Plus and Ctrl+Minus work anywhere; Ctrl+0 resets."
+#: src/ui/settings.rs:1840
+msgid "Press Ctrl+0 to reset zoom."
 msgstr ""
-"Ctrl+플러스와 Ctrl+마이너스는 어디서나 작동하며, Ctrl+0으로 초기화합니다."
-
-#: src/ui/settings.rs:1832
-msgid "Cmd+Plus and Cmd+Minus work anywhere; Cmd+0 resets."
-msgstr "Cmd+플러스와 Cmd+마이너스는 어디서나 작동하며, Cmd+0으로 초기화합니다."
 
 #: src/ui/settings.rs:1841
-msgid ""
-"Middle-click a list, then move the pointer to scroll it. Off by default, "
-"because a middle click usually pastes on Linux."
+msgid "Press Cmd+0 to reset zoom."
 msgstr ""
-"목록을 가운데 클릭한 후 포인터를 움직여 스크롤합니다. Linux에서는 가운데 클릭"
-"이 보통 붙여넣기이므로 기본적으로 꺼져 있습니다."
 
 #: src/ui/settings.rs:1849
-msgid ""
-"Draw SpotDesk's own title bar and window buttons instead of the desktop's."
-msgstr "데스크톱 대신 SpotDesk 자체의 제목 표시줄과 창 버튼을 그립니다."
-
-#: src/ui/settings.rs:1857
-msgid ""
-"Show the song moving behind the player bar's controls while it plays here."
+msgid "Middle-click a list, then move the pointer to scroll."
 msgstr ""
-"이 컴퓨터에서 재생하는 동안 플레이어 바의 컨트롤 뒤에 곡의 움직임을 표시합니"
-"다."
 
-#: src/ui/settings.rs:1862
-msgid "Allow clicks on empty player bar space to cycle the visualizer."
-msgstr "플레이어 바의 빈 공간을 클릭하면 시각화를 순환합니다."
+#: src/ui/settings.rs:1855
+msgid "Use SpotDesk’s title bar and window buttons."
+msgstr ""
 
-#: src/ui/settings.rs:1865
-msgid "Frame rate"
-msgstr "프레임 레이트"
+#: src/ui/settings.rs:1863
+msgid "Click empty space in the player bar to cycle styles."
+msgstr ""
+
+#: src/ui/settings.rs:1867
+msgid "Visualizer frame rate"
+msgstr ""
 
 #: src/ui/settings.rs:1868
-msgid ""
-"How often the player bar and mini player visualizers draw. Lower rates use "
-"fewer resources. MilkDrop has its own."
+msgid "Lower rates use fewer resources."
 msgstr ""
-"플레이어 바와 미니 플레이어 시각화를 그리는 빈도입니다. 낮을수록 리소스를 적"
-"게 사용합니다. MilkDrop은 별도로 설정합니다."
 
-#: src/ui/settings.rs:1871 src/ui/settings.rs:1964
+#: src/ui/settings.rs:1870
 msgid "Colour mode"
 msgstr ""
 
-#: src/ui/settings.rs:1871
-msgid "Use light mode, dark mode, or follow your computer."
-msgstr ""
-
-#: src/ui/settings.rs:1873
+#: src/ui/settings.rs:1874
 msgid "Accent colour"
 msgstr ""
 
-#: src/ui/settings.rs:1874
-msgid ""
-"Use default green, the theme accent, a custom colour, or the current album "
-"artwork."
+#: src/ui/settings.rs:1878 src/ui/settings.rs:2076
+msgid "Lyrics highlight colour"
 msgstr ""
 
-#: src/ui/settings.rs:1875 src/ui/settings.rs:1998
-msgid "Fullscreen lyrics: follow app accent"
+#: src/ui/settings.rs:1879
+msgid "Applies to the active line in fullscreen lyrics."
 msgstr ""
 
-#: src/ui/settings.rs:1876
-msgid ""
-"Use the app accent for highlighted lyrics. Turn off to choose a separate "
-"text colour."
-msgstr ""
-
-#: src/ui/settings.rs:1877
-msgid "Fullscreen lyrics accent"
-msgstr ""
-
-#: src/ui/settings.rs:1878
-msgid "Choose the highlighted text colour for fullscreen lyrics only."
-msgstr ""
-
-#: src/ui/settings.rs:1880 src/ui/settings.rs:3155
-msgid "Font"
-msgstr ""
-
-#: src/ui/settings.rs:1881
-msgid "Choose an installed font. Changes preview throughout the app."
+#: src/ui/settings.rs:1883 src/ui/settings.rs:3081
+msgid "Interface font"
 msgstr ""
 
 #: src/ui/settings.rs:1884
-msgid ""
-"Prevent the display from turning off automatically while SpotDesk is "
-"fullscreen."
+msgid "Preview fonts as you choose."
 msgstr ""
 
-#: src/ui/settings.rs:1935
-msgid "This theme controls the interface font."
+#: src/ui/settings.rs:1896
+msgid "Theme and colour"
 msgstr ""
 
-#: src/ui/settings.rs:1948 src/settings.rs:276
-msgid "Follow system"
-msgstr "시스템 설정 따르기"
-
-#: src/ui/settings.rs:1949
+#: src/ui/settings.rs:1938
 msgid "Light"
 msgstr ""
 
-#: src/ui/settings.rs:1950
+#: src/ui/settings.rs:1939
 msgid "Dark"
 msgstr ""
 
-#: src/ui/settings.rs:2018
+#: src/ui/settings.rs:1981
+msgid "Text and scale"
+msgstr ""
+
+#: src/ui/settings.rs:2002
+msgid "This theme controls the interface font."
+msgstr ""
+
+#: src/ui/settings.rs:2036
+msgid "Fullscreen lyrics"
+msgstr ""
+
+#: src/ui/settings.rs:2050
+msgid "App accent"
+msgstr ""
+
+#: src/ui/settings.rs:2051
 msgid "Default"
 msgstr ""
 
-#: src/ui/settings.rs:2074
+#: src/ui/settings.rs:2099
+msgid "Visualizers"
+msgstr ""
+
+#: src/ui/settings.rs:2109
 msgid "Off"
 msgstr "끄기"
 
-#: src/ui/settings.rs:2075
+#: src/ui/settings.rs:2110
 msgid "Spectrum"
 msgstr "스펙트럼"
 
-#: src/ui/settings.rs:2076
+#: src/ui/settings.rs:2111
 msgid "Waveform"
 msgstr "파형"
 
-#: src/ui/settings.rs:2291 src/ui/keys.rs:362
+#: src/ui/settings.rs:2201
+msgid "Language and library"
+msgstr ""
+
+#: src/ui/settings.rs:2237
+msgid "Window and interaction"
+msgstr ""
+
+#: src/ui/settings.rs:2284 src/ui/keys.rs:362
 msgid "Mini player"
 msgstr "미니 플레이어"
 
-#: src/ui/settings.rs:2292 src/ui/winamp/mod.rs:757 src/ui/winamp/mod.rs:895
+#: src/ui/settings.rs:2285 src/ui/winamp/mod.rs:757 src/ui/winamp/mod.rs:895
 msgid "Always on top"
 msgstr "항상 위에 표시"
 
-#: src/ui/settings.rs:2293
+#: src/ui/settings.rs:2286
 msgid "Show the mini player in taskbar"
 msgstr "미니 플레이어를 작업 표시줄에 표시"
 
-#: src/ui/settings.rs:2294
+#: src/ui/settings.rs:2287
 msgid "Random skin"
 msgstr "무작위 스킨"
 
-#: src/ui/settings.rs:2295
+#: src/ui/settings.rs:2288
 msgid "Winamp"
 msgstr "Winamp"
 
-#: src/ui/settings.rs:2296
+#: src/ui/settings.rs:2289
 msgid "Windows Media Player"
 msgstr "Windows Media Player"
 
-#: src/ui/settings.rs:2308
-msgid "Show the mini player"
-msgstr "미니 플레이어 표시"
-
-#: src/ui/settings.rs:2312
-msgid ""
-"Use a Winamp or Windows Media Player skin. Press Ctrl+M to return. Drop a "
-"skin on either window to add it."
+#: src/ui/settings.rs:2301 src/ui/settings.rs:2356
+msgid "Open mini player"
 msgstr ""
-"Winamp 또는 Windows Media Player 스킨을 사용합니다. Ctrl+M을 누르면 돌아옵니"
-"다. 스킨을 두 창 중 하나에 끌어다 놓으면 추가됩니다."
 
-#: src/ui/settings.rs:2316
-msgid ""
-"Use a Winamp or Windows Media Player skin. Press Cmd+Shift+M to return. Drop "
-"a skin on either window to add it."
+#: src/ui/settings.rs:2303
+msgid "Press Ctrl+M to return to the main window."
 msgstr ""
-"Winamp 또는 Windows Media Player 스킨을 사용합니다. Cmd+Shift+M을 누르면 돌아"
-"옵니다. 스킨을 두 창 중 하나에 끌어다 놓으면 추가됩니다."
 
-#: src/ui/settings.rs:2327 src/ui/settings.rs:2441
-msgid "Classic .wsz skins. Find more at the Winamp Skin Museum."
+#: src/ui/settings.rs:2304
+msgid "Press Cmd+Shift+M to return to the main window."
 msgstr ""
-"클래식 .wsz 스킨입니다. 더 많은 스킨은 Winamp Skin Museum에서 찾을 수 있습니"
-"다."
 
-#: src/ui/settings.rs:2338 src/ui/settings.rs:2509 src/ui/settings.rs:2529
-msgid ""
-"Windows Media Player .wmz skins. Find more in the Internet Archive's "
-"collection."
+#: src/ui/settings.rs:2312 src/ui/settings.rs:2414
+msgid "Supports .wsz skins."
 msgstr ""
-"Windows Media Player .wmz 스킨입니다. Internet Archive 컬렉션에서 더 찾아보세"
-"요."
 
-#: src/ui/settings.rs:2345
-msgid "Pick another skin each time the mini player opens."
-msgstr "미니 플레이어를 열 때마다 다른 스킨을 고릅니다."
+#: src/ui/settings.rs:2320 src/ui/settings.rs:2476 src/ui/settings.rs:2492
+msgid "Supports .wmz skins."
+msgstr ""
 
-#: src/ui/settings.rs:2348 src/ui/winamp/mod.rs:744
+#: src/ui/settings.rs:2326
+msgid "Pick a skin each time the mini player opens."
+msgstr ""
+
+#: src/ui/settings.rs:2329 src/ui/winamp/mod.rs:744
 msgid "Size"
 msgstr "크기"
 
-#: src/ui/settings.rs:2349
-msgid "Whole-number scaling keeps skin pixels sharp."
-msgstr "정수 배율로 스킨 픽셀을 선명하게 유지합니다."
+#: src/ui/settings.rs:2330
+msgid "Whole-number sizes keep skins sharp."
+msgstr ""
 
-#: src/ui/settings.rs:2354
-msgid "Keep the mini player above everything else."
-msgstr "미니 플레이어를 다른 모든 창 위에 표시합니다."
-
-#: src/ui/settings.rs:2360 src/ui/winamp/mod.rs:767
+#: src/ui/settings.rs:2341 src/ui/winamp/mod.rs:767
 msgid "Show in taskbar"
 msgstr "작업 표시줄에 표시"
 
-#: src/ui/settings.rs:2363
-msgid ""
-"Keep a taskbar button for the mini player. The tray icon stays available "
-"when hidden."
+#: src/ui/settings.rs:2342
+msgid "The tray icon stays available when this is off."
 msgstr ""
-"미니 플레이어의 작업 표시줄 버튼을 유지합니다. 숨겨도 트레이 아이콘은 계속 사"
-"용할 수 있습니다."
 
-#: src/ui/settings.rs:2368
+#: src/ui/settings.rs:2346
 msgid "Skins folder"
 msgstr "스킨 폴더"
 
-#: src/ui/settings.rs:2371
-msgid "Winamp and Windows Media Player skins are both kept here."
-msgstr "Winamp와 Windows Media Player 스킨은 모두 여기에 보관됩니다."
+#: src/ui/settings.rs:2347
+msgid "Drop a skin file onto either window to install it."
+msgstr ""
 
-#: src/ui/settings.rs:2381
-msgid "Switch to it"
-msgstr "전환하기"
-
-#: src/ui/settings.rs:2414
+#: src/ui/settings.rs:2389
 msgid "Skin Museum"
 msgstr "Skin Museum"
 
-#: src/ui/settings.rs:2457
+#: src/ui/settings.rs:2429
 msgid "Original skin from Spotifast."
 msgstr ""
 
-#: src/ui/settings.rs:2483
+#: src/ui/settings.rs:2455
 msgid "Windows Media Player Skins Collection"
 msgstr "Windows Media Player 스킨 컬렉션"
 
-#: src/ui/settings.rs:2498
+#: src/ui/settings.rs:2470
 #, rust-format
 msgid "Installed skins are in {folder}. None of this kind yet."
 msgstr "설치된 스킨은 {folder}에 있습니다. 이 종류의 스킨은 아직 없습니다."
 
-#: src/ui/settings.rs:2609
+#: src/ui/settings.rs:2571
 msgid "Storage"
 msgstr "저장 공간"
 
-#: src/ui/settings.rs:2619
+#: src/ui/settings.rs:2581
 msgid "Artwork cache"
 msgstr "아트워크 캐시"
 
 #. Translators: {folder} is the path of a cache folder.
-#: src/ui/settings.rs:2621 src/ui/settings.rs:2627
+#: src/ui/settings.rs:2583 src/ui/settings.rs:2589
 #, rust-format
 msgid "Stored in {folder}"
 msgstr "{folder}에 저장됨"
 
-#: src/ui/settings.rs:2632
+#: src/ui/settings.rs:2594
 msgid "Play history"
 msgstr "재생 기록"
 
-#. Translators: {file} is the path of the play history file.
-#: src/ui/settings.rs:2636
-#, rust-format
-msgid "Tracks played here are stored in {file}. This file is never uploaded."
+#: src/ui/settings.rs:2595
+msgid "Stored on this device and never uploaded."
 msgstr ""
-"이 컴퓨터에서 재생한 트랙은 {file}에 저장됩니다. 이 파일은 업로드되지 않습니"
-"다."
 
-#: src/ui/settings.rs:2649 src/ui/settings.rs:2751
+#: src/ui/settings.rs:2606 src/ui/settings.rs:2703
 msgid "Checking…"
 msgstr "확인 중…"
 
-#: src/ui/settings.rs:2651 src/ui/collection.rs:1203 src/ui/collection.rs:1230
+#: src/ui/settings.rs:2608 src/ui/collection.rs:1203 src/ui/collection.rs:1230
 msgid "Unavailable"
 msgstr "사용할 수 없음"
 
-#: src/ui/settings.rs:2661
-msgid "Clear artwork"
-msgstr "아트워크 지우기"
+#: src/ui/settings.rs:2618
+msgid "Clear artwork cache"
+msgstr ""
 
-#: src/ui/settings.rs:2671
+#: src/ui/settings.rs:2628
 msgid "Clearing…"
 msgstr "지우는 중…"
 
-#: src/ui/settings.rs:2673
+#: src/ui/settings.rs:2630
 msgid "Clear audio"
 msgstr "오디오 지우기"
 
-#: src/ui/settings.rs:2690
+#: src/ui/settings.rs:2647
 msgid "Clear history"
 msgstr "기록 지우기"
 
-#: src/ui/settings.rs:2735 src/ui/show.rs:59
+#: src/ui/settings.rs:2692 src/ui/show.rs:59
 msgid "About"
 msgstr "정보"
 
-#: src/ui/settings.rs:2736
-msgid "Your Spotify. Your way."
-msgstr ""
-
-#: src/ui/settings.rs:2739
+#: src/ui/settings.rs:2695
 msgid ""
-"SpotDesk is an unofficial Spotify desktop client and is not affiliated with "
-"Spotify. Manage your Spotify library your way and customize SpotDesk to suit "
-"you."
+"SpotDesk is an unofficial Spotify desktop client with no affiliation to "
+"Spotify. Browse your library, manage playlists, and make the player your own "
+"with themes and mini player skins."
 msgstr ""
 
-#: src/ui/settings.rs:2743
+#: src/ui/settings.rs:2699
 msgid ""
-"SpotDesk is an enhanced fork of Spotifast, originally developed by Carmine "
-"Paolino (crmne) and contributors. It builds upon their work with SpotCore-"
-"powered playback and services. Special thanks to the original developers and "
-"contributors for their work."
+"SpotDesk is an enhanced fork of Spotifast by Carmine Paolino (crmne) and "
+"contributors."
 msgstr ""
 
-#: src/ui/settings.rs:2747
-msgid "Built with Rust, egui, fastframe and powered by SpotCore."
-msgstr ""
-
-#: src/ui/settings.rs:2749
+#: src/ui/settings.rs:2701
 msgid "Made with ❤️ by Tharuk Renuja."
 msgstr ""
 
-#: src/ui/settings.rs:2750
+#: src/ui/settings.rs:2702
 msgid "Check for updates"
 msgstr "업데이트 확인"
 
-#: src/ui/settings.rs:2752
+#: src/ui/settings.rs:2704
 msgid "Source code"
 msgstr "소스 코드"
 
+#: src/ui/settings.rs:2706
+#, rust-format
+msgid "Version {version}"
+msgstr ""
+
 #. Translators: {query} is the text typed into the settings search field.
-#: src/ui/settings.rs:2873
+#: src/ui/settings.rs:2807
 #, rust-format
 msgid "No settings for “{query}”"
 msgstr "“{query}”에 대한 설정이 없습니다"
 
-#: src/ui/settings.rs:2874
+#: src/ui/settings.rs:2808
 msgid "Try fewer words, or check the spelling."
 msgstr "더 적은 단어를 사용하거나 철자를 확인하세요."
 
-#: src/ui/settings.rs:2907
+#: src/ui/settings.rs:2841
 msgctxt "start with your computer"
 msgid "Off"
 msgstr "끄기"
 
-#: src/ui/settings.rs:2908
-msgid "With the window"
-msgstr "창 열기"
+#: src/ui/settings.rs:2842
+msgid "Open window"
+msgstr ""
 
-#: src/ui/settings.rs:2912
-msgid "In the menu bar"
-msgstr "메뉴 막대에서"
+#: src/ui/settings.rs:2846
+msgid "Start in menu bar"
+msgstr ""
 
-#: src/ui/settings.rs:2914
-msgid "In the tray"
-msgstr "트레이에서"
+#: src/ui/settings.rs:2848
+msgid "Start in tray"
+msgstr ""
 
-#: src/ui/settings.rs:2933
+#: src/ui/settings.rs:2867
 msgid "Allow SpotDesk in System Settings, General, Login Items."
 msgstr "시스템 설정 > 일반 > 로그인 항목에서 SpotDesk를 허용하세요."
 
-#: src/ui/settings.rs:2939
-msgid ""
-"Starting in the menu bar needs Keep music playing when the window closes. "
-"Until then, the window opens."
+#: src/ui/settings.rs:2873
+msgid "Turn on Keep playing when closed to start in the menu bar."
 msgstr ""
-"메뉴 막대에서 시작하려면 '창을 닫아도 음악 계속 재생'이 켜져 있어야 합니다. "
-"그 전까지는 창이 열립니다."
 
-#: src/ui/settings.rs:2944
-msgid ""
-"Starting in the tray needs Keep music playing when the window closes. Until "
-"then, the window opens."
+#: src/ui/settings.rs:2878
+msgid "Turn on Keep playing when closed to start in the tray."
 msgstr ""
-"트레이에서 시작하려면 '창을 닫아도 음악 계속 재생'이 켜져 있어야 합니다. 그 "
-"전까지는 창이 열립니다."
 
-#: src/ui/settings.rs:2950
-msgid "Open SpotDesk when you log in, with its window or in the menu bar."
-msgstr "로그인할 때 SpotDesk를 창과 함께 열거나 메뉴 막대에서 시작합니다."
-
-#: src/ui/settings.rs:2955
-msgid "Open SpotDesk when you log in, with its window or in the tray."
-msgstr "로그인할 때 SpotDesk를 창과 함께 열거나 트레이에서 시작합니다."
-
-#: src/ui/settings.rs:3008
+#: src/ui/settings.rs:2934
 msgctxt "language"
 msgid "System"
 msgstr "시스템"
 
-#: src/ui/settings.rs:3074
+#: src/ui/settings.rs:3000
 msgid "Theme font"
 msgstr ""
 
-#: src/ui/settings.rs:3111
+#: src/ui/settings.rs:3037
 msgid "Search fonts"
 msgstr ""
 
-#: src/ui/settings.rs:3123
+#: src/ui/settings.rs:3049
 msgid "No matching fonts."
 msgstr ""
 
-#: src/ui/settings.rs:3146
+#: src/ui/settings.rs:3072
 msgid "Finding installed fonts…"
 msgstr ""
 
-#: src/ui/settings.rs:3161
+#: src/ui/settings.rs:3087
 msgid "Loading font…"
 msgstr ""
 
-#: src/ui/settings.rs:3165
+#: src/ui/settings.rs:3091
 msgid "Font unavailable. Using the default font."
 msgstr ""
 
@@ -3733,8 +3648,28 @@ msgstr ""
 msgid "This theme uses a fixed color mode."
 msgstr ""
 
-#: src/ui/login.rs:2083 src/ui/login.rs:2162
-msgid "Playback Mode"
+#: src/ui/login.rs:2008 src/ui/login.rs:2247
+msgid "Soloist key"
+msgstr "Soloist 키"
+
+#: src/ui/login.rs:2088 src/ui/login.rs:2175
+msgid "Playback mode"
+msgstr ""
+
+#: src/ui/login.rs:2092 src/ui/login.rs:2106
+msgid "Native"
+msgstr ""
+
+#: src/ui/login.rs:2094 src/ui/login.rs:2108
+msgid "Web"
+msgstr ""
+
+#: src/ui/login.rs:2223
+msgid "Native playback requires Spotify Premium and a Soloist key."
+msgstr ""
+
+#: src/ui/login.rs:2263
+msgid "Paste your Soloist key"
 msgstr ""
 
 #: src/ui/mod.rs:556
@@ -4624,6 +4559,190 @@ msgstr ""
 msgid "Participants"
 msgstr ""
 
+#~ msgid ""
+#~ "Play the local files your playlists list from a folder on this computer."
+#~ msgstr "플레이리스트에 있는 로컬 파일을 이 컴퓨터의 폴더에서 재생합니다."
+
+#~ msgid "Keep music playing when the window closes"
+#~ msgstr "창을 닫아도 음악 계속 재생"
+
+#~ msgid "Keep playing similar songs when your music ends."
+#~ msgstr "음악이 끝나면 비슷한 곡을 계속 재생합니다."
+
+#~ msgid ""
+#~ "SpotDesk hides to the system tray. Quit from the tray menu or with Ctrl+Q."
+#~ msgstr ""
+#~ "SpotDesk가 시스템 트레이로 숨겨집니다. 트레이 메뉴나 Ctrl+Q로 종료하세요."
+
+#~ msgid ""
+#~ "SpotDesk hides to the menu bar. Quit from its menu-bar icon or with Cmd+Q."
+#~ msgstr ""
+#~ "SpotDesk가 메뉴 막대로 숨겨집니다. 메뉴 막대 아이콘이나 Cmd+Q로 종료하세"
+#~ "요."
+
+#~ msgid "Checks GitHub once a day. No personal data is sent."
+#~ msgstr "하루에 한 번 GitHub를 확인합니다. 개인 정보는 전송되지 않습니다."
+
+#~ msgid "Downloads in the background. You choose when to restart."
+#~ msgstr "백그라운드에서 다운로드합니다. 다시 시작할 시점은 직접 선택합니다."
+
+#~ msgid "Show interactive Now Playing widget when hovering over the notch."
+#~ msgstr "노치에 마우스를 올리면 대화형 지금 재생 중 위젯을 표시합니다."
+
+#~ msgid ""
+#~ "When off, SpotDesk lives in the menu bar and leaves Cmd+Tab. Open it from "
+#~ "its menu-bar icon."
+#~ msgstr ""
+#~ "끄면 SpotDesk가 메뉴 막대에만 있고 Cmd+Tab에도 나타나지 않습니다. 메뉴 막"
+#~ "대 아이콘에서 여세요."
+
+#~ msgid "Appearance"
+#~ msgstr "화면 표시"
+
+#~ msgid "Follow system uses your desktop's light or dark appearance."
+#~ msgstr "시스템 설정 따르기는 데스크톱의 라이트 또는 다크 모드를 사용합니다."
+
+#~ msgid ""
+#~ "System follows your computer's language. Untranslated text stays in "
+#~ "English."
+#~ msgstr ""
+#~ "시스템은 컴퓨터의 언어를 따릅니다. 번역되지 않은 텍스트는 영어로 표시됩니"
+#~ "다."
+
+#~ msgid "Show names without covers in the sidebar."
+#~ msgstr "사이드바에 커버 없이 이름만 표시합니다."
+
+#~ msgid "Show each track on one line without a cover."
+#~ msgstr "각 트랙을 커버 없이 한 줄로 표시합니다."
+
+#~ msgid "Ctrl+Plus and Ctrl+Minus work anywhere; Ctrl+0 resets."
+#~ msgstr ""
+#~ "Ctrl+플러스와 Ctrl+마이너스는 어디서나 작동하며, Ctrl+0으로 초기화합니다."
+
+#~ msgid "Cmd+Plus and Cmd+Minus work anywhere; Cmd+0 resets."
+#~ msgstr ""
+#~ "Cmd+플러스와 Cmd+마이너스는 어디서나 작동하며, Cmd+0으로 초기화합니다."
+
+#~ msgid ""
+#~ "Middle-click a list, then move the pointer to scroll it. Off by default, "
+#~ "because a middle click usually pastes on Linux."
+#~ msgstr ""
+#~ "목록을 가운데 클릭한 후 포인터를 움직여 스크롤합니다. Linux에서는 가운데 "
+#~ "클릭이 보통 붙여넣기이므로 기본적으로 꺼져 있습니다."
+
+#~ msgid ""
+#~ "Draw SpotDesk's own title bar and window buttons instead of the desktop's."
+#~ msgstr "데스크톱 대신 SpotDesk 자체의 제목 표시줄과 창 버튼을 그립니다."
+
+#~ msgid ""
+#~ "Show the song moving behind the player bar's controls while it plays here."
+#~ msgstr ""
+#~ "이 컴퓨터에서 재생하는 동안 플레이어 바의 컨트롤 뒤에 곡의 움직임을 표시합"
+#~ "니다."
+
+#~ msgid "Allow clicks on empty player bar space to cycle the visualizer."
+#~ msgstr "플레이어 바의 빈 공간을 클릭하면 시각화를 순환합니다."
+
+#~ msgid "Frame rate"
+#~ msgstr "프레임 레이트"
+
+#~ msgid ""
+#~ "How often the player bar and mini player visualizers draw. Lower rates "
+#~ "use fewer resources. MilkDrop has its own."
+#~ msgstr ""
+#~ "플레이어 바와 미니 플레이어 시각화를 그리는 빈도입니다. 낮을수록 리소스를 "
+#~ "적게 사용합니다. MilkDrop은 별도로 설정합니다."
+
+#~ msgid "Show the mini player"
+#~ msgstr "미니 플레이어 표시"
+
+#~ msgid ""
+#~ "Use a Winamp or Windows Media Player skin. Press Ctrl+M to return. Drop a "
+#~ "skin on either window to add it."
+#~ msgstr ""
+#~ "Winamp 또는 Windows Media Player 스킨을 사용합니다. Ctrl+M을 누르면 돌아옵"
+#~ "니다. 스킨을 두 창 중 하나에 끌어다 놓으면 추가됩니다."
+
+#~ msgid ""
+#~ "Use a Winamp or Windows Media Player skin. Press Cmd+Shift+M to return. "
+#~ "Drop a skin on either window to add it."
+#~ msgstr ""
+#~ "Winamp 또는 Windows Media Player 스킨을 사용합니다. Cmd+Shift+M을 누르면 "
+#~ "돌아옵니다. 스킨을 두 창 중 하나에 끌어다 놓으면 추가됩니다."
+
+#~ msgid "Classic .wsz skins. Find more at the Winamp Skin Museum."
+#~ msgstr ""
+#~ "클래식 .wsz 스킨입니다. 더 많은 스킨은 Winamp Skin Museum에서 찾을 수 있습"
+#~ "니다."
+
+#~ msgid ""
+#~ "Windows Media Player .wmz skins. Find more in the Internet Archive's "
+#~ "collection."
+#~ msgstr ""
+#~ "Windows Media Player .wmz 스킨입니다. Internet Archive 컬렉션에서 더 찾아"
+#~ "보세요."
+
+#~ msgid "Pick another skin each time the mini player opens."
+#~ msgstr "미니 플레이어를 열 때마다 다른 스킨을 고릅니다."
+
+#~ msgid "Whole-number scaling keeps skin pixels sharp."
+#~ msgstr "정수 배율로 스킨 픽셀을 선명하게 유지합니다."
+
+#~ msgid "Keep the mini player above everything else."
+#~ msgstr "미니 플레이어를 다른 모든 창 위에 표시합니다."
+
+#~ msgid ""
+#~ "Keep a taskbar button for the mini player. The tray icon stays available "
+#~ "when hidden."
+#~ msgstr ""
+#~ "미니 플레이어의 작업 표시줄 버튼을 유지합니다. 숨겨도 트레이 아이콘은 계"
+#~ "속 사용할 수 있습니다."
+
+#~ msgid "Winamp and Windows Media Player skins are both kept here."
+#~ msgstr "Winamp와 Windows Media Player 스킨은 모두 여기에 보관됩니다."
+
+#~ msgid "Switch to it"
+#~ msgstr "전환하기"
+
+#, rust-format
+#~ msgid ""
+#~ "Tracks played here are stored in {file}. This file is never uploaded."
+#~ msgstr ""
+#~ "이 컴퓨터에서 재생한 트랙은 {file}에 저장됩니다. 이 파일은 업로드되지 않습"
+#~ "니다."
+
+#~ msgid "Clear artwork"
+#~ msgstr "아트워크 지우기"
+
+#~ msgid "With the window"
+#~ msgstr "창 열기"
+
+#~ msgid "In the menu bar"
+#~ msgstr "메뉴 막대에서"
+
+#~ msgid "In the tray"
+#~ msgstr "트레이에서"
+
+#~ msgid ""
+#~ "Starting in the menu bar needs Keep music playing when the window closes. "
+#~ "Until then, the window opens."
+#~ msgstr ""
+#~ "메뉴 막대에서 시작하려면 '창을 닫아도 음악 계속 재생'이 켜져 있어야 합니"
+#~ "다. 그 전까지는 창이 열립니다."
+
+#~ msgid ""
+#~ "Starting in the tray needs Keep music playing when the window closes. "
+#~ "Until then, the window opens."
+#~ msgstr ""
+#~ "트레이에서 시작하려면 '창을 닫아도 음악 계속 재생'이 켜져 있어야 합니다. "
+#~ "그 전까지는 창이 열립니다."
+
+#~ msgid "Open SpotDesk when you log in, with its window or in the menu bar."
+#~ msgstr "로그인할 때 SpotDesk를 창과 함께 열거나 메뉴 막대에서 시작합니다."
+
+#~ msgid "Open SpotDesk when you log in, with its window or in the tray."
+#~ msgstr "로그인할 때 SpotDesk를 창과 함께 열거나 트레이에서 시작합니다."
+
 #~ msgid "Spotify custom order"
 #~ msgstr "Spotify 사용자 지정 순서"
 
@@ -5046,9 +5165,6 @@ msgstr ""
 
 #~ msgid "Paste it here."
 #~ msgstr "여기에 붙여넣습니다."
-
-#~ msgid "Soloist key"
-#~ msgstr "Soloist 키"
 
 #~ msgid "Download Soloist"
 #~ msgstr "Soloist 다운로드"

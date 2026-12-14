@@ -41,7 +41,7 @@ Use the player bar to play, pause, skip, seek, shuffle, repeat and adjust volume
 
 For podcasts and audiobook chapters, the player shows speed controls and **−15** / **+15** second buttons when the content and device support them.
 
-Closing the window keeps music playing by default. To change this, open **Settings → General** and turn off **Keep music playing when the window closes**. Use **Quit** from the tray or menu-bar icon to close SpotDesk completely.
+Closing the window keeps music playing by default. To change this, open **Settings → General** and turn off **Keep playing when closed**. Use **Quit** from the tray or menu-bar icon to close SpotDesk completely.
 
 ## Quality and equalizer
 

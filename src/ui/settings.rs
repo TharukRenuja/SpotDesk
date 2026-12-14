@@ -48,7 +48,7 @@ impl Category {
 
 fn appearance_category(index: usize) -> Category {
     match index {
-        1 | 3 | 4 => Category::General,
+        1 | 3 | 4 | 6 | 7 | 16 => Category::General,
         _ => Category::Appearance,
     }
 }
@@ -88,6 +88,7 @@ pub(super) struct RowText<'a> {
     description: std::borrow::Cow<'a, str>,
     available: bool,
     path: Option<String>,
+    keywords: &'static str,
 }
 
 impl<'a> RowText<'a> {
@@ -100,11 +101,17 @@ impl<'a> RowText<'a> {
             description: description.into(),
             available: true,
             path: None,
+            keywords: "",
         }
     }
 
     pub(super) fn when(mut self, available: bool) -> Self {
         self.available = available;
+        self
+    }
+
+    fn with_keywords(mut self, keywords: &'static str) -> Self {
+        self.keywords = keywords;
         self
     }
 
@@ -119,6 +126,7 @@ impl<'a> RowText<'a> {
             && (needle.is_empty()
                 || section.to_lowercase().contains(needle)
                 || row_matches(needle, &self.title, &self.description)
+                || self.keywords.contains(needle)
                 || self
                     .path
                     .as_ref()
@@ -385,7 +393,7 @@ fn local_files_detail(app: &App) -> String {
     let Some(folder) = app.settings.local_files_folder() else {
         return gettext(
             locale,
-            "Play the local files your playlists list from a folder on this computer.",
+            "Choose a folder for local tracks in your playlists.",
         )
         .into_owned();
     };
@@ -629,47 +637,68 @@ pub(super) fn appearance_theme_picker(app: &mut App, ui: &mut egui::Ui) {
     });
 }
 
-pub(super) fn appearance_accent_picker(
-    app: &mut App,
+fn choice_pills<T: Copy + PartialEq>(
     ui: &mut egui::Ui,
-    palette: &crate::theme::Palette,
-) {
-    let locale = app.locale;
-    use crate::settings::AccentSource;
-    let label = |source: AccentSource| {
-        if source == AccentSource::Green {
-            gettext(locale, "Classic")
-        } else {
-            gettext(locale, source.label())
+    palette: &Palette,
+    choices: &[(T, std::borrow::Cow<'_, str>)],
+    current: T,
+) -> T {
+    let gap = 6.0;
+    let width = choices
+        .iter()
+        .map(|(_, label)| theme::soft_button_width(ui, label))
+        .sum::<f32>()
+        + gap * choices.len().saturating_sub(1) as f32;
+    let mut selected = current;
+    let mut choose = |ui: &mut egui::Ui, (value, label): &(T, std::borrow::Cow<'_, str>)| {
+        let active = *value == current;
+        let response = theme::soft_button(ui, palette, None, label, active);
+        response.widget_info(|| {
+            egui::WidgetInfo::selected(
+                egui::WidgetType::Button,
+                ui.is_enabled(),
+                active,
+                label.as_ref(),
+            )
+        });
+        if response.clicked() {
+            selected = *value;
         }
     };
-    if !palette.style.allows_accent_override() {
-        return;
-    }
-    let mut source = app.settings.accent_source;
-    egui::ComboBox::from_id_salt("accent-source")
-        .popup_style(ui.style().as_ref().clone().into())
-        .selected_text(label(source))
-        .show_ui(ui, |ui| {
-            for choice in [
-                AccentSource::Green,
-                AccentSource::Theme,
-                AccentSource::Custom,
-                AccentSource::Artwork,
-            ] {
-                if ui
-                    .selectable_value(&mut source, choice, label(choice))
-                    .clicked()
-                {
-                    ui.close();
-                }
+    if width <= ui.available_width() {
+        ui.horizontal(|ui| {
+            ui.spacing_mut().item_spacing.x = gap;
+            for choice in choices.iter().rev() {
+                choose(ui, choice);
             }
         });
-    if source != app.settings.accent_source {
-        app.actions.push(Action::SetAccentSource(source));
+    } else {
+        ui.with_layout(Layout::top_down(Align::Max), |ui| {
+            ui.spacing_mut().item_spacing.y = gap;
+            for choice in choices {
+                choose(ui, choice);
+            }
+        });
     }
-    if source == AccentSource::Custom {
+    selected
+}
+
+fn appearance_accent_picker(app: &mut App, ui: &mut egui::Ui, palette: &Palette) {
+    use crate::settings::AccentSource;
+    let locale = app.locale;
+    let choices = [
+        (AccentSource::Green, gettext(locale, "Classic green")),
+        (AccentSource::Theme, gettext(locale, "Theme")),
+        (AccentSource::Custom, gettext(locale, "Custom")),
+        (AccentSource::Artwork, gettext(locale, "Album art")),
+    ];
+    let current = app.settings.accent_source;
+    if current == AccentSource::Custom {
         accent_picker(app, ui, false, *palette);
+    }
+    let selected = choice_pills(ui, palette, &choices, current);
+    if selected != current {
+        app.actions.push(Action::SetAccentSource(selected));
     }
 }
 
@@ -820,7 +849,7 @@ fn native_equalizer(app: &mut App, ui: &mut egui::Ui) {
         &palette,
         &gettext(
             locale,
-            "Shape bass, mids and treble with a preset, or drag the points to adjust each frequency.",
+            "Choose a preset or drag the points to adjust the sound.",
         ),
         240.0,
         |ui| {
@@ -1103,7 +1132,7 @@ fn streaming_quality(app: &mut App, ui: &mut egui::Ui) {
         theme::subtle(
             ui,
             &palette,
-            "Connect the player to read its current quality preference.",
+            "Connect the player to change streaming quality.",
         );
     }
 }
@@ -1301,7 +1330,7 @@ pub(super) fn body(app: &mut App, ui: &mut egui::Ui) {
                 &gettext(locale, "Mute ads"),
                 &gettext(
                     locale,
-                    "Set the engine volume to zero during detected ads, then restore it when music resumes.",
+                    "Mutes detected ads and restores your volume when music resumes.",
                 ),
                 80.0,
                 |ui| {
@@ -1326,7 +1355,7 @@ pub(super) fn body(app: &mut App, ui: &mut egui::Ui) {
     let normalize_volume = gettext(locale, "Normalize volume");
     let autoplay = gettext(locale, "Autoplay");
     let gapless = gettext(locale, "Gapless playback");
-    let keep_playing = gettext(locale, "Keep music playing when the window closes");
+    let keep_playing = gettext(locale, "Keep playing when closed");
     let update_checks = gettext(locale, "Automatic update checks");
     let audio_cache = gettext(locale, "Audio cache");
     let apply_playback = gettext(locale, "Apply and restart playback");
@@ -1360,7 +1389,7 @@ pub(super) fn body(app: &mut App, ui: &mut egui::Ui) {
         ),
         RowText::new(
             autoplay.clone(),
-            gettext(locale, "Keep playing similar songs when your music ends."),
+            gettext(locale, "Play similar songs when your music ends."),
         ),
         RowText::new(
             gapless.clone(),
@@ -1371,19 +1400,19 @@ pub(super) fn body(app: &mut App, ui: &mut egui::Ui) {
             super::keys::platform_shortcut(
                 &gettext(
                     locale,
-                    "SpotDesk hides to the system tray. Quit from the tray menu or with Ctrl+Q.",
+                    "Quit SpotDesk from the tray menu or press Ctrl+Q.",
                 ),
                 // macOS has a menu bar where the others have a tray (#1006).
                 &gettext(
                     locale,
-                    "SpotDesk hides to the menu bar. Quit from its menu-bar icon or with Cmd+Q.",
+                    "Quit SpotDesk from its menu bar icon or press Cmd+Q.",
                 ),
             )
             .to_owned(),
         ),
         RowText::new(
             update_checks.clone(),
-            gettext(locale, "Checks GitHub once a day. No personal data is sent."),
+            gettext(locale, "Checks GitHub daily without sending personal data."),
         ),
         RowText::new(
             gettext(locale, "Output buffer"),
@@ -1403,14 +1432,14 @@ pub(super) fn body(app: &mut App, ui: &mut egui::Ui) {
             download_updates.clone(),
             gettext(
                 locale,
-                "Downloads in the background. You choose when to restart.",
+                "You choose when to restart.",
             ),
         ),
         RowText::new(
             gettext(locale, "MacBook notch widget"),
             gettext(
                 locale,
-                "Show interactive Now Playing widget when hovering over the notch.",
+                "Hover over the notch to see Now Playing.",
             ),
         )
         .when(cfg!(target_os = "macos")),
@@ -1419,17 +1448,19 @@ pub(super) fn body(app: &mut App, ui: &mut egui::Ui) {
             show_in_dock.clone(),
             gettext(
                 locale,
-                "When off, SpotDesk lives in the menu bar and leaves Cmd+Tab. Open it from its menu-bar icon.",
+                "Turning this off also hides SpotDesk from Cmd+Tab.",
             ),
         )
         .when(cfg!(target_os = "macos")),
         // The macOS menu bar already draws its icon black or white to match.
         RowText::new(
             gettext(locale, "Tray icon"),
-            gettext(locale, "Automatic follows your system’s light or dark mode."),
+            "",
         )
         .when(!cfg!(target_os = "macos")),
-        RowText::new(start_with_computer.clone(), start_detail).when(start_available),
+        RowText::new(start_with_computer.clone(), start_detail)
+            .with_keywords("startup launch login log in autostart tray menu bar")
+            .when(start_available),
     ];
     for index in [0, 1, 2, 4, 7, 8, 9, 10, 13] {
         playback_rows[index].available &= built_in;
@@ -1572,7 +1603,7 @@ pub(super) fn body(app: &mut App, ui: &mut egui::Ui) {
             {
                 use crate::settings::TrayIcon;
                 let choices = [
-                    (TrayIcon::Automatic, gettext(locale, "Automatic")),
+                    (TrayIcon::Automatic, gettext(locale, "Follow system")),
                     (TrayIcon::Colour, pgettext(locale, "tray icon", "Colour")),
                     (TrayIcon::White, pgettext(locale, "tray icon", "White")),
                     (TrayIcon::Black, pgettext(locale, "tray icon", "Black")),
@@ -1756,15 +1787,7 @@ pub(super) fn body(app: &mut App, ui: &mut egui::Ui) {
         });
     }
 
-    let appearance = gettext(
-        locale,
-        if selected_category == Category::General {
-            "Language & library"
-        } else {
-            "Appearance"
-        },
-    );
-    let theme_title = gettext(locale, "Appearance");
+    let theme_title = gettext(locale, "Theme");
     let themes_folder = gettext(locale, "Open themes folder");
     let accent_from_art = gettext(locale, "Tint backgrounds with album art");
     let sidebar_compact = gettext(locale, "Compact library sidebar");
@@ -1792,45 +1815,30 @@ pub(super) fn body(app: &mut App, ui: &mut egui::Ui) {
             } else if app.custom_themes.follows_omarchy() {
                 gettext(locale, "Follow system uses your Omarchy colours.")
             } else {
-                gettext(
-                    locale,
-                    "Follow system uses your desktop's light or dark appearance.",
-                )
+                "".into()
             }
         }),
         RowText::new(
             gettext(locale, "Language"),
-            gettext(
-                locale,
-                "System follows your computer's language. Untranslated text stays in English.",
-            ),
+            gettext(locale, "Untranslated text appears in English."),
         ),
         RowText::new(
             accent_from_art.clone(),
-            gettext(
-                locale,
-                "Tint page headers and the player background. Separate from the accent colour.",
-            ),
+            gettext(locale, "Applies to page headers and the player background."),
         ),
         RowText::new(
             sidebar_compact.clone(),
-            gettext(locale, "Show names without covers in the sidebar."),
+            gettext(locale, "Hide cover art in the sidebar."),
         ),
         RowText::new(
             tracklist_compact.clone(),
-            gettext(locale, "Show each track on one line without a cover."),
+            gettext(locale, "Show one line per track and hide cover art."),
         ),
         RowText::new(
             gettext(locale, "Interface zoom"),
             super::keys::platform_shortcut(
-                &gettext(
-                    locale,
-                    "Ctrl+Plus and Ctrl+Minus work anywhere; Ctrl+0 resets.",
-                ),
-                &gettext(
-                    locale,
-                    "Cmd+Plus and Cmd+Minus work anywhere; Cmd+0 resets.",
-                ),
+                &gettext(locale, "Press Ctrl+0 to reset zoom."),
+                &gettext(locale, "Press Cmd+0 to reset zoom."),
             )
             .to_owned(),
         ),
@@ -1838,50 +1846,44 @@ pub(super) fn body(app: &mut App, ui: &mut egui::Ui) {
             middle_click.clone(),
             gettext(
                 locale,
-                "Middle-click a list, then move the pointer to scroll it. Off by default, because a middle click usually pastes on Linux.",
+                "Middle-click a list, then move the pointer to scroll.",
             ),
         )
         .when(cfg!(target_os = "linux")),
         RowText::new(
             custom_titlebar.clone(),
-            gettext(
-                locale,
-                "Draw SpotDesk's own title bar and window buttons instead of the desktop's.",
-            ),
+            gettext(locale, "Use SpotDesk’s title bar and window buttons."),
         )
         .when(show_custom_titlebar),
-        RowText::new(
-            player_bar_vis.clone(),
-            gettext(
-                locale,
-                "Show the song moving behind the player bar's controls while it plays here.",
-            ),
-        ),
+        RowText::new(player_bar_vis.clone(), ""),
         RowText::new(
             player_bar_vis_click.clone(),
-            gettext(locale, "Allow clicks on empty player bar space to cycle the visualizer."),
-        ),
-        RowText::new(
-            gettext(locale, "Frame rate"),
             gettext(
                 locale,
-                "How often the player bar and mini player visualizers draw. Lower rates use fewer resources. MilkDrop has its own.",
+                "Click empty space in the player bar to cycle styles.",
             ),
         ),
-        RowText::new(gettext(locale, "Colour mode"), gettext(locale, "Use light mode, dark mode, or follow your computer.")).when(show_mode),
-        RowText::new("", "").when(false),
-        RowText::new(gettext(locale, "Accent colour"),
-            gettext(locale, "Use default green, the theme accent, a custom colour, or the current album artwork.")),
-        RowText::new(gettext(locale, "Fullscreen lyrics: follow app accent"),
-            gettext(locale, "Use the app accent for highlighted lyrics. Turn off to choose a separate text colour.")),
-        RowText::new(gettext(locale, "Fullscreen lyrics accent"),
-            gettext(locale, "Choose the highlighted text colour for fullscreen lyrics only.")).when(!app.settings.lyrics_follow_accent),
         RowText::new(
-            gettext(locale, "Font"),
-            gettext(locale, "Choose an installed font. Changes preview throughout the app."),
+            gettext(locale, "Visualizer frame rate"),
+            gettext(locale, "Lower rates use fewer resources."),
         ),
-        RowText::new(keep_screen_awake.clone(),
-            gettext(locale, "Prevent the display from turning off automatically while SpotDesk is fullscreen.")),
+        RowText::new(gettext(locale, "Colour mode"), "")
+            .with_keywords("light mode dark mode follow system")
+            .when(show_mode),
+        RowText::new("", "").when(false),
+        RowText::new(gettext(locale, "Accent colour"), "")
+            .with_keywords("accent color classic green theme custom album art")
+            .when(palette.style.allows_accent_override()),
+        RowText::new(
+            gettext(locale, "Lyrics highlight colour"),
+            gettext(locale, "Applies to the active line in fullscreen lyrics."),
+        )
+        .with_keywords("fullscreen lyrics accent app accent lyrics highlight color"),
+        RowText::new(
+            gettext(locale, "Interface font"),
+            gettext(locale, "Preview fonts as you choose."),
+        ),
+        RowText::new(keep_screen_awake.clone(), ""),
     ];
     for index in [8, 9, 10] {
         appearance_rows[index].available &= visualizers;
@@ -1890,14 +1892,19 @@ pub(super) fn body(app: &mut App, ui: &mut egui::Ui) {
         let category = appearance_category(index);
         row.available &= category.includes(selected_category, &needle);
     }
-    if section_matches(&needle, &appearance, &appearance_rows) {
+    let appearance_needle = if needle == "appearance" { "" } else { &needle };
+    let group = gettext(locale, "Theme and colour");
+    if [0, 11, 13, 2]
+        .iter()
+        .any(|&index| appearance_rows[index].matches(appearance_needle, &group))
+    {
         any_visible = true;
-        section(ui, &palette, &appearance, |ui| {
+        section(ui, &palette, &group, |ui| {
             filtered_row_sized(
                 ui,
                 &palette,
-                &needle,
-                &appearance,
+                appearance_needle,
+                &group,
                 &appearance_rows[0],
                 240.0,
                 |ui| {
@@ -1921,9 +1928,69 @@ pub(super) fn body(app: &mut App, ui: &mut egui::Ui) {
             filtered_row_sized(
                 ui,
                 &palette,
-                &needle,
-                &appearance,
-                &appearance_rows[16],
+                appearance_needle,
+                &group,
+                &appearance_rows[11],
+                230.0,
+                |ui| {
+                    let choices = [
+                        (ThemeChoice::System, gettext(locale, "Follow system")),
+                        (ThemeChoice::Light, gettext(locale, "Light")),
+                        (ThemeChoice::Dark, gettext(locale, "Dark")),
+                    ];
+                    let mode = choice_pills(ui, &palette, &choices, app.settings.theme);
+                    if mode != app.settings.theme {
+                        app.actions.push(Action::SetThemeMode(mode));
+                    }
+                },
+            );
+            if palette.style.allows_accent_override() {
+                filtered_row_sized(
+                    ui,
+                    &palette,
+                    appearance_needle,
+                    &group,
+                    &appearance_rows[13],
+                    350.0,
+                    |ui| {
+                        appearance_accent_picker(app, ui, &palette);
+                    },
+                );
+            }
+            filtered_row(
+                ui,
+                &palette,
+                appearance_needle,
+                &group,
+                &appearance_rows[2],
+                |ui| {
+                    if widgets::switch(
+                        ui,
+                        &palette,
+                        &accent_from_art,
+                        &mut app.settings.accent_from_art,
+                    )
+                    .changed()
+                    {
+                        changed = true;
+                    }
+                },
+            );
+        });
+    }
+    let group = gettext(locale, "Text and scale");
+    if [15, 5]
+        .iter()
+        .any(|&index| appearance_rows[index].matches(appearance_needle, &group))
+    {
+        any_visible = true;
+        section(ui, &palette, &group, |ui| {
+            filtered_row_sized(
+                ui,
+                &palette,
+                appearance_needle,
+                &group,
+                &appearance_rows[15],
                 240.0,
                 |ui| {
                     ui.add_enabled_ui(palette.style.allow_font_override, |ui| {
@@ -1939,21 +2006,66 @@ pub(super) fn body(app: &mut App, ui: &mut egui::Ui) {
             filtered_row(
                 ui,
                 &palette,
-                &needle,
-                &appearance,
-                &appearance_rows[11],
+                appearance_needle,
+                &group,
+                &appearance_rows[5],
                 |ui| {
-                    let mut mode = app.settings.theme;
-                    let label = |choice| match choice {
-                        ThemeChoice::System => gettext(locale, "Follow system"),
-                        ThemeChoice::Light => gettext(locale, "Light"),
-                        ThemeChoice::Dark => gettext(locale, "Dark"),
-                    };
-                    egui::ComboBox::from_id_salt("theme-mode")
-                        .selected_text(label(mode))
+                    ui.horizontal(|ui| {
+                        ui.spacing_mut().item_spacing.x = 6.0;
+                        let mut zoom = app.settings.zoom;
+                        if theme::soft_button(ui, &palette, None, "+", false).clicked() {
+                            zoom = (zoom + 0.1).min(2.5);
+                        }
+                        theme::text(
+                            ui,
+                            format!("{:.0}%", zoom * 100.0),
+                            theme::medium(13.5),
+                            palette.text,
+                        );
+                        if theme::soft_button(ui, &palette, None, "-", false).clicked() {
+                            zoom = (zoom - 0.1).max(0.5);
+                        }
+                        if (zoom - app.settings.zoom).abs() > 0.001 {
+                            app.actions.push(Action::SetInterfaceZoom(zoom));
+                        }
+                    });
+                },
+            );
+        });
+    }
+    let group = gettext(locale, "Fullscreen lyrics");
+    if appearance_rows[14].matches(appearance_needle, &group) {
+        any_visible = true;
+        section(ui, &palette, &group, |ui| {
+            filtered_row_sized(
+                ui,
+                &palette,
+                appearance_needle,
+                &group,
+                &appearance_rows[14],
+                230.0,
+                |ui| {
+                    use crate::settings::AccentSource;
+                    let choices = [
+                        (None, gettext(locale, "App accent")),
+                        (Some(AccentSource::Green), gettext(locale, "Default")),
+                        (Some(AccentSource::Theme), gettext(locale, "Theme")),
+                        (Some(AccentSource::Custom), gettext(locale, "Custom")),
+                        (Some(AccentSource::Artwork), gettext(locale, "Album art")),
+                    ];
+                    let current = (!app.settings.lyrics_follow_accent)
+                        .then_some(app.settings.lyrics_accent_source);
+                    let mut selected = current;
+                    let label = choices
+                        .iter()
+                        .find(|(source, _)| *source == current)
+                        .map(|(_, label)| label.as_ref())
+                        .unwrap_or_default();
+                    egui::ComboBox::from_id_salt("lyrics-accent-source")
+                        .selected_text(label)
                         .show_ui(ui, |ui| {
-                            for choice in ThemeChoice::ALL {
-                                ui.selectable_value(&mut mode, choice, label(choice));
+                            for (source, label) in &choices {
+                                ui.selectable_value(&mut selected, *source, label.as_ref());
                             }
                         })
                         .response
@@ -1961,113 +2073,36 @@ pub(super) fn body(app: &mut App, ui: &mut egui::Ui) {
                             let mut info = egui::WidgetInfo::labeled(
                                 egui::WidgetType::ComboBox,
                                 ui.is_enabled(),
-                                gettext(locale, "Colour mode"),
+                                gettext(locale, "Lyrics highlight colour"),
                             );
-                            info.current_text_value = Some(label(mode).to_string());
+                            info.current_text_value = Some(label.to_owned());
                             info
                         });
-                    if mode != app.settings.theme {
-                        app.actions.push(Action::SetThemeMode(mode));
-                    }
-                },
-            );
-            if palette.style.allows_accent_override() {
-                filtered_row_sized(
-                    ui,
-                    &palette,
-                    &needle,
-                    &appearance,
-                    &appearance_rows[13],
-                    230.0,
-                    |ui| {
-                        appearance_accent_picker(app, ui, &palette);
-                    },
-                );
-            }
-            filtered_row(
-                ui,
-                &palette,
-                &needle,
-                &appearance,
-                &appearance_rows[14],
-                |ui| {
-                    let mut follow = app.settings.lyrics_follow_accent;
-                    if widgets::switch(
-                        ui,
-                        &palette,
-                        &gettext(locale, "Fullscreen lyrics: follow app accent"),
-                        &mut follow,
-                    )
-                    .changed()
-                    {
-                        app.actions.push(Action::SetLyricsFollowAccent(follow));
-                    }
-                },
-            );
-            filtered_row_sized(
-                ui,
-                &palette,
-                &needle,
-                &appearance,
-                &appearance_rows[15],
-                230.0,
-                |ui| {
-                    use crate::settings::AccentSource;
-                    let label = |source: AccentSource| {
-                        if source == AccentSource::Green {
-                            gettext(locale, "Default")
-                        } else {
-                            gettext(locale, source.label())
-                        }
-                    };
-                    let mut source = app.settings.lyrics_accent_source;
-                    egui::ComboBox::from_id_salt("lyrics-accent-source")
-                        .selected_text(label(source))
-                        .show_ui(ui, |ui| {
-                            for choice in [
-                                AccentSource::Green,
-                                AccentSource::Theme,
-                                AccentSource::Custom,
-                                AccentSource::Artwork,
-                            ] {
-                                ui.selectable_value(&mut source, choice, label(choice));
+                    if selected != current {
+                        if let Some(source) = selected {
+                            if source != app.settings.lyrics_accent_source {
+                                app.actions.push(Action::SetLyricsAccentSource(source));
                             }
-                        });
-                    if source != app.settings.lyrics_accent_source {
-                        app.actions.push(Action::SetLyricsAccentSource(source));
+                        }
+                        if selected.is_none() != app.settings.lyrics_follow_accent {
+                            app.actions
+                                .push(Action::SetLyricsFollowAccent(selected.is_none()));
+                        }
                     }
-                    if source == AccentSource::Custom {
+                    if current == Some(AccentSource::Custom) {
                         accent_picker(app, ui, true, palette);
                     }
                 },
             );
-            filtered_row(
-                ui,
-                &palette,
-                &needle,
-                &appearance,
-                &appearance_rows[1],
-                |ui| language_picker(app, ui, 200.0),
-            );
-            filtered_row(
-                ui,
-                &palette,
-                &needle,
-                &appearance,
-                &appearance_rows[2],
-                |ui| {
-                    if widgets::switch(
-                        ui,
-                        &palette,
-                        &accent_from_art,
-                        &mut app.settings.accent_from_art,
-                    )
-                    .changed()
-                    {
-                        changed = true;
-                    }
-                },
-            );
+        });
+    }
+    let group = gettext(locale, "Visualizers");
+    if [8, 9, 10]
+        .iter()
+        .any(|&index| appearance_rows[index].matches(appearance_needle, &group))
+    {
+        any_visible = true;
+        section(ui, &palette, &group, |ui| {
             {
                 use crate::settings::PlayerBarVis;
                 let choices = [
@@ -2084,8 +2119,8 @@ pub(super) fn body(app: &mut App, ui: &mut egui::Ui) {
                 filtered_row_sized(
                     ui,
                     &palette,
-                    &needle,
-                    &appearance,
+                    appearance_needle,
+                    &group,
                     &appearance_rows[8],
                     choices_width,
                     |ui| {
@@ -2126,8 +2161,8 @@ pub(super) fn body(app: &mut App, ui: &mut egui::Ui) {
             filtered_row(
                 ui,
                 &palette,
-                &needle,
-                &appearance,
+                appearance_needle,
+                &group,
                 &appearance_rows[9],
                 |ui| {
                     if widgets::switch(
@@ -2145,8 +2180,8 @@ pub(super) fn body(app: &mut App, ui: &mut egui::Ui) {
             filtered_row(
                 ui,
                 &palette,
-                &needle,
-                &appearance,
+                appearance_needle,
+                &group,
                 &appearance_rows[10],
                 |ui| {
                     if let Some(rate) = frame_rate_dial(
@@ -2161,127 +2196,85 @@ pub(super) fn body(app: &mut App, ui: &mut egui::Ui) {
                     }
                 },
             );
-            filtered_row(
-                ui,
-                &palette,
-                &needle,
-                &appearance,
-                &appearance_rows[3],
-                |ui| {
-                    if widgets::switch(
-                        ui,
-                        &palette,
-                        &sidebar_compact,
-                        &mut app.settings.sidebar_compact,
-                    )
-                    .changed()
-                    {
-                        changed = true;
-                    }
-                },
-            );
-            filtered_row(
-                ui,
-                &palette,
-                &needle,
-                &appearance,
-                &appearance_rows[4],
-                |ui| {
-                    if widgets::switch(
-                        ui,
-                        &palette,
-                        &tracklist_compact,
-                        &mut app.settings.tracklist_compact,
-                    )
-                    .changed()
-                    {
-                        changed = true;
-                    }
-                },
-            );
-            filtered_row(
-                ui,
-                &palette,
-                &needle,
-                &appearance,
-                &appearance_rows[5],
-                |ui| {
-                    ui.horizontal(|ui| {
-                        ui.spacing_mut().item_spacing.x = 6.0;
-                        let mut zoom = app.settings.zoom;
-                        if theme::soft_button(ui, &palette, None, "+", false).clicked() {
-                            zoom = (zoom + 0.1).min(2.5);
-                        }
-                        theme::text(
-                            ui,
-                            format!("{:.0}%", zoom * 100.0),
-                            theme::medium(13.5),
-                            palette.text,
-                        );
-                        if theme::soft_button(ui, &palette, None, "-", false).clicked() {
-                            zoom = (zoom - 0.1).max(0.5);
-                        }
-                        if (zoom - app.settings.zoom).abs() > 0.001 {
-                            app.actions.push(Action::SetInterfaceZoom(zoom));
-                        }
-                    });
-                },
-            );
-            filtered_row(
-                ui,
-                &palette,
-                &needle,
-                &appearance,
-                &appearance_rows[17],
-                |ui| {
-                    if widgets::switch(
-                        ui,
-                        &palette,
-                        &keep_screen_awake,
-                        &mut app.settings.keep_screen_awake_fullscreen,
-                    )
-                    .changed()
-                    {
-                        changed = true;
-                    }
-                },
-            );
-            if cfg!(target_os = "linux") {
-                filtered_row(
+        });
+    }
+    let group = gettext(locale, "Language and library");
+    if [1, 3, 4]
+        .iter()
+        .any(|&index| appearance_rows[index].matches(&needle, &group))
+    {
+        any_visible = true;
+        section(ui, &palette, &group, |ui| {
+            filtered_row(ui, &palette, &needle, &group, &appearance_rows[1], |ui| {
+                language_picker(app, ui, 200.0)
+            });
+            filtered_row(ui, &palette, &needle, &group, &appearance_rows[3], |ui| {
+                if widgets::switch(
                     ui,
                     &palette,
-                    &needle,
-                    &appearance,
-                    &appearance_rows[6],
-                    |ui| {
-                        if widgets::switch(
-                            ui,
-                            &palette,
-                            &middle_click,
-                            &mut app.settings.middle_click_autoscroll,
-                        )
-                        .changed()
-                        {
-                            changed = true;
-                        }
-                    },
-                );
-            }
+                    &sidebar_compact,
+                    &mut app.settings.sidebar_compact,
+                )
+                .changed()
+                {
+                    changed = true;
+                }
+            });
+            filtered_row(ui, &palette, &needle, &group, &appearance_rows[4], |ui| {
+                if widgets::switch(
+                    ui,
+                    &palette,
+                    &tracklist_compact,
+                    &mut app.settings.tracklist_compact,
+                )
+                .changed()
+                {
+                    changed = true;
+                }
+            });
+        });
+    }
+    let group = gettext(locale, "Window and interaction");
+    if [7, 6, 16]
+        .iter()
+        .any(|&index| appearance_rows[index].matches(&needle, &group))
+    {
+        any_visible = true;
+        section(ui, &palette, &group, |ui| {
             if show_custom_titlebar {
-                filtered_row(
+                filtered_row(ui, &palette, &needle, &group, &appearance_rows[7], |ui| {
+                    let mut custom = app.settings.custom_titlebar;
+                    if widgets::switch(ui, &palette, &custom_titlebar, &mut custom).changed() {
+                        app.actions.push(Action::SetCustomTitlebar(custom));
+                    }
+                });
+            }
+            if cfg!(target_os = "linux") {
+                filtered_row(ui, &palette, &needle, &group, &appearance_rows[6], |ui| {
+                    if widgets::switch(
+                        ui,
+                        &palette,
+                        &middle_click,
+                        &mut app.settings.middle_click_autoscroll,
+                    )
+                    .changed()
+                    {
+                        changed = true;
+                    }
+                });
+            }
+            filtered_row(ui, &palette, &needle, &group, &appearance_rows[16], |ui| {
+                if widgets::switch(
                     ui,
                     &palette,
-                    &needle,
-                    &appearance,
-                    &appearance_rows[7],
-                    |ui| {
-                        let mut custom = app.settings.custom_titlebar;
-                        if widgets::switch(ui, &palette, &custom_titlebar, &mut custom).changed() {
-                            app.actions.push(Action::SetCustomTitlebar(custom));
-                        }
-                    },
-                );
-            }
+                    &keep_screen_awake,
+                    &mut app.settings.keep_screen_awake_fullscreen,
+                )
+                .changed()
+                {
+                    changed = true;
+                }
+            });
         });
     }
 
@@ -2305,16 +2298,10 @@ pub(super) fn body(app: &mut App, ui: &mut egui::Ui) {
     };
     let mini_rows = [
         RowText::new(
-            gettext(locale, "Show the mini player"),
+            gettext(locale, "Open mini player"),
             super::keys::platform_shortcut(
-                &gettext(
-                    locale,
-                    "Use a Winamp or Windows Media Player skin. Press Ctrl+M to return. Drop a skin on either window to add it.",
-                ),
-                &gettext(
-                    locale,
-                    "Use a Winamp or Windows Media Player skin. Press Cmd+Shift+M to return. Drop a skin on either window to add it.",
-                ),
+                &gettext(locale, "Press Ctrl+M to return to the main window."),
+                &gettext(locale, "Press Cmd+Shift+M to return to the main window."),
             )
             .to_owned(),
         ),
@@ -2322,10 +2309,7 @@ pub(super) fn body(app: &mut App, ui: &mut egui::Ui) {
             winamp_title.clone(),
             format!(
                 "{} {}",
-                gettext(
-                    locale,
-                    "Classic .wsz skins. Find more at the Winamp Skin Museum.",
-                ),
+                gettext(locale, "Supports .wsz skins.",),
                 names_of(SkinKind::Winamp)
             ),
         ),
@@ -2333,43 +2317,34 @@ pub(super) fn body(app: &mut App, ui: &mut egui::Ui) {
             player_title.clone(),
             format!(
                 "{} {}",
-                gettext(
-                    locale,
-                    "Windows Media Player .wmz skins. Find more in the Internet Archive's collection.",
-                ),
+                gettext(locale, "Supports .wmz skins.",),
                 names_of(SkinKind::WindowsMediaPlayer)
             ),
         ),
         RowText::new(
             random_skin.clone(),
-            gettext(locale, "Pick another skin each time the mini player opens."),
+            gettext(locale, "Pick a skin each time the mini player opens."),
         ),
         RowText::new(
             gettext(locale, "Size"),
-            gettext(locale, "Whole-number scaling keeps skin pixels sharp."),
+            gettext(locale, "Whole-number sizes keep skins sharp."),
         ),
         RowText::new(
             always_on_top.clone(),
             if app.window_level_supported {
-                gettext(locale, "Keep the mini player above everything else.")
+                "".into()
             } else {
                 crate::window::on_top_unavailable(locale)
             },
         ),
         RowText::new(
             gettext(locale, "Show in taskbar"),
-            gettext(
-                locale,
-                "Keep a taskbar button for the mini player. The tray icon stays available when hidden.",
-            ),
+            gettext(locale, "The tray icon stays available when this is off."),
         )
         .when(app.taskbar_setting_visible()),
         RowText::new(
             gettext(locale, "Skins folder"),
-            gettext(
-                locale,
-                "Winamp and Windows Media Player skins are both kept here.",
-            ),
+            gettext(locale, "Drop a skin file onto either window to install it."),
         ),
     ];
     if Category::MiniPlayer.includes(selected_category, &needle)
@@ -2378,7 +2353,7 @@ pub(super) fn body(app: &mut App, ui: &mut egui::Ui) {
         any_visible = true;
         section(ui, &palette, &mini_player, |ui| {
             filtered_row(ui, &palette, &needle, &mini_player, &mini_rows[0], |ui| {
-                if theme::pill_button(ui, &palette, &gettext(locale, "Switch to it"), true)
+                if theme::pill_button(ui, &palette, &gettext(locale, "Open mini player"), true)
                     .clicked()
                 {
                     app.actions.push(Action::ToggleWinampWindow);
@@ -2436,10 +2411,7 @@ pub(super) fn body(app: &mut App, ui: &mut egui::Ui) {
                             ui,
                             &palette,
                             "winamp-skins",
-                            &gettext(
-                                locale,
-                                "Classic .wsz skins. Find more at the Winamp Skin Museum.",
-                            ),
+                            &gettext(locale, "Supports .wsz skins."),
                             |ui| {
                                 picked = skin_cards::row(
                                     ui,
@@ -2501,14 +2473,7 @@ pub(super) fn body(app: &mut App, ui: &mut egui::Ui) {
                             );
                         }
                         if kept.is_empty() {
-                            skin_note(
-                                ui,
-                                &palette,
-                                &gettext(
-                                    locale,
-                                    "Windows Media Player .wmz skins. Find more in the Internet Archive's collection.",
-                                ),
-                            );
+                            skin_note(ui, &palette, &gettext(locale, "Supports .wmz skins."));
                         } else {
                             let cards: Vec<Card> = kept
                                 .iter()
@@ -2524,10 +2489,7 @@ pub(super) fn body(app: &mut App, ui: &mut egui::Ui) {
                                 ui,
                                 &palette,
                                 "wmp-skins",
-                                &gettext(
-                                    locale,
-                                    "Windows Media Player .wmz skins. Find more in the Internet Archive's collection.",
-                                ),
+                                &gettext(locale, "Supports .wmz skins."),
                                 |ui| {
                                     picked = skin_cards::row(
                                         ui,
@@ -2630,12 +2592,7 @@ pub(super) fn body(app: &mut App, ui: &mut egui::Ui) {
         .when(built_in),
         RowText::new(
             gettext(locale, "Play history"),
-            gettext(
-                locale,
-                // Translators: {file} is the path of the play history file.
-                "Tracks played here are stored in {file}. This file is never uploaded.",
-            )
-            .replace("{file}", &history_path),
+            gettext(locale, "Stored on this device and never uploaded."),
         )
         .with_path(history_path),
     ];
@@ -2658,7 +2615,7 @@ pub(super) fn body(app: &mut App, ui: &mut egui::Ui) {
                     ui,
                     &palette,
                     Some(Icon::Trash),
-                    &gettext(locale, "Clear artwork"),
+                    &gettext(locale, "Clear artwork cache"),
                     false,
                 )
                 .clicked()
@@ -2733,27 +2690,25 @@ pub(super) fn body(app: &mut App, ui: &mut egui::Ui) {
     }
 
     let about = gettext(locale, "About");
-    let tagline = gettext(locale, "Your Spotify. Your way.");
     let introduction = gettext(
         locale,
-        "SpotDesk is an unofficial Spotify desktop client and is not affiliated with Spotify. Manage your Spotify library your way and customize SpotDesk to suit you.",
+        "SpotDesk is an unofficial Spotify desktop client with no affiliation to Spotify. Browse your library, manage playlists, and make the player your own with themes and mini player skins.",
     );
     let attribution = gettext(
         locale,
-        "SpotDesk is an enhanced fork of Spotifast, originally developed by Carmine Paolino (crmne) and contributors. It builds upon their work with SpotCore-powered playback and services. Special thanks to the original developers and contributors for their work.",
-    );
-    let built_with = gettext(
-        locale,
-        "Built with Rust, egui, fastframe and powered by SpotCore.",
+        "SpotDesk is an enhanced fork of Spotifast by Carmine Paolino (crmne) and contributors.",
     );
     let made_by = gettext(locale, "Made with ❤️ by Tharuk Renuja.");
     let check_for_updates = gettext(locale, "Check for updates");
     let checking = gettext(locale, "Checking…");
     let source_code = gettext(locale, "Source code");
+    let version =
+        gettext(locale, "Version {version}").replace("{version}", env!("CARGO_PKG_VERSION"));
+    let about_title = format!("SpotDesk · {version}");
     let about_rows = [
         RowText::new(
-            format!("SpotDesk {}", env!("CARGO_PKG_VERSION")),
-            format!("{tagline} {introduction} {attribution} {built_with} {made_by}"),
+            about_title.as_str(),
+            format!("{introduction} {attribution} {made_by}"),
         ),
         RowText::new(
             format!("{check_for_updates} {checking}"),
@@ -2774,20 +2729,7 @@ pub(super) fn body(app: &mut App, ui: &mut egui::Ui) {
                 ui.horizontal(|ui| {
                     let (logo, _) = ui.allocate_exact_size(Vec2::splat(40.0), egui::Sense::hover());
                     theme::logo(ui, logo.center(), 40.0);
-                    ui.vertical(|ui| {
-                        theme::text(
-                            ui,
-                            format!("SpotDesk {}", env!("CARGO_PKG_VERSION")),
-                            theme::semibold(15.0),
-                            palette.text,
-                        );
-                        theme::text(
-                            ui,
-                            tagline.as_ref(),
-                            theme::regular(13.0),
-                            palette.secondary,
-                        );
-                    });
+                    theme::text(ui, &about_title, theme::semibold(15.0), palette.text);
                 });
             };
             let buttons = |ui: &mut egui::Ui| {
@@ -2838,14 +2780,6 @@ pub(super) fn body(app: &mut App, ui: &mut egui::Ui) {
                 );
                 ui.add_space(6.0);
             }
-            ui.add(
-                egui::Label::new(
-                    egui::RichText::new(built_with.as_ref())
-                        .font(theme::regular(13.0))
-                        .color(palette.secondary),
-                )
-                .wrap(),
-            );
             // The heart stays red in every theme and colour mode, and takes its
             // own colour even where the emoji font draws it monochrome.
             let font = theme::regular(13.0);
@@ -2905,13 +2839,13 @@ fn start_with_computer_choices(
     use fastframe_autostart::Start;
     [
         (None, pgettext(locale, "start with your computer", "Off")),
-        (Some(Start::Window), gettext(locale, "With the window")),
+        (Some(Start::Window), gettext(locale, "Open window")),
         (
             Some(Start::Hidden),
             if cfg!(target_os = "macos") {
-                gettext(locale, "In the menu bar")
+                gettext(locale, "Start in menu bar")
             } else {
-                gettext(locale, "In the tray")
+                gettext(locale, "Start in tray")
             },
         ),
     ]
@@ -2936,24 +2870,16 @@ fn start_with_computer_detail(
         if cfg!(target_os = "macos") {
             gettext(
                 locale,
-                "Starting in the menu bar needs Keep music playing when the window closes. Until then, the window opens.",
+                "Turn on Keep playing when closed to start in the menu bar.",
             )
         } else {
             gettext(
                 locale,
-                "Starting in the tray needs Keep music playing when the window closes. Until then, the window opens.",
+                "Turn on Keep playing when closed to start in the tray.",
             )
         }
-    } else if cfg!(target_os = "macos") {
-        gettext(
-            locale,
-            "Open SpotDesk when you log in, with its window or in the menu bar.",
-        )
     } else {
-        gettext(
-            locale,
-            "Open SpotDesk when you log in, with its window or in the tray.",
-        )
+        "".into()
     }
 }
 
@@ -3152,7 +3078,7 @@ pub(super) fn font_picker(app: &mut App, ui: &mut egui::Ui, align: Align, width:
             let mut info = egui::WidgetInfo::labeled(
                 egui::WidgetType::ComboBox,
                 ui.is_enabled(),
-                gettext(locale, "Font"),
+                gettext(locale, "Interface font"),
             );
             info.current_text_value = Some(selected.clone());
             info
@@ -3232,6 +3158,14 @@ mod tests {
         assert_eq!(appearance_category(3), Category::General);
         assert_eq!(appearance_category(4), Category::General);
         assert_eq!(appearance_category(5), Category::Appearance);
+        for index in [6, 7, 16] {
+            assert_eq!(appearance_category(index), Category::General);
+        }
+        assert!(
+            RowText::new("Colour mode", "")
+                .with_keywords("dark mode")
+                .matches("dark mode", "Appearance")
+        );
     }
 
     #[test]
@@ -3248,7 +3182,6 @@ mod tests {
                 false,
             )
             .into_owned(),
-            super::start_with_computer_detail(locale, Some(State::Off), None, true).into_owned(),
         ];
         for text in texts {
             if cfg!(target_os = "macos") {

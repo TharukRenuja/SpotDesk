@@ -1984,7 +1984,15 @@ fn artwork_wall(ui: &egui::Ui, palette: &crate::theme::Palette) {
 
 const ACCOUNT_KEY_INPUT_WIDTH: f32 = 190.0;
 
-fn account_key_width(ui: &egui::Ui, account: &crate::model::SavedAccount, editing: bool) -> f32 {
+fn account_key_width(
+    ui: &egui::Ui,
+    account: &crate::model::SavedAccount,
+    editing: bool,
+    locale: crate::i18n::Locale,
+) -> f32 {
+    if !account.premium || !account.native {
+        return 0.0;
+    }
     let gap = ui.spacing().item_spacing.x;
     let icon = 16.0 + crate::theme::ICON_BUTTON_PAD;
     let text_width = |text: &str| {
@@ -1997,12 +2005,9 @@ fn account_key_width(ui: &egui::Ui, account: &crate::model::SavedAccount, editin
             .size()
             .x
     };
-    let key_label = text_width("Key:");
+    let key_label = text_width(&gettext(locale, "Soloist key"));
     if editing {
         return (key_label + ACCOUNT_KEY_INPUT_WIDTH + icon + gap * 2.0).ceil();
-    }
-    if !account.premium || !account.native {
-        return key_label + text_width("Not required") + gap;
     }
     let key = account
         .key_suffix
@@ -2052,7 +2057,7 @@ fn right_aligned_account_key(
     account: &crate::model::SavedAccount,
     editing: bool,
 ) {
-    let minimum = account_key_width(ui, account, editing);
+    let minimum = account_key_width(ui, account, editing, app.locale);
     let desired = if !editing && account.native && account.premium && account.key_suffix.is_some() {
         minimum
             + ui.painter()
@@ -2080,10 +2085,14 @@ fn account_mode(
 ) -> Option<Action> {
     let mut action = None;
     ui.horizontal(|ui| {
-        let label = ui.label(gettext(locale, "Playback Mode"));
+        let label = ui.label(gettext(locale, "Playback mode"));
         egui::ComboBox::from_id_salt("preferred-player")
             .width(92.0)
-            .selected_text(if account.native { "Native" } else { "Engine" })
+            .selected_text(if account.native {
+                gettext(locale, "Native")
+            } else {
+                gettext(locale, "Web")
+            })
             .show_ui(ui, |ui| {
                 ui.spacing_mut().button_padding = egui::vec2(8.0, 5.0);
                 ui.set_min_width(94.0);
@@ -2093,7 +2102,11 @@ fn account_mode(
                         egui::vec2(ui.available_width(), 28.0),
                         egui::Button::selectable(
                             account.native == native,
-                            if native { "Native" } else { "Engine" },
+                            if native {
+                                gettext(locale, "Native")
+                            } else {
+                                gettext(locale, "Web")
+                            },
                         )
                         .right_text(""),
                     );
@@ -2159,7 +2172,7 @@ pub(super) fn account_editor(
         });
     let palette = app.palette;
     let locale = app.locale;
-    let mode_label = gettext(app.locale, "Playback Mode");
+    let mode_label = gettext(app.locale, "Playback mode");
     let mode_width = ui
         .painter()
         .layout_no_wrap(
@@ -2171,7 +2184,7 @@ pub(super) fn account_editor(
         .x
         + 92.0
         + ui.spacing().item_spacing.x;
-    let key_width = account_key_width(ui, account, editing);
+    let key_width = account_key_width(ui, account, editing, locale);
     let mut action = None;
     ui.push_id(&account.id, |ui| {
         let width = (ui.available_width() - ui.spacing().item_spacing.x).max(0.0);
@@ -2197,9 +2210,19 @@ pub(super) fn account_editor(
             );
         } else {
             action = account_mode(ui, account, palette, locale);
-            ui.horizontal(|ui| right_aligned_account_key(app, ui, account, editing));
+            if account.premium && account.native {
+                ui.horizontal(|ui| right_aligned_account_key(app, ui, account, editing));
+            }
         }
     });
+    crate::theme::subtle(
+        ui,
+        &palette,
+        &gettext(
+            locale,
+            "Native playback requires Spotify Premium and a Soloist key.",
+        ),
+    );
     if let Some(action) = action {
         if matches!(action, Action::SaveAccountPlayback { .. }) {
             ui.ctx().data_mut(|data| {
@@ -2221,7 +2244,7 @@ fn account_key(
     let edit_id = open_id.with("key-edit");
     let input_id = open_id.with("key-input");
     if account.premium && account.native {
-        ui.label("Key:");
+        ui.label(gettext(app.locale, "Soloist key"));
         if editing {
             let mut key = ui
                 .ctx()
@@ -2237,7 +2260,7 @@ fn account_key(
                             - ui.spacing().item_spacing.x)
                             .max(24.0),
                     )
-                    .hint_text("Soloist key"),
+                    .hint_text(gettext(app.locale, "Paste your Soloist key")),
             );
             let empty = key.trim().is_empty();
             let save = crate::theme::icon_button(
@@ -2325,9 +2348,6 @@ fn account_key(
                     }));
             }
         }
-    } else {
-        ui.label("Key:");
-        ui.label("Not required");
     }
 }
 

@@ -514,10 +514,9 @@ colour mode. Both use the blurred album cover; light mode keeps its colours
 through a translucent white veil rather than a nearly opaque wash. Titles,
 artists and queue rows use dark foregrounds in light mode. Playback discs and
 seeking use the fullscreen lyrics accent, with contrasting play/pause icons. Light-mode accent
-text is checked against the darkest backdrop allowed by the veil. Highlighted lyrics follow
-the app accent by default. Appearance > Fullscreen lyrics: follow app accent can
-be turned off to reveal a separate lyrics accent selector: Green, Theme, Custom,
-or Album artwork. Custom uses the colour picker with hex entry. This override
+text is checked against the darkest backdrop allowed by the veil. In Appearance,
+Lyrics highlight colour offers App accent, Default, Theme, Custom, and Album
+art. Custom uses the colour picker with hex entry. This override
 changes highlighted lyrics and fullscreen playback controls, including when the app theme locks its own accent.
 Accent changes request a repaint immediately. Selecting artwork colours requests
 the full extracted palette even when a previous session restored only its tint;

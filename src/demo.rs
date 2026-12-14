@@ -2169,7 +2169,7 @@ mod tests {
 
     #[cfg(feature = "demo")]
     #[test]
-    fn fullscreen_lyrics_colour_selector_is_hidden_while_following_the_app() {
+    fn fullscreen_lyrics_colour_selector_shows_the_active_source() {
         let (ctx, mut app) = accessible_app("lyrics-colour-settings");
         app.open(Page::Settings);
         crate::ui::settings::select_category(&ctx, crate::ui::settings::Category::Appearance);
@@ -2180,13 +2180,10 @@ mod tests {
             let text = view_frame(&ctx, &mut app, vec![], App::frame_ui);
             assert!(
                 text.iter()
-                    .any(|(label, _)| label == "Fullscreen lyrics: follow app accent")
+                    .any(|(label, _)| label == "Lyrics highlight colour")
             );
-            assert_eq!(
-                text.iter()
-                    .any(|(label, _)| label == "Fullscreen lyrics accent"),
-                !follow
-            );
+            let selected = if follow { "App accent" } else { "Default" };
+            assert!(text.iter().any(|(label, _)| label == selected));
         }
         app.backend.shutdown();
     }
@@ -2209,7 +2206,7 @@ mod tests {
                 .iter()
                 .any(|(_, node)| node.value() == Some("#70dc36"))
         );
-        let picker = accessible_node(&tree, "Choose accent colour", Role::Button);
+        let picker = accessible_node(&tree, "Choose accent color", Role::Button);
         accessible_frame(
             &ctx,
             &mut app,
@@ -2291,7 +2288,7 @@ mod tests {
             Some(true)
         );
         let tree = accessible_frame(&ctx, &mut app, vec![]);
-        accessible_node(&tree, "Playback Mode", Role::Label);
+        accessible_node(&tree, "Playback mode", Role::Label);
         let collapse = accessible_node(&tree, "Collapse playback settings", Role::Button);
         accessible_frame(
             &ctx,
@@ -5857,9 +5854,9 @@ mod tests {
             ("Sign out", Role::Button),
             ("Normalize volume", Role::CheckBox),
             ("Dark", Role::Button),
-            ("Switch to it", Role::Button),
+            ("Open mini player", Role::Button),
             ("Equalizer", Role::CheckBox),
-            ("Clear artwork", Role::Button),
+            ("Clear artwork cache", Role::Button),
             ("Check for updates", Role::Button),
         ] {
             assert!(
@@ -6059,7 +6056,7 @@ mod tests {
             };
             frame(&mut app, vec![]);
             let tree = frame(&mut app, vec![]);
-            let picker = accessible_node(&tree, "Font", Role::ComboBox);
+            let picker = accessible_node(&tree, "Interface font", Role::ComboBox);
             let bounds = tree
                 .nodes
                 .iter()
@@ -6708,8 +6705,8 @@ mod tests {
         };
         let cancel = bounds("Cancel editing");
         let close = bounds("Collapse playback settings");
-        let mode = bounds("Playback Mode");
-        let key = bounds("Key:");
+        let mode = bounds("Playback mode");
+        let key = bounds("Soloist key");
         assert!(
             cancel.y0 > close.y1,
             "key controls belong below the account header"
@@ -6800,10 +6797,9 @@ mod tests {
                 .position(|text| text == "Other account")
                 .unwrap();
             assert!(active < other, "active account must be first: {text:?}");
-            assert!(text.iter().any(|text| text == "Key:"), "{text:?}");
             assert_eq!(
-                text.iter().any(|text| text == "Not required"),
-                !key_visible,
+                text.iter().any(|text| text == "Soloist key"),
+                key_visible,
                 "{text:?}"
             );
             let input = egui::Id::new(("account-editor", &active_id)).with("key-input");
@@ -6968,12 +6964,12 @@ mod tests {
         assert!(
             !appearance
                 .iter()
-                .any(|(text, _)| text == "Show the mini player")
+                .any(|(text, _)| text == "Open mini player")
         );
         crate::ui::settings::select_category(&ctx, crate::ui::settings::Category::MiniPlayer);
         view_frame(&ctx, &mut app, vec![], crate::ui::settings::show);
         let mini = view_frame(&ctx, &mut app, vec![], crate::ui::settings::show);
-        assert!(mini.iter().any(|(text, _)| text == "Show the mini player"));
+        assert!(mini.iter().any(|(text, _)| text == "Open mini player"));
         assert!(mini.iter().any(|(text, _)| text == "Skins folder"));
         let title = sidebar_text(&mini, "Winamp");
         let collection = sidebar_text(&mini, "Skin Museum");
@@ -7022,27 +7018,20 @@ mod tests {
     #[test]
     fn the_about_card_credits_the_author() {
         let (ctx, mut app) = accessible_app("about-credit");
-        settings_text(&ctx, &mut app, "Rust");
+        settings_text(&ctx, &mut app, "About");
         let texts = view_frame(&ctx, &mut app, vec![], crate::ui::settings::show);
-        assert!(
-            texts.iter().any(|(text, _)| {
-                text.contains("Spotifast")
+        let attribution = texts
+            .iter()
+            .position(|(text, _)| {
+                text.contains("enhanced fork of Spotifast")
                     && text.contains("Carmine Paolino (crmne) and contributors")
-                    && text.contains("SpotCore")
-            }),
-            "{texts:?}"
-        );
-        for line in [
-            "Your Spotify. Your way.",
-            "Built with Rust, egui, fastframe and powered by SpotCore.",
-            "Made with ❤️ by Tharuk Renuja.",
-        ] {
-            assert!(texts.iter().any(|(text, _)| text == line), "missing {line}");
-        }
-        assert!(texts.iter().any(
-            |(text, _)| text.contains("unofficial Spotify desktop client")
-                && text.contains("not affiliated with Spotify")
-        ));
+            })
+            .expect("upstream credit");
+        assert_eq!(texts[attribution + 1].0, "Made with ❤️ by Tharuk Renuja.");
+        assert!(texts.iter().any(|(text, _)| {
+            text.contains("unofficial Spotify desktop client")
+                && text.contains("no affiliation to Spotify")
+        }));
         for removed in [
             "Release notes",
             "Keyboard shortcuts",
@@ -7054,7 +7043,10 @@ mod tests {
                 "removed About control: {removed}"
             );
         }
-        let title = sidebar_text(&texts, &format!("SpotDesk {}", env!("CARGO_PKG_VERSION")));
+        let title = sidebar_text(
+            &texts,
+            &format!("SpotDesk · Version {}", env!("CARGO_PKG_VERSION")),
+        );
         let source_bounds = sidebar_text(&texts, "Source code");
         assert!(source_bounds.left() > title.right());
         assert!((source_bounds.center().y - title.center().y).abs() < 25.0);
@@ -7099,7 +7091,10 @@ mod tests {
                 crate::ui::settings::show,
                 egui::vec2(width, 1800.0),
             );
-            let title = sidebar_text(&text, &format!("SpotDesk {}", env!("CARGO_PKG_VERSION")));
+            let title = sidebar_text(
+                &text,
+                &format!("SpotDesk · Version {}", env!("CARGO_PKG_VERSION")),
+            );
             let source = sidebar_text(&text, "Source code");
             let update = sidebar_text(&text, "Check for updates");
             assert!(source.top() > title.bottom());
@@ -7125,11 +7120,11 @@ mod tests {
     fn settings_search_finds_complete_descriptions_and_current_status() {
         let (ctx, mut app) = accessible_app("settings-search-text");
         for (query, row) in [
-            ("without a cover", "Compact track list"),
+            ("hide cover art", "Compact track list"),
             ("Ctrl+0", "Interface zoom"),
-            ("Rust", "About"),
+            ("enhanced fork", "About"),
             (
-                "Downloads in the background",
+                "You choose when to restart",
                 "Download updates automatically",
             ),
         ] {
@@ -9233,11 +9228,11 @@ mod tests {
         let painted = view_frame(&ctx, &mut app, vec![], crate::ui::settings::show);
         sidebar_text(&painted, "Start with your computer");
         sidebar_text(&painted, "Off");
-        sidebar_text(&painted, "With the window");
+        sidebar_text(&painted, "Open window");
         let (in_tray, starting_in_tray) = if cfg!(target_os = "macos") {
-            ("In the menu bar", "Starting in the menu bar")
+            ("Start in menu bar", "start in the menu bar")
         } else {
-            ("In the tray", "Starting in the tray")
+            ("Start in tray", "start in the tray")
         };
         let tray = sidebar_text(&painted, in_tray).center();
         view_frame(
@@ -9252,13 +9247,13 @@ mod tests {
         ));
         app.actions.clear();
 
-        // Off keeps the tray out of reach: the row says the window opens.
+        // Hidden startup requires background playback.
         app.autostart = Some(State::On(Start::Hidden));
         app.settings.keep_playing_in_background = false;
         let painted = view_frame(&ctx, &mut app, vec![], crate::ui::settings::show);
         assert!(painted.iter().any(|(text, _)| {
             text.starts_with(&format!(
-                "{starting_in_tray} needs Keep music playing when the window closes."
+                "Turn on Keep playing when closed to {starting_in_tray}."
             ))
         }));
 
@@ -9303,37 +9298,12 @@ mod tests {
                 .all(|(text, _)| !text.ends_with("mode theme")),
             "one palette serves both modes"
         );
-        let title = sidebar_text(&painted, "Colour mode");
-        let picker = painted
-            .iter()
-            .find(|(text, rect)| {
-                text == "Follow system" && (rect.center().y - title.center().y).abs() < 30.0
-            })
-            .map(|(_, rect)| rect.center())
-            .expect("colour mode picker");
-        view_frame(
-            &ctx,
-            &mut app,
-            pointer_click(picker, egui::PointerButton::Primary),
-            App::frame_ui,
-        );
-        let painted = view_frame(&ctx, &mut app, vec![], App::frame_ui);
-        let menu_y = |name: &str| {
-            painted
-                .iter()
-                .filter(|(text, _)| text == name)
-                .map(|(_, rect)| rect.center().y)
-                .next_back()
-                .expect("colour mode entry")
-        };
-        assert!(menu_y("Follow system") < menu_y("Light"));
-        assert!(menu_y("Light") < menu_y("Dark"));
-        let dark = painted
-            .iter()
-            .filter(|(text, _)| text == "Dark")
-            .map(|(_, rect)| rect.center())
-            .next_back()
-            .expect("dark mode entry");
+        let system = sidebar_text(&painted, "Follow system");
+        let light = sidebar_text(&painted, "Light");
+        let dark = sidebar_text(&painted, "Dark");
+        assert!(system.center().x < light.center().x);
+        assert!(light.center().x < dark.center().x);
+        let dark = dark.center();
         view_frame(
             &ctx,
             &mut app,
@@ -9342,14 +9312,7 @@ mod tests {
         );
         assert_eq!(app.settings.theme, crate::settings::ThemeChoice::Dark);
         let tree = accessible_frame(&ctx, &mut app, vec![]);
-        let id = accessible_node(&tree, "Colour mode", egui::accesskit::Role::ComboBox);
-        let node = &tree
-            .nodes
-            .iter()
-            .find(|(node_id, _)| *node_id == id)
-            .unwrap()
-            .1;
-        assert_eq!(node.value(), Some("Dark"), "read out as shown");
+        accessible_node(&tree, "Dark", egui::accesskit::Role::Button);
     }
 
     #[test]
