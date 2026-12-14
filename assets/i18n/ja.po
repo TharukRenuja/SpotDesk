@@ -6,7 +6,7 @@ msgstr ""
 "Project-Id-Version: SpotDesk\n"
 "Report-Msgid-Bugs-To: https://github.com/TharukRenuja/SpotDesk/issues/new?"
 "template=translation.yml\n"
-"POT-Creation-Date: 2026-12-14 16:45+0530\n"
+"POT-Creation-Date: 2026-12-14 16:52+0530\n"
 "PO-Revision-Date: 2026-09-09 13:30+0000\n"
 "Last-Translator: SpotDesk contributors\n"
 "Language-Team: Japanese\n"
@@ -4448,15 +4448,15 @@ msgid "{count} week ago"
 msgid_plural "{count} weeks ago"
 msgstr[0] "{count}週間前"
 
-#: src/util.rs:333
+#: src/util.rs:318
 msgid "Good morning"
 msgstr "おはようございます"
 
-#: src/util.rs:334
+#: src/util.rs:319
 msgid "Good afternoon"
 msgstr "こんにちは"
 
-#: src/util.rs:335
+#: src/util.rs:320
 msgid "Good evening"
 msgstr "こんばんは"
 

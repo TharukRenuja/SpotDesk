@@ -6,7 +6,7 @@ msgstr ""
 "Project-Id-Version: SpotDesk\n"
 "Report-Msgid-Bugs-To: https://github.com/TharukRenuja/SpotDesk/issues/new?"
 "template=translation.yml\n"
-"POT-Creation-Date: 2026-12-14 16:45+0530\n"
+"POT-Creation-Date: 2026-12-14 16:52+0530\n"
 "PO-Revision-Date: 2026-09-09 13:30+0000\n"
 "Last-Translator: SpotDesk contributors\n"
 "Language-Team: Swedish\n"
@@ -4474,15 +4474,15 @@ msgid_plural "{count} weeks ago"
 msgstr[0] "för {count} vecka sedan"
 msgstr[1] "för {count} veckor sedan"
 
-#: src/util.rs:333
+#: src/util.rs:318
 msgid "Good morning"
 msgstr "God morgon"
 
-#: src/util.rs:334
+#: src/util.rs:319
 msgid "Good afternoon"
 msgstr "God eftermiddag"
 
-#: src/util.rs:335
+#: src/util.rs:320
 msgid "Good evening"
 msgstr "God kväll"
 
