@@ -215,31 +215,16 @@ pub fn open_spotify_url(uri: &str) -> Option<String> {
     Some(format!("https://open.spotify.com/{kind}/{id}"))
 }
 
-/// The monitor mark fills the monochrome tray icon without the colour logo's disc margins.
+/// The original monitor silhouette used for the monochrome tray icons.
 pub fn tray_template_rgba(size: usize) -> Vec<u8> {
     static MARK: std::sync::OnceLock<image::RgbaImage> = std::sync::OnceLock::new();
     if size == 0 {
         return Vec::new();
     }
     let mark = MARK.get_or_init(|| {
-        let mut image = image::RgbaImage::from_raw(256, 256, app_icon_rgba(256))
-            .expect("bundled tray icon dimensions");
-        let (mut left, mut top, mut right, mut bottom) = (256, 256, 0, 0);
-        for (x, y, pixel) in image.enumerate_pixels_mut() {
-            let ink = pixel[3] > 128 && pixel[1] < 100;
-            *pixel = image::Rgba([0, 0, 0, if ink { 255 } else { 0 }]);
-            if ink {
-                left = left.min(x);
-                top = top.min(y);
-                right = right.max(x + 1);
-                bottom = bottom.max(y + 1);
-            }
-        }
-        assert!(
-            right > left && bottom > top,
-            "bundled tray mark must be visible"
-        );
-        image::imageops::crop_imm(&image, left, top, right - left, bottom - top).to_image()
+        image::load_from_memory(include_bytes!("../assets/tray-mark.png"))
+            .expect("bundled monochrome tray mark must decode")
+            .to_rgba8()
     });
     let size = size as u32;
     let edge = size.saturating_sub(2 * (size / 16).max(1)).max(1);
@@ -486,8 +471,19 @@ mod tests {
             let icon = app_icon_rgba(size);
             assert_eq!(icon.len(), size * size * 4);
             assert_eq!(pixel(&icon, size, 0, 0)[3], 0);
-            assert!(pixel(&icon, size, size / 2, size / 2)[3] > 0);
+            assert!(
+                icon.as_chunks::<4>()
+                    .0
+                    .iter()
+                    .any(|p| p[1] > 190 && p[0] < 50 && p[3] > 240)
+            );
         }
+        let logo = app_icon_rgba(128);
+        assert_eq!(
+            pixel(&logo, 128, 64, 64)[3],
+            0,
+            "waveform stays transparent"
+        );
         let template = tray_template_rgba(44);
         assert!(
             template
