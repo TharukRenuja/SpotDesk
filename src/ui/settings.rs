@@ -2697,7 +2697,7 @@ pub(super) fn body(app: &mut App, ui: &mut egui::Ui) {
     let about = gettext(locale, "About");
     let introduction = gettext(
         locale,
-        "SpotDesk is an unofficial Spotify desktop client with no affiliation to Spotify. Browse your library, manage playlists, and make the player your own with themes and mini player skins.",
+        "SpotDesk is an unofficial, customizable Spotify desktop client with no affiliation to Spotify. Browse your library, manage playlists, and make the player your own with themes and mini player skins.",
     );
     let attribution = gettext(
         locale,
@@ -2707,8 +2707,7 @@ pub(super) fn body(app: &mut App, ui: &mut egui::Ui) {
     let check_for_updates = gettext(locale, "Check for updates");
     let checking = gettext(locale, "Checking…");
     let source_code = gettext(locale, "Source code");
-    let version =
-        gettext(locale, "Version {version}").replace("{version}", env!("CARGO_PKG_VERSION"));
+    let version = concat!("v", env!("CARGO_PKG_VERSION"));
     let about_rows = [
         RowText::new(
             "SpotDesk",
@@ -2743,7 +2742,7 @@ pub(super) fn body(app: &mut App, ui: &mut egui::Ui) {
                             ui.vertical(|ui| {
                                 ui.spacing_mut().item_spacing.y = 2.0;
                                 theme::text(ui, "SpotDesk", theme::semibold(15.0), palette.text);
-                                theme::text(ui, &version, theme::regular(12.0), palette.secondary);
+                                theme::text(ui, version, theme::regular(12.0), palette.secondary);
                             });
                         });
                     };

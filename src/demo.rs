@@ -7054,7 +7054,7 @@ mod tests {
             .expect("upstream credit");
         assert_eq!(texts[attribution + 1].0, "Made with ❤️ by Tharuk Renuja.");
         assert!(texts.iter().any(|(text, _)| {
-            text.contains("unofficial Spotify desktop client")
+            text.contains("unofficial, customizable Spotify desktop client")
                 && text.contains("no affiliation to Spotify")
         }));
         for removed in [
@@ -7069,7 +7069,7 @@ mod tests {
             );
         }
         let title = sidebar_text(&texts, "SpotDesk");
-        let version = sidebar_text(&texts, &format!("Version {}", env!("CARGO_PKG_VERSION")));
+        let version = sidebar_text(&texts, concat!("v", env!("CARGO_PKG_VERSION")));
         assert!(version.top() >= title.top() && version.center().y > title.center().y);
         let source_bounds = sidebar_text(&texts, "Source code");
         assert!(source_bounds.left() > title.right());

@@ -6,7 +6,7 @@ msgstr ""
 "Project-Id-Version: SpotDesk\n"
 "Report-Msgid-Bugs-To: https://github.com/TharukRenuja/SpotDesk/issues/new?"
 "template=translation.yml\n"
-"POT-Creation-Date: 2026-12-14 16:13+0530\n"
+"POT-Creation-Date: 2026-12-14 16:45+0530\n"
 "PO-Revision-Date: 2026-10-02 20:30+0300\n"
 "Last-Translator: Barış Berke Çetin <brsberkectn@gmail.com>\n"
 "Language-Team: Turkish\n"
@@ -2195,7 +2195,7 @@ msgstr ""
 msgid "Choose a built-in or installed theme to change the look of SpotDesk."
 msgstr ""
 
-#: src/ui/settings.rs:1818 src/ui/settings.rs:2998 src/ui/login.rs:1104
+#: src/ui/settings.rs:1818 src/ui/settings.rs:2997 src/ui/login.rs:1104
 msgid "Language"
 msgstr "Dil"
 
@@ -2295,7 +2295,7 @@ msgid ""
 "theme’s highlight colour."
 msgstr ""
 
-#: src/ui/settings.rs:1879 src/ui/settings.rs:3117
+#: src/ui/settings.rs:1879 src/ui/settings.rs:3116
 msgid "Interface font"
 msgstr ""
 
@@ -2539,9 +2539,9 @@ msgstr "Hakkında"
 
 #: src/ui/settings.rs:2700
 msgid ""
-"SpotDesk is an unofficial Spotify desktop client with no affiliation to "
-"Spotify. Browse your library, manage playlists, and make the player your own "
-"with themes and mini player skins."
+"SpotDesk is an unofficial, customizable Spotify desktop client with no "
+"affiliation to Spotify. Browse your library, manage playlists, and make the "
+"player your own with themes and mini player skins."
 msgstr ""
 
 #: src/ui/settings.rs:2704
@@ -2562,86 +2562,81 @@ msgstr "Güncellemeleri denetle"
 msgid "Source code"
 msgstr "Kaynak kodu"
 
-#: src/ui/settings.rs:2711
-#, rust-format
-msgid "Version {version}"
-msgstr ""
-
 #. Translators: {query} is the text typed into the settings search field.
-#: src/ui/settings.rs:2835
+#: src/ui/settings.rs:2834
 #, rust-format
 msgid "No settings for “{query}”"
 msgstr "“{query}” için ayar bulunamadı"
 
-#: src/ui/settings.rs:2836
+#: src/ui/settings.rs:2835
 msgid "Try fewer words, or check the spelling."
 msgstr "Daha az kelime deneyin veya yazımı kontrol edin."
 
-#: src/ui/settings.rs:2869
+#: src/ui/settings.rs:2868
 msgctxt "start with your computer"
 msgid "Off"
 msgstr "Kapalı"
 
-#: src/ui/settings.rs:2870
+#: src/ui/settings.rs:2869
 msgid "Open window"
 msgstr ""
 
-#: src/ui/settings.rs:2874
+#: src/ui/settings.rs:2873
 msgid "Start in menu bar"
 msgstr ""
 
-#: src/ui/settings.rs:2876
+#: src/ui/settings.rs:2875
 msgid "Start in tray"
 msgstr ""
 
-#: src/ui/settings.rs:2895
+#: src/ui/settings.rs:2894
 msgid "Allow SpotDesk in System Settings, General, Login Items."
 msgstr ""
 "Sistem Ayarları, Genel, Giriş Öğeleri bölümünden SpotDesk’e izin verin."
 
-#: src/ui/settings.rs:2901
+#: src/ui/settings.rs:2900
 msgid "Turn on Keep playing when closed to start in the menu bar."
 msgstr ""
 
-#: src/ui/settings.rs:2906
+#: src/ui/settings.rs:2905
 msgid "Turn on Keep playing when closed to start in the tray."
 msgstr ""
 
-#: src/ui/settings.rs:2912
+#: src/ui/settings.rs:2911
 msgid ""
 "Open SpotDesk when you log in, with its window or quietly in the menu bar."
 msgstr ""
 
-#: src/ui/settings.rs:2917
+#: src/ui/settings.rs:2916
 msgid "Open SpotDesk when you log in, with its window or quietly in the tray."
 msgstr ""
 
-#: src/ui/settings.rs:2970
+#: src/ui/settings.rs:2969
 msgctxt "language"
 msgid "System"
 msgstr "Sistem"
 
-#: src/ui/settings.rs:3036
+#: src/ui/settings.rs:3035
 msgid "Theme font"
 msgstr ""
 
-#: src/ui/settings.rs:3073
+#: src/ui/settings.rs:3072
 msgid "Search fonts"
 msgstr ""
 
-#: src/ui/settings.rs:3085
+#: src/ui/settings.rs:3084
 msgid "No matching fonts."
 msgstr ""
 
-#: src/ui/settings.rs:3108
+#: src/ui/settings.rs:3107
 msgid "Finding installed fonts…"
 msgstr ""
 
-#: src/ui/settings.rs:3123
+#: src/ui/settings.rs:3122
 msgid "Loading font…"
 msgstr ""
 
-#: src/ui/settings.rs:3127
+#: src/ui/settings.rs:3126
 msgid "Font unavailable. Using the default font."
 msgstr ""
 

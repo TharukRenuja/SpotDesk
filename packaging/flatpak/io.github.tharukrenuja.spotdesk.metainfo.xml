@@ -2,7 +2,7 @@
 <component type="desktop-application">
   <id>io.github.tharukrenuja.spotdesk</id>
   <name>SpotDesk</name>
-  <summary>A native Spotify client</summary>
+  <summary>An unofficial, customizable Spotify desktop client</summary>
   <developer id="io.github.tharukrenuja">
     <name>SpotDesk contributors</name>
   </developer>

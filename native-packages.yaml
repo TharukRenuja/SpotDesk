@@ -17,7 +17,7 @@ nfpm:
   name: spotdesk
   maintainer: SpotDesk contributors
   homepage: https://github.com/TharukRenuja/SpotDesk
-  description: A native Spotify client
+  description: An unofficial, customizable Spotify desktop client
   license: GPL-3.0-only
   contents:
   # A glob source makes nFPM append its basename to the destination directory.

@@ -194,7 +194,7 @@
         <!-- Settings > Apps > Default apps lists SpotDesk for spotify: links. -->
         <RegistryKey Root="HKCU" Key="Software\$(Identity)\Capabilities" ForceDeleteOnUninstall="yes">
           <RegistryValue Name="ApplicationName" Type="string" Value="$(Identity)" />
-          <RegistryValue Name="ApplicationDescription" Type="string" Value="A native Spotify client" />
+          <RegistryValue Name="ApplicationDescription" Type="string" Value="An unofficial, customizable Spotify desktop client" />
           <RegistryValue Key="URLAssociations" Name="$(LinkScheme)" Type="string"
             Value="$(Identity).spotify" />
         </RegistryKey>
