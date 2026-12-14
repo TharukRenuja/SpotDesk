@@ -2207,6 +2207,25 @@ mod tests {
                 .any(|(_, node)| node.value() == Some("#70dc36"))
         );
         let picker = accessible_node(&tree, "Choose accent color", Role::Button);
+        let choices = ["Classic", "Theme", "Artwork", "Custom"]
+            .map(|label| accessible_node(&tree, label, Role::Button));
+        let bounds = |id| {
+            tree.nodes
+                .iter()
+                .find(|(found, _)| *found == id)
+                .unwrap()
+                .1
+                .bounds()
+                .unwrap()
+        };
+        let [classic, theme, artwork, custom] = choices.map(bounds);
+        let swatch = bounds(picker);
+        assert!(classic.x1 < theme.x0 && theme.x1 < artwork.x0 && artwork.x1 < custom.x0);
+        assert!(custom.x1 <= swatch.x0);
+        let mid_y = |rect: egui::accesskit::Rect| (rect.y0 + rect.y1) / 2.0;
+        for rect in [theme, artwork, custom, swatch] {
+            assert!((mid_y(rect) - mid_y(classic)).abs() < 2.0);
+        }
         accessible_frame(
             &ctx,
             &mut app,
@@ -7124,7 +7143,7 @@ mod tests {
             ("Ctrl+0", "Interface zoom"),
             ("enhanced fork", "About"),
             (
-                "You choose when to restart",
+                "updates in the background",
                 "Download updates automatically",
             ),
         ] {
@@ -9298,7 +9317,7 @@ mod tests {
                 .all(|(text, _)| !text.ends_with("mode theme")),
             "one palette serves both modes"
         );
-        let system = sidebar_text(&painted, "Follow system");
+        let system = sidebar_text(&painted, "System");
         let light = sidebar_text(&painted, "Light");
         let dark = sidebar_text(&painted, "Dark");
         assert!(system.center().x < light.center().x);

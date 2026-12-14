@@ -4,7 +4,7 @@ Themes are the recommended way to customise SpotDesk. Change the colours, choose
 
 ## Colour mode
 
-Under **Appearance**, choose **Light**, **Dark** or **Follow system**. Follow system changes with your computer's appearance. Themes with a fixed colour mode may disable this choice.
+Under **Appearance**, choose **System**, **Light** or **Dark**. System follows your computer’s appearance. Themes with a fixed colour mode may disable this choice.
 
 ## Themes
 
@@ -18,13 +18,13 @@ Want to make a theme? Follow the separate [theme creation guide](_reference/them
 
 ## Fonts
 
-Open **Font** and search the fonts installed on your computer. Each name previews its own typeface. Choose one to see it throughout the app, or select **SpotDesk** at the top to return to the bundled font.
+Open **Interface font** and search the fonts installed on your computer. Each name previews its own typeface. Choose one to see it throughout the app, or select **SpotDesk** at the top to return to the bundled font.
 
 If a saved font is missing, SpotDesk uses its bundled font and tells you it is unavailable. To make text larger or smaller, change **Interface zoom**.
 
 ## Accent colour
 
-The accent highlights buttons, selections and sliders. Choose the theme's accent, the default green, a custom colour or a colour from the current album artwork.
+The accent highlights buttons, selections and sliders. Choose **Classic** for SpotDesk’s green, **Theme** for the current theme’s accent, or **Artwork** for a colour from the current track’s cover. Choose **Custom** and click the swatch to pick your own colour.
 
 **Tint backgrounds with album art** separately colours page headers and the player background. You can use it with any accent choice.
 
@@ -38,7 +38,7 @@ Try the compact library and track-list options if you want more items on screen.
 
 Skins are a legacy feature kept for backward compatibility with Spotifast. We recommend themes for customising SpotDesk; use skins if you want the older mini-player experience.
 
-Switch to the mini player with **Ctrl+M**, or **Cmd+Shift+M** on macOS. You can also use the shrink button or **Switch to it** in Settings.
+Switch to the mini player with **Ctrl+M**, or **Cmd+Shift+M** on macOS. You can also use the shrink button or **Open mini player** in Settings.
 
 To add a skin:
 
