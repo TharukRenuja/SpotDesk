@@ -4,10 +4,11 @@ use std::sync::Arc;
 
 use egui::{Align, Frame, Layout, Margin, Rect, UiBuilder};
 
-use crate::api::models::PlayableItem;
+use crate::api::models::{PlayableItem, Queue};
 use crate::app::App;
 use crate::i18n::{Locale, gettext};
 use crate::model::{Action, DragTrack, Loadable, QueueTab, RowContext};
+use crate::player::RepeatMode;
 use crate::theme::{self, Icon};
 
 use super::widgets::{self, TrackRow};
@@ -539,7 +540,8 @@ fn contents(app: &mut App, ui: &mut egui::Ui, compact: bool) {
         );
         ui.add_space(SECTION_GAP);
     }
-    if queue_is_empty(app) {
+    let queue = app.queue.get().expect("queue is loaded");
+    if queue.queue.is_empty() {
         // Nothing queued at all yet: the only slot a drop could land on is
         // the first one.
         if reorderable && let Some(track) = queue_drop(ui, ui.clip_rect()) {
@@ -563,7 +565,12 @@ fn contents(app: &mut App, ui: &mut egui::Ui, compact: bool) {
     } else {
         theme::ROW_HEIGHT
     };
-    let queue_len = app.queue.get().map(|queue| queue.queue.len()).unwrap_or(0);
+    let queue_len = visible_queue_len(
+        queue,
+        app.queued_rows_len(),
+        current.as_ref(),
+        now.as_ref().map_or(RepeatMode::Off, |now| now.repeat),
+    );
     // The user's own songs get their own section on top; the playing
     // context's rows follow under the usual heading. One numbering runs
     // through both, because that is the order things play.
@@ -816,8 +823,66 @@ fn contents(app: &mut App, ui: &mut egui::Ui, compact: bool) {
     }
 }
 
-fn queue_is_empty(app: &App) -> bool {
-    app.queue.get().is_none_or(|queue| queue.queue.is_empty())
+fn visible_queue_len(
+    queue: &Queue,
+    queued_len: usize,
+    current: Option<&PlayableItem>,
+    repeat: RepeatMode,
+) -> usize {
+    // A one-song loop can fill the context's lookahead with the current
+    // song. Keep explicitly queued occurrences, even of that same song.
+    let manual = queued_len
+        .max(queue.manual_count.unwrap_or(0))
+        .min(queue.queue.len());
+    if repeat != RepeatMode::Off
+        && let Some(current) = current
+        && queue.queue[manual..]
+            .iter()
+            .all(|item| item.uri() == current.uri())
+    {
+        return manual;
+    }
+    queue.queue.len()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::api::models::Track;
+
+    #[test]
+    fn only_repeat_lookahead_is_hidden() {
+        let song = PlayableItem::Track(Track {
+            uri: "spotify:track:current".into(),
+            ..Default::default()
+        });
+        let mut queue = Queue {
+            queue: vec![song.clone(); 5],
+            ..Default::default()
+        };
+        for mode in [RepeatMode::Track, RepeatMode::Context] {
+            assert_eq!(visible_queue_len(&queue, 0, Some(&song), mode), 0);
+            assert_eq!(visible_queue_len(&queue, 1, Some(&song), mode), 1);
+        }
+        assert_eq!(
+            visible_queue_len(&queue, 0, Some(&song), RepeatMode::Off),
+            5
+        );
+
+        queue.manual_count = Some(1);
+        assert_eq!(
+            visible_queue_len(&queue, 0, Some(&song), RepeatMode::Track),
+            1
+        );
+        queue.queue.push(PlayableItem::Track(Track {
+            uri: "spotify:track:next".into(),
+            ..Default::default()
+        }));
+        assert_eq!(
+            visible_queue_len(&queue, 0, Some(&song), RepeatMode::Context),
+            6
+        );
+    }
 }
 
 fn recents_contents(app: &mut App, ui: &mut egui::Ui) {
