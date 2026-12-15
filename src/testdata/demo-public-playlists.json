@@ -1,0 +1,647 @@
+[
+  {
+    "playlist": {
+      "id": "5MXvQrxBF5VfZQAdbToq8D",
+      "name": "Mindscapes",
+      "images": [
+        {
+          "url": "https://image-cdn-ak.spotifycdn.com/image/ab67706c0000da84483d5c03ac77f1b129f4286c"
+        }
+      ],
+      "owner": {
+        "display_name": "Tharuk Renuja",
+        "id": "demo"
+      },
+      "tracks": {
+        "total": 12
+      },
+      "uri": "spotify:playlist:5MXvQrxBF5VfZQAdbToq8D",
+      "public": true
+    },
+    "tracks": [
+      {
+        "id": "2Mtd0VvFbC2mX44EvGq1cq",
+        "uri": "spotify:track:2Mtd0VvFbC2mX44EvGq1cq",
+        "name": "Fight Club",
+        "artists": [
+          {
+            "name": "Lorne Balfe, Assassin's Creed"
+          }
+        ],
+        "duration_ms": 125133,
+        "explicit": false,
+        "album": {
+          "name": "Assassin's Creed 3 (Original Game Soundtrack)",
+          "images": [
+            {
+              "url": "https://i.scdn.co/image/ab67616d0000b27309b5a361d82bb471d9d38c07"
+            }
+          ]
+        }
+      },
+      {
+        "id": "1EmjCusN2lTtcRc7iu06pk",
+        "uri": "spotify:track:1EmjCusN2lTtcRc7iu06pk",
+        "name": "Der einsame Hirte",
+        "artists": [
+          {
+            "name": "Leo Rojas"
+          }
+        ],
+        "duration_ms": 238546,
+        "explicit": false,
+        "album": {
+          "name": "Spirit Of The Hawk",
+          "images": [
+            {
+              "url": "https://i.scdn.co/image/ab67616d0000b273aa3b9d19d75f886416523548"
+            }
+          ]
+        }
+      },
+      {
+        "id": "6zPTnUB9UE2hZ5KNdovblq",
+        "uri": "spotify:track:6zPTnUB9UE2hZ5KNdovblq",
+        "name": "Pirates of the Carribeann Theme",
+        "artists": [
+          {
+            "name": "The Snake Charmer"
+          }
+        ],
+        "duration_ms": 235676,
+        "explicit": false,
+        "album": {
+          "name": "Pirates of the Carribeann Theme",
+          "images": [
+            {
+              "url": "https://i.scdn.co/image/ab67616d0000b273bca12f710735359ea3502c44"
+            }
+          ]
+        }
+      },
+      {
+        "id": "2YyKF9eFp6ldroruZ1KJFD",
+        "uri": "spotify:track:2YyKF9eFp6ldroruZ1KJFD",
+        "name": "Highland Hymn",
+        "artists": [
+          {
+            "name": "Bonnie Grace"
+          }
+        ],
+        "duration_ms": 188742,
+        "explicit": false,
+        "album": {
+          "name": "Highland Hymn",
+          "images": [
+            {
+              "url": "https://i.scdn.co/image/ab67616d0000b2734f1024727f2c0974ce8c4f45"
+            }
+          ]
+        }
+      },
+      {
+        "id": "56tMrrYnsh51Y7mbDZT1oS",
+        "uri": "spotify:track:56tMrrYnsh51Y7mbDZT1oS",
+        "name": "Mourning Dove",
+        "artists": [
+          {
+            "name": "WYS, Sweet Medicine"
+          }
+        ],
+        "duration_ms": 141158,
+        "explicit": false,
+        "album": {
+          "name": "Evermore",
+          "images": [
+            {
+              "url": "https://i.scdn.co/image/ab67616d0000b273896f244e5f21ba93e1ee3a68"
+            }
+          ]
+        }
+      },
+      {
+        "id": "4mG3g6LsIt4kkKWKlrKS5c",
+        "uri": "spotify:track:4mG3g6LsIt4kkKWKlrKS5c",
+        "name": "The Goths",
+        "artists": [
+          {
+            "name": "Bonnie Grace"
+          }
+        ],
+        "duration_ms": 174854,
+        "explicit": false,
+        "album": {
+          "name": "Highland Hymn",
+          "images": [
+            {
+              "url": "https://i.scdn.co/image/ab67616d0000b2734f1024727f2c0974ce8c4f45"
+            }
+          ]
+        }
+      },
+      {
+        "id": "5r7egnfTIQjaKSGREhIky9",
+        "uri": "spotify:track:5r7egnfTIQjaKSGREhIky9",
+        "name": "Formula 1 Theme",
+        "artists": [
+          {
+            "name": "Brian Tyler"
+          }
+        ],
+        "duration_ms": 194351,
+        "explicit": false,
+        "album": {
+          "name": "Formula 1 Theme",
+          "images": [
+            {
+              "url": "https://i.scdn.co/image/ab67616d0000b273873a7854fcfe9fbf1ea1923d"
+            }
+          ]
+        }
+      },
+      {
+        "id": "6enLk2V2s0M6D6PGLjHxYv",
+        "uri": "spotify:track:6enLk2V2s0M6D6PGLjHxYv",
+        "name": "Assassin's Creed IV Black Flag Main Theme",
+        "artists": [
+          {
+            "name": "Brian Tyler, Assassin's Creed"
+          }
+        ],
+        "duration_ms": 133378,
+        "explicit": false,
+        "album": {
+          "name": "Assassin's Creed 4: Black Flag (Original Game Soundtrack)",
+          "images": [
+            {
+              "url": "https://i.scdn.co/image/ab67616d0000b273c6d155c7dc4f59e7d61f5859"
+            }
+          ]
+        }
+      },
+      {
+        "id": "5jximgvZO7gGAFQndsSltj",
+        "uri": "spotify:track:5jximgvZO7gGAFQndsSltj",
+        "name": "Darkstar",
+        "artists": [
+          {
+            "name": "Harold Faltermeyer, Lady Gaga, Hans Zimmer, Lorne Balfe"
+          }
+        ],
+        "duration_ms": 181053,
+        "explicit": false,
+        "album": {
+          "name": "Top Gun: Maverick (Music From The Motion Picture)",
+          "images": [
+            {
+              "url": "https://i.scdn.co/image/ab67616d0000b27302701cfe03aca6827b5c5449"
+            }
+          ]
+        }
+      },
+      {
+        "id": "05UMQXFCsa9oPnLgfJHVyF",
+        "uri": "spotify:track:05UMQXFCsa9oPnLgfJHVyF",
+        "name": "Ezio's Family",
+        "artists": [
+          {
+            "name": "Jesper Kyd, Assassin's Creed"
+          }
+        ],
+        "duration_ms": 237900,
+        "explicit": false,
+        "album": {
+          "name": "Assassin's Creed 2 (Original Game Soundtrack)",
+          "images": [
+            {
+              "url": "https://i.scdn.co/image/ab67616d0000b27397dd973df77a343bd38bcff7"
+            }
+          ]
+        }
+      },
+      {
+        "id": "59FMS2jznmqwLYx1Noa6H4",
+        "uri": "spotify:track:59FMS2jznmqwLYx1Noa6H4",
+        "name": "Assassin's Creed Valhalla Main Theme (feat. Einar Selvik)",
+        "artists": [
+          {
+            "name": "Sarah Schachner, Assassin's Creed, Jesper Kyd, Einar Selvik"
+          }
+        ],
+        "duration_ms": 195173,
+        "explicit": false,
+        "album": {
+          "name": "Assassin's Creed Valhalla: Twilight of the Gods (Original Soundtrack)",
+          "images": [
+            {
+              "url": "https://i.scdn.co/image/ab67616d0000b273d5aef6abe8e730d77254619d"
+            }
+          ]
+        }
+      },
+      {
+        "id": "7u5XBHnht6dyoRXRBb5soK",
+        "uri": "spotify:track:7u5XBHnht6dyoRXRBb5soK",
+        "name": "Iron Man 3",
+        "artists": [
+          {
+            "name": "Brian Tyler"
+          }
+        ],
+        "duration_ms": 143453,
+        "explicit": false,
+        "album": {
+          "name": "Iron Man 3 (Original Motion Picture Soundtrack)",
+          "images": [
+            {
+              "url": "https://i.scdn.co/image/ab67616d0000b273c28c36e39012cc8edf813196"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "playlist": {
+      "id": "37i9dQZF1DWZCkamcYMQkz",
+      "name": "Feel Good Jazz",
+      "images": [
+        {
+          "url": "https://i.scdn.co/image/ab67706f000000024578543d8b18111023b14ca3"
+        }
+      ],
+      "owner": {
+        "id": "spotify",
+        "display_name": "Spotify"
+      },
+      "tracks": {
+        "total": 8
+      },
+      "uri": "spotify:playlist:37i9dQZF1DWZCkamcYMQkz"
+    },
+    "tracks": [
+      {
+        "id": "7M3mkGFmV8YMJXcxJ14OJ3",
+        "uri": "spotify:track:7M3mkGFmV8YMJXcxJ14OJ3",
+        "name": "I Could Write A Book",
+        "artists": [
+          {
+            "name": "Dinah Washington"
+          }
+        ],
+        "duration_ms": 268173,
+        "explicit": false,
+        "album": {
+          "name": "The Complete Dinah Washington On Mercury, Vol.4 (1954-1956)",
+          "images": [
+            {
+              "url": "https://i.scdn.co/image/ab67616d0000b2732a9bdb7fe25cb06bb3c47695"
+            }
+          ]
+        }
+      },
+      {
+        "id": "4v79iygQ4tRn5GDwxDEN45",
+        "uri": "spotify:track:4v79iygQ4tRn5GDwxDEN45",
+        "name": "When You're Smiling (The Whole World Smiles With You) - 1999 Remastered",
+        "artists": [
+          {
+            "name": "Frank Sinatra"
+          }
+        ],
+        "duration_ms": 120333,
+        "explicit": false,
+        "album": {
+          "name": "Sinatra's Swingin' Session!!! And More (Remastered / Expanded Edition)",
+          "images": [
+            {
+              "url": "https://i.scdn.co/image/ab67616d0000b273834431f515ee8a5ac5a845b2"
+            }
+          ]
+        }
+      },
+      {
+        "id": "2BbC6eZK6RJE3hYuMGZELY",
+        "uri": "spotify:track:2BbC6eZK6RJE3hYuMGZELY",
+        "name": "On The Street Where You Live",
+        "artists": [
+          {
+            "name": "Dean Martin"
+          }
+        ],
+        "duration_ms": 223773,
+        "explicit": false,
+        "album": {
+          "name": "This Time I'm Swingin'/Pretty Baby",
+          "images": [
+            {
+              "url": "https://i.scdn.co/image/ab67616d0000b273a4edf2a9fe91aa9c00398af4"
+            }
+          ]
+        }
+      },
+      {
+        "id": "7moJWeYfMTr7iWgSHvwF7Y",
+        "uri": "spotify:track:7moJWeYfMTr7iWgSHvwF7Y",
+        "name": "I Wish You Love - 2004 Remastered/Remixed",
+        "artists": [
+          {
+            "name": "Nancy Wilson"
+          }
+        ],
+        "duration_ms": 120133,
+        "explicit": false,
+        "album": {
+          "name": "Something Wonderful",
+          "images": [
+            {
+              "url": "https://i.scdn.co/image/ab67616d0000b2738da05647279cefe9fb1787f9"
+            }
+          ]
+        }
+      },
+      {
+        "id": "56z6nKTleua5OBs5dO76aV",
+        "uri": "spotify:track:56z6nKTleua5OBs5dO76aV",
+        "name": "Green Eyes",
+        "artists": [
+          {
+            "name": "Lou Donaldson"
+          }
+        ],
+        "duration_ms": 319666,
+        "explicit": false,
+        "album": {
+          "name": "Light-Foot",
+          "images": [
+            {
+              "url": "https://i.scdn.co/image/ab67616d0000b273159bc4ade3d32d78d54e1690"
+            }
+          ]
+        }
+      },
+      {
+        "id": "1fLjpMWjiB9WavCBrPX1eH",
+        "uri": "spotify:track:1fLjpMWjiB9WavCBrPX1eH",
+        "name": "Mountain Greenery (From \"Cafe Society\" Soundtrack)",
+        "artists": [
+          {
+            "name": "Kat Edmonson, Vince Giordano And The Nighthawks, Vince Giordano, Nighthawks Orchestra"
+          }
+        ],
+        "duration_ms": 152026,
+        "explicit": false,
+        "album": {
+          "name": "Cafe Society (Original Motion Picture Soundtrack)",
+          "images": [
+            {
+              "url": "https://i.scdn.co/image/ab67616d0000b273da22d21a1579e20ff99227ca"
+            }
+          ]
+        }
+      },
+      {
+        "id": "6RjvMuSa4ZCqPueIIO4IBs",
+        "uri": "spotify:track:6RjvMuSa4ZCqPueIIO4IBs",
+        "name": "Don't Get Around Much Anymore",
+        "artists": [
+          {
+            "name": "Tony Bennett, Michael Bublé"
+          }
+        ],
+        "duration_ms": 159000,
+        "explicit": false,
+        "album": {
+          "name": "Duets II",
+          "images": [
+            {
+              "url": "https://i.scdn.co/image/ab67616d0000b273796c0744b04db30174704d24"
+            }
+          ]
+        }
+      },
+      {
+        "id": "7qASTjWMSWivEoCaCUvvQW",
+        "uri": "spotify:track:7qASTjWMSWivEoCaCUvvQW",
+        "name": "Beyond the Sea",
+        "artists": [
+          {
+            "name": "Jill Barber"
+          }
+        ],
+        "duration_ms": 175865,
+        "explicit": false,
+        "album": {
+          "name": "Beyond the Sea",
+          "images": [
+            {
+              "url": "https://i.scdn.co/image/ab67616d0000b27329c56d85b3a768bde67aeb5d"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "playlist": {
+      "id": "37i9dQZF1DWZeKCadgRdKQ",
+      "name": "Deep Focus",
+      "images": [
+        {
+          "url": "https://i.scdn.co/image/ab67706f000000026020f2f6476db518ef747da4"
+        }
+      ],
+      "owner": {
+        "id": "spotify",
+        "display_name": "Spotify"
+      },
+      "tracks": {
+        "total": 4
+      },
+      "uri": "spotify:playlist:37i9dQZF1DWZeKCadgRdKQ"
+    },
+    "tracks": [
+      {
+        "id": "2i6veFyjDIodH3hgpkwxK6",
+        "uri": "spotify:track:2i6veFyjDIodH3hgpkwxK6",
+        "name": "The Present",
+        "artists": [
+          {
+            "name": "Cherries & Daydreams"
+          }
+        ],
+        "duration_ms": 136569,
+        "explicit": false,
+        "album": {
+          "name": "The Present",
+          "images": [
+            {
+              "url": "https://i.scdn.co/image/ab67616d0000b273fe724fd5950b22129fa1386d"
+            }
+          ]
+        }
+      },
+      {
+        "id": "51vxIDnFJOzotXLQTrwV29",
+        "uri": "spotify:track:51vxIDnFJOzotXLQTrwV29",
+        "name": "Present Memory",
+        "artists": [
+          {
+            "name": "Køsk Skriner"
+          }
+        ],
+        "duration_ms": 156000,
+        "explicit": false,
+        "album": {
+          "name": "Present Memory",
+          "images": [
+            {
+              "url": "https://i.scdn.co/image/ab67616d0000b2730d6a25382a1cafe199d6a2b0"
+            }
+          ]
+        }
+      },
+      {
+        "id": "06mrX3LFC65jmule6OhXrC",
+        "uri": "spotify:track:06mrX3LFC65jmule6OhXrC",
+        "name": "Hidden Treasure",
+        "artists": [
+          {
+            "name": "Starstrum"
+          }
+        ],
+        "duration_ms": 136824,
+        "explicit": false,
+        "album": {
+          "name": "Hidden Treasure",
+          "images": [
+            {
+              "url": "https://i.scdn.co/image/ab67616d0000b273778de06fac0c616417b49b6c"
+            }
+          ]
+        }
+      },
+      {
+        "id": "49ROoo6OTD33xLWZPeh3Kl",
+        "uri": "spotify:track:49ROoo6OTD33xLWZPeh3Kl",
+        "name": "Velvet",
+        "artists": [
+          {
+            "name": "The Dawning"
+          }
+        ],
+        "duration_ms": 162745,
+        "explicit": false,
+        "album": {
+          "name": "Velvet",
+          "images": [
+            {
+              "url": "https://i.scdn.co/image/ab67616d0000b273324dc54486253453ce70cd7e"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "playlist": {
+      "id": "37i9dQZF1DX3SiCzCxMDOH",
+      "name": "Jazz for Study",
+      "images": [
+        {
+          "url": "https://i.scdn.co/image/ab67706f0000000264edd126d9cb033f9ad6a4b7"
+        }
+      ],
+      "owner": {
+        "id": "spotify",
+        "display_name": "Spotify"
+      },
+      "tracks": {
+        "total": 4
+      },
+      "uri": "spotify:playlist:37i9dQZF1DX3SiCzCxMDOH"
+    },
+    "tracks": [
+      {
+        "id": "0fswN3BXxEMpHt0FMFkee5",
+        "uri": "spotify:track:0fswN3BXxEMpHt0FMFkee5",
+        "name": "Keeping The Promises",
+        "artists": [
+          {
+            "name": "Soft Brush Touches"
+          }
+        ],
+        "duration_ms": 194676,
+        "explicit": false,
+        "album": {
+          "name": "Keeping the Promises",
+          "images": [
+            {
+              "url": "https://i.scdn.co/image/ab67616d0000b27355226251ea554ad6c57ffc02"
+            }
+          ]
+        }
+      },
+      {
+        "id": "7txoFhzC6ENuJ7futJlEyh",
+        "uri": "spotify:track:7txoFhzC6ENuJ7futJlEyh",
+        "name": "Lonely walk",
+        "artists": [
+          {
+            "name": "Maurice Green"
+          }
+        ],
+        "duration_ms": 204857,
+        "explicit": false,
+        "album": {
+          "name": "Lonely walk",
+          "images": [
+            {
+              "url": "https://i.scdn.co/image/ab67616d0000b273f5658cc766a6118df88fdf22"
+            }
+          ]
+        }
+      },
+      {
+        "id": "31nnS6U0GufoOLMyr4o1WK",
+        "uri": "spotify:track:31nnS6U0GufoOLMyr4o1WK",
+        "name": "Night Vigil",
+        "artists": [
+          {
+            "name": "James Earle Trio"
+          }
+        ],
+        "duration_ms": 162135,
+        "explicit": false,
+        "album": {
+          "name": "Night Vigil",
+          "images": [
+            {
+              "url": "https://i.scdn.co/image/ab67616d0000b2737ddaac9fcf0fe84ad944fb6b"
+            }
+          ]
+        }
+      },
+      {
+        "id": "1kSgVoVd7WQ6PCUDPIIRv2",
+        "uri": "spotify:track:1kSgVoVd7WQ6PCUDPIIRv2",
+        "name": "Reminiscent",
+        "artists": [
+          {
+            "name": "Dean St. Trio"
+          }
+        ],
+        "duration_ms": 278395,
+        "explicit": false,
+        "album": {
+          "name": "Reminiscent",
+          "images": [
+            {
+              "url": "https://i.scdn.co/image/ab67616d0000b273663af5f6176b4fb5e1906667"
+            }
+          ]
+        }
+      }
+    ]
+  }
+]

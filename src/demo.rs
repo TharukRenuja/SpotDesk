@@ -1125,6 +1125,152 @@ fn place_skin(source: &std::path::Path, folder: &std::path::Path) -> std::io::Re
 }
 
 /// Select sample pages and UI states for deterministic, unauthenticated demos.
+/// Public playlist excerpts for screenshots, independent of the UI test library.
+#[cfg(feature = "demo")]
+fn show_public_library(app: &mut App) {
+    #[derive(serde::Deserialize)]
+    struct Excerpt {
+        playlist: Playlist,
+        tracks: Vec<Track>,
+    }
+
+    #[derive(serde::Deserialize)]
+    struct LibraryItems {
+        album: Album,
+        artist: Artist,
+        podcast: Show,
+        audiobook: Show,
+    }
+
+    let LibraryItems {
+        album,
+        artist,
+        podcast,
+        audiobook,
+    } = serde_json::from_str(include_str!("testdata/demo-public-library.json"))
+        .expect("public demo library fixtures");
+    app.demo_mixed_sidebar = true;
+    app.library.albums = Default::default();
+    app.library.albums.absorb(
+        0,
+        page(vec![SavedAlbum {
+            added_at: None,
+            album: album.clone(),
+        }]),
+    );
+    app.album_pages.insert(
+        album.id.clone(),
+        AlbumPage {
+            album: Loadable::Loaded(album),
+            ..Default::default()
+        },
+    );
+    app.library.artists.items = vec![artist.clone()];
+    app.artist_pages.insert(
+        artist.id.clone(),
+        ArtistPage {
+            artist: Loadable::Loaded(artist),
+            ..Default::default()
+        },
+    );
+    app.library.shows = Default::default();
+    app.library.shows.absorb(
+        0,
+        page(vec![SavedShow {
+            added_at: None,
+            show: podcast.clone(),
+        }]),
+    );
+    app.show_pages.insert(
+        podcast.id.clone(),
+        ShowPage {
+            show: Loadable::Loaded(podcast),
+            ..Default::default()
+        },
+    );
+    app.library.audiobooks.absorb(
+        0,
+        page(vec![SavedShow {
+            added_at: None,
+            show: audiobook.clone(),
+        }]),
+    );
+    app.show_pages.insert(
+        audiobook.uri.clone(),
+        ShowPage {
+            show: Loadable::Loaded(audiobook),
+            ..Default::default()
+        },
+    );
+
+    let excerpts: Vec<Excerpt> =
+        serde_json::from_str(include_str!("testdata/demo-public-playlists.json"))
+            .expect("public demo playlist fixtures");
+    let featured = &excerpts[0];
+    if let Some(user) = &mut app.user {
+        let avatar = "https://avatars.githubusercontent.com/u/90763454?v=4&s=128".to_owned();
+        user.audiobooks_available = Some(true);
+        user.display_name = featured.playlist.owner.display_name.clone();
+        user.images = vec![Image {
+            url: avatar.clone(),
+            width: Some(128),
+            height: Some(128),
+        }];
+        app.user_images.insert(user.id.clone(), Some(avatar));
+    }
+    let current = featured.tracks.first().cloned().map(PlayableItem::Track);
+    app.library.playlists = Loadable::Loaded(
+        excerpts
+            .iter()
+            .map(|entry| entry.playlist.clone())
+            .collect(),
+    );
+    for entry in &excerpts {
+        app.saved.insert(entry.playlist.uri.clone(), true);
+        let mut playlist_page = PlaylistPage {
+            playlist: Loadable::Loaded(entry.playlist.clone()),
+            ..PlaylistPage::default()
+        };
+        playlist_page.items.absorb(
+            0,
+            page(
+                entry
+                    .tracks
+                    .iter()
+                    .cloned()
+                    .map(|track| PlaylistItem {
+                        item: Some(PlayableItem::Track(track)),
+                        ..PlaylistItem::default()
+                    })
+                    .collect(),
+            ),
+        );
+        app.playlist_pages
+            .insert(entry.playlist.id.clone(), playlist_page);
+    }
+    app.queue = Loadable::Loaded(Queue {
+        context_uri: Some(featured.playlist.uri.clone()),
+        manual_count: None,
+        currently_playing: current.clone(),
+        queue: featured
+            .tracks
+            .iter()
+            .skip(1)
+            .cloned()
+            .map(PlayableItem::Track)
+            .collect(),
+    });
+    if let Some(remote) = &mut app.remote {
+        remote.state.context = Some(Context {
+            uri: featured.playlist.uri.clone(),
+            kind: "playlist".into(),
+        });
+        remote.state.item = current;
+    }
+    app.open(Page::Playlist(featured.playlist.id.clone()));
+    app.show_queue_panel = true;
+}
+
 /// The By You fixtures cover owned rows and an intentionally unmatched search.
 #[cfg(feature = "demo")]
 pub fn apply_flags(app: &mut App, page: Option<&str>, show: Option<&str>) {
@@ -1477,6 +1623,7 @@ pub fn apply_flags(app: &mut App, page: Option<&str>, show: Option<&str>) {
                 app.settings.library_by_you = true;
                 app.library.filter = "No matching playlist".into();
             }
+            "public-library" => show_public_library(app),
             "queue" => app.show_queue_panel = true,
             "friends" => {
                 app.show_friends_panel = true;
@@ -2165,6 +2312,41 @@ mod tests {
                 ..Default::default()
             },
         );
+    }
+
+    #[cfg(feature = "demo")]
+    #[test]
+    fn public_library_demo_opens_the_playlist_that_supplies_its_queue() {
+        let (_, mut app) = accessible_app("public-library");
+        apply_flags(&mut app, None, Some("public-library"));
+
+        let playlists = app.library.playlists.get().unwrap();
+        assert!(app.demo_mixed_sidebar);
+        assert_eq!(app.library.albums.items[0].album.name, "Fragments");
+        assert_eq!(app.library.artists.items[0].name, "Bonobo");
+        assert_eq!(app.library.shows.items[0].show.name, "Song Exploder");
+        assert_eq!(app.library.audiobooks.items[0].show.name, "The Hobbit");
+        assert_eq!(playlists.len(), 4);
+        let featured = &playlists[0];
+        assert_eq!(featured.name, "Mindscapes");
+        assert_eq!(app.page(), &Page::Playlist(featured.id.clone()));
+        let queue = app.queue.get().unwrap();
+        assert_eq!(queue.context_uri.as_deref(), Some(featured.uri.as_str()));
+        let now = app.now_playing().unwrap();
+        assert_eq!(now.title, "Fight Club");
+        assert_eq!(queue.currently_playing.as_ref().unwrap().uri(), now.uri);
+        assert_eq!(queue.queue.len() + 1, featured.track_total() as usize);
+        assert!(app.show_queue_panel);
+        assert_eq!(
+            app.user.as_ref().unwrap().display_name.as_deref(),
+            Some("Tharuk Renuja")
+        );
+        assert!(
+            app.user.as_ref().unwrap().images[0]
+                .url
+                .starts_with("https://avatars.githubusercontent.com/")
+        );
+        app.backend.shutdown();
     }
 
     #[cfg(feature = "demo")]

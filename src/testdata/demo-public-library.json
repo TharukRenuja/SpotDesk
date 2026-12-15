@@ -1,0 +1,54 @@
+{
+  "artist": {
+    "id": "0cmWgDlu9CwTgxPhf403hb",
+    "uri": "spotify:artist:0cmWgDlu9CwTgxPhf403hb",
+    "name": "Bonobo",
+    "images": [
+      {
+        "url": "https://i.scdn.co/image/ab6761610000e5ebc66e2d7422967d6f6f5ab905"
+      }
+    ]
+  },
+  "album": {
+    "id": "4KjbNbnTnJ97kZgQkOHr6v",
+    "uri": "spotify:album:4KjbNbnTnJ97kZgQkOHr6v",
+    "name": "Fragments",
+    "images": [
+      {
+        "url": "https://i.scdn.co/image/ab67616d0000b273226e702d1878d4a44b273980"
+      }
+    ],
+    "artists": [
+      {
+        "id": "0cmWgDlu9CwTgxPhf403hb",
+        "uri": "spotify:artist:0cmWgDlu9CwTgxPhf403hb",
+        "name": "Bonobo"
+      }
+    ],
+    "release_date": "2022-01-14",
+    "total_tracks": 12
+  },
+  "podcast": {
+    "id": "10lMwCjvzLCLwth2AW6cLG",
+    "uri": "spotify:show:10lMwCjvzLCLwth2AW6cLG",
+    "name": "Song Exploder",
+    "images": [
+      {
+        "url": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts221/v4/05/7b/35/057b3588-c74c-0334-d8ef-c6b8166d4afc/mza_12324100546486323942.jpg/600x600bb.jpg"
+      }
+    ],
+    "publisher": "Hrishikesh Hirway"
+  },
+  "audiobook": {
+    "id": "503510ERmwJKe6Rhf8mJlB",
+    "uri": "spotify:show:503510ERmwJKe6Rhf8mJlB",
+    "name": "The Hobbit",
+    "images": [
+      {
+        "url": "https://image-cdn-ak.spotifycdn.com/image/ab6766630000db5b3f167951dcf367d5b6f54da7"
+      }
+    ],
+    "publisher": "J.R.R. Tolkien",
+    "is_audiobook": true
+  }
+}
