@@ -1,6 +1,5 @@
-# SpotDesk help
-
-Set up SpotDesk, make it your own or find a fix when something gets in the way.
+# SpotDesk Docs
+Set up SpotDesk, choose how you want to listen, and find help when something gets in the way.
 
 ## Start here
 
@@ -32,11 +31,11 @@ These references cover building SpotDesk, creating themes and how the app works:
 ## App views
 
 <details>
-<summary>Existing demo previews</summary>
+<summary>See SpotDesk in action</summary>
 
-These images show sample accounts and artwork, not a real Spotify library. They will be replaced with new app captures.
+These previews use a demo library. Settings and controls can vary by platform and playback mode.
 
-![SpotDesk playlist, library and queue](screenshot.png)
+![SpotDesk showing Mindscapes, the library sidebar, and playback queue](screenshot.png)
 
 ![SpotDesk appearance settings](assets/images/appearance.png)
 

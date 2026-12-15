@@ -1,12 +1,38 @@
-# SpotDesk
+<p align="center">
+  <img src="assets/spotdesk.png" width="128" height="128" alt="SpotDesk logo">
+</p>
 
-A Spotify desktop app you can make your own.
+<h1 align="center">SpotDesk</h1>
 
-Listen, organise your library and shape the app around the way you use it. SpotDesk brings playlists, lyrics, multiple accounts and a compact mini player to Windows, macOS and Linux.
+<p align="center">
+  <strong>Your Spotify. Your way.</strong><br>
+  An unofficial, customizable Spotify desktop client.
+</p>
 
-**[Download SpotDesk](https://github.com/TharukRenuja/SpotDesk/releases)** · [Getting started](docs/getting-started.md) · [Help](docs/README.md)
+<p align="center">
+  <a href="https://github.com/TharukRenuja/SpotDesk/releases"><img src="https://img.shields.io/github/v/release/TharukRenuja/SpotDesk?style=for-the-badge&amp;color=d71932" alt="SpotDesk release"></a>
+  <a href="https://github.com/TharukRenuja/SpotDesk/releases"><img src="https://img.shields.io/github/downloads/TharukRenuja/SpotDesk/total?style=for-the-badge&amp;color=005bea" alt="GitHub downloads"></a>
+  <a href="https://github.com/TharukRenuja/SpotCore"><img src="https://img.shields.io/badge/Powered%20by-SpotCore-7928ca?style=for-the-badge" alt="Powered by SpotCore"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-43805c?style=for-the-badge" alt="GPL-3.0 license"></a>
+</p>
 
-SpotDesk is in beta. If something goes wrong, [tell us what happened](https://github.com/TharukRenuja/SpotDesk/issues/new/choose).
+<p align="center">
+  <img src="https://img.shields.io/badge/Platform-Windows-0078d4?style=for-the-badge" alt="Windows">
+  <img src="https://img.shields.io/badge/Platform-macOS-c026d3?style=for-the-badge&amp;logo=apple" alt="macOS">
+  <img src="https://img.shields.io/badge/Platform-Linux-fcc624?style=for-the-badge&amp;logo=linux&amp;logoColor=black" alt="Linux">
+</p>
+
+<p align="center">
+        <strong>
+        <a href="https://github.com/TharukRenuja/SpotDesk/releases">Download SpotDesk</a> ·
+        <a href="docs/getting-started.md">Getting Started</a> ·
+        <a href="docs/README.md">Docs & Help</a>
+    </strong>
+</p>
+
+![SpotDesk showing Mindscapes, the library sidebar, and playback queue](docs/screenshot.png)
+
+*Demo view featuring an excerpt from [Mindscapes](https://open.spotify.com/playlist/5MXvQrxBF5VfZQAdbToq8D).*
 
 ## Your library, in order
 
@@ -48,7 +74,7 @@ Music comes from Spotify and follows your account's availability and limits. Spo
 - [Fix a problem](docs/troubleshooting.md)
 - [Privacy and saved data](docs/privacy.md)
 
-For questions and bug reports, use [GitHub Issues](https://github.com/TharukRenuja/SpotDesk/issues). Include your SpotDesk version and what you were trying to do.
+SpotDesk is in beta. For questions and bug reports, use [issues](https://github.com/TharukRenuja/SpotDesk/issues). Include your SpotDesk version and what you were trying to do.
 
 ## For contributors
 
@@ -58,4 +84,4 @@ Want to build SpotDesk, create a theme or help improve it? Start with [Contribut
 
 SpotDesk builds on [Spotifast](https://github.com/crmne/spotifast), uses [SpotCore](https://github.com/TharukRenuja/SpotCore) for Spotify integration and [Sleeves](https://github.com/TharukRenuja/Sleeves) for its welcome-screen background. Thanks to their authors and contributors.
 
-SpotDesk is free and open source under [GPL-3.0-only](LICENSE). Original permissions and credits for inherited components are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). SpotDesk is unofficial and is not affiliated with Spotify.
+SpotDesk is free and open source under [GPL v3.0](LICENSE). Original permissions and credits for inherited components are in [Third Party Notices](THIRD_PARTY_NOTICES.md). SpotDesk is unofficial and is not affiliated with Spotify.
