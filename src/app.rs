@@ -529,6 +529,8 @@ pub struct App {
     pub taskbar_hiding_supported: bool,
     #[cfg(any(test, feature = "demo"))]
     pub demo_windows_controls: bool,
+    #[cfg(feature = "demo")]
+    pub demo_mixed_sidebar: bool,
     applied_dark: Option<bool>,
     applied_palette_base: Option<Palette>,
     artwork_theme: Option<(Palette, [u8; 3], Palette)>,
@@ -1408,6 +1410,8 @@ impl App {
             taskbar_hiding_supported: cfg!(windows),
             #[cfg(any(test, feature = "demo"))]
             demo_windows_controls: false,
+            #[cfg(feature = "demo")]
+            demo_mixed_sidebar: false,
             applied_dark: None,
             applied_palette_base: None,
             artwork_theme: None,
@@ -17882,10 +17886,9 @@ impl App {
                 }
                 if before != self.rootlist {
                     ctx.data_mut(|data| {
-                        data.insert_temp(
-                            egui::Id::new("sidebar-filter"),
-                            crate::settings::LibraryShelf::Playlists,
-                        )
+                        let sidebar_filter = egui::Id::new("sidebar-filter");
+                        data.insert_temp(sidebar_filter, crate::settings::LibraryShelf::Playlists);
+                        data.insert_temp(sidebar_filter.with("all"), false);
                     });
                     self.settings.library_sort.insert(
                         crate::settings::LibraryShelf::Playlists,

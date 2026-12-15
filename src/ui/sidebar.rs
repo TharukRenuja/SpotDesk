@@ -2028,6 +2028,14 @@ fn contents(
         ui.add_space(10.0);
     }
     let filter_id = egui::Id::new("sidebar-filter");
+    let all_id = filter_id.with("all");
+    #[cfg(feature = "demo")]
+    let default_all = app.demo_mixed_sidebar;
+    #[cfg(not(feature = "demo"))]
+    let default_all = false;
+    let mut mixed = !expanded
+        && !(collapsed && app.library_navigation.folder.is_some())
+        && ui.data(|data| data.get_temp::<bool>(all_id).unwrap_or(default_all));
     let mut filter = if expanded {
         app.expanded_library_filter.unwrap_or_default()
     } else {
@@ -2165,46 +2173,65 @@ fn contents(
             |ui| {
                 ui.spacing_mut().item_spacing = vec2(6.0, 6.0);
                 for (value, label) in [
-                    (Filter::Playlists, gettext(locale, "Playlists")),
-                    (Filter::Albums, gettext(locale, "Albums")),
-                    (Filter::Artists, gettext(locale, "Artists")),
-                    (Filter::Podcasts, gettext(locale, "Podcasts")),
-                    (Filter::Audiobooks, gettext(locale, "Audiobooks")),
+                    (None, gettext(locale, "All")),
+                    (Some(Filter::Playlists), gettext(locale, "Playlists")),
+                    (Some(Filter::Albums), gettext(locale, "Albums")),
+                    (Some(Filter::Artists), gettext(locale, "Artists")),
+                    (Some(Filter::Podcasts), gettext(locale, "Podcasts")),
+                    (Some(Filter::Audiobooks), gettext(locale, "Audiobooks")),
                 ] {
-                    if (value == Filter::Podcasts && !app.podcasts_available())
-                        || (value == Filter::Audiobooks && !app.audiobooks_available())
-                    {
+                    if value.is_some_and(|shelf| !shelf_available(app, shelf)) {
                         continue;
                     }
-                    if theme::soft_button(ui, &palette, None, &label, filter == value).clicked() {
-                        filter = value;
+                    let selected = if mixed {
+                        value.is_none()
+                    } else {
+                        value == Some(filter)
+                    };
+                    let response = theme::soft_button(ui, &palette, None, &label, selected);
+                    response.widget_info(|| {
+                        egui::WidgetInfo::selected(
+                            egui::WidgetType::Button,
+                            ui.is_enabled(),
+                            selected,
+                            &*label,
+                        )
+                    });
+                    if response.clicked() {
+                        mixed = value.is_none() || selected;
+                        if let Some(shelf) = value {
+                            filter = shelf;
+                        }
                     }
                 }
             },
         );
-        let sort = selected_sort(app, filter);
-        ui.add_space(4.0);
-        ui.horizontal_wrapped(|ui| {
-            sort_menu(app, ui, filter, sort);
-            if filter == Filter::Playlists {
-                // Translators: Library filter for playlists created by the signed-in user.
-                let label = gettext(locale, "By You");
-                let by_you = app.settings.library_by_you;
-                let response = theme::soft_button(ui, &palette, None, &label, by_you);
-                response.widget_info(|| {
-                    egui::WidgetInfo::selected(
-                        egui::WidgetType::Button,
-                        ui.is_enabled(),
-                        by_you,
-                        &*label,
-                    )
-                });
-                if response.clicked() {
-                    app.actions.push(Action::SetLibraryByYou(!by_you));
+        if !mixed {
+            let sort = selected_sort(app, filter);
+            ui.add_space(4.0);
+            ui.horizontal_wrapped(|ui| {
+                sort_menu(app, ui, filter, sort);
+                if filter == Filter::Playlists {
+                    // Translators: Library filter for playlists created by the signed-in user.
+                    let label = gettext(locale, "By You");
+                    let by_you = app.settings.library_by_you;
+                    let response = theme::soft_button(ui, &palette, None, &label, by_you);
+                    response.widget_info(|| {
+                        egui::WidgetInfo::selected(
+                            egui::WidgetType::Button,
+                            ui.is_enabled(),
+                            by_you,
+                            &*label,
+                        )
+                    });
+                    if response.clicked() {
+                        app.actions.push(Action::SetLibraryByYou(!by_you));
+                    }
                 }
-            }
-        });
+            });
+        }
         ui.data_mut(|data| {
+            data.insert_temp(all_id, mixed);
             data.insert_temp(filter_id, filter);
             data.insert_temp(show_search_id, show_search);
             data.insert_temp(activity_id, last_input);
@@ -2220,8 +2247,10 @@ fn contents(
     if collapsed {
         folder_navigation_header(app, ui, presentation);
     }
-    let all = expanded && app.expanded_library_filter.is_none();
-    let sort = if expanded {
+    let all = mixed || (expanded && app.expanded_library_filter.is_none());
+    let sort = if mixed {
+        LibrarySort::RecentlyPlayed
+    } else if expanded {
         expanded_sort(app, filter)
     } else {
         selected_sort(app, filter)
@@ -2295,13 +2324,23 @@ fn contents(
     let mut loading = false;
     let mut error: Option<String> = None;
     let mut more_pages = Vec::new();
+    let mut mixed_shelves = Vec::new();
     for filter in shelves {
+        let start = entries.len();
         let mut shelf_loading = false;
         let mut shelf_error = None;
         let mut more_page = None;
         match filter {
             Filter::Playlists => {
-                if expanded {
+                if mixed {
+                    playlist_rows_with_creator(
+                        app,
+                        sort,
+                        &needle,
+                        LibraryCreator::All,
+                        &mut entries,
+                    );
+                } else if expanded {
                     folder_contents_with_creator(
                         app,
                         &needle,
@@ -2462,6 +2501,9 @@ fn contents(
             }
         }
 
+        if mixed && entries.len() > start {
+            mixed_shelves.push(start..entries.len());
+        }
         loading |= shelf_loading;
         if error.is_none() {
             error = shelf_error;
@@ -2471,8 +2513,20 @@ fn contents(
         }
     }
 
+    if mixed_shelves.len() > 1 {
+        // Recently Played is stable. Interleave the shelves so entries
+        // without a history rank don't fall behind every saved playlist.
+        let mut order = Vec::with_capacity(entries.len());
+        while !mixed_shelves.is_empty() {
+            mixed_shelves.retain_mut(|shelf| {
+                order.extend(shelf.next());
+                shelf.start < shelf.end
+            });
+        }
+        permute(&mut entries, &order);
+    }
     order_entries(app, filter, sort, &mut entries);
-    let custom_order = filter == Filter::Playlists && sort == LibrarySort::Local;
+    let custom_order = !mixed && filter == Filter::Playlists && sort == LibrarySort::Local;
     let pins = app.settings.library_pins();
     let pinned_rows = entries
         .iter()

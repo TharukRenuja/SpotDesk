@@ -4658,6 +4658,52 @@ mod tests {
         app.backend.shutdown();
     }
 
+    #[test]
+    fn sidebar_all_shows_mixed_items_and_a_second_category_click_returns_to_all() {
+        let (ctx, mut app) = accessible_app("sidebar-all");
+        app.settings.sidebar_width = 500.0;
+        app.settings.library_by_you = true;
+        app.recent_contexts.clear();
+        let mut playlists = app.library.playlists.get().unwrap().clone();
+        let sample = playlists[0].clone();
+        for index in 0..100 {
+            let mut playlist = sample.clone();
+            playlist.id = format!("extra-{index}");
+            playlist.uri = format!("spotify:playlist:{}", playlist.id);
+            playlist.name = format!("Extra playlist {index}");
+            playlists.push(playlist);
+        }
+        app.library.playlists = Loadable::Loaded(playlists);
+        let album = app.library.albums.items[0].album.name.clone();
+        let playlist = app.library.playlists.get().unwrap()[0].name.clone();
+        let view = crate::ui::sidebar::show;
+        view_frame(&ctx, &mut app, vec![], view);
+        let mut text = view_frame(&ctx, &mut app, vec![], view);
+        assert!(!text.iter().any(|(label, _)| label == &album));
+
+        for (chip, album_visible, playlist_visible) in [
+            ("All", true, true),
+            ("Albums", true, false),
+            ("Albums", true, true),
+        ] {
+            let position = sidebar_text(&text, chip).center();
+            view_frame(
+                &ctx,
+                &mut app,
+                pointer_click(position, egui::PointerButton::Primary),
+                view,
+            );
+            text = view_frame(&ctx, &mut app, vec![], view);
+            assert_eq!(text.iter().any(|(label, _)| label == &album), album_visible);
+            assert_eq!(
+                text.iter().any(|(label, _)| label == &playlist),
+                playlist_visible
+            );
+        }
+        assert!(app.settings.library_by_you);
+        app.backend.shutdown();
+    }
+
     /// Spotify lists audiobooks among saved shows, but librespot can't play
     /// them, so the Podcasts shelf leaves out any show marked as one.
     #[test]
