@@ -213,9 +213,8 @@ impl<'a> Group<'a> {
     }
 
     pub fn played_count(&self) -> u64 {
-        self.row
-            .count
-            .unwrap_or(self.children.len() as u64 + u64::from(self.includes_root()))
+        let loaded = self.children.len() as u64 + u64::from(self.includes_root());
+        self.row.count.unwrap_or(0).max(loaded)
     }
 
     pub fn entries(&self) -> impl Iterator<Item = &'a Row> + '_ {
@@ -223,6 +222,14 @@ impl<'a> Group<'a> {
             .then_some(self.row)
             .into_iter()
             .chain(self.children.iter().copied())
+    }
+
+    fn is_standalone_song(&self) -> bool {
+        self.row.item.kind == MediaKind::Track
+            && !self.row.saved
+            && !self.row.shared
+            && self.played_count() == 1
+            && self.entries().any(|row| row.item.kind == MediaKind::Track)
     }
 }
 
@@ -236,20 +243,6 @@ pub fn groups(rows: &[Row]) -> Vec<Group<'_>> {
                 .find(|g| g.row.date == row.date && g.row.children_group.as_deref() == Some(id))
         {
             parent.children.push(row);
-        } else if matches!(row.item.kind, MediaKind::Track | MediaKind::Episode)
-            && !row.saved
-            && !row.shared
-            && row.children_group.is_none()
-            && row.group.as_deref().is_none_or(|group| group == "0")
-            && let Some(previous) = groups.last_mut().filter(|group| {
-                group.row.date == row.date
-                    && group.row.children_group.is_none()
-                    && !group.row.saved
-                    && !group.row.shared
-                    && matches!(group.row.item.kind, MediaKind::Track | MediaKind::Episode)
-            })
-        {
-            previous.children.push(row);
         } else {
             groups.push(Group {
                 row,
@@ -257,7 +250,26 @@ pub fn groups(rows: &[Row]) -> Vec<Group<'_>> {
             });
         }
     }
-    groups
+
+    // Resolve Spotify's parent groups before merging adjacent one-song rows.
+    // A standalone play can carry a group ID without a returned parent.
+    let mut merged: Vec<Group<'_>> = Vec::with_capacity(groups.len());
+    let mut previous_standalone = false;
+    for group in groups {
+        let standalone = group.is_standalone_song();
+        if standalone
+            && previous_standalone
+            && let Some(previous) = merged
+                .last_mut()
+                .filter(|previous| previous.row.date == group.row.date)
+        {
+            previous.children.extend(group.entries());
+        } else {
+            merged.push(group);
+        }
+        previous_standalone = standalone;
+    }
+    merged
 }
 
 #[cfg(test)]
@@ -273,6 +285,42 @@ mod tests {
         assert_eq!(grouped[0].played_count(), 2);
         assert_eq!(grouped[0].entries().count(), 2);
         assert_eq!(grouped[1].played_count(), 1);
+    }
+
+    #[test]
+    fn adjacent_single_song_groups_merge_without_crossing_a_playlist() {
+        let make = |uri: &str, group: &str, children: Option<&str>| {
+            let mut attrs = vec![
+                json!({"key": format!("group_id_{group}")}),
+                json!({"key": "group_metadata", "value": "CAE="}),
+            ];
+            if let Some(id) = children {
+                attrs.push(json!({"key": "children_group_id", "value": id}));
+            }
+            json!({"addedAt":{"year":2026,"month":11,"day":25},
+                "entity":{"data":{"uri":uri}}, "formatListAttributes":attrs})
+        };
+        let body = json!({"data":{"lists":[{"items":{"items":[
+            make("spotify:track:a", "8", None),
+            make("spotify:track:b", "0", Some("9")),
+            make("spotify:track:b", "9", None),
+            make("spotify:playlist:p", "0", Some("10")),
+            make("spotify:track:c", "10", None),
+            make("spotify:track:d", "11", None),
+        ],"pagingInfo":{}}}]}});
+        let page = parse(&body, 0).unwrap();
+        let grouped = groups(&page.rows);
+        assert_eq!(grouped.len(), 3);
+        assert_eq!(grouped[0].played_count(), 2);
+        assert_eq!(
+            grouped[0]
+                .entries()
+                .map(|row| row.item.uri.as_str())
+                .collect::<Vec<_>>(),
+            ["spotify:track:a", "spotify:track:b"]
+        );
+        assert_eq!(grouped[1].row.item.uri, "spotify:playlist:p");
+        assert_eq!(grouped[2].row.item.uri, "spotify:track:d");
     }
 
     #[test]
