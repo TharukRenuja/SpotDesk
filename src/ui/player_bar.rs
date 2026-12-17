@@ -109,7 +109,9 @@ pub fn show(app: &mut App, ui: &mut egui::Ui) {
             // is sized to its content and centred on the bar's midline.
             now_playing_block(app, ui, left, now.as_ref());
 
-            ui.add_enabled_ui(!app.playback_restoring, |ui| {
+            let allow_play = app.can_queue_play_during_restore()
+                && now.as_ref().is_some_and(|now| !now.playing && !now.is_ad);
+            ui.add_enabled_ui(!app.playback_restoring || allow_play, |ui| {
                 transport(app, ui, now.as_ref(), center);
             });
 
@@ -780,12 +782,16 @@ fn spoken_buttons(app: &mut App, ui: &mut egui::Ui, now: &NowPlaying, region: Re
                 .max_rect(rect)
                 .layout(Layout::centered_and_justified(egui::Direction::LeftToRight)),
         );
-        if !(now.can_control
-            && match slot {
-                0 => can_speed,
-                1 | 5 => can_seek,
-                _ => true,
-            })
+        let can_play_after_restore =
+            slot == 3 && app.can_queue_play_during_restore() && !now.playing && !now.is_ad;
+        if !(can_play_after_restore
+            || (!app.playback_restoring
+                && now.can_control
+                && match slot {
+                    0 => can_speed,
+                    1 | 5 => can_seek,
+                    _ => true,
+                }))
         {
             cell.disable();
         }
@@ -979,12 +985,16 @@ fn transport(app: &mut App, ui: &mut egui::Ui, now: Option<&NowPlaying>, region:
             x += width + geometry.gap;
             rect
         };
-        let centered = |ui: &mut egui::Ui, rect: Rect| {
-            ui.new_child(
+        let centered = |ui: &mut egui::Ui, rect: Rect, allow_during_restore: bool| {
+            let mut cell = ui.new_child(
                 UiBuilder::new()
                     .max_rect(rect)
                     .layout(Layout::centered_and_justified(egui::Direction::LeftToRight)),
-            )
+            );
+            if app.playback_restoring && !allow_during_restore {
+                cell.disable();
+            }
+            cell
         };
 
         let accent = if enabled { palette.accent } else { dim };
@@ -994,7 +1004,7 @@ fn transport(app: &mut App, ui: &mut egui::Ui, now: Option<&NowPlaying>, region:
             palette.text
         };
         let shuffle_color = if shuffle { accent } else { dim };
-        let mut cell = centered(ui, slot(widths[0]));
+        let mut cell = centered(ui, slot(widths[0]), false);
         let shuffle_button = theme::icon_button(
             &mut cell,
             Icon::Shuffle,
@@ -1034,7 +1044,7 @@ fn transport(app: &mut App, ui: &mut egui::Ui, now: Option<&NowPlaying>, region:
             app.actions.push(Action::ToggleShuffle);
         }
 
-        let mut cell = centered(ui, slot(widths[1]));
+        let mut cell = centered(ui, slot(widths[1]), false);
         if theme::icon_button(
             &mut cell,
             Icon::SkipBackFilled,
@@ -1057,9 +1067,12 @@ fn transport(app: &mut App, ui: &mut egui::Ui, now: Option<&NowPlaying>, region:
         }
 
         let disc = slot(widths[2]);
-        let (disc_color, hover, ink) = play_disc_colours(&palette, immersive, enabled);
+        let allow_disc = app.can_queue_play_during_restore()
+            && now.is_some_and(|now| !now.playing && !now.is_ad);
+        let (disc_color, hover, ink) =
+            play_disc_colours(&palette, immersive, enabled || allow_disc);
         if loading || app.any_play_pending() {
-            let mut cell = centered(ui, disc);
+            let mut cell = centered(ui, disc, allow_disc);
             theme::circle_spinner(
                 &mut cell,
                 geometry.disc,
@@ -1073,7 +1086,7 @@ fn transport(app: &mut App, ui: &mut egui::Ui, now: Option<&NowPlaying>, region:
             } else {
                 Icon::PlayFilled
             };
-            let mut cell = centered(ui, disc);
+            let mut cell = centered(ui, disc, allow_disc);
             if theme::circle_button(
                 &mut cell,
                 icon,
@@ -1096,7 +1109,7 @@ fn transport(app: &mut App, ui: &mut egui::Ui, now: Option<&NowPlaying>, region:
             }
         }
 
-        let mut cell = centered(ui, slot(widths[3]));
+        let mut cell = centered(ui, slot(widths[3]), false);
         if theme::icon_button(
             &mut cell,
             Icon::SkipForwardFilled,
@@ -1123,7 +1136,7 @@ fn transport(app: &mut App, ui: &mut egui::Ui, now: Option<&NowPlaying>, region:
             RepeatMode::Context => (Icon::Repeat, accent, gettext(app.locale, "Repeat one")),
             RepeatMode::Track => (Icon::Repeat1, accent, gettext(app.locale, "Repeat off")),
         };
-        let mut cell = centered(ui, slot(widths[4]));
+        let mut cell = centered(ui, slot(widths[4]), false);
         if theme::icon_button(
             &mut cell,
             repeat_icon,

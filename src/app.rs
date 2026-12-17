@@ -798,6 +798,7 @@ pub struct App {
     /// A play request made while the local engine was still connecting; it
     /// starts the moment the engine reports ready.
     queued_play: Option<PlayRequest>,
+    play_after_restore: Option<Action>,
     /// Last list sent to local playback. Used for autoplay because librespot
     /// cannot continue a list without a context URI.
     local_list: Option<Vec<String>>,
@@ -1600,6 +1601,7 @@ impl App {
             pending_play_keys: Vec::new(),
             pending_play_at: None,
             queued_play: None,
+            play_after_restore: None,
             local_list: None,
             pending_transfer_to: None,
             remote_recheck_at: None,
@@ -4712,6 +4714,7 @@ impl App {
                 self.resume_load = None;
                 self.resume_queue.clear();
                 self.queued_play = None;
+                self.play_after_restore = None;
                 self.pending_transfer_to = None;
                 self.clear_play_pending();
                 self.activating_receiver = None;
@@ -4864,12 +4867,19 @@ impl App {
                     }
                 }
                 self.replay_queued_play();
+                if let Some(action) = self.play_after_restore.take()
+                    && (!matches!(action, Action::TogglePlay) || !self.believed_playing())
+                {
+                    self.actions.insert(0, action);
+                }
             }
             LocalPlayback::Unavailable => {
+                self.play_after_restore = None;
                 self.local_ready = false;
                 self.local_device_id = None;
             }
             LocalPlayback::Failed(message) => {
+                self.play_after_restore = None;
                 log::warn!("Local playback: {message}");
                 if self.playback_restoring
                     && self.setup == crate::ui::login::Setup::Done
@@ -5340,7 +5350,9 @@ impl App {
             track_changed,
             state.track.as_ref().map(|track| track.uri.as_str()),
         );
-        if let Some(held) = &mut self.ad_volume {
+        if let Some(held) = &mut self.ad_volume
+            && !state.volume_unknown
+        {
             if state.volume == 0 {
                 held.muted_confirmed = true;
             }
@@ -16473,6 +16485,17 @@ impl App {
         }
     }
 
+    pub(crate) fn can_queue_play_during_restore(&self) -> bool {
+        self.playback_restoring
+            && !self.sdk_native
+            && self.setup == crate::ui::login::Setup::Done
+            && !self.jam.follows_host()
+            && !matches!(
+                self.local_playback,
+                LocalPlayback::Failed(_) | LocalPlayback::Authorizing
+            )
+    }
+
     /// Apply one queued UI action after drawing, updating optimistic local state
     /// and scheduling any backend work or preference persistence it requires.
     pub(crate) fn apply(&mut self, action: Action, ctx: &egui::Context) {
@@ -16539,6 +16562,23 @@ impl App {
                     | Action::PlayFromRow { .. }
                     | Action::ShufflePlay(_)
             );
+        if self.can_queue_play_during_restore()
+            && matches!(
+                &action,
+                Action::PlayContext { .. }
+                    | Action::PlayEpisode { .. }
+                    | Action::PlayUris { .. }
+                    | Action::PlayFromRow { .. }
+                    | Action::ShufflePlay(_)
+                    | Action::TogglePlay
+            )
+        {
+            // A generic Play click must not replace a specific track choice.
+            if !matches!(action, Action::TogglePlay) || self.play_after_restore.is_none() {
+                self.play_after_restore = Some(action);
+            }
+            return;
+        }
         if (self.playback_restoring || self.soloist_waiting())
             && (!held || self.playback_restoring)
             && matches!(
@@ -21482,7 +21522,12 @@ mod tests {
         assert_eq!(volume_to_percent(app.settings.volume), 75);
         assert_eq!(app.ad_volume_request, request, "restore was replayed");
         assert!(app.ad_volume.as_ref().unwrap().restoring);
+        let mut unknown = app.local.clone();
+        unknown.volume_unknown = true;
+        app.handle_local(unknown);
+        assert!(app.ad_volume.as_ref().unwrap().restoring);
         let mut confirmed = app.local.clone();
+        confirmed.volume_unknown = false;
         confirmed.volume = percent_to_volume(75);
         app.handle_local(confirmed);
         assert!(app.ad_volume.is_none());
@@ -27017,6 +27062,36 @@ mod tests {
                 .any(|toast| toast.action.as_ref().is_some())
         );
         assert!(app.playback_restoring);
+        app.backend.shutdown();
+    }
+
+    #[test]
+    fn web_restore_keeps_the_latest_track_choice_until_ready() {
+        let mut app = headless_app();
+        app.sdk_native = false;
+        app.setup = crate::ui::login::Setup::Done;
+        app.playback_restoring = true;
+        app.local_playback = LocalPlayback::Connecting;
+        let ctx = egui::Context::default();
+        for uri in ["spotify:episode:first", "spotify:episode:latest"] {
+            app.apply(
+                Action::PlayEpisode {
+                    uri: uri.into(),
+                    resume_ms: None,
+                },
+                &ctx,
+            );
+        }
+        app.apply(Action::TogglePlay, &ctx);
+        assert!(app.actions.is_empty());
+        app.handle_playback(LocalPlayback::Ready {
+            device_id: "local".into(),
+        });
+        assert!(matches!(
+            app.actions.first(),
+            Some(Action::PlayEpisode { uri, .. }) if uri == "spotify:episode:latest"
+        ));
+        assert!(app.play_after_restore.is_none());
         app.backend.shutdown();
     }
 

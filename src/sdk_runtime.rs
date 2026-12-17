@@ -1878,6 +1878,28 @@ pub(crate) async fn run(
                                 emit(&events, &waker, Event::Local(Box::new(convert_player_snapshot_to_local_state(&snapshot))));
                                 emit(&events, &waker, Event::RemoteChanged);
                             }
+                    if observe_web && log::log_enabled!(log::Level::Debug) {
+                        use crate::player::PlayerCommand;
+                        let label = match &command {
+                            PlayerCommand::Load(_) => Some("load"),
+                            PlayerCommand::SetPlaying(true) => Some("resume"),
+                            PlayerCommand::Next => Some("next"),
+                            PlayerCommand::Previous => Some("previous"),
+                            _ => None,
+                        };
+                        if let Some(label) = label {
+                            let media_api = state_api.clone();
+                            tokio::spawn(async move {
+                                let state = tokio::time::timeout(
+                                    std::time::Duration::from_secs(1),
+                                    media_api.call("media.state", serde_json::json!({})),
+                                ).await;
+                                if let Ok(Ok(state)) = state {
+                                    log::debug!("Web audio after {label}: {state}");
+                                }
+                            });
+                        }
+                    }
                     result
                     };
                     if matches!(result, Err(spotcore::Error::Unsupported)) {
