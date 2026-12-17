@@ -78,7 +78,7 @@ cargo run --locked --features demo -- --demo --demo-page playlist:pl1 --demo-sho
 
 `--demo-shot` saves the app's rendered window and exits. `--demo-shot-delay` gives artwork time to load. `--demo-data` selects a separate data directory. Consult `--help` for the available pages, UI states and capture options. Keep demo captures clearly labelled. The default synthetic library uses placeholder artwork.
 
-Use `--demo-show public-library` to open an excerpt from Tharuk Renuja’s Mindscapes playlist, alongside Spotify playlists, an album, an artist, a podcast, and an audiobook in the sidebar. The queue follows the featured excerpt. The demo uses public track metadata and fetches covers from Spotify’s artwork CDN and the demo avatar from Tharuk Renuja’s public GitHub profile.
+Use `--demo-show public-library` to open an excerpt from Mindscapes, a collaborative playlist, alongside Spotify playlists, an album, four artists, a podcast, and an audiobook in the sidebar. The queue follows the featured excerpt. The demo uses public track metadata and fetches covers from Spotify’s artwork CDN and the demo avatar from Tharuk Renuja’s public GitHub profile.
 
 ## Home shelves
 

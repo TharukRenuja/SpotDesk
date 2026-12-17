@@ -1,14 +1,46 @@
 {
-  "artist": {
-    "id": "0cmWgDlu9CwTgxPhf403hb",
-    "uri": "spotify:artist:0cmWgDlu9CwTgxPhf403hb",
-    "name": "Bonobo",
-    "images": [
-      {
-        "url": "https://i.scdn.co/image/ab6761610000e5ebc66e2d7422967d6f6f5ab905"
-      }
-    ]
-  },
+  "artists": [
+    {
+      "id": "0fTSzq9jAh4c36UVb4V7CB",
+      "uri": "spotify:artist:0fTSzq9jAh4c36UVb4V7CB",
+      "name": "Alex Warren",
+      "images": [
+        {
+          "url": "https://i.scdn.co/image/ab676161000051740548e7c357122cda80128c8f"
+        }
+      ]
+    },
+    {
+      "id": "6XyY86QOPPrYVGvF9ch6wz",
+      "uri": "spotify:artist:6XyY86QOPPrYVGvF9ch6wz",
+      "name": "Linkin Park",
+      "images": [
+        {
+          "url": "https://i.scdn.co/image/ab67616100005174527d95dabbe8b8b527e8136f"
+        }
+      ]
+    },
+    {
+      "id": "6fOMl44jA4Sp5b9PpYCkzz",
+      "uri": "spotify:artist:6fOMl44jA4Sp5b9PpYCkzz",
+      "name": "NF",
+      "images": [
+        {
+          "url": "https://i.scdn.co/image/ab676161000051748fcc5c49d2116d7251ecbd65"
+        }
+      ]
+    },
+    {
+      "id": "3YQKmKGau1PzlVlkL1iodx",
+      "uri": "spotify:artist:3YQKmKGau1PzlVlkL1iodx",
+      "name": "Twenty One Pilots",
+      "images": [
+        {
+          "url": "https://i.scdn.co/image/ab6761610000517461a7ea26d33ded218cd1e59d"
+        }
+      ]
+    }
+  ],
   "album": {
     "id": "4KjbNbnTnJ97kZgQkOHr6v",
     "uri": "spotify:album:4KjbNbnTnJ97kZgQkOHr6v",

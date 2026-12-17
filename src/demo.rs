@@ -1137,14 +1137,14 @@ fn show_public_library(app: &mut App) {
     #[derive(serde::Deserialize)]
     struct LibraryItems {
         album: Album,
-        artist: Artist,
+        artists: Vec<Artist>,
         podcast: Show,
         audiobook: Show,
     }
 
     let LibraryItems {
         album,
-        artist,
+        artists,
         podcast,
         audiobook,
     } = serde_json::from_str(include_str!("testdata/demo-public-library.json"))
@@ -1164,14 +1164,16 @@ fn show_public_library(app: &mut App) {
             ..Default::default()
         },
     );
-    app.library.artists.items = vec![artist.clone()];
-    app.artist_pages.insert(
-        artist.id.clone(),
-        ArtistPage {
-            artist: Loadable::Loaded(artist),
-            ..Default::default()
-        },
-    );
+    for artist in &artists {
+        app.artist_pages.insert(
+            artist.id.clone(),
+            ArtistPage {
+                artist: Loadable::Loaded(artist.clone()),
+                ..Default::default()
+            },
+        );
+    }
+    app.library.artists.items = artists;
     app.library.shows = Default::default();
     app.library.shows.absorb(
         0,
@@ -2324,12 +2326,21 @@ mod tests {
 
         let playlists = app.library.playlists.get().unwrap();
         assert_eq!(app.library.albums.items[0].album.name, "Fragments");
-        assert_eq!(app.library.artists.items[0].name, "Bonobo");
+        assert_eq!(
+            app.library
+                .artists
+                .items
+                .iter()
+                .map(|artist| artist.name.as_str())
+                .collect::<Vec<_>>(),
+            ["Alex Warren", "Linkin Park", "NF", "Twenty One Pilots"]
+        );
         assert_eq!(app.library.shows.items[0].show.name, "Song Exploder");
         assert_eq!(app.library.audiobooks.items[0].show.name, "The Hobbit");
         assert_eq!(playlists.len(), 4);
         let featured = &playlists[0];
         assert_eq!(featured.name, "Mindscapes");
+        assert!(featured.collaborative);
         assert_eq!(app.page(), &Page::Playlist(featured.id.clone()));
         let queue = app.queue.get().unwrap();
         assert_eq!(queue.context_uri.as_deref(), Some(featured.uri.as_str()));

@@ -3,6 +3,7 @@
     "playlist": {
       "id": "5MXvQrxBF5VfZQAdbToq8D",
       "name": "Mindscapes",
+      "collaborative": true,
       "images": [
         {
           "url": "https://image-cdn-ak.spotifycdn.com/image/ab67706c0000da84483d5c03ac77f1b129f4286c"
