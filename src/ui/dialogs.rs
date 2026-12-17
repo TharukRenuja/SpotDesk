@@ -457,7 +457,6 @@ pub fn show(app: &mut App, ctx: &egui::Context) {
     }
 }
 
-// Keep button rows content-sized when the shared modal area last held a taller dialog.
 fn credits(
     app: &mut App,
     ctx: &egui::Context,
@@ -467,6 +466,7 @@ fn credits(
     let palette = app.palette;
     let locale = app.locale;
     let track = data.get().and_then(|body| body.pointer("/data/trackUnion"));
+    let body_height = (ctx.content_rect().height() - 210.0).clamp(64.0, 480.0);
     let response = egui::Modal::new(egui::Id::new("track-credits"))
         .frame(
             Frame::new()
@@ -515,8 +515,12 @@ fn credits(
             ui.separator();
             ui.add_space(8.0);
             egui::ScrollArea::vertical()
-                .id_salt("credits-body")
-                .max_height((ctx.content_rect().height() - 210.0).clamp(100.0, 480.0))
+                .id_salt(("credits-body", uri))
+                .max_height(body_height)
+                // The modal's sizing pass can offer a shorter viewport.
+                // Measure up to the cap, then shrink for short credit lists.
+                .min_scrolled_height(body_height)
+                .auto_shrink([false, true])
                 .show(ui, |ui| match data {
                     crate::model::Loadable::Loaded(_) => {
                         let mut groups: Vec<(&str, Vec<&serde_json::Value>)> = Vec::new();
@@ -542,9 +546,9 @@ fn credits(
                             theme::subtle(ui, &palette, &gettext(locale, "No credits available"));
                         }
                         for (group, people) in groups {
-                            ui.add_space(16.0);
+                            ui.add_space(8.0);
                             theme::text(ui, group, theme::bold(19.0), palette.text);
-                            ui.add_space(16.0);
+                            ui.add_space(8.0);
                             for person in people {
                                 let artist = person["uri"]
                                     .as_str()
@@ -552,7 +556,7 @@ fn credits(
                                 let followed = artist.and_then(|artist| app.is_saved(artist));
                                 let mut open_artist = false;
                                 let mut toggle_follow = false;
-                                egui::Sides::new().shrink_left().show(
+                                egui::Sides::new().shrink_left().wrap().show(
                                     ui,
                                     |ui| {
                                         ui.vertical(|ui| {
@@ -564,6 +568,7 @@ fn credits(
                                                             .font(theme::regular(15.0))
                                                             .color(palette.text),
                                                     )
+                                                    .wrap()
                                                     .sense(if artist.is_some() {
                                                         egui::Sense::click()
                                                     } else {
@@ -611,7 +616,7 @@ fn credits(
                                         app.actions.push(Action::ToggleSaved(artist.to_owned()));
                                     }
                                 }
-                                ui.add_space(16.0);
+                                ui.add_space(8.0);
                             }
                             ui.add_space(8.0);
                         }
