@@ -10,16 +10,15 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/TharukRenuja/SpotDesk/releases"><img src="https://img.shields.io/github/v/release/TharukRenuja/SpotDesk?style=for-the-badge&amp;color=d71932" alt="SpotDesk release"></a>
-  <a href="https://github.com/TharukRenuja/SpotDesk/releases"><img src="https://img.shields.io/github/downloads/TharukRenuja/SpotDesk/total?style=for-the-badge&amp;color=005bea" alt="GitHub downloads"></a>
-  <a href="https://github.com/TharukRenuja/SpotCore"><img src="https://img.shields.io/badge/Powered%20by-SpotCore-7928ca?style=for-the-badge" alt="Powered by SpotCore"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-43805c?style=for-the-badge" alt="GPL-3.0 license"></a>
+  <a href="https://github.com/TharukRenuja/SpotDesk/releases"><img src="https://img.shields.io/github/v/release/TharukRenuja/SpotDesk?style=for-the-badge&amp;color=e94560" alt="SpotDesk release"></a>
+  <a href="https://github.com/TharukRenuja/SpotDesk/releases"><img src="https://img.shields.io/github/downloads/TharukRenuja/SpotDesk/total?style=for-the-badge&amp;color=5b8fd6" alt="GitHub downloads"></a>
+  <a href="https://github.com/TharukRenuja/SpotCore"><img src="https://img.shields.io/badge/Powered%20by-SpotCore-43805c?style=for-the-badge" alt="Powered by SpotCore"></a>
 </p>
 
 <p align="center">
+  <img src="https://img.shields.io/badge/Platform-Linux-fcc624?style=for-the-badge&amp;logo=linux&amp;logoColor=black" alt="Linux">
   <img src="https://img.shields.io/badge/Platform-Windows-0078d4?style=for-the-badge" alt="Windows">
   <img src="https://img.shields.io/badge/Platform-macOS-c026d3?style=for-the-badge&amp;logo=apple" alt="macOS">
-  <img src="https://img.shields.io/badge/Platform-Linux-fcc624?style=for-the-badge&amp;logo=linux&amp;logoColor=black" alt="Linux">
 </p>
 
 <p align="center">
@@ -32,7 +31,67 @@
 
 ![SpotDesk showing Mindscapes, the library sidebar, and playback queue](docs/screenshot.png)
 
-*Demo view featuring an excerpt from [Mindscapes](https://open.spotify.com/playlist/5MXvQrxBF5VfZQAdbToq8D).*
+*Demo view featuring an excerpt from [Mindscapes](https://open.spotify.com/playlist/5MXvQrxBF5VfZQAdbToq8D), a playlist.*
+
+<details>
+<summary>Explore SpotDesk screenshots</summary>
+
+<p>These screenshots use demo data. Select an image to view it at full size.</p>
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <strong>Expanded library</strong><br>
+      <a href="docs/assets/images/gallery/library.webp"><img src="docs/assets/images/gallery/library.webp" width="100%" alt="Saved playlists, albums, artists, podcasts, and audiobooks in a grid"></a>
+    </td>
+    <td width="50%" valign="top">
+      <strong>Playback devices</strong><br>
+      <a href="docs/assets/images/gallery/devices.webp"><img src="docs/assets/images/gallery/devices.webp" width="100%" alt="Device picker open beside the playback queue"></a>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <strong>Listener profile</strong><br>
+      <a href="docs/assets/images/gallery/profile.webp"><img src="docs/assets/images/gallery/profile.webp" width="100%" alt="Demo profile with top artists and tracks"></a>
+    </td>
+    <td width="50%" valign="top">
+      <strong>Artist page</strong><br>
+      <a href="docs/assets/images/gallery/artist.webp"><img src="docs/assets/images/gallery/artist.webp" width="100%" alt="Bonobo artist page and popular tracks"></a>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <strong>Album page</strong><br>
+      <a href="docs/assets/images/gallery/album.webp"><img src="docs/assets/images/gallery/album.webp" width="100%" alt="Fragments album cover and track list"></a>
+    </td>
+    <td width="50%" valign="top">
+      <strong>Fullscreen lyrics</strong><br>
+      <a href="docs/assets/images/gallery/lyrics.webp"><img src="docs/assets/images/gallery/lyrics.webp" width="100%" alt="Album artwork beside the active lyric line"></a>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <strong>Appearance settings</strong><br>
+      <a href="docs/assets/images/gallery/appearance.webp"><img src="docs/assets/images/gallery/appearance.webp" width="100%" alt="Theme, colour, text size, and fullscreen lyrics settings"></a>
+    </td>
+    <td width="50%" valign="top">
+      <strong>Playback and storage</strong><br>
+      <a href="docs/assets/images/gallery/playback.webp"><img src="docs/assets/images/gallery/playback.webp" width="100%" alt="Streaming quality, equalizer, and storage controls"></a>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <strong>Mini Player settings</strong><br>
+      <a href="docs/assets/images/gallery/mini-settings.webp"><img src="docs/assets/images/gallery/mini-settings.webp" width="100%" alt="Mini Player options and skin controls"></a>
+    </td>
+    <td width="50%" valign="top">
+      <strong>Mini Player with a Winamp skin</strong><br>
+      <a href="docs/assets/images/gallery/winamp.webp"><img src="docs/assets/images/gallery/winamp.webp" width="100%" alt="Compact Winamp-style player showing playback controls"></a>
+    </td>
+  </tr>
+</table>
+
+</details>
 
 ## Your library, in order
 
