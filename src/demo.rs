@@ -2702,6 +2702,83 @@ mod tests {
     }
 
     #[test]
+    fn profile_shelves_open_their_show_all_pages() {
+        use crate::model::ProfileSection;
+
+        let (ctx, mut app) = accessible_app("profile-show-all");
+        let detail = serde_json::json!({
+            "name": "Other listener",
+            "public_playlists": [{"uri":"spotify:playlist:mix", "name":"Public mix"}]
+        });
+        let followers = serde_json::json!({
+            "profiles": [{"uri":"spotify:user:follower", "name":"Follower name"}]
+        });
+        let following = serde_json::json!({
+            "profiles": [{"uri":"spotify:user:following", "name":"Following name"}]
+        });
+        const ID: &str = "other";
+        let profile =
+            crate::profiles::Profile::read(ID, &detail, Some(&followers), Some(&following));
+        app.profiles.entry(ID.into()).or_default().state = Loadable::Loaded(profile.into());
+        app.open(Page::Profile(ID.into()));
+
+        let size = egui::vec2(1280.0, 1800.0);
+        let draw = |app: &mut App, events| {
+            view_frame_sized(
+                &ctx,
+                app,
+                events,
+                |app, ui| crate::ui::profile::show(app, ui, ID),
+                size,
+            )
+        };
+        for (index, (section, expected)) in [
+            (ProfileSection::Playlists, "Public mix"),
+            (ProfileSection::Followers, "Follower name"),
+            (ProfileSection::Following, "Following name"),
+        ]
+        .into_iter()
+        .enumerate()
+        {
+            app.open(Page::Profile(ID.into()));
+            draw(&mut app, vec![]);
+            let buttons: Vec<_> = draw(&mut app, vec![])
+                .into_iter()
+                .filter_map(|(label, rect)| (label == "Show all").then_some(rect.center()))
+                .collect();
+            assert_eq!(buttons.len(), 3);
+            app.actions.clear();
+            draw(
+                &mut app,
+                pointer_click(buttons[index], egui::PointerButton::Primary),
+            );
+            let page = Page::ProfileSection(ID.into(), section);
+            assert!(
+                app.actions
+                    .iter()
+                    .any(|action| matches!(action, Action::Open(target) if *target == page)),
+                "Show all did not open {section:?}",
+            );
+            assert_eq!(Page::decode(&page.encode()), Some(page.clone()));
+            app.open(page);
+            let text = view_frame_sized(
+                &ctx,
+                &mut app,
+                vec![],
+                |app, ui| {
+                    let Page::ProfileSection(id, section) = app.page().clone() else {
+                        panic!("expected a profile section");
+                    };
+                    crate::ui::profile::show_section(app, ui, &id, section);
+                },
+                size,
+            );
+            assert!(text.iter().any(|(label, _)| label == expected));
+        }
+        app.backend.shutdown();
+    }
+
+    #[test]
     fn own_profile_editor_only_offers_name_and_photo() {
         use egui::accesskit::{Action as AccessibleAction, Role};
         let (ctx, mut app) = accessible_app("profile-editor");

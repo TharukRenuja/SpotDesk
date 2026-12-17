@@ -724,6 +724,13 @@ impl RadioPage {
     }
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum ProfileSection {
+    Playlists,
+    Followers,
+    Following,
+}
+
 /// Every screen the central panel can show.
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub enum Page {
@@ -742,6 +749,8 @@ pub enum Page {
     Album(String),
     Artist(String),
     Profile(String),
+    ProfileSection(String, ProfileSection),
+    ArtistDiscography(String),
     Show(String),
     /// Spotify's radio seeded by a song, playlist, album, or artist, by the
     /// seed's URI.
@@ -767,6 +776,15 @@ impl Page {
             Page::Album(id) => format!("album:{id}"),
             Page::Artist(id) => format!("artist:{id}"),
             Page::Profile(id) => format!("profile:{id}"),
+            Page::ProfileSection(id, section) => {
+                let kind = match section {
+                    ProfileSection::Playlists => "profile-playlists",
+                    ProfileSection::Followers => "profile-followers",
+                    ProfileSection::Following => "profile-following",
+                };
+                format!("{kind}:{id}")
+            }
+            Page::ArtistDiscography(id) => format!("artist-discography:{id}"),
             Page::Show(id) => format!("show:{id}"),
             Page::Radio(seed) => format!("radio:{seed}"),
             Page::Queue => "queue".into(),
@@ -801,6 +819,16 @@ impl Page {
                     "album" => Page::Album(id.into()),
                     "artist" => Page::Artist(id.into()),
                     "profile" => Page::Profile(id.into()),
+                    "profile-playlists" => {
+                        Page::ProfileSection(id.into(), ProfileSection::Playlists)
+                    }
+                    "profile-followers" => {
+                        Page::ProfileSection(id.into(), ProfileSection::Followers)
+                    }
+                    "profile-following" => {
+                        Page::ProfileSection(id.into(), ProfileSection::Following)
+                    }
+                    "artist-discography" => Page::ArtistDiscography(id.into()),
                     "show" => Page::Show(id.into()),
                     "radio" if crate::util::station_uri(id).is_some() => Page::Radio(id.into()),
                     _ => return None,

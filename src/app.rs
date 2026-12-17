@@ -5026,7 +5026,7 @@ impl App {
                     self.ensure_loaded(Page::Album(id));
                 }
             }
-            Page::Artist(id) => {
+            Page::Artist(id) | Page::ArtistDiscography(id) => {
                 let incomplete = match self.artist_pages.get(&id) {
                     None => true,
                     Some(page) => {
@@ -5078,7 +5078,9 @@ impl App {
                     self.refresh_queue(true);
                 }
             }
-            Page::Profile(id) => self.ensure_loaded(Page::Profile(id)),
+            Page::Profile(id) | Page::ProfileSection(id, _) => {
+                self.ensure_loaded(Page::Profile(id))
+            }
             Page::Settings => {}
         }
     }
@@ -8212,7 +8214,7 @@ impl App {
                     self.request_contains(vec![format!("spotify:album:{id}")]);
                 }
             }
-            Page::Artist(id) => {
+            Page::Artist(id) | Page::ArtistDiscography(id) => {
                 let page = self.artist_pages.entry(id.clone()).or_default();
                 if self.network_reachable {
                     if page.artist.needs_load() {
@@ -8255,12 +8257,18 @@ impl App {
                     self.refresh_queue(true);
                 }
             }
-            Page::Profile(id) => {
+            Page::Profile(id) | Page::ProfileSection(id, _) => {
                 let own = self.user_id() == Some(id.as_str());
                 if self.profiles.len() >= 8 && !self.profiles.contains_key(&id) {
+                    let visible = match self.page() {
+                        Page::Profile(id) | Page::ProfileSection(id, _) => Some(id.clone()),
+                        _ => None,
+                    };
                     let uploads = &self.cover_uploads;
                     self.profiles.retain(|id, entry| {
-                        entry.pending.is_some() || uploads.contains_key(&format!("profile:{id}"))
+                        visible.as_ref() == Some(id)
+                            || entry.pending.is_some()
+                            || uploads.contains_key(&format!("profile:{id}"))
                     });
                 }
                 let entry = self.profiles.entry(id.clone()).or_default();
@@ -9129,6 +9137,25 @@ impl App {
             Page::Album(id) => {
                 self.album_pages.remove(id);
             }
+            Page::ArtistDiscography(id) => {
+                if self.network_reachable
+                    && let Some(artist) = self.artist_pages.get_mut(id)
+                {
+                    let groups = artist.filter.groups();
+                    if let Some(list) = artist.albums.get_mut(groups)
+                        && let Some(offset) = list.next_offset.filter(|_| list.can_load_more())
+                    {
+                        list.error = None;
+                        list.loading = true;
+                        self.backend.api(ApiRequest::ArtistAlbums {
+                            id: id.clone(),
+                            groups: groups.into(),
+                            offset,
+                        });
+                        return;
+                    }
+                }
+            }
             Page::Artist(id) => {
                 self.artist_pages.remove(id);
                 let uri = format!("spotify:artist:{id}");
@@ -9158,7 +9185,7 @@ impl App {
                 }
                 self.radio_pages.remove(seed);
             }
-            Page::Profile(id) => {
+            Page::Profile(id) | Page::ProfileSection(id, _) => {
                 if self.cover_uploads.contains_key(&format!("profile:{id}"))
                     || self
                         .profiles
@@ -10448,6 +10475,31 @@ impl App {
 
     // ---- api responses -------------------------------------------------------
 
+    fn remove_from_own_following(&mut self, uri: &str) {
+        let Some(id) = self.user_id().map(str::to_owned) else {
+            return;
+        };
+        let Some(profile) = self
+            .profiles
+            .get_mut(&id)
+            .and_then(|entry| entry.state.get_mut())
+        else {
+            return;
+        };
+        if !profile
+            .follows
+            .as_ref()
+            .is_some_and(|rows| rows.iter().any(|card| card.uri == uri))
+        {
+            return;
+        }
+        let profile = std::sync::Arc::make_mut(profile);
+        if let Some(rows) = &mut profile.follows {
+            rows.retain(|card| card.uri != uri);
+        }
+        profile.following_count = profile.following_count.map(|count| count.saturating_sub(1));
+    }
+
     fn cover_draft(&mut self, id: &str) -> Option<&mut crate::playlist_cover::Draft> {
         match &mut self.dialog {
             Some(Dialog::EditPlaylist {
@@ -10724,6 +10776,17 @@ impl App {
                         Ok(profile) => Loadable::Loaded(std::sync::Arc::new(*profile)),
                         Err(error) => Loadable::Failed(error.to_string()),
                     };
+                    if let Some(profile) = entry.state.get() {
+                        let artists = profile
+                            .followers
+                            .iter()
+                            .chain(&profile.follows)
+                            .flatten()
+                            .filter(|card| card.uri.starts_with("spotify:artist:"))
+                            .map(|card| card.uri.clone())
+                            .collect();
+                        self.request_contains(artists);
+                    }
                 }
             }
             ApiResponse::ProfileChanged { id, serial, result } => {
@@ -10742,6 +10805,8 @@ impl App {
                             }
                         }
                         self.toast_error(error.to_string());
+                    } else if previous == Some(crate::profiles::Change::Follow(true)) {
+                        self.remove_from_own_following(&format!("spotify:user:{id}"));
                     }
                 }
             }
@@ -12718,7 +12783,12 @@ impl App {
                                     }
                                 }
                                 Some("album") => self.library.albums.reset(),
-                                Some("artist") => self.library.artists.reset(),
+                                Some("artist") => {
+                                    self.library.artists.reset();
+                                    if !saved {
+                                        self.remove_from_own_following(uri);
+                                    }
+                                }
                                 Some("show") => self.library.shows.reset(),
                                 Some("episode") => self.library.episodes.reset(),
                                 _ => {}
@@ -13744,7 +13814,11 @@ impl App {
     }
 
     fn touch_page(&mut self, page: &Page) {
-        self.page_used.insert(page.clone(), Instant::now());
+        let key = match page {
+            Page::ArtistDiscography(id) => Page::Artist(id.clone()),
+            _ => page.clone(),
+        };
+        self.page_used.insert(key, Instant::now());
     }
 
     fn read_cached_track(&mut self, id: &str) -> Option<Track> {
@@ -13789,7 +13863,7 @@ impl App {
             Page::Album(id) => {
                 protected_albums.insert(id.clone());
             }
-            Page::Artist(id) => {
+            Page::Artist(id) | Page::ArtistDiscography(id) => {
                 protected_artists.insert(id.clone());
             }
             Page::Show(id) => {

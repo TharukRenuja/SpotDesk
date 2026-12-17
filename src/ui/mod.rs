@@ -376,14 +376,14 @@ fn page_tint(app: &mut App) -> Option<Color32> {
             .or_else(|| app.known_album(id))
             .and_then(|album| pick_image(&album.images, 64))
             .map(str::to_string),
-        Page::Artist(id) => app
+        Page::Artist(id) | Page::ArtistDiscography(id) => app
             .artist_pages
             .get(id)
             .and_then(|page| page.artist.get())
             .or_else(|| app.known_artist(id))
             .and_then(|artist| pick_image(&artist.images, 64))
             .map(str::to_string),
-        Page::Profile(id) => app
+        Page::Profile(id) | Page::ProfileSection(id, _) => app
             .profiles
             .get(id)
             .and_then(|entry| entry.state.get())
@@ -523,6 +523,10 @@ fn central(app: &mut App, ui: &mut egui::Ui) {
                             Page::Album(id) => collection::album(app, ui, &id),
                             Page::Artist(id) => artist::show(app, ui, &id),
                             Page::Profile(id) => profile::show(app, ui, &id),
+                            Page::ProfileSection(id, section) => {
+                                profile::show_section(app, ui, &id, section)
+                            }
+                            Page::ArtistDiscography(id) => artist::show_discography(app, ui, &id),
                             Page::Show(id) => show::show(app, ui, &id),
                             Page::Radio(seed) => radio::radio(app, ui, &seed),
                             Page::Queue => queue::page(app, ui),

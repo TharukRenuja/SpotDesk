@@ -3,10 +3,55 @@ use super::{collection, widgets};
 use crate::i18n::{gettext, ngettext};
 use crate::{
     app::App,
-    model::{Action, Loadable, Page, RowContext},
+    model::{Action, Loadable, Page, ProfileSection, RowContext},
     profiles::{Card, Change},
     theme::{self, Icon},
 };
+
+impl ProfileSection {
+    fn title(self) -> &'static str {
+        match self {
+            Self::Playlists => "Public playlists",
+            Self::Followers => "Followers",
+            Self::Following => "Following",
+        }
+    }
+
+    fn rows(self, profile: &crate::profiles::Profile) -> Option<&[Card]> {
+        match self {
+            Self::Playlists => profile.playlists.as_deref(),
+            Self::Followers => profile.followers.as_deref(),
+            Self::Following => profile.follows.as_deref(),
+        }
+    }
+}
+
+fn profile_card(app: &mut App, ui: &mut egui::Ui, row: &Card) {
+    let kind = crate::util::uri_kind(&row.uri);
+    let card = widgets::card(
+        ui,
+        app,
+        row.image.as_deref(),
+        &row.name,
+        &gettext(
+            app.locale,
+            match kind {
+                Some("user") => "Profile",
+                Some("artist") => "Artist",
+                _ => "Playlist",
+            },
+        ),
+        widgets::CardCover {
+            circular: matches!(kind, Some("user" | "artist")),
+            ..Default::default()
+        },
+    );
+    if card.clicked
+        && let Some(page) = Page::from_uri(&row.uri)
+    {
+        app.actions.push(Action::Open(page));
+    }
+}
 
 fn shelf(
     app: &mut App,
@@ -15,6 +60,7 @@ fn shelf(
     title: &str,
     subtitle: Option<&str>,
     rows: Option<&[Card]>,
+    destination: Option<Page>,
 ) {
     let palette = app.palette;
     let locale = app.locale;
@@ -36,34 +82,15 @@ fn shelf(
     }
     let cards = |ui: &mut egui::Ui| {
         for row in rows {
-            let circular =
-                row.uri.starts_with("spotify:user:") || row.uri.starts_with("spotify:artist:");
-            let card = widgets::card(
-                ui,
-                app,
-                row.image.as_deref(),
-                &row.name,
-                &if row.uri.starts_with("spotify:user:") {
-                    gettext(locale, "Profile")
-                } else if circular {
-                    gettext(locale, "Artist")
-                } else {
-                    gettext(locale, "Playlist")
-                },
-                widgets::CardCover {
-                    circular,
-                    ..Default::default()
-                },
-            );
-            if card.clicked
-                && let Some(page) = Page::from_uri(&row.uri)
-            {
-                app.actions.push(Action::Open(page));
-            }
+            profile_card(app, ui, row);
         }
     };
     if let Some(subtitle) = subtitle {
         widgets::subtitled_shelf(ui, &palette, id, title, subtitle, cards);
+    } else if let Some(page) = destination {
+        if widgets::linked_shelf(ui, &palette, id, title, &gettext(locale, "Show all"), cards) {
+            app.actions.push(Action::Open(page));
+        }
     } else {
         widgets::shelf(ui, &palette, id, title, cards);
     }
@@ -247,6 +274,7 @@ pub fn show(app: &mut App, ui: &mut egui::Ui, id: &str) {
                 &gettext(locale, "Top artists this month"),
                 Some(&gettext(locale, "Only visible to you")),
                 Some(&rows),
+                None,
             );
         }
         if !profile.top_tracks.is_empty() {
@@ -296,6 +324,7 @@ pub fn show(app: &mut App, ui: &mut egui::Ui, id: &str) {
         &gettext(locale, "Public playlists"),
         None,
         profile.playlists.as_deref(),
+        Some(Page::ProfileSection(id.into(), ProfileSection::Playlists)),
     );
     if profile.recent_artists.is_some() {
         shelf(
@@ -305,6 +334,7 @@ pub fn show(app: &mut App, ui: &mut egui::Ui, id: &str) {
             &gettext(locale, "Recently played artists"),
             None,
             profile.recent_artists.as_deref(),
+            None,
         );
     }
     shelf(
@@ -314,6 +344,7 @@ pub fn show(app: &mut App, ui: &mut egui::Ui, id: &str) {
         &gettext(locale, "Followers"),
         None,
         profile.followers.as_deref(),
+        Some(Page::ProfileSection(id.into(), ProfileSection::Followers)),
     );
     shelf(
         app,
@@ -322,5 +353,149 @@ pub fn show(app: &mut App, ui: &mut egui::Ui, id: &str) {
         &gettext(locale, "Following"),
         None,
         profile.follows.as_deref(),
+        Some(Page::ProfileSection(id.into(), ProfileSection::Following)),
     );
+}
+
+pub fn show_section(app: &mut App, ui: &mut egui::Ui, id: &str, section: ProfileSection) {
+    let palette = app.palette;
+    let locale = app.locale;
+    let page = Page::ProfileSection(id.into(), section);
+    theme::section_title(ui, &palette, &gettext(locale, section.title()));
+    let Some(entry) = app.profiles.get(id) else {
+        app.ensure_loaded(page);
+        return;
+    };
+    let profile = match &entry.state {
+        Loadable::Loaded(profile) => profile.clone(),
+        Loadable::Failed(error) => {
+            let error = error.clone();
+            widgets::error_row(ui, app, &error, Some(page));
+            return;
+        }
+        _ if !app.network_reachable => {
+            widgets::error_row(
+                ui,
+                app,
+                &gettext(
+                    locale,
+                    "You're offline. Connect to Spotify to load this profile.",
+                ),
+                Some(page),
+            );
+            return;
+        }
+        _ => {
+            widgets::loading_row(ui, &palette, locale);
+            return;
+        }
+    };
+    if theme::link(ui, &profile.name, theme::regular(14.0), palette.secondary).clicked() {
+        app.actions.push(Action::Open(Page::Profile(id.into())));
+    }
+    ui.add_space(12.0);
+    match section.rows(&profile) {
+        None => {
+            theme::subtle(
+                ui,
+                &palette,
+                &gettext(locale, "Spotify did not provide this section."),
+            );
+        }
+        Some([]) => {
+            theme::subtle(ui, &palette, &gettext(locale, "Nothing to show."));
+        }
+        Some(rows) if section == ProfileSection::Playlists => widgets::grid(ui, |ui| {
+            for row in rows {
+                profile_card(app, ui, row);
+            }
+        }),
+        Some(rows) => {
+            for row in rows {
+                ui.push_id(&row.uri, |ui| social_row(app, ui, row));
+            }
+        }
+    }
+}
+
+fn social_row(app: &mut App, ui: &mut egui::Ui, row: &Card) {
+    let palette = app.palette;
+    let locale = app.locale;
+    let Some(page) = Page::from_uri(&row.uri) else {
+        return;
+    };
+    ui.horizontal(|ui| {
+        let artist = matches!(page, Page::Artist(_));
+        widgets::cover(ui, &palette, row.image.as_deref(), 40.0, 20.0, Icon::User);
+        let width = ui.available_width();
+        let label = ui.add_sized(
+            [(width - 120.0).max(0.0), 40.0],
+            egui::Label::new(egui::RichText::new(&row.name).color(palette.text))
+                .sense(egui::Sense::click())
+                .truncate(),
+        );
+        if label.clicked() {
+            app.actions.push(Action::Open(page.clone()));
+        }
+        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+            if artist {
+                if let Some(following) = app.is_saved(&row.uri)
+                    && theme::pill_button(
+                        ui,
+                        &palette,
+                        &gettext(locale, if following { "Unfollow" } else { "Follow" }),
+                        false,
+                    )
+                    .clicked()
+                {
+                    app.actions.push(Action::ToggleSaved(row.uri.clone()));
+                }
+            } else if let Page::Profile(id) = page
+                && app.user_id() != Some(id.as_str())
+            {
+                let more = theme::icon_button(
+                    ui,
+                    Icon::Ellipsis,
+                    24.0,
+                    palette.secondary,
+                    palette.text,
+                    &gettext(locale, "Profile options"),
+                );
+                egui::Popup::menu(&more)
+                    .frame(widgets::menu_frame(&palette))
+                    .show(|ui| {
+                        app.ensure_loaded(Page::Profile(id.clone()));
+                        let entry = app.profiles.get(&id);
+                        match entry.map(|entry| (&entry.state, entry.pending.is_some())) {
+                            Some((Loadable::Loaded(profile), false))
+                                if profile.following.is_some() =>
+                            {
+                                let following = profile.following == Some(true);
+                                if widgets::menu_item(
+                                    ui,
+                                    &palette,
+                                    None,
+                                    &gettext(locale, if following { "Unfollow" } else { "Follow" }),
+                                ) {
+                                    app.actions.push(Action::ChangeProfile {
+                                        id,
+                                        change: Change::Follow(!following),
+                                    });
+                                }
+                            }
+                            Some((Loadable::Loading, _)) | Some((_, true)) => {
+                                widgets::loading_row(ui, &palette, locale)
+                            }
+                            _ => {
+                                theme::subtle(
+                                    ui,
+                                    &palette,
+                                    &gettext(locale, "Following is unavailable for this profile."),
+                                );
+                            }
+                        }
+                    });
+            }
+        });
+    });
 }
