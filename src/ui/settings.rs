@@ -3060,9 +3060,10 @@ pub(super) fn font_picker(app: &mut App, ui: &mut egui::Ui, align: Align, width:
                 }
                 ui.separator();
                 let search_id = egui::Id::new("interface-font-search");
-                let mut search = ui
+                let previous_search = ui
                     .data(|data| data.get_temp::<String>(search_id))
                     .unwrap_or_default();
+                let mut search = previous_search.clone();
                 widgets::compact_search_field(
                     ui,
                     &app.palette,
@@ -3074,6 +3075,17 @@ pub(super) fn font_picker(app: &mut App, ui: &mut egui::Ui, align: Align, width:
                 );
                 ui.data_mut(|data| data.insert_temp(search_id, search.clone()));
                 ui.add_space(4.0);
+                // Keep the ComboBox's outer scroll area the same size as
+                // results disappear and return. Only the font list scrolls.
+                let list_height = (ui.ctx().content_rect().height() - 130.0).clamp(40.0, 240.0);
+                let mut options = egui::ScrollArea::vertical()
+                    .id_salt("installed-font-options")
+                    .min_scrolled_height(list_height)
+                    .max_height(list_height)
+                    .auto_shrink([false, false]);
+                if search != previous_search {
+                    options = options.vertical_scroll_offset(0.0);
+                }
                 if let Some(families) = families {
                     let needle = search.trim().to_lowercase();
                     let matching: Vec<_> = families
@@ -3081,30 +3093,29 @@ pub(super) fn font_picker(app: &mut App, ui: &mut egui::Ui, align: Align, width:
                         .filter(|family| family.name.to_lowercase().contains(&needle))
                         .collect();
                     if matching.is_empty() {
-                        ui.label(gettext(locale, "No matching fonts."));
+                        options.show(ui, |ui| {
+                            ui.label(gettext(locale, "No matching fonts."));
+                        });
                     } else {
-                        egui::ScrollArea::vertical()
-                            .id_salt("installed-font-options")
-                            .max_height(240.0)
-                            .show_rows(ui, 30.0, matching.len(), |ui, rows| {
-                                for index in rows {
-                                    let family = matching[index];
-                                    let font =
-                                        app.interface_font.preview_font(ui.ctx(), &family.name);
-                                    if font_option(ui, &family.name, font, selected == family.name)
-                                        .clicked()
-                                    {
-                                        app.actions.push(Action::SetInterfaceFont(Some(
-                                            family.name.clone(),
-                                        )));
-                                        ui.close();
-                                    }
+                        options.show_rows(ui, 30.0, matching.len(), |ui, rows| {
+                            for index in rows {
+                                let family = matching[index];
+                                let font = app.interface_font.preview_font(ui.ctx(), &family.name);
+                                if font_option(ui, &family.name, font, selected == family.name)
+                                    .clicked()
+                                {
+                                    app.actions
+                                        .push(Action::SetInterfaceFont(Some(family.name.clone())));
+                                    ui.close();
                                 }
-                            });
+                            }
+                        });
                     }
                 } else {
-                    ui.spinner();
-                    ui.label(gettext(locale, "Finding installed fonts…"));
+                    options.show(ui, |ui| {
+                        ui.spinner();
+                        ui.label(gettext(locale, "Finding installed fonts…"));
+                    });
                     ui.ctx()
                         .request_repaint_after(std::time::Duration::from_millis(100));
                 }
