@@ -530,7 +530,7 @@ pub struct App {
     #[cfg(any(test, feature = "demo"))]
     pub demo_windows_controls: bool,
     #[cfg(feature = "demo")]
-    pub demo_mixed_sidebar: bool,
+    pub demo_sidebar_filter: Option<crate::settings::LibraryShelf>,
     applied_dark: Option<bool>,
     applied_palette_base: Option<Palette>,
     artwork_theme: Option<(Palette, [u8; 3], Palette)>,
@@ -1411,7 +1411,7 @@ impl App {
             #[cfg(any(test, feature = "demo"))]
             demo_windows_controls: false,
             #[cfg(feature = "demo")]
-            demo_mixed_sidebar: false,
+            demo_sidebar_filter: None,
             applied_dark: None,
             applied_palette_base: None,
             artwork_theme: None,
@@ -17888,7 +17888,6 @@ impl App {
                     ctx.data_mut(|data| {
                         let sidebar_filter = egui::Id::new("sidebar-filter");
                         data.insert_temp(sidebar_filter, crate::settings::LibraryShelf::Playlists);
-                        data.insert_temp(sidebar_filter.with("all"), false);
                     });
                     self.settings.library_sort.insert(
                         crate::settings::LibraryShelf::Playlists,

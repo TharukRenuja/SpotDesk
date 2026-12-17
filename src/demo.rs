@@ -1149,7 +1149,6 @@ fn show_public_library(app: &mut App) {
         audiobook,
     } = serde_json::from_str(include_str!("testdata/demo-public-library.json"))
         .expect("public demo library fixtures");
-    app.demo_mixed_sidebar = true;
     app.library.albums = Default::default();
     app.library.albums.absorb(
         0,
@@ -1618,10 +1617,12 @@ pub fn apply_flags(app: &mut App, page: Option<&str>, show: Option<&str>) {
                     380.0
                 };
             }
-            "library-by-you" => app.settings.library_by_you = true,
-            "library-by-you-empty" => {
+            "library-by-you" | "library-by-you-empty" => {
+                app.demo_sidebar_filter = Some(crate::settings::LibraryShelf::Playlists);
                 app.settings.library_by_you = true;
-                app.library.filter = "No matching playlist".into();
+                if surface == "library-by-you-empty" {
+                    app.library.filter = "No matching playlist".into();
+                }
             }
             "public-library" => show_public_library(app),
             "queue" => app.show_queue_panel = true,
@@ -2049,6 +2050,7 @@ pub fn apply_flags(app: &mut App, page: Option<&str>, show: Option<&str>) {
             "art" => app.settings.art_expanded = true,
             "folders" => {
                 use crate::player::RootlistEntry;
+                app.demo_sidebar_filter = Some(crate::settings::LibraryShelf::Playlists);
                 let uri = |index: usize| format!("spotify:playlist:pl{index}");
                 app.rootlist = vec![
                     RootlistEntry::FolderStart {
@@ -2321,7 +2323,6 @@ mod tests {
         apply_flags(&mut app, None, Some("public-library"));
 
         let playlists = app.library.playlists.get().unwrap();
-        assert!(app.demo_mixed_sidebar);
         assert_eq!(app.library.albums.items[0].album.name, "Fragments");
         assert_eq!(app.library.artists.items[0].name, "Bonobo");
         assert_eq!(app.library.shows.items[0].show.name, "Song Exploder");
@@ -3916,12 +3917,22 @@ mod tests {
         }
     }
 
+    fn select_sidebar_playlists(ctx: &egui::Context) {
+        ctx.data_mut(|data| {
+            data.insert_temp(
+                egui::Id::new("sidebar-filter"),
+                crate::settings::LibraryShelf::Playlists,
+            );
+        });
+    }
+
     /// Drive By You through accessible button actions, verify owned rows remain
     /// visible, and confirm switching shelves preserves the remembered choice.
     #[test]
     fn by_you_sidebar_filter_can_be_toggled_and_survives_shelf_switches() {
         use egui::accesskit::{Action as AccessibleAction, Role};
         let (ctx, mut app) = accessible_app("by-you");
+        select_sidebar_playlists(&ctx);
         app.settings.art_expanded = false;
         accessible_frame(&ctx, &mut app, vec![]);
         let tree = accessible_frame(&ctx, &mut app, vec![]);
@@ -4660,6 +4671,7 @@ mod tests {
         use crate::settings::{LibraryShelf, LibrarySort};
         use egui::accesskit::{Action as AccessibleAction, Role};
         let (ctx, mut app) = accessible_app("library-sort");
+        select_sidebar_playlists(&ctx);
         app.settings.sidebar_order =
             vec!["spotify:playlist:pl4".into(), "spotify:playlist:pl1".into()];
         let saved = app.settings.sidebar_order.clone();
@@ -4841,7 +4853,7 @@ mod tests {
     }
 
     #[test]
-    fn sidebar_all_shows_mixed_items_and_a_second_category_click_returns_to_all() {
+    fn sidebar_starts_mixed_and_clicking_the_active_category_clears_it() {
         let (ctx, mut app) = accessible_app("sidebar-all");
         app.settings.sidebar_width = 500.0;
         app.settings.library_by_you = true;
@@ -4861,13 +4873,13 @@ mod tests {
         let view = crate::ui::sidebar::show;
         view_frame(&ctx, &mut app, vec![], view);
         let mut text = view_frame(&ctx, &mut app, vec![], view);
-        assert!(!text.iter().any(|(label, _)| label == &album));
+        assert!(text.iter().any(|(label, _)| label == &album));
+        assert!(text.iter().any(|(label, _)| label == &playlist));
+        assert!(!text.iter().any(|(label, _)| label == "All"));
 
-        for (chip, album_visible, playlist_visible) in [
-            ("All", true, true),
-            ("Albums", true, false),
-            ("Albums", true, true),
-        ] {
+        for (chip, album_visible, playlist_visible) in
+            [("Albums", true, false), ("Albums", true, true)]
+        {
             let position = sidebar_text(&text, chip).center();
             view_frame(
                 &ctx,
@@ -5306,6 +5318,7 @@ mod tests {
         use crate::player::RootlistEntry::{FolderEnd, FolderStart};
         use egui::accesskit::Role;
         let (ctx, mut app) = accessible_app("library-folder-labels");
+        select_sidebar_playlists(&ctx);
         app.locale = Locale::German;
         app.settings.sidebar_grid = true;
         app.rootlist = vec![
@@ -5692,6 +5705,43 @@ mod tests {
                 .iter()
                 .any(|action| matches!(action, Action::Open(Page::Playlist(id)) if id == "pl2"))
         );
+        app.backend.shutdown();
+    }
+
+    #[test]
+    fn mixed_sidebar_loads_later_pages_near_the_end_or_during_search() {
+        let (ctx, mut app) = accessible_app("mixed-sidebar-paging");
+        let view = crate::ui::sidebar::show;
+        let size = egui::vec2(1280.0, 600.0);
+        let sample = app.library.albums.items[0].clone();
+        for index in 0..80 {
+            let mut row = sample.clone();
+            row.album.id = format!("paging-{index}");
+            row.album.uri = format!("spotify:album:{}", row.album.id);
+            app.library.albums.items.push(row);
+        }
+        app.library.albums.next_offset = Some(100);
+        let requested = |app: &App| {
+            app.actions
+                .iter()
+                .any(|action| matches!(action, Action::LoadMore(Page::Albums)))
+        };
+        for _ in 0..2 {
+            view_frame_sized(&ctx, &mut app, vec![], view, size);
+        }
+        assert!(!requested(&app));
+
+        app.library.filter = "No match in the first page".into();
+        view_frame_sized(&ctx, &mut app, vec![], view, size);
+        assert!(requested(&app));
+
+        app.actions.clear();
+        app.library.filter.clear();
+        app.library.albums.items.truncate(1);
+        app.library.artists.items.clear();
+        app.library.shows.items.clear();
+        view_frame_sized(&ctx, &mut app, vec![], view, size);
+        assert!(requested(&app));
         app.backend.shutdown();
     }
 
@@ -12364,6 +12414,7 @@ mod tests {
     fn double_clicking_a_sidebar_folder_plays_nothing() {
         use crate::player::RootlistEntry;
         let (ctx, mut app) = accessible_app("sidebar-double-click-folder");
+        select_sidebar_playlists(&ctx);
         app.rootlist = vec![
             RootlistEntry::FolderStart {
                 id: "f1".into(),
@@ -13614,6 +13665,7 @@ mod tests {
         );
         app.attach(&ctx);
         populate(&mut app);
+        select_sidebar_playlists(&ctx);
         assert!(app.settings.pinned_contexts.is_empty());
         assert!(app.settings.sidebar_order.is_empty());
         for _ in 0..3 {
@@ -13686,6 +13738,7 @@ mod tests {
         use egui::accesskit::Role;
         for compact in [false, true] {
             let (ctx, mut app) = accessible_app(&format!("liked-drag-{compact}"));
+            select_sidebar_playlists(&ctx);
             app.settings.sidebar_compact = compact;
             app.rootlist.clear();
             app.settings.pinned_contexts = vec!["spotify:playlist:pl2".into()];
@@ -14326,6 +14379,7 @@ mod tests {
         use egui::accesskit::Role;
         for compact in [false, true] {
             let (ctx, mut app) = accessible_app(&format!("sidebar-drag-scroll-{compact}"));
+            select_sidebar_playlists(&ctx);
             app.settings.sidebar_compact = compact;
             app.rootlist.clear();
             app.settings.pinned_contexts.clear();

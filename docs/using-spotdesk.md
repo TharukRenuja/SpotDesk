@@ -28,7 +28,7 @@ Cards open their playlist, album or artist page. The play button on a card start
 
 ## Library
 
-The sidebar lists what you saved on Spotify. Select **All** to see saved items from every available category together, including playlists, albums, artists, podcasts, and audiobooks. Select a category to narrow the list, or select it again to return to **All**. Use **Search in Your Library** to filter the current list. Each category keeps its own sort options. Playlist folders, manual order, and **By You** are available under **Playlists**.
+The sidebar lists what you saved on Spotify. With no category selected, the sidebar shows saved playlists, albums, artists, podcasts, and audiobooks together as available. Select a category to narrow the list. Select it again to clear the filter. Use **Search in Your Library** to filter the current list. Each category keeps its own sort options. Playlist folders, manual order, and **By You** are available under **Playlists**. The collapsed cover rail follows the selected category. In the mixed view, it also shows playlist folders you can open directly.
 
 Click a playlist or album to open it. Right-click one for its menu: play, edit details on a playlist you own, share, move a playlist into a folder, or remove it from the library.
 

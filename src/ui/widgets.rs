@@ -455,14 +455,13 @@ pub fn virtual_wrapped_cards(
 
 /// Asks for the next page when the user scrolls near the end of a list.
 pub fn load_more_when_near_end(ui: &Ui, app: &mut App, page: Page, can_load: bool) {
-    if !can_load {
-        return;
-    }
-    let clip = ui.clip_rect();
-    let cursor = ui.cursor().top();
-    if cursor - clip.bottom() < 900.0 {
+    if can_load && list_near_end(ui) {
         app.actions.push(Action::LoadMore(page));
     }
+}
+
+pub(super) fn list_near_end(ui: &Ui) -> bool {
+    ui.cursor().top() - ui.clip_rect().bottom() < 900.0
 }
 
 /// One entry in a popup menu. Closes the menu when chosen.
