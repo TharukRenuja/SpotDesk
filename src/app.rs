@@ -6131,7 +6131,6 @@ impl App {
         self.restore_streaming_quality(ctx);
         self.refresh_playback_extras(ctx);
         self.backend.art().maintain(ctx);
-        self.prefetch_queue_art(ctx);
         self.poll_custom_themes(ctx);
         self.retry_soloist_when_due(ctx);
         self.refresh_home_when_due(ctx);
@@ -7792,24 +7791,6 @@ impl App {
         }
     }
 
-    fn prefetch_queue_art(&self, ctx: &egui::Context) {
-        if self.metered() {
-            return;
-        }
-        if let Some(queue) = self.queue.get() {
-            for item in queue
-                .currently_playing
-                .iter()
-                .chain(queue.queue.iter())
-                .take(8)
-            {
-                if let Some(url) = self.item_image(item, 64) {
-                    self.backend.art().prefetch(ctx, &url);
-                }
-            }
-        }
-    }
-
     fn remember_episode(&mut self, mut episode: Episode) {
         if let Some(cached) = self.episode_cache.get(&episode.uri) {
             episode.fill_blank_from(cached);
@@ -7960,7 +7941,7 @@ impl App {
         {
             home.feed_filters = cached.feed.filters.clone();
             home.artwork_missing = None;
-            home.feed = Loadable::Loaded(Arc::new(cached.feed.clone()));
+            home.feed = Loadable::Loaded(Arc::clone(&cached.feed));
         }
         if !home.feed_loading
             && home
@@ -8390,7 +8371,7 @@ impl App {
                 .home
                 .feeds
                 .get(key)
-                .map(|cached| Loadable::Loaded(Arc::new(cached.feed.clone())))
+                .map(|cached| Loadable::Loaded(Arc::clone(&cached.feed)))
                 .unwrap_or(Loadable::Loading);
             self.home.feed_error = None;
         }
@@ -8427,7 +8408,7 @@ impl App {
     }
 
     fn refresh_home_artwork(&mut self, ctx: &egui::Context) {
-        use crate::home_feed::{has_artwork, merge_artwork};
+        use crate::home_feed::{has_artwork, merge_artwork, merge_feed_artwork};
         if self.home.artwork_missing.is_none() {
             let mut missing = Vec::new();
             let mut referenced = HashSet::new();
@@ -8458,12 +8439,24 @@ impl App {
                 observe(&cached.feed.shelves.items);
             }
             let known = &self.home.artwork;
+            let active_key = self.home.feed.get().and_then(|active| {
+                self.home.feeds.iter().find_map(|(key, cached)| {
+                    Arc::ptr_eq(active, &cached.feed).then(|| key.clone())
+                })
+            });
             let mut changed = false;
-            if let Loadable::Loaded(feed) = &mut self.home.feed {
-                changed |= merge_artwork(&mut Arc::make_mut(feed).shelves.items, known);
+            if active_key.is_some() {
+                // Drop the active reference before enriching its cached feed.
+                // Otherwise Arc::make_mut would copy the whole feed here.
+                self.home.feed = Loadable::NotLoaded;
+            } else if let Loadable::Loaded(feed) = &mut self.home.feed {
+                changed |= merge_feed_artwork(feed, known);
             }
             for cached in self.home.feeds.values_mut() {
-                changed |= merge_artwork(&mut cached.feed.shelves.items, known);
+                changed |= merge_feed_artwork(&mut cached.feed, known);
+            }
+            if let Some(key) = active_key {
+                self.home.feed = Loadable::Loaded(Arc::clone(&self.home.feeds[&key].feed));
             }
             if let Loadable::Loaded(page) = &mut self.search.browse_page {
                 merge_artwork(&mut Arc::make_mut(page).shelves.items, known);
@@ -11662,15 +11655,16 @@ impl App {
                             }
                         }
                         self.home.artwork_missing = None;
+                        let feed = Arc::new(feed);
                         self.home.feeds.insert(
                             facet.as_deref().unwrap_or("music").to_owned(),
                             crate::model::CachedHomeFeed {
-                                feed: feed.clone(),
+                                feed: Arc::clone(&feed),
                                 fetched_at: jiff::Timestamp::now().as_second(),
                             },
                         );
                         if selected {
-                            self.home.feed = Loadable::Loaded(Arc::new(feed));
+                            self.home.feed = Loadable::Loaded(feed);
                             self.home.feed_error = None;
                             self.home.feed_due = None;
                         }
@@ -13770,7 +13764,7 @@ impl App {
         const MAX_SHOW_PAGES: usize = 8;
         const MAX_RADIO_PAGES: usize = 6;
         const MAX_TRACK_CACHE: usize = 800;
-        const MAX_CACHED_PAGE_BYTES: usize = 32 * 1024 * 1024;
+        const MAX_CACHED_PAGE_BYTES: usize = 12 * 1024 * 1024;
 
         let mut protected_playlists = HashSet::new();
         for (id, page) in &self.playlist_pages {
@@ -25340,7 +25334,7 @@ mod tests {
             app.home.feeds.insert(
                 key.into(),
                 crate::model::CachedHomeFeed {
-                    feed: sample_personalized_feed(&names),
+                    feed: Arc::new(sample_personalized_feed(&names)),
                     fetched_at: now,
                 },
             );
@@ -44090,14 +44084,15 @@ mod tests {
             shelves: feed.shelves.clone(),
             raw: serde_json::Value::Null,
         }));
+        let feed = Arc::new(feed);
         app.home.feeds.insert(
             "music".into(),
             crate::model::CachedHomeFeed {
-                feed: feed.clone(),
+                feed: Arc::clone(&feed),
                 fetched_at: 1,
             },
         );
-        app.home.feed = Loadable::Loaded(Arc::new(feed));
+        app.home.feed = Loadable::Loaded(feed);
         app.refresh_home_artwork(&ctx);
         assert!(app.home.artwork_loading);
         assert_eq!(app.home.artwork_attempts.len(), 4);
@@ -44117,6 +44112,10 @@ mod tests {
         app.refresh_home_artwork(&ctx);
         assert!(app.home.artwork_loading);
         assert_eq!(app.home.artwork_attempts.len(), 6);
+        assert!(Arc::ptr_eq(
+            app.home.feed.get().unwrap(),
+            &app.home.feeds["music"].feed
+        ));
         assert_eq!(
             app.home.feed.get().unwrap().shelves.items[0].items.items[0].images,
             images

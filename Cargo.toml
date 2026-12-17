@@ -23,7 +23,7 @@ anyhow = "1"
 thiserror = "2"
 spotcore = { git = "https://github.com/TharukRenuja/SpotCore.git", tag = "v0.3.1", features = ["native"] }
 clap = { version = "4.5", features = ["derive"] }
-serde = { version = "1", features = ["derive"] }
+serde = { version = "1", features = ["derive", "rc"] }
 serde_json = "1"
 # HCT tonal palettes and Material 3 colour roles from an artwork seed.
 material-colors = "0.5"

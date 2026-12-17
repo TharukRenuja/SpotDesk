@@ -241,6 +241,28 @@ pub fn page(feed: &HomeFeed, view: View, uri: &str) -> Option<spotcore::web::Bro
 }
 
 /// Enrich every cached occurrence, including cards copied into Show all.
+pub fn merge_feed_artwork(
+    feed: &mut std::sync::Arc<HomeFeed>,
+    known: &HashMap<String, Vec<spotcore::Image>>,
+) -> bool {
+    if let Some(feed) = std::sync::Arc::get_mut(feed) {
+        return merge_artwork(&mut feed.shelves.items, known);
+    }
+    // A snapshot can still be queued for a disk write. Keep sharing its
+    // feed unless there is actually a cover to fill in.
+    if feed.shelves.items.iter().any(|shelf| {
+        shelf
+            .items
+            .items
+            .iter()
+            .any(|item| !has_artwork(item) && known.contains_key(&item.uri))
+    }) {
+        let feed = std::sync::Arc::make_mut(feed);
+        return merge_artwork(&mut feed.shelves.items, known);
+    }
+    false
+}
+
 pub fn merge_artwork(
     shelves: &mut [spotcore::web::Shelf],
     known: &HashMap<String, Vec<spotcore::Image>>,

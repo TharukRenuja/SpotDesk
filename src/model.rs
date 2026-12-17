@@ -1481,7 +1481,7 @@ pub struct StatsData {
 
 #[derive(Clone, Debug, serde::Serialize, serde::Deserialize, PartialEq)]
 pub struct CachedHomeFeed {
-    pub feed: spotcore::web::HomeFeed,
+    pub feed: Arc<spotcore::web::HomeFeed>,
     pub fetched_at: i64,
 }
 

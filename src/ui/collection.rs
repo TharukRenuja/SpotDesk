@@ -99,10 +99,13 @@ pub(super) fn hero_images<'a>(
 pub(super) fn hero(app: &mut App, ui: &mut egui::Ui, hero: Hero<'_>) {
     let palette = app.palette;
     let art = app.backend.art().clone();
-    let softened = hero
-        .images
-        .thumbnail
-        .and_then(|uri| app.softened_covers.texture(ui.ctx(), &art, uri));
+    let softened = if hero.liked || hero.images.image.is_none_or(|uri| art.is_ready(uri)) {
+        None
+    } else {
+        hero.images
+            .thumbnail
+            .and_then(|uri| app.softened_covers.texture(ui.ctx(), &art, uri))
+    };
     ui.add_space(12.0);
     let cover_size = if ui.available_width() > 720.0 {
         HERO_ART

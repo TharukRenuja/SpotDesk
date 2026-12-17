@@ -28,7 +28,7 @@ use crate::http::Http;
 /// encoded bytes of covers still waiting to be painted. A card's cover is
 /// scaled to the 192 or so pixels it covers and holds about 200 KB, so a page
 /// of cards stays well inside it.
-const HELD_BYTES: usize = 64 * 1024 * 1024;
+const HELD_BYTES: usize = 32 * 1024 * 1024;
 const MAX_ART_BYTES: usize = 8 * 1024 * 1024;
 
 /// How long another copy of the same artwork goes on being painted without
@@ -37,6 +37,7 @@ const MAX_ART_BYTES: usize = 8 * 1024 * 1024;
 /// paint, not the clock, so copies painted together stay together however
 /// long the window then sits idle.
 const SUPERSEDED: Duration = Duration::from_secs(5);
+const EMPTY_ENTRY_LIFETIME: Duration = Duration::from_secs(20);
 
 /// How covers are sampled. Each is scaled to the pixels it covers before it
 /// reaches the GPU, but sizes come in steps and a cover can be drawn smaller
@@ -148,6 +149,7 @@ struct Inner {
     runtime: tokio::runtime::Handle,
     cache_dir: PathBuf,
     downloads: tokio::sync::Semaphore,
+    validations: tokio::sync::Semaphore,
     blocked_until: Mutex<Option<Instant>>,
     /// Local files found to hold no cover, so they are not read again.
     coverless: Mutex<HashSet<String>>,
@@ -172,6 +174,7 @@ impl ArtLoader {
                 runtime,
                 cache_dir,
                 downloads: tokio::sync::Semaphore::new(4),
+                validations: tokio::sync::Semaphore::new(2),
                 blocked_until: Mutex::new(None),
                 coverless: Mutex::new(HashSet::new()),
                 changed: AtomicBool::new(false),
@@ -257,22 +260,27 @@ impl ArtLoader {
                 .unwrap_or_else(|p| p.into_inner());
             let mut failed: Vec<String> = Vec::new();
             let mut held: Vec<(String, Instant, usize)> = Vec::new();
+            let now = Instant::now();
             for (url, entry) in entries.iter() {
                 let scaled: usize = textures
                     .get(url)
                     .map_or(0, |copies| copies.values().map(|copy| copy.bytes).sum());
                 match entry {
                     // Forget failures so a later request can retry.
-                    Entry::Failed { retry_at, .. } if Instant::now() >= *retry_at => {
-                        failed.push(url.clone())
-                    }
+                    Entry::Failed { retry_at, .. } if now >= *retry_at => failed.push(url.clone()),
                     Entry::Failed { .. } => {}
                     Entry::Ready {
                         last_used,
                         retained,
                         ..
                     } => {
-                        held.push((url.clone(), *last_used, *retained + scaled));
+                        let bytes = *retained + scaled;
+                        if bytes > 0 {
+                            held.push((url.clone(), *last_used, bytes));
+                        } else if now.saturating_duration_since(*last_used) >= EMPTY_ENTRY_LIFETIME
+                        {
+                            failed.push(url.clone());
+                        }
                     }
                     Entry::Pending => {}
                 }
@@ -575,21 +583,40 @@ impl Inner {
         if let Some(file) = crate::local_tags::art_path(url) {
             return self.read_local(url, file, path).await;
         }
-        let cached = tokio::task::spawn_blocking({
-            let path = path.clone();
-            move || {
-                let bytes = std::fs::read(&path).ok()?;
-                if decode(&bytes).is_ok() {
-                    Some(bytes)
-                } else {
-                    let _ = std::fs::remove_file(path);
-                    None
+        let cached = {
+            // Cache hits can arrive in a burst after navigation too. Limit
+            // how many source images validation expands simultaneously.
+            let _permit = self
+                .validations
+                .acquire()
+                .await
+                .map_err(|_| "artwork loader stopped".to_string())?;
+            tokio::task::spawn_blocking({
+                let path = path.clone();
+                move || {
+                    use std::io::Read;
+                    let file = std::fs::File::open(&path).ok()?;
+                    let len = file.metadata().ok()?.len();
+                    if len > MAX_ART_BYTES as u64 {
+                        let _ = std::fs::remove_file(path);
+                        return None;
+                    }
+                    let mut bytes = Vec::with_capacity(len as usize);
+                    file.take(MAX_ART_BYTES as u64 + 1)
+                        .read_to_end(&mut bytes)
+                        .ok()?;
+                    if decode(&bytes).is_ok() {
+                        Some(bytes)
+                    } else {
+                        let _ = std::fs::remove_file(path);
+                        None
+                    }
                 }
-            }
-        })
-        .await
-        .ok()
-        .flatten();
+            })
+            .await
+            .ok()
+            .flatten()
+        };
         let bytes: Arc<[u8]> = match cached {
             Some(bytes) if !bytes.is_empty() => Arc::from(bytes),
             _ => {
@@ -641,11 +668,18 @@ impl Inner {
                     }
                     bytes.extend_from_slice(&chunk);
                 }
-                let bytes: Arc<[u8]> = Arc::from(bytes.as_ref());
+                let bytes: Arc<[u8]> = Arc::from(bytes);
                 let validate = Arc::clone(&bytes);
-                tokio::task::spawn_blocking(move || decode(&validate).map(|_| ()))
-                    .await
-                    .map_err(|_| "artwork validation stopped".to_string())??;
+                {
+                    let _permit = self
+                        .validations
+                        .acquire()
+                        .await
+                        .map_err(|_| "artwork loader stopped".to_string())?;
+                    tokio::task::spawn_blocking(move || decode(&validate).map(|_| ()))
+                        .await
+                        .map_err(|_| "artwork validation stopped".to_string())??;
+                }
                 // The loader and file worker share one immutable payload.
                 let write_path = path.clone();
                 let payload = Arc::clone(&bytes);
@@ -951,7 +985,7 @@ const LYRICS_BLUR: f32 = 9.0;
 const COVER_BLUR: f32 = 1.5;
 
 /// Softened covers held at once, for library artwork seen recently.
-const HELD_COVERS: usize = 64;
+const HELD_COVERS: usize = 8;
 
 #[derive(Default)]
 pub struct LyricsBackdrop {
@@ -1183,7 +1217,7 @@ fn blurred_background(bytes: &[u8], sigma: f32) -> Option<egui::ColorImage> {
 }
 
 fn blurred_image(image: image::DynamicImage, sigma: f32) -> egui::ColorImage {
-    let image = image.thumbnail(256, 256).blur(sigma).to_rgba8();
+    let image = image.thumbnail(256, 256).blur(sigma).into_rgba8();
     egui::ColorImage::from_rgba_unmultiplied(
         [image.width() as usize, image.height() as usize],
         image.as_raw(),
@@ -1229,9 +1263,9 @@ fn scaled(image: image::DynamicImage, pixels: u32) -> egui::ColorImage {
         // and so optimised even in a development build of this one.
         image
             .resize_exact(width, height, image::imageops::FilterType::Lanczos3)
-            .to_rgba8()
+            .into_rgba8()
     } else {
-        image.to_rgba8()
+        image.into_rgba8()
     };
     egui::ColorImage::from_rgba_unmultiplied(
         [image.width() as usize, image.height() as usize],
@@ -2458,7 +2492,7 @@ mod tests {
         assert_eq!(before, 40 * one);
         assert!(
             before > HELD_BYTES,
-            "640×640 cover textures must exceed 64 MiB: {before}"
+            "640×640 cover textures must exceed the artwork budget: {before}"
         );
         let ctx = egui::Context::default();
         loader.evict(&ctx);
