@@ -845,46 +845,6 @@ fn visible_queue_len(
     queue.queue.len()
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
-    use crate::api::models::Track;
-
-    #[test]
-    fn only_repeat_lookahead_is_hidden() {
-        let song = PlayableItem::Track(Track {
-            uri: "spotify:track:current".into(),
-            ..Default::default()
-        });
-        let mut queue = Queue {
-            queue: vec![song.clone(); 5],
-            ..Default::default()
-        };
-        for mode in [RepeatMode::Track, RepeatMode::Context] {
-            assert_eq!(visible_queue_len(&queue, 0, Some(&song), mode), 0);
-            assert_eq!(visible_queue_len(&queue, 1, Some(&song), mode), 1);
-        }
-        assert_eq!(
-            visible_queue_len(&queue, 0, Some(&song), RepeatMode::Off),
-            5
-        );
-
-        queue.manual_count = Some(1);
-        assert_eq!(
-            visible_queue_len(&queue, 0, Some(&song), RepeatMode::Track),
-            1
-        );
-        queue.queue.push(PlayableItem::Track(Track {
-            uri: "spotify:track:next".into(),
-            ..Default::default()
-        }));
-        assert_eq!(
-            visible_queue_len(&queue, 0, Some(&song), RepeatMode::Context),
-            6
-        );
-    }
-}
-
 fn recents_contents(app: &mut App, ui: &mut egui::Ui) {
     let palette = panel_palette(app);
     // Share the rows to avoid borrow issues while drawing. The rows are both
@@ -1047,4 +1007,44 @@ fn queue_row(app: &mut App, ui: &mut egui::Ui, index: usize, compact: bool, shif
             position: None,
         },
     );
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::api::models::Track;
+
+    #[test]
+    fn only_repeat_lookahead_is_hidden() {
+        let song = PlayableItem::Track(Track {
+            uri: "spotify:track:current".into(),
+            ..Default::default()
+        });
+        let mut queue = Queue {
+            queue: vec![song.clone(); 5],
+            ..Default::default()
+        };
+        for mode in [RepeatMode::Track, RepeatMode::Context] {
+            assert_eq!(visible_queue_len(&queue, 0, Some(&song), mode), 0);
+            assert_eq!(visible_queue_len(&queue, 1, Some(&song), mode), 1);
+        }
+        assert_eq!(
+            visible_queue_len(&queue, 0, Some(&song), RepeatMode::Off),
+            5
+        );
+
+        queue.manual_count = Some(1);
+        assert_eq!(
+            visible_queue_len(&queue, 0, Some(&song), RepeatMode::Track),
+            1
+        );
+        queue.queue.push(PlayableItem::Track(Track {
+            uri: "spotify:track:next".into(),
+            ..Default::default()
+        }));
+        assert_eq!(
+            visible_queue_len(&queue, 0, Some(&song), RepeatMode::Context),
+            6
+        );
+    }
 }
