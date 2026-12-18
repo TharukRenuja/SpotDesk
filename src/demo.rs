@@ -10681,6 +10681,7 @@ mod tests {
         let mut frame = 0;
         let mut draw = |app: &mut App| {
             frame += 1;
+            let mut visualizer_animates = false;
             let mut output = ctx.run_ui(
                 egui::RawInput {
                     time: Some(f64::from(frame) / 60.0),
@@ -10690,10 +10691,10 @@ mod tests {
                     )),
                     ..Default::default()
                 },
-                |ui| crate::ui::winamp::show(app, ui),
+                |ui| visualizer_animates = crate::ui::winamp::show(app, ui),
             );
             output.textures_delta.clear();
-            output
+            (output, visualizer_animates)
         };
         let display = egui::Rect::from_min_size(egui::pos2(158.0, 10.0), egui::vec2(76.0, 10.0));
         let pixels = |output: &egui::FullOutput| {
@@ -10716,28 +10717,21 @@ mod tests {
                 .filter(|rect| display.contains_rect(*rect) && *rect != display)
                 .collect::<Vec<_>>()
         };
-        let wants_frames = |output: &egui::FullOutput| {
-            output.viewport_output[&egui::ViewportId::ROOT].repaint_delay
-                < std::time::Duration::from_millis(100)
-        };
         draw(&mut app);
-        let bars = draw(&mut app);
+        let (bars, animates) = draw(&mut app);
         assert!(!pixels(&bars).is_empty(), "local sound draws compact bars");
-        assert!(
-            wants_frames(&bars),
-            "shade mode must keep the animation cadence"
-        );
+        assert!(animates, "shade mode must keep the animation cadence");
         assert!(!app.winamp.analyser.settled());
 
         // A loading/live item can have no seek duration. That early return
         // must still report that the visualiser is moving.
         app.local.track.as_mut().unwrap().duration_ms = 0;
-        assert!(wants_frames(&draw(&mut app)));
+        assert!(draw(&mut app).1);
 
         app.settings.vis = VisMode::Scope;
-        let wave = draw(&mut app);
+        let (wave, animates) = draw(&mut app);
         assert_ne!(pixels(&wave), pixels(&bars));
-        assert!(wants_frames(&wave));
+        assert!(animates);
         assert!(
             pixels(&wave)
                 .iter()
@@ -10746,20 +10740,17 @@ mod tests {
 
         app.local.playback = crate::player::Playback::Paused;
         draw(&mut app);
-        let paused = draw(&mut app);
+        let (paused, animates) = draw(&mut app);
         let flat = pixels(&paused);
         assert!(!flat.is_empty());
         assert!(flat.iter().all(|rect| rect.top() == flat[0].top()));
-        assert!(
-            !wants_frames(&paused),
-            "a paused scope needs no animation frames"
-        );
+        assert!(!animates, "a paused scope needs no animation frames");
 
         app.settings.vis = VisMode::Off;
         draw(&mut app);
-        let off = draw(&mut app);
+        let (off, animates) = draw(&mut app);
         assert!(pixels(&off).is_empty());
-        assert!(!wants_frames(&off));
+        assert!(!animates);
 
         // A remote device must not display the old samples left in the tap.
         app.local = Default::default();
@@ -10767,9 +10758,9 @@ mod tests {
         app.settings.vis = VisMode::Bars;
         app.winamp.analyser.reset();
         draw(&mut app);
-        let remote = draw(&mut app);
+        let (remote, animates) = draw(&mut app);
         assert!(pixels(&remote).is_empty());
-        assert!(!wants_frames(&remote));
+        assert!(!animates);
         app.backend.shutdown();
     }
 
@@ -10790,7 +10781,9 @@ mod tests {
                     events,
                     ..Default::default()
                 },
-                |ui| crate::ui::winamp::show(app, ui),
+                |ui| {
+                    crate::ui::winamp::show(app, ui);
+                },
             );
             output.textures_delta.clear();
         };

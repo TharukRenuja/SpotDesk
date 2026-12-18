@@ -342,11 +342,12 @@ impl View<'_> {
 }
 
 /// The whole window, drawn into the root.
-pub fn show(app: &mut App, ui: &mut Ui) {
+/// Draws the mini player and reports whether its Winamp visualizer is animating.
+pub fn show(app: &mut App, ui: &mut Ui) -> bool {
     let ctx = ui.ctx().clone();
     if app.winamp.skin.wmp.is_some() {
         wmp::show(app, ui);
-        return;
+        return false;
     }
     let unit = unit(app, &ctx);
     fit_window(&ctx, window_size(&app.settings, unit));
@@ -434,6 +435,7 @@ pub fn show(app: &mut App, ui: &mut Ui) {
     } else if now.is_some() {
         ctx.request_repaint_after(Duration::from_millis(220));
     }
+    vis_moving
 }
 
 /// The main window as it usually is. Returns whether the visualiser is
