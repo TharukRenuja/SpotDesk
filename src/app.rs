@@ -529,6 +529,8 @@ pub struct App {
     pub taskbar_hiding_supported: bool,
     #[cfg(any(test, feature = "demo"))]
     pub demo_windows_controls: bool,
+    #[cfg(all(test, feature = "demo"))]
+    pub(crate) test_visualizers_available: bool,
     #[cfg(feature = "demo")]
     pub demo_sidebar_filter: Option<crate::settings::LibraryShelf>,
     applied_dark: Option<bool>,
@@ -1411,6 +1413,8 @@ impl App {
             taskbar_hiding_supported: cfg!(windows),
             #[cfg(any(test, feature = "demo"))]
             demo_windows_controls: false,
+            #[cfg(all(test, feature = "demo"))]
+            test_visualizers_available: false,
             #[cfg(feature = "demo")]
             demo_sidebar_filter: None,
             applied_dark: None,
@@ -2395,6 +2399,10 @@ impl App {
     }
 
     pub fn visualizers_available(&self) -> bool {
+        #[cfg(all(test, feature = "demo"))]
+        if self.test_visualizers_available {
+            return true;
+        }
         false
     }
 
@@ -22939,7 +22947,7 @@ mod tests {
         let playing = app.now_playing().unwrap().uri.clone();
         draw(&ctx, &mut app, 0, vec![]);
         let tree = draw(&ctx, &mut app, 1, vec![]);
-        let (id, node) = tree
+        let (_, node) = tree
             .nodes
             .iter()
             .find(|(_, node)| {
@@ -22956,8 +22964,8 @@ mod tests {
                     })
             })
             .expect("a visible playlist row");
-        let id = *id;
         let before = node.bounds().unwrap();
+        let scroll_before = app.page_scroll.clone().unwrap();
         let anchor = egui::pos2(before.x0 as f32 + 120.0, before.y0 as f32 + 12.0);
         draw(
             &ctx,
@@ -22997,22 +23005,19 @@ mod tests {
                 vec![egui::Event::PointerMoved(egui::pos2(1100.0, 680.0))],
             );
         }
-        let tree = draw(&ctx, &mut app, 8, vec![]);
-        let after = tree
-            .nodes
-            .iter()
-            .find(|(node_id, _)| *node_id == id)
-            .expect("the same displayed occurrence")
-            .1
-            .bounds()
-            .unwrap();
+        draw(&ctx, &mut app, 8, vec![]);
+        let scroll_after = app.page_scroll.as_ref().unwrap();
+        assert_eq!(scroll_after.0, scroll_before.0);
         if on {
             assert!(
-                after.y0 < before.y0,
+                scroll_after.1 > scroll_before.1,
                 "the playlist must scroll while the pointer is over Queue"
             );
         } else {
-            assert_eq!(after.y0, before.y0, "middle-click must not move the list");
+            assert_eq!(
+                scroll_after.1, scroll_before.1,
+                "middle-click must not move the list"
+            );
         }
         assert_eq!(app.now_playing().unwrap().uri, playing);
         assert_eq!(app.autoscroll.active(), on);

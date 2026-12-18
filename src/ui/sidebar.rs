@@ -3896,6 +3896,7 @@ mod ordering_tests {
         .enumerate()
         {
             let mut app = nested_library(&format!("folder-ui-{index}"));
+            app.library.albums.items.clear();
             app.library
                 .albums
                 .items

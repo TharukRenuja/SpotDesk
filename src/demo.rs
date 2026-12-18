@@ -2485,7 +2485,7 @@ mod tests {
                 .bounds()
                 .unwrap()
         };
-        let spectrum = bounds("Colour spectrum");
+        let spectrum = bounds("Color spectrum");
         let hue = bounds("Hue");
         let color = bounds("Color");
         let hex = tree
@@ -5584,6 +5584,12 @@ mod tests {
         use egui::accesskit::Role;
         let (ctx, mut app) = accessible_app("library-grid-art-drops");
         app.settings.sidebar_grid = true;
+        ctx.data_mut(|data| {
+            data.insert_temp(
+                egui::Id::new("sidebar-filter"),
+                crate::settings::LibraryShelf::Playlists,
+            )
+        });
         app.settings.art_expanded = true;
         assert!(app.now_playing().unwrap().art_url.is_some());
         let frame = |ctx: &egui::Context, app: &mut App, events| {
@@ -5794,6 +5800,12 @@ mod tests {
         use egui::accesskit::{Action as AccessibleAction, Role};
         let (ctx, mut app) = accessible_app("library-grid-card-actions");
         app.settings.sidebar_grid = true;
+        ctx.data_mut(|data| {
+            data.insert_temp(
+                egui::Id::new("sidebar-filter"),
+                crate::settings::LibraryShelf::Playlists,
+            )
+        });
         app.open(Page::Search);
 
         let tree = accessible_frame(&ctx, &mut app, vec![]);
@@ -9219,6 +9231,7 @@ mod tests {
     fn the_player_bar_visualizer_moves_only_when_chosen_and_playing() {
         use crate::settings::PlayerBarVis;
         let (ctx, mut app) = accessible_app("player-bar-vis");
+        app.test_visualizers_available = true;
         let draw = |app: &mut App| {
             let mut output = ctx.run_ui(
                 egui::RawInput {
@@ -10662,6 +10675,7 @@ mod tests {
     fn the_collapsed_winamp_visualizer_draws_and_repaints_only_while_moving() {
         use crate::settings::VisMode;
         let (ctx, mut app) = accessible_app("winamp-shade-vis");
+        app.test_visualizers_available = true;
         app.backend.set_offline(true);
         apply_flags(&mut app, None, Some("winamp-bars,shade"));
         let mut frame = 0;
@@ -11847,6 +11861,7 @@ mod tests {
     fn soloist_local_presentation_keeps_remote_routing_and_other_devices() {
         use egui::accesskit::Role;
         let (ctx, mut app) = accessible_app("soloist-local-ui");
+        app.test_visualizers_available = true;
         app.backend.set_offline(true);
         apply_flags(&mut app, None, Some("soloist-playing,devices"));
         // A matching name is not proof that a player belongs to this process.
@@ -12268,6 +12283,12 @@ mod tests {
             for sorted in [false, true] {
                 let (ctx, mut app) =
                     accessible_app(&format!("album-selection-drag-{compact}-{sorted}"));
+                ctx.data_mut(|data| {
+                    data.insert_temp(
+                        egui::Id::new("sidebar-filter"),
+                        crate::settings::LibraryShelf::Playlists,
+                    )
+                });
                 app.settings.tracklist_compact = compact;
                 let source = Page::Album("alb0".into());
                 app.open(source.clone());
@@ -12388,6 +12409,7 @@ mod tests {
                     .find(|(_, node)| {
                         node.role() == Role::Button
                             && accessible_name(node) == Some("Late night focus")
+                            && node.bounds().is_some_and(|rect| rect.x0 < 100.0)
                     })
                     .unwrap()
                     .1
