@@ -10701,13 +10701,19 @@ mod tests {
                 .shapes
                 .iter()
                 .filter_map(|shape| match &shape.shape {
-                    egui::Shape::Rect(rect)
-                        if display.contains_rect(rect.rect) && rect.rect != display =>
-                    {
-                        Some(rect.rect)
+                    egui::Shape::Mesh(mesh) if mesh.texture_id == egui::TextureId::default() => {
+                        Some(mesh)
                     }
                     _ => None,
                 })
+                .flat_map(|mesh| mesh.vertices.chunks_exact(4))
+                .map(|quad| {
+                    quad.iter().fold(egui::Rect::NOTHING, |mut rect, vertex| {
+                        rect.extend_with(vertex.pos);
+                        rect
+                    })
+                })
+                .filter(|rect| display.contains_rect(*rect) && *rect != display)
                 .collect::<Vec<_>>()
         };
         let wants_frames = |output: &egui::FullOutput| {
