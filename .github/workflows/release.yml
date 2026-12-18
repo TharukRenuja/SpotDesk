@@ -168,6 +168,26 @@ jobs:
           cp "$RUNNER_TEMP/appimage/packages/$id/appimage/"*.AppImage \
             "$RUNNER_TEMP/appimage/packages/$id/appimage/"*.AppImage.zsync dist/
 
+      - name: Build and test Linux installers
+        if: runner.os == 'Linux' && !contains(github.ref_name, '-')
+        run: |
+          case "${{ matrix.target }}" in
+            x86_64-unknown-linux-gnu) id=linux-amd64; deb_arch=amd64; rpm_arch=x86_64 ;;
+            aarch64-unknown-linux-gnu) id=linux-arm64; deb_arch=arm64; rpm_arch=aarch64 ;;
+            *) echo "No Linux installer target for ${{ matrix.target }}" >&2; exit 1 ;;
+          esac
+          nfpm_version=$(ruby -ryaml -e 'puts YAML.load_file("native-packages.yaml").fetch("tool").fetch("nfpm")')
+          export GOBIN="$RUNNER_TEMP/bin"
+          export PATH="$GOBIN:$PATH"
+          go install "github.com/goreleaser/nfpm/v2/cmd/nfpm@v$nfpm_version"
+          packages="$RUNNER_TEMP/linux-installers"
+          native-packages build --version "${GITHUB_REF_NAME#v}" --target "$id" --defer-recipes --output "$packages"
+          bash packaging/test-install.sh ubuntu:24.04 "$packages"
+          bash packaging/test-install.sh debian:13-slim "$packages"
+          bash packaging/test-install.sh fedora:latest "$packages"
+          cp "$packages/packages/$id/deb/"*.deb "dist/spotdesk-${GITHUB_REF_NAME}-linux-$deb_arch.deb"
+          cp "$packages/packages/$id/rpm/"*.rpm "dist/spotdesk-${GITHUB_REF_NAME}-linux-$rpm_arch.rpm"
+
       - uses: actions/upload-artifact@v7
         if: runner.os == 'Linux'
         with:
@@ -176,6 +196,8 @@ jobs:
             dist/*.tar.gz
             dist/*.AppImage
             dist/*.AppImage.zsync
+            dist/*.deb
+            dist/*.rpm
           if-no-files-found: error
 
   windows:
@@ -306,9 +328,21 @@ jobs:
   # sandbox packaging/flatpak describes, so nothing compiles twice. Flathub
   # builds from source on its own machines, from the manifest beside it.
   flatpak:
-    name: Flatpak bundle
+    name: Flatpak bundle (${{ matrix.arch }})
     needs: build
-    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            target: x86_64-unknown-linux-gnu
+            arch: x86_64
+            bundle-suffix: x86_64
+          - os: ubuntu-24.04-arm
+            target: aarch64-unknown-linux-gnu
+            arch: aarch64
+            bundle-suffix: linux-arm64
+    runs-on: ${{ matrix.os }}
     container:
       image: ghcr.io/flathub-infra/flatpak-github-actions:freedesktop-25.08
       options: --privileged
@@ -316,21 +350,27 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v7
         with:
-          name: x86_64-unknown-linux-gnu
+          name: ${{ matrix.target }}
           path: dist
       - name: Unpack the Linux build
         run: |
-          tar xzf dist/spotdesk-${GITHUB_REF_NAME}-x86_64-unknown-linux-gnu.tar.gz -C packaging/flatpak "spotdesk-${GITHUB_REF_NAME}-x86_64-unknown-linux-gnu"
-          mv packaging/flatpak/spotdesk-${GITHUB_REF_NAME}-x86_64-unknown-linux-gnu packaging/flatpak/built
+          archive="spotdesk-${GITHUB_REF_NAME}-${{ matrix.target }}"
+          mkdir -p packaging/flatpak/built
+          tar xzf "dist/$archive.tar.gz" -C packaging/flatpak/built --strip-components=1
       - uses: flatpak/flatpak-github-actions/flatpak-builder@v6
         with:
           manifest-path: packaging/flatpak/io.github.tharukrenuja.spotdesk.bundle.yml
-          bundle: spotdesk-${{ github.ref_name }}-x86_64.flatpak
+          arch: ${{ matrix.arch }}
+          bundle: spotdesk-${{ github.ref_name }}-${{ matrix.bundle-suffix }}.flatpak
           cache: false
           upload-artifact: false
+      - name: Smoke-test the Flatpak bundle
+        run: |
+          flatpak install --user --noninteractive --bundle "spotdesk-${GITHUB_REF_NAME}-${{ matrix.bundle-suffix }}.flatpak"
+          test "$(flatpak run --arch=${{ matrix.arch }} io.github.tharukrenuja.spotdesk --version)" = "spotdesk ${GITHUB_REF_NAME#v}"
       - uses: actions/upload-artifact@v7
         with:
-          name: flatpak
+          name: flatpak-${{ matrix.arch }}
           path: "*.flatpak"
           if-no-files-found: error
 
@@ -364,7 +404,12 @@ jobs:
           git archive --format=tar --prefix="spotdesk-${version}/" "$GITHUB_REF_NAME" > .cache/release-source/app.tar
           gzip -9 -c .cache/release-source/app.tar > "dist/spotdesk-${GITHUB_REF_NAME}-source.tar.gz"
       - name: Public filenames, updater compatibility and checksums
-        run: python3 packaging/release-names.py dist "$GITHUB_REF_NAME"
+        run: |
+          if [[ "$GITHUB_REF_NAME" != *-* ]]; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends zsync
+          fi
+          python3 packaging/release-names.py dist "$GITHUB_REF_NAME" --aliases
       - uses: ruby/setup-ruby@v1
         with:
           ruby-version: '4.0'
@@ -385,7 +430,15 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release upload "$GITHUB_REF_NAME" dist/* --clobber
+          cd dist
+          mapfile -t signed_assets < <(sed 's/^[^ ]*  //' checksums.txt)
+          gh release upload "$GITHUB_REF_NAME" "${signed_assets[@]}" checksums.txt checksums.txt.sig --clobber
+          cd ..
+          gh release view "$GITHUB_REF_NAME" --json isDraft,body,assets > "$RUNNER_TEMP/spotdesk-draft.json"
+          python3 packaging/release-names.py dist "$GITHUB_REF_NAME" \
+            --draft "$RUNNER_TEMP/spotdesk-draft.json" --repository "$GITHUB_REPOSITORY" \
+            > "$RUNNER_TEMP/spotdesk-release-notes.md"
+          gh release edit "$GITHUB_REF_NAME" --notes-file "$RUNNER_TEMP/spotdesk-release-notes.md"
           if [[ "$GITHUB_REF_NAME" == *-* ]]; then
             gh release edit "$GITHUB_REF_NAME" --title "SpotDesk $GITHUB_REF_NAME" --draft=false --prerelease --latest=false
           else

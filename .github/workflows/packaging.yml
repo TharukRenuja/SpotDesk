@@ -105,20 +105,28 @@ jobs:
           set -- dist/appimage/packages/"$TARGET"/appimage/spotdesk-*-"$ARCH".AppImage
           test "$#" -eq 1
           "$1" --appimage-extract-and-run --version | grep -Ex 'spotdesk [0-9]+\.[0-9]+\.[0-9]+.*'
-          expected="gh-releases-zsync|TharukRenuja|SpotDesk|latest|spotdesk-*-$ARCH.AppImage.zsync"
-          found=$("$1" --appimage-updateinformation)
-          test "$found" = "$expected" || { echo "Update information: $found" >&2; exit 1; }
-          python3 packaging/check-appimage.py "$1" "$ARCH"
+          "$1" --appimage-updateinformation
+          python3 packaging/check-appimage.py "$1" "$ARCH" --legacy-channel
       - name: Published AppImage
         if: inputs.version != ''
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          case "$ARCH" in
+            x86_64) cpu=x64 ;;
+            aarch64) cpu=arm64 ;;
+            *) exit 1 ;;
+          esac
+          name="spotdesk-$VERSION-linux-$cpu-portable.AppImage"
+          gh release view "$VERSION" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name' > "$RUNNER_TEMP/spotdesk-assets"
+          options=()
+          if ! grep -Fxq "$name" "$RUNNER_TEMP/spotdesk-assets"; then
+            name="spotdesk-${VERSION#v}-$ARCH.AppImage"
+            options=(--legacy-channel)
+          fi
           gh release download "$VERSION" --repo "$GITHUB_REPOSITORY" --dir published \
-            --pattern "spotdesk-*-$ARCH.AppImage" --pattern "spotdesk-*-$ARCH.AppImage.zsync" \
-            --pattern checksums.txt
-          name="spotdesk-${VERSION#v}-$ARCH.AppImage"
-          python3 packaging/check-appimage.py "published/$name" "$ARCH"
+            --pattern "$name" --pattern "$name.zsync" --pattern checksums.txt
+          python3 packaging/check-appimage.py "published/$name" "$ARCH" "${options[@]}"
           # The signed manifest lists both, so the app's updater accepts the AppImage.
           grep -E "  $name(\.zsync)?\$" published/checksums.txt > published/appimage-checksums.txt
           test "$(wc -l < published/appimage-checksums.txt)" -eq 2

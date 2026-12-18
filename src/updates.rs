@@ -29,6 +29,7 @@ pub const CONFIG: UpdateConfig = UpdateConfig {
     // checksums.txt lists them (#737): an AppImage replaces itself with the
     // next one.
     appimage: true,
+    preferred_asset: Some(preferred_asset),
     ..UpdateConfig::new(
         "TharukRenuja/SpotDesk",
         "SpotDesk",
@@ -36,6 +37,25 @@ pub const CONFIG: UpdateConfig = UpdateConfig {
         env!("CARGO_PKG_VERSION"),
     )
 };
+
+fn preferred_asset(version: &str, target: &str, kind: Kind) -> Option<String> {
+    let platform = match target {
+        "x86_64-unknown-linux-gnu" => "linux-x64",
+        "aarch64-unknown-linux-gnu" => "linux-arm64",
+        "x86_64-pc-windows-msvc" => "windows-x64",
+        "aarch64-pc-windows-msvc" => "windows-arm64",
+        "macos-universal" => "macos-universal",
+        _ => return None,
+    };
+    let suffix = match kind {
+        Kind::Portable if platform.starts_with("windows") => "-portable.zip",
+        Kind::Portable => ".tar.gz",
+        Kind::AppImage => "-portable.AppImage",
+        Kind::WindowsInstaller => "-installer.msi",
+        Kind::MacBundle => "-installer.dmg",
+    };
+    Some(format!("spotdesk-v{version}-{platform}{suffix}"))
+}
 
 /// An updater on SpotDesk's HTTP client, through the configured proxy.
 pub fn updater(proxy: &crate::settings::ProxyConfig) -> anyhow::Result<Updater> {
@@ -140,6 +160,60 @@ mod tests {
     fn update_config_is_valid() {
         CONFIG.validate().unwrap();
         assert_eq!(CONFIG.current_version, env!("CARGO_PKG_VERSION"));
+    }
+
+    #[test]
+    fn updater_accepts_the_filenames_published_for_each_install_kind() {
+        for (target, kind, suffix) in [
+            (
+                "x86_64-unknown-linux-gnu",
+                Kind::Portable,
+                "linux-x64.tar.gz",
+            ),
+            (
+                "aarch64-unknown-linux-gnu",
+                Kind::Portable,
+                "linux-arm64.tar.gz",
+            ),
+            (
+                "x86_64-unknown-linux-gnu",
+                Kind::AppImage,
+                "linux-x64-portable.AppImage",
+            ),
+            (
+                "aarch64-unknown-linux-gnu",
+                Kind::AppImage,
+                "linux-arm64-portable.AppImage",
+            ),
+            (
+                "x86_64-pc-windows-msvc",
+                Kind::Portable,
+                "windows-x64-portable.zip",
+            ),
+            (
+                "aarch64-pc-windows-msvc",
+                Kind::Portable,
+                "windows-arm64-portable.zip",
+            ),
+            (
+                "x86_64-pc-windows-msvc",
+                Kind::WindowsInstaller,
+                "windows-x64-installer.msi",
+            ),
+            (
+                "aarch64-pc-windows-msvc",
+                Kind::WindowsInstaller,
+                "windows-arm64-installer.msi",
+            ),
+            (
+                "macos-universal",
+                Kind::MacBundle,
+                "macos-universal-installer.dmg",
+            ),
+        ] {
+            let name = CONFIG.preferred_asset.unwrap()("0.9.2", target, kind);
+            assert_eq!(name, Some(format!("spotdesk-v0.9.2-{suffix}")));
+        }
     }
 
     #[test]

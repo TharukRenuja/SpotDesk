@@ -1,3 +1,7 @@
+[workspace]
+members = ["vendor/fastframe-update"]
+resolver = "3"
+
 [package]
 name = "spotdesk"
 default-run = "spotdesk"
@@ -70,7 +74,8 @@ fastframe-graphics = { git = "https://github.com/crmne/fastframe", tag = "v0.15.
 # edges when the listener turns the platform's frame off.
 fastframe-titlebar = { git = "https://github.com/crmne/fastframe", tag = "v0.15.4" }
 # Self-update from GitHub releases, on the reqwest client below.
-fastframe-update = { git = "https://github.com/crmne/fastframe", tag = "v0.15.4", features = ["reqwest"] }
+# Pinned v0.15.4 with support for SpotDesk’s release filenames.
+fastframe-update = { path = "vendor/fastframe-update", features = ["reqwest"] }
 # Settings, the session, the history, caches and the credential markers
 # are replaced whole: a temporary file beside each, synced to the disk, then
 # moved over it (written through on Windows), so a crash never leaves half.

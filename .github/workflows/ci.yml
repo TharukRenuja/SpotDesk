@@ -120,6 +120,8 @@ jobs:
         run: mbx clippy --locked --all-targets -- -D warnings
       - name: Clippy (all features)
         run: mbx clippy --locked --all-targets --all-features -- -D warnings
+      - name: Updater compatibility tests
+        run: mbx test --locked -p fastframe-update --features reqwest
       - name: Rustdoc
         env:
           RUSTDOCFLAGS: -D warnings
@@ -186,7 +188,7 @@ jobs:
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
-          $version = (cargo metadata --no-deps --format-version 1 | ConvertFrom-Json).packages[0].version
+          $version = ((cargo metadata --no-deps --format-version 1 | ConvertFrom-Json).packages | Where-Object name -eq "spotdesk").version
           $iscc = (Get-Command iscc -ErrorAction SilentlyContinue).Source
           if (-not $iscc) { $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" }
           $arch = if ($env:RUNNER_ARCH -eq 'ARM64') { 'aarch64' } else { 'x86_64' }
@@ -209,7 +211,7 @@ jobs:
           $env:PATH = "$env:RUNNER_TEMP\wix;$env:PATH"
           gem install native-packages --version 0.11.0 --no-document
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          $version = (cargo metadata --no-deps --format-version 1 | ConvertFrom-Json).packages[0].version
+          $version = ((cargo metadata --no-deps --format-version 1 | ConvertFrom-Json).packages | Where-Object name -eq "spotdesk").version
           $target, $id = if ($env:RUNNER_ARCH -eq 'ARM64') { 'aarch64-pc-windows-msvc', 'windows-arm64' } else { 'x86_64-pc-windows-msvc', 'windows-amd64' }
           $payload = "dist\msi-input-$target"
           New-Item -ItemType Directory -Force $payload | Out-Null
@@ -234,7 +236,7 @@ jobs:
         shell: bash
         run: |
           mbx build --locked
-          version=$(cargo metadata --no-deps --format-version 1 | python3 -c 'import json,sys; print(json.load(sys.stdin)["packages"][0]["version"])')
+          version=$(cargo metadata --no-deps --format-version 1 | python3 -c 'import json,sys; print(next(p["version"] for p in json.load(sys.stdin)["packages"] if p["name"] == "spotdesk"))')
           app="$RUNNER_TEMP/spotdesk-bundle-check/SpotDesk.app"
           bash packaging/macos/bundle.sh target/debug/spotdesk "$app" "$version"
           executable=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$app/Contents/Info.plist")

@@ -1,7 +1,9 @@
 import hashlib
 import importlib.util
+import json
 from pathlib import Path
 import struct
+import subprocess
 import tempfile
 import sys
 import tomllib
@@ -25,7 +27,7 @@ class ReleaseNamesTest(unittest.TestCase):
         self.assertEqual(release.findtext("url"), app["repository"] + "/releases/tag/v" + app["version"])
         for arch in release_names.APPIMAGE_ARCHITECTURES.values():
             self.assertEqual(release_names.update_information(arch),
-                f"gh-releases-zsync|TharukRenuja|SpotDesk|latest|spotdesk-*-{arch}.AppImage.zsync")
+                f"gh-releases-zsync|TharukRenuja|SpotDesk|latest|spotdesk-v*-linux-{'x64' if arch == 'x86_64' else 'arm64'}-portable.AppImage.zsync")
 
     def test_checksums_cover_every_download_and_are_repeatable(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -39,6 +41,77 @@ class ReleaseNamesTest(unittest.TestCase):
             self.assertEqual(names, ["spotdesk-v0.12.0-linux.tar.gz", "spotdesk-v0.12.0-macos.dmg"])
             release_names.prepare(root, "v0.12.0")
             self.assertEqual((root / "checksums.txt").read_bytes(), before)
+
+    def test_both_download_sets_are_hashed_and_linked(self):
+        tag = "v0.14.0"
+        with tempfile.TemporaryDirectory() as directory:
+            root = release(Path(directory))
+            for _, _, public, legacy in release_names.downloads(tag):
+                path = root / (legacy or public)
+                if not path.exists():
+                    path.write_bytes(b"package")
+            release_names.stage_aliases(root, tag, generate_zsync=zsync)
+            release_names.prepare(root, tag)
+            names = {line.split()[1] for line in (root / "checksums.txt").read_text().splitlines()}
+            self.assertEqual(len(names), 29)
+            for _, _, public, legacy in release_names.downloads(tag):
+                self.assertIn(public, names)
+                if legacy:
+                    self.assertIn(legacy, names)
+                    self.assertEqual((root / public).read_bytes(), (root / legacy).read_bytes())
+                if public.endswith(".AppImage"):
+                    self.assertIn(f"{public}.zsync", names)
+                    self.assertIn(f"{legacy}.zsync", names)
+                    release_names.check_zsync(root / f"{public}.zsync", root / public)
+                    release_names.check_zsync(root / f"{legacy}.zsync", root / legacy)
+                    arch = legacy.removesuffix(".AppImage").rsplit("-", 1)[1]
+                    self.assertEqual(release_names.embedded_update_information(root / legacy),
+                                     release_names.update_information(arch))
+            notes = "## Changes\n\nReviewed notes.\n"
+            body = release_names.release_body(notes, names, tag, "TharukRenuja/SpotDesk")
+            primary, legacy = body.split("<summary>Legacy filenames</summary>")
+            self.assertEqual(primary.count("/releases/download/"), 15)
+            self.assertEqual(legacy.count("/releases/download/"), 10)
+            self.assertTrue(body.endswith(notes))
+            self.assertEqual(release_names.release_body(body, names, tag, "TharukRenuja/SpotDesk"), body)
+
+    def test_missing_optional_bundles_do_not_get_download_links(self):
+        tag = "v0.14.0"
+        body = release_names.release_body(
+            "Notes", {f"spotdesk-{tag}-linux-x64.tar.gz"}, tag, "TharukRenuja/SpotDesk"
+        )
+        self.assertNotIn(".flatpak", body)
+        self.assertNotIn("Legacy filenames", body)
+        self.assertIn(f"/releases/download/{tag}/spotdesk-{tag}-linux-x64.tar.gz", body)
+
+    def test_draft_render_refuses_missing_or_unsigned_uploads(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            tag = "v0.14.0"
+            package = f"spotdesk-{tag}-linux-x64.flatpak"
+            (root / package).write_bytes(b"package")
+            release_names.prepare(root, tag)
+            names = {package, "checksums.txt", "checksums.txt.sig"}
+            draft = root / "draft.json"
+            command = [
+                sys.executable, spec.origin, str(root), tag,
+                "--draft", str(draft), "--repository", "TharukRenuja/SpotDesk",
+            ]
+            for uploaded in [names, names - {package}, names | {"unsigned.zip"}]:
+                with self.subTest(uploaded=uploaded):
+                    draft.write_text(json.dumps({
+                        "body": "Reviewed notes",
+                        "isDraft": True,
+                        "assets": [{"name": name} for name in uploaded],
+                    }))
+                    result = subprocess.run(command, capture_output=True, text=True)
+                    if uploaded == names:
+                        self.assertEqual(result.returncode, 0, result.stderr)
+                        self.assertIn(package, result.stdout)
+                        self.assertTrue(result.stdout.endswith("Reviewed notes"))
+                    else:
+                        self.assertNotEqual(result.returncode, 0)
+                        self.assertIn("draft assets differ", result.stderr)
 
     def test_links_are_refused(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -153,7 +226,7 @@ def release(root):
     for arch in ["x86_64", "aarch64"]:
         (root / f"spotdesk-v0.14.0-{arch}-unknown-linux-gnu.tar.gz").write_bytes(b"Linux " + arch.encode())
         path = root / f"spotdesk-0.14.0-{arch}.AppImage"
-        appimage(path, release_names.update_information(arch))
+        appimage(path, release_names.legacy_update_information(arch))
         zsync(path)
     # Another release's AppImage is not listed.
     appimage(root / "spotdesk-0.13.3-x86_64.AppImage", release_names.update_information("x86_64"))

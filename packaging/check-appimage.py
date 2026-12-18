@@ -16,8 +16,11 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("appimage", type=Path)
     parser.add_argument("arch", choices=sorted(release_names.APPIMAGE_ARCHITECTURES.values()))
+    parser.add_argument("--legacy-channel", action="store_true", help="check a release before the naming migration")
     args = parser.parse_args()
     expected = release_names.update_information(args.arch)
+    if args.legacy_channel:
+        expected = f"gh-releases-zsync|TharukRenuja|SpotDesk|latest|spotdesk-*-{args.arch}.AppImage.zsync"
     found = release_names.embedded_update_information(args.appimage)
     if found != expected:
         sys.exit(f"{args.appimage.name} carries {found!r}, not {expected!r}")

@@ -1876,7 +1876,6 @@ dependencies = [
 [[package]]
 name = "fastframe-update"
 version = "0.15.4"
-source = "git+https://github.com/crmne/fastframe?tag=v0.15.4#8faf6f99ba782b22916a118c77d1a25d97d1414f"
 dependencies = [
  "anyhow",
  "fastframe-dirs",
@@ -1885,6 +1884,7 @@ dependencies = [
  "serde",
  "serde_json",
  "sha2 0.11.0",
+ "tempfile",
  "url",
  "windows-sys 0.60.2",
 ]
