@@ -6515,6 +6515,7 @@ mod tests {
     fn virtual_wrapped_cards_keep_widget_ids_when_the_first_row_changes() {
         use std::collections::HashMap;
         let ctx = egui::Context::default();
+        theme::set_interface_font(&ctx, None);
         let size = vec2(400.0, 800.0);
         let mut top_ids = HashMap::new();
         run_on(
@@ -6557,7 +6558,10 @@ mod tests {
     fn virtual_wrapped_cards_fill_the_row_at_different_widths() {
         for width in [140.0, 400.0, 960.0] {
             let size = vec2(width, 300.0);
-            run(
+            let ctx = egui::Context::default();
+            theme::set_interface_font(&ctx, None);
+            run_on(
+                &ctx,
                 size,
                 Rect::from_min_size(pos2(0.0, 0.0), size),
                 Vec::new(),
@@ -6588,7 +6592,9 @@ mod tests {
         let mut painted = Vec::new();
         let size = vec2(400.0, 220.0);
         let clip = Rect::from_min_size(pos2(0.0, 0.0), size);
-        run(size, clip, Vec::new(), |ui| {
+        let ctx = egui::Context::default();
+        theme::set_interface_font(&ctx, None);
+        run_on(&ctx, size, clip, Vec::new(), |ui| {
             virtual_wrapped_cards(ui, 200, |_, index, _| painted.push(index));
         });
         assert!(
