@@ -41,52 +41,52 @@
 <table>
   <tr>
     <td width="50%" valign="top">
-      <strong>Expanded library</strong><br>
-      <a href="docs/assets/images/gallery/library.webp"><img src="docs/assets/images/gallery/library.webp" width="100%" alt="Saved playlists, albums, artists, podcasts, and audiobooks in a grid"></a>
+      <a href="docs/assets/images/gallery/library.webp"><img src="docs/assets/images/gallery/library.webp" width="100%" alt="Saved playlists, albums, artists, podcasts, and audiobooks in a grid"></a><br>
+      <strong>Expanded library</strong>
     </td>
     <td width="50%" valign="top">
-      <strong>Playback devices</strong><br>
-      <a href="docs/assets/images/gallery/devices.webp"><img src="docs/assets/images/gallery/devices.webp" width="100%" alt="Device picker open beside the playback queue"></a>
-    </td>
-  </tr>
-  <tr>
-    <td width="50%" valign="top">
-      <strong>Listener profile</strong><br>
-      <a href="docs/assets/images/gallery/profile.webp"><img src="docs/assets/images/gallery/profile.webp" width="100%" alt="Demo profile with top artists and tracks"></a>
-    </td>
-    <td width="50%" valign="top">
-      <strong>Artist page</strong><br>
-      <a href="docs/assets/images/gallery/artist.webp"><img src="docs/assets/images/gallery/artist.webp" width="100%" alt="Bonobo artist page and popular tracks"></a>
+      <a href="docs/assets/images/gallery/devices.webp"><img src="docs/assets/images/gallery/devices.webp" width="100%" alt="Device picker open beside the playback queue"></a><br>
+      <strong>Playback devices</strong>
     </td>
   </tr>
   <tr>
     <td width="50%" valign="top">
-      <strong>Album page</strong><br>
-      <a href="docs/assets/images/gallery/album.webp"><img src="docs/assets/images/gallery/album.webp" width="100%" alt="Fragments album cover and track list"></a>
+      <a href="docs/assets/images/gallery/profile.webp"><img src="docs/assets/images/gallery/profile.webp" width="100%" alt="Tharuk Renuja’s demo profile with top artists and tracks"></a><br>
+      <strong>Listener profile</strong>
     </td>
     <td width="50%" valign="top">
-      <strong>Fullscreen lyrics</strong><br>
-      <a href="docs/assets/images/gallery/lyrics.webp"><img src="docs/assets/images/gallery/lyrics.webp" width="100%" alt="Album artwork beside the active lyric line"></a>
-    </td>
-  </tr>
-  <tr>
-    <td width="50%" valign="top">
-      <strong>Appearance settings</strong><br>
-      <a href="docs/assets/images/gallery/appearance.webp"><img src="docs/assets/images/gallery/appearance.webp" width="100%" alt="Theme, colour, text size, and fullscreen lyrics settings"></a>
-    </td>
-    <td width="50%" valign="top">
-      <strong>Playback and storage</strong><br>
-      <a href="docs/assets/images/gallery/playback.webp"><img src="docs/assets/images/gallery/playback.webp" width="100%" alt="Streaming quality, equalizer, and storage controls"></a>
+      <a href="docs/assets/images/gallery/artist.webp"><img src="docs/assets/images/gallery/artist.webp" width="100%" alt="Bonobo artist page and popular tracks"></a><br>
+      <strong>Artist page</strong>
     </td>
   </tr>
   <tr>
     <td width="50%" valign="top">
-      <strong>Mini Player settings</strong><br>
-      <a href="docs/assets/images/gallery/mini-settings.webp"><img src="docs/assets/images/gallery/mini-settings.webp" width="100%" alt="Mini Player options and skin controls"></a>
+      <a href="docs/assets/images/gallery/album.webp"><img src="docs/assets/images/gallery/album.webp" width="100%" alt="Fragments album cover and track list"></a><br>
+      <strong>Album page</strong>
     </td>
     <td width="50%" valign="top">
-      <strong>Mini Player with a Winamp skin</strong><br>
-      <a href="docs/assets/images/gallery/winamp.webp"><img src="docs/assets/images/gallery/winamp.webp" width="100%" alt="Compact Winamp-style player showing playback controls"></a>
+      <a href="docs/assets/images/gallery/lyrics.webp"><img src="docs/assets/images/gallery/lyrics.webp" width="100%" alt="Album artwork beside the active lyric line"></a><br>
+      <strong>Fullscreen lyrics</strong>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="docs/assets/images/gallery/appearance.webp"><img src="docs/assets/images/gallery/appearance.webp" width="100%" alt="Theme, colour, text size, and fullscreen lyrics settings"></a><br>
+      <strong>Appearance settings</strong>
+    </td>
+    <td width="50%" valign="top">
+      <a href="docs/assets/images/gallery/playback.webp"><img src="docs/assets/images/gallery/playback.webp" width="100%" alt="Streaming quality, equalizer, and storage controls"></a><br>
+      <strong>Playback and storage</strong>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="docs/assets/images/gallery/mini-settings.webp"><img src="docs/assets/images/gallery/mini-settings.webp" width="100%" alt="Mini Player options and skin controls"></a><br>
+      <strong>Mini Player settings</strong>
+    </td>
+    <td width="50%" valign="top">
+      <a href="docs/assets/images/gallery/winamp.webp"><img src="docs/assets/images/gallery/winamp.webp" width="100%" alt="Compact Winamp-style player showing playback controls"></a><br>
+      <strong>Mini Player with a Winamp skin</strong>
     </td>
   </tr>
 </table>
@@ -141,6 +141,6 @@ Want to build SpotDesk, create a theme or help improve it? Start with [Contribut
 
 ## Credits and licence
 
-SpotDesk builds on [Spotifast](https://github.com/crmne/spotifast), uses [SpotCore](https://github.com/TharukRenuja/SpotCore) for Spotify integration and [Sleeves](https://github.com/TharukRenuja/Sleeves) for its welcome-screen background. Thanks to their authors and contributors.
+SpotDesk builds on [Spotifast](https://github.com/crmne/spotifast) by [Carmine Paolino (crmne)](https://github.com/crmne) and contributors, with [SpotCore](https://github.com/TharukRenuja/SpotCore) for Spotify integration and [Sleeves](https://github.com/TharukRenuja/Sleeves) for the welcome-screen background.
 
 SpotDesk is free and open source under [GPL v3.0](LICENSE). Original permissions and credits for inherited components are in [Third Party Notices](THIRD_PARTY_NOTICES.md). SpotDesk is unofficial and is not affiliated with Spotify.

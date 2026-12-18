@@ -1345,21 +1345,51 @@ pub fn apply_flags(app: &mut App, page: Option<&str>, show: Option<&str>) {
     }
     for surface in show.unwrap_or("").split(',').map(str::trim) {
         match surface {
-            "profile" | "other-profile" => {
+            "profile" | "public-profile" | "other-profile" => {
+                if surface == "public-profile" {
+                    show_public_library(app);
+                    app.show_queue_panel = false;
+                    app.search.query.clear();
+                    app.search.committed.clear();
+                    app.home.top_artists = Loadable::Loaded(app.library.artists.items.clone());
+                    if let Some(queue) = app.queue.get() {
+                        app.home.top_songs = Loadable::Loaded(
+                            queue
+                                .currently_playing
+                                .iter()
+                                .chain(&queue.queue)
+                                .filter_map(|item| match item {
+                                    PlayableItem::Track(track) => Some(track.clone()),
+                                    _ => None,
+                                })
+                                .take(5)
+                                .collect(),
+                        );
+                    }
+                }
                 let own = app.user_id().unwrap_or("demo").to_owned();
-                let playlists: Vec<_> = (0..6)
-                    .map(|index| serde_json::to_value(playlist(index)).unwrap())
-                    .collect();
-                let artists: Vec<_> = (0..6)
-                    .map(|index| serde_json::to_value(artist(index)).unwrap())
-                    .collect();
+                let (playlists, artists): (Vec<Playlist>, Vec<Artist>) =
+                    if surface == "public-profile" {
+                        (
+                            app.library.playlists.get().cloned().unwrap_or_default(),
+                            app.library.artists.items.clone(),
+                        )
+                    } else {
+                        ((0..6).map(playlist).collect(), (0..6).map(artist).collect())
+                    };
+                let following_count = artists.len();
                 let followers = serde_json::json!({"profiles":[{"username":"other-listener", "name":"Other listener"}]});
                 let following = serde_json::json!({"profiles":artists});
+                let own_name = app
+                    .user
+                    .as_ref()
+                    .and_then(|user| user.display_name.clone())
+                    .unwrap_or_else(|| "Carmine".into());
                 for (id, name) in [
-                    (own.as_str(), "Carmine"),
+                    (own.as_str(), own_name.as_str()),
                     ("other-listener", "Other listener"),
                 ] {
-                    let value = serde_json::json!({"name":name,"followers_count":1,"following_count":6,
+                    let value = serde_json::json!({"name":name,"followers_count":1,"following_count":following_count,
                         "is_following":false,"public_playlists":playlists});
                     let mut profile = crate::profiles::Profile::read(
                         id,
@@ -1370,6 +1400,12 @@ pub fn apply_flags(app: &mut App, page: Option<&str>, show: Option<&str>) {
                     profile.image = image(1).first().map(|image| image.url.clone());
                     profile.blocked = Some(false);
                     if id == own {
+                        profile.image = app
+                            .user
+                            .as_ref()
+                            .and_then(|user| user.images.first())
+                            .map(|image| image.url.clone())
+                            .or(profile.image);
                         profile.top_artists =
                             app.home.top_artists.get().cloned().unwrap_or_default();
                         profile.top_tracks = app
@@ -1390,7 +1426,7 @@ pub fn apply_flags(app: &mut App, page: Option<&str>, show: Option<&str>) {
                         },
                     );
                 }
-                app.open(Page::Profile(if surface == "profile" {
+                app.open(Page::Profile(if surface != "other-profile" {
                     own
                 } else {
                     "other-listener".into()
