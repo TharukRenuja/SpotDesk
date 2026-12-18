@@ -2714,7 +2714,10 @@ mod tests {
             "profiles": [{"uri":"spotify:user:follower", "name":"Follower name"}]
         });
         let following = serde_json::json!({
-            "profiles": [{"uri":"spotify:user:following", "name":"Following name"}]
+            "profiles": [
+                {"uri":"spotify:user:following", "name":"Following name"},
+                {"uri":"spotify:artist:art0", "name":"Following artist"}
+            ]
         });
         const ID: &str = "other";
         let profile =
@@ -2761,19 +2764,36 @@ mod tests {
             );
             assert_eq!(Page::decode(&page.encode()), Some(page.clone()));
             app.open(page);
-            let text = view_frame_sized(
-                &ctx,
-                &mut app,
-                vec![],
-                |app, ui| {
-                    let Page::ProfileSection(id, section) = app.page().clone() else {
-                        panic!("expected a profile section");
-                    };
-                    crate::ui::profile::show_section(app, ui, &id, section);
-                },
-                size,
-            );
+            let section_view = |app: &mut App, ui: &mut egui::Ui| {
+                let Page::ProfileSection(id, section) = app.page().clone() else {
+                    panic!("expected a profile section");
+                };
+                crate::ui::profile::show_section(app, ui, &id, section);
+            };
+            let text = view_frame_sized(&ctx, &mut app, vec![], section_view, size);
             assert!(text.iter().any(|(label, _)| label == expected));
+            if section == ProfileSection::Following {
+                assert!(text.iter().any(|(label, _)| label == "Following artist"));
+                let profiles = text
+                    .iter()
+                    .find(|(label, _)| label == "Profiles")
+                    .unwrap()
+                    .1
+                    .center();
+                let filtered = view_frame_sized(
+                    &ctx,
+                    &mut app,
+                    pointer_click(profiles, egui::PointerButton::Primary),
+                    section_view,
+                    size,
+                );
+                assert!(filtered.iter().any(|(label, _)| label == "Following name"));
+                assert!(
+                    !filtered
+                        .iter()
+                        .any(|(label, _)| label == "Following artist")
+                );
+            }
         }
         app.backend.shutdown();
     }
@@ -7832,7 +7852,7 @@ mod tests {
 
     #[test]
     fn accessible_tab_reaches_cards_beyond_the_visible_grid() {
-        use crate::ui::widgets::{CardCover, card, card_row_height, virtual_wrapped_cards};
+        use crate::ui::widgets::{CardCover, sized_card, virtual_wrapped_cards};
         use egui::accesskit::{Action as AccessibleAction, Role};
         let (ctx, mut app) = accessible_app("card-grid");
         let mut reached_last = false;
@@ -7848,18 +7868,18 @@ mod tests {
                 },
                 |ui| {
                     egui::ScrollArea::vertical().animated(false).show(ui, |ui| {
-                        let height = card_row_height(ui);
-                        virtual_wrapped_cards(ui, 24, height, |ui, index| {
+                        virtual_wrapped_cards(ui, 24, |ui, index, width| {
                             if index == 23 && ui.cursor().top() < ui.clip_rect().bottom() {
                                 reached_last = true;
                             }
-                            card(
+                            sized_card(
                                 ui,
                                 &mut app,
                                 None,
                                 &format!("Album {index}"),
                                 "Artist",
                                 CardCover::default(),
+                                width,
                             );
                         });
                     });
@@ -15631,6 +15651,14 @@ mod tests {
     fn discography_placeholders_fill_the_previous_grid_height() {
         use crate::ui::widgets;
 
+        fn fixed_grid(ui: &mut egui::Ui, contents: impl FnOnce(&mut egui::Ui)) {
+            ui.horizontal_wrapped(|ui| {
+                ui.spacing_mut().item_spacing =
+                    egui::vec2(widgets::CARD_GAP / 2.0, widgets::CARD_GAP);
+                contents(ui);
+            });
+        }
+
         let (ctx, mut app) = accessible_app("discography-placeholder-height");
         for light in [false, true] {
             ctx.set_theme(if light {
@@ -15654,7 +15682,7 @@ mod tests {
                                 ui.set_width(width - 298.0);
                                 loaded_height = ui
                                     .scope(|ui| {
-                                        widgets::grid(ui, |ui| {
+                                        fixed_grid(ui, |ui| {
                                             for index in 0..count {
                                                 let album = super::album(index);
                                                 widgets::card(
@@ -15690,7 +15718,7 @@ mod tests {
                                 ui.set_width(width - 298.0);
                                 skeleton_height = ui
                                     .scope(|ui| {
-                                        widgets::grid(ui, |ui| {
+                                        fixed_grid(ui, |ui| {
                                             widgets::skeleton_cards_filling(
                                                 ui,
                                                 &palette,

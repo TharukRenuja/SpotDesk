@@ -384,9 +384,8 @@ pub fn browse_page(app: &mut App, ui: &mut egui::Ui) {
             .flat_map(|shelf| &shelf.items.items)
             .filter(|item| discovery_item_available(app, item))
             .collect();
-        let height = widgets::card_row_height(ui);
-        widgets::virtual_wrapped_cards(ui, items.len(), height, |ui, index| {
-            discovery_card(app, ui, items[index], widgets::CARD_WIDTH);
+        widgets::virtual_wrapped_cards(ui, items.len(), |ui, index, width| {
+            discovery_card(app, ui, items[index], width);
         });
         if page.shelves.next_offset.is_some()
             && !app.search.browse_loading

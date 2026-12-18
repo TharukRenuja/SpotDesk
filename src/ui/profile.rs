@@ -26,9 +26,9 @@ impl ProfileSection {
     }
 }
 
-fn profile_card(app: &mut App, ui: &mut egui::Ui, row: &Card) {
+fn profile_card(app: &mut App, ui: &mut egui::Ui, row: &Card, width: f32) {
     let kind = crate::util::uri_kind(&row.uri);
-    let card = widgets::card(
+    let card = widgets::sized_card(
         ui,
         app,
         row.image.as_deref(),
@@ -45,6 +45,7 @@ fn profile_card(app: &mut App, ui: &mut egui::Ui, row: &Card) {
             circular: matches!(kind, Some("user" | "artist")),
             ..Default::default()
         },
+        width,
     );
     if card.clicked
         && let Some(page) = Page::from_uri(&row.uri)
@@ -82,7 +83,7 @@ fn shelf(
     }
     let cards = |ui: &mut egui::Ui| {
         for row in rows {
-            profile_card(app, ui, row);
+            profile_card(app, ui, row, widgets::CARD_WIDTH);
         }
     };
     if let Some(subtitle) = subtitle {
@@ -402,100 +403,48 @@ pub fn show_section(app: &mut App, ui: &mut egui::Ui, id: &str, section: Profile
                 &gettext(locale, "Spotify did not provide this section."),
             );
         }
-        Some([]) => {
-            theme::subtle(ui, &palette, &gettext(locale, "Nothing to show."));
-        }
-        Some(rows) if section == ProfileSection::Playlists => widgets::grid(ui, |ui| {
-            for row in rows {
-                profile_card(app, ui, row);
-            }
-        }),
         Some(rows) => {
-            for row in rows {
-                ui.push_id(&row.uri, |ui| social_row(app, ui, row));
+            let kind = if section == ProfileSection::Following {
+                following_filter(ui, &palette, locale, id)
+            } else {
+                None
+            };
+            let rows: Vec<_> = rows
+                .iter()
+                .filter(|row| kind.is_none_or(|kind| crate::util::uri_kind(&row.uri) == Some(kind)))
+                .collect();
+            if rows.is_empty() {
+                theme::subtle(ui, &palette, &gettext(locale, "Nothing to show."));
             }
+            widgets::virtual_wrapped_cards(ui, rows.len(), |ui, index, width| {
+                profile_card(app, ui, rows[index], width);
+            });
         }
     }
 }
 
-fn social_row(app: &mut App, ui: &mut egui::Ui, row: &Card) {
-    let palette = app.palette;
-    let locale = app.locale;
-    let Some(page) = Page::from_uri(&row.uri) else {
-        return;
-    };
-    ui.horizontal(|ui| {
-        let artist = matches!(page, Page::Artist(_));
-        widgets::cover(ui, &palette, row.image.as_deref(), 40.0, 20.0, Icon::User);
-        let width = ui.available_width();
-        let label = ui.add_sized(
-            [(width - 120.0).max(0.0), 40.0],
-            egui::Label::new(egui::RichText::new(&row.name).color(palette.text))
-                .sense(egui::Sense::click())
-                .truncate(),
-        );
-        if label.clicked() {
-            app.actions.push(Action::Open(page.clone()));
-        }
-        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-            if artist {
-                if let Some(following) = app.is_saved(&row.uri)
-                    && theme::pill_button(
-                        ui,
-                        &palette,
-                        &gettext(locale, if following { "Unfollow" } else { "Follow" }),
-                        false,
-                    )
-                    .clicked()
-                {
-                    app.actions.push(Action::ToggleSaved(row.uri.clone()));
-                }
-            } else if let Page::Profile(id) = page
-                && app.user_id() != Some(id.as_str())
-            {
-                let more = theme::icon_button(
-                    ui,
-                    Icon::Ellipsis,
-                    24.0,
-                    palette.secondary,
-                    palette.text,
-                    &gettext(locale, "Profile options"),
-                );
-                egui::Popup::menu(&more)
-                    .frame(widgets::menu_frame(&palette))
-                    .show(|ui| {
-                        app.ensure_loaded(Page::Profile(id.clone()));
-                        let entry = app.profiles.get(&id);
-                        match entry.map(|entry| (&entry.state, entry.pending.is_some())) {
-                            Some((Loadable::Loaded(profile), false))
-                                if profile.following.is_some() =>
-                            {
-                                let following = profile.following == Some(true);
-                                if widgets::menu_item(
-                                    ui,
-                                    &palette,
-                                    None,
-                                    &gettext(locale, if following { "Unfollow" } else { "Follow" }),
-                                ) {
-                                    app.actions.push(Action::ChangeProfile {
-                                        id,
-                                        change: Change::Follow(!following),
-                                    });
-                                }
-                            }
-                            Some((Loadable::Loading, _)) | Some((_, true)) => {
-                                widgets::loading_row(ui, &palette, locale)
-                            }
-                            _ => {
-                                theme::subtle(
-                                    ui,
-                                    &palette,
-                                    &gettext(locale, "Following is unavailable for this profile."),
-                                );
-                            }
-                        }
-                    });
-            }
-        });
-    });
+fn following_filter(
+    ui: &mut egui::Ui,
+    palette: &theme::Palette,
+    locale: crate::i18n::Locale,
+    id: &str,
+) -> Option<&'static str> {
+    let filter_id = egui::Id::new(("following-kind", id));
+    let current = ui
+        .data(|data| data.get_temp::<Option<&'static str>>(filter_id))
+        .flatten();
+    let options = [
+        (None, gettext(locale, "All")),
+        (Some("artist"), gettext(locale, "Artists")),
+        (Some("user"), gettext(locale, "Profiles")),
+    ];
+    let labels = options
+        .each_ref()
+        .map(|(value, label)| (*value, label.as_ref()));
+    let selected = widgets::chips(ui, palette, &labels, current).unwrap_or(current);
+    if selected != current {
+        ui.data_mut(|data| data.insert_temp(filter_id, selected));
+    }
+    ui.add_space(12.0);
+    selected
 }

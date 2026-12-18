@@ -41,23 +41,23 @@ pub fn show(app: &mut App, ui: &mut egui::Ui, page: Page) {
     ui.add_space(14.0);
     match page {
         Page::Albums => {
-            let card_height = widgets::card_row_height(ui);
             let count = app.library.albums.items.len();
-            widgets::virtual_wrapped_cards(ui, count, card_height, |ui, index| {
+            widgets::virtual_wrapped_cards(ui, count, |ui, index, width| {
                 let album = app.library.albums.items[index].album.clone();
                 let id = album.id.clone();
                 let uri = album.uri.clone();
                 let subtitle = join_names(album.artists.iter().map(|artist| artist.name.as_str()));
                 let context_here = app.playing_context_uri().as_deref() == Some(uri.as_str());
                 let playing_here = context_here && app.believed_playing();
-                let card_art = app.art_px(widgets::CARD_ART);
-                let card = widgets::card(
+                let card_art = app.art_px((width - 24.0).max(1.0));
+                let card = widgets::sized_card(
                     ui,
                     app,
                     pick_image(&album.images, card_art),
                     &album.name,
                     &subtitle,
                     widgets::CardCover::square(playing_here),
+                    width,
                 );
                 if card.play {
                     if context_here {
@@ -99,23 +99,23 @@ pub fn show(app: &mut App, ui: &mut egui::Ui, page: Page) {
             );
         }
         Page::Artists => {
-            let card_height = widgets::card_row_height(ui);
             let count = app.library.artists.items.len();
             let artist_label = gettext(locale, "Artist");
-            widgets::virtual_wrapped_cards(ui, count, card_height, |ui, index| {
+            widgets::virtual_wrapped_cards(ui, count, |ui, index, width| {
                 let artist = app.library.artists.items[index].clone();
                 let id = artist.id.clone();
                 let uri = artist.uri.clone();
                 let context_here = app.playing_context_uri().as_deref() == Some(uri.as_str());
                 let playing_here = context_here && app.believed_playing();
-                let card_art = app.art_px(widgets::CARD_ART);
-                let card = widgets::card(
+                let card_art = app.art_px((width - 24.0).max(1.0));
+                let card = widgets::sized_card(
                     ui,
                     app,
                     pick_image(&artist.images, card_art),
                     &artist.name,
                     &artist_label,
                     widgets::CardCover::portrait(playing_here),
+                    width,
                 );
                 if card.play {
                     if context_here {
@@ -159,22 +159,22 @@ pub fn show(app: &mut App, ui: &mut egui::Ui, page: Page) {
             );
         }
         Page::Podcasts => {
-            let card_height = widgets::card_row_height(ui);
             let count = app.library.shows.items.len();
-            widgets::virtual_wrapped_cards(ui, count, card_height, |ui, index| {
+            widgets::virtual_wrapped_cards(ui, count, |ui, index, width| {
                 let show = app.library.shows.items[index].show.clone();
                 if !app.show_available(&show) {
                     return;
                 }
                 let id = show.id.clone();
-                let card_art = app.art_px(widgets::CARD_ART);
-                let card = widgets::card(
+                let card_art = app.art_px((width - 24.0).max(1.0));
+                let card = widgets::sized_card(
                     ui,
                     app,
                     pick_image(&show.images, card_art),
                     &show.name,
                     &show.publisher,
                     widgets::CardCover::default(),
+                    width,
                 );
                 if card.clicked {
                     app.actions.push(Action::Open(Page::Show(id)));

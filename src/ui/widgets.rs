@@ -418,20 +418,18 @@ pub fn virtual_rows(
 
 /// A wrapping grid of cards, laid out row by row so only visible cards are
 /// measured and painted.
-pub fn virtual_wrapped_cards(
-    ui: &mut Ui,
-    count: usize,
-    card_height: f32,
-    mut card: impl FnMut(&mut Ui, usize),
-) {
+pub fn virtual_wrapped_cards(ui: &mut Ui, count: usize, mut card: impl FnMut(&mut Ui, usize, f32)) {
     if count == 0 {
         return;
     }
     let spacing = CARD_GAP / 2.0;
-    let row_width = ui.available_width().max(CARD_WIDTH);
+    let row_width = ui.available_width().max(1.0);
     let cards_per_row = ((row_width + spacing) / (CARD_WIDTH + spacing))
         .floor()
         .max(1.0) as usize;
+    let card_width =
+        ((row_width - spacing * (cards_per_row - 1) as f32) / cards_per_row as f32).floor();
+    let card_height = card_row_height(ui, card_width);
     let row_count = count.div_ceil(cards_per_row);
     // CARD_GAP is already in the row height. Do not also inherit item_spacing.y.
     let previous_spacing = ui.spacing().item_spacing;
@@ -444,7 +442,7 @@ pub fn virtual_wrapped_cards(
             let end = (start + cards_per_row).min(count);
             for index in start..end {
                 ui.scope_builder(UiBuilder::new().id(grid_id.with(index)), |ui| {
-                    card(ui, index);
+                    card(ui, index, card_width);
                 });
             }
         });
@@ -3098,12 +3096,12 @@ impl CardCover {
 }
 
 /// Fixed height of a [`card`] row for virtualised grids.
-pub fn card_row_height(ui: &mut Ui) -> f32 {
+fn card_row_height(ui: &mut Ui, width: f32) -> f32 {
     const PAD: f32 = 12.0;
     const TITLE_GAP: f32 = 10.0;
     const SUBTITLE_GAP: f32 = 2.0;
     const BOTTOM_PAD: f32 = 8.0;
-    let image_size = CARD_ART;
+    let image_size = (width - 2.0 * PAD).max(1.0);
     let title_font = theme::semibold(14.0);
     let subtitle_font = theme::regular(12.5);
     let (title_row, subtitle_row) = ui.fonts_mut(|fonts| {
@@ -3477,14 +3475,6 @@ fn shelf_row(
     clicked
 }
 
-/// A wrapping grid of cards.
-pub fn grid(ui: &mut Ui, add_contents: impl FnOnce(&mut Ui)) {
-    ui.horizontal_wrapped(|ui| {
-        ui.spacing_mut().item_spacing = vec2(CARD_GAP / 2.0, CARD_GAP);
-        add_contents(ui);
-    });
-}
-
 /// The colour of a skeleton's shapes: the surface a loaded row or card
 /// draws on, so the page keeps its look while it loads.
 fn skeleton_fill(palette: &Palette) -> egui::Color32 {
@@ -3562,7 +3552,7 @@ pub fn skeleton_cards_filling(
         .max(1.0) as usize;
     let rows = count.max(1).div_ceil(columns);
     let height = ((min_height - CARD_GAP * rows.saturating_sub(1) as f32) / rows as f32)
-        .max(card_row_height(ui));
+        .max(card_row_height(ui, CARD_WIDTH));
     skeleton_cards_sized(ui, palette, locale, count, round, height);
 }
 
@@ -6533,7 +6523,7 @@ mod tests {
             Rect::from_min_size(pos2(0.0, 0.0), vec2(400.0, 220.0)),
             Vec::new(),
             |ui| {
-                virtual_wrapped_cards(ui, 40, 180.0, |ui, index| {
+                virtual_wrapped_cards(ui, 40, |ui, index, _| {
                     let response = ui.button(format!("Card {index}"));
                     top_ids.insert(index, response.id);
                 });
@@ -6546,7 +6536,7 @@ mod tests {
             Rect::from_min_max(pos2(0.0, 400.0), pos2(400.0, 620.0)),
             Vec::new(),
             |ui| {
-                virtual_wrapped_cards(ui, 40, 180.0, |ui, index| {
+                virtual_wrapped_cards(ui, 40, |ui, index, _| {
                     let response = ui.button(format!("Card {index}"));
                     scrolled_ids.insert(index, response.id);
                 });
@@ -6564,12 +6554,42 @@ mod tests {
     }
 
     #[test]
+    fn virtual_wrapped_cards_fill_the_row_at_different_widths() {
+        for width in [140.0, 400.0, 960.0] {
+            let size = vec2(width, 300.0);
+            run(
+                size,
+                Rect::from_min_size(pos2(0.0, 0.0), size),
+                Vec::new(),
+                |ui| {
+                    let right = ui.max_rect().right();
+                    let mut first_row = Vec::new();
+                    virtual_wrapped_cards(ui, 20, |ui, _, width| {
+                        let (rect, _) = ui.allocate_exact_size(vec2(width, 40.0), Sense::hover());
+                        if first_row
+                            .first()
+                            .is_none_or(|first: &Rect| first.top() == rect.top())
+                        {
+                            first_row.push(rect);
+                        }
+                    });
+                    let unused = right - first_row.last().unwrap().right();
+                    assert!(
+                        (0.0..first_row.len() as f32).contains(&unused),
+                        "{width}: {unused}"
+                    );
+                },
+            );
+        }
+    }
+
+    #[test]
     fn virtual_wrapped_cards_only_build_visible_rows() {
         let mut painted = Vec::new();
         let size = vec2(400.0, 220.0);
         let clip = Rect::from_min_size(pos2(0.0, 0.0), size);
         run(size, clip, Vec::new(), |ui| {
-            virtual_wrapped_cards(ui, 200, 180.0, |_, index| painted.push(index));
+            virtual_wrapped_cards(ui, 200, |_, index, _| painted.push(index));
         });
         assert!(
             painted.len() < 40,

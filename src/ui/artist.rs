@@ -32,7 +32,12 @@ fn discography_chips(app: &mut App, ui: &mut egui::Ui, id: &str, filter: Discogr
     ui.add_space(10.0);
 }
 
-fn discography_card(app: &mut App, ui: &mut egui::Ui, album: &crate::api::models::Album) {
+fn discography_card(
+    app: &mut App,
+    ui: &mut egui::Ui,
+    album: &crate::api::models::Album,
+    width: f32,
+) {
     let palette = app.palette;
     let subtitle = format!(
         "{} • {}",
@@ -41,14 +46,15 @@ fn discography_card(app: &mut App, ui: &mut egui::Ui, album: &crate::api::models
     );
     let context_here = app.playing_context_uri().as_deref() == Some(album.uri.as_str());
     let playing_here = context_here && app.believed_playing();
-    let card_art = app.art_px(widgets::CARD_ART);
-    let card = widgets::card(
+    let card_art = app.art_px((width - 24.0).max(1.0));
+    let card = widgets::sized_card(
         ui,
         app,
         pick_image(&album.images, card_art),
         &album.name,
         subtitle.trim_start_matches(" • "),
         widgets::CardCover::square(playing_here),
+        width,
     );
     if card.play {
         if context_here {
@@ -90,10 +96,8 @@ pub fn show_discography(app: &mut App, ui: &mut egui::Ui, id: &str) {
     ui.add_space(12.0);
     discography_chips(app, ui, id, page.filter);
     if let Some(list) = page.albums.get(page.filter.groups()) {
-        widgets::grid(ui, |ui| {
-            for album in &list.items {
-                discography_card(app, ui, album);
-            }
+        widgets::virtual_wrapped_cards(ui, list.items.len(), |ui, index, width| {
+            discography_card(app, ui, &list.items[index], width);
         });
         if list.loading {
             widgets::loading_row(ui, &palette, locale);
@@ -318,7 +322,7 @@ pub fn show(app: &mut App, ui: &mut egui::Ui, id: &str) {
                         ui.horizontal(|ui| {
                             ui.spacing_mut().item_spacing.x = widgets::CARD_GAP / 2.0;
                             for album in &albums {
-                                discography_card(app, ui, album);
+                                discography_card(app, ui, album, widgets::CARD_WIDTH);
                             }
                         });
                         if list.loading {

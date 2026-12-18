@@ -490,14 +490,15 @@ fn artists(app: &mut App, ui: &mut egui::Ui, options: &StatsOptions) {
             if options.descending {
                 artists.reverse();
             }
-            let height = widgets::card_row_height(ui);
-            widgets::virtual_wrapped_cards(ui, artists.len(), height, |ui, index| {
+            widgets::virtual_wrapped_cards(ui, artists.len(), |ui, index, width| {
                 let (rank, artist) = &artists[index];
-                let artwork =
-                    crate::api::models::pick_image(&artist.images, app.art_px(widgets::CARD_WIDTH));
+                let artwork = crate::api::models::pick_image(
+                    &artist.images,
+                    app.art_px((width - 24.0).max(1.0)),
+                );
                 let playing = app.playing_context_uri().as_deref() == Some(artist.uri.as_str())
                     && app.believed_playing();
-                let card = widgets::card(
+                let card = widgets::sized_card(
                     ui,
                     app,
                     artwork,
@@ -508,6 +509,7 @@ fn artists(app: &mut App, ui: &mut egui::Ui, options: &StatsOptions) {
                         playable: true,
                         playing,
                     },
+                    width,
                 );
                 if card.play {
                     app.actions.push(Action::PlayContext {

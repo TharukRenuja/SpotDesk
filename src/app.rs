@@ -10776,17 +10776,6 @@ impl App {
                         Ok(profile) => Loadable::Loaded(std::sync::Arc::new(*profile)),
                         Err(error) => Loadable::Failed(error.to_string()),
                     };
-                    if let Some(profile) = entry.state.get() {
-                        let artists = profile
-                            .followers
-                            .iter()
-                            .chain(&profile.follows)
-                            .flatten()
-                            .filter(|card| card.uri.starts_with("spotify:artist:"))
-                            .map(|card| card.uri.clone())
-                            .collect();
-                        self.request_contains(artists);
-                    }
                 }
             }
             ApiResponse::ProfileChanged { id, serial, result } => {
