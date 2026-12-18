@@ -10706,7 +10706,7 @@ mod tests {
                     }
                     _ => None,
                 })
-                .flat_map(|mesh| mesh.vertices.chunks_exact(4))
+                .flat_map(|mesh| mesh.vertices.as_chunks::<4>().0)
                 .map(|quad| {
                     quad.iter().fold(egui::Rect::NOTHING, |mut rect, vertex| {
                         rect.extend_with(vertex.pos);
