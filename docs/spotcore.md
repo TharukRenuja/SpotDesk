@@ -1,8 +1,14 @@
+---
+title: The SpotCore backend
+description: Understand how SpotCore provides Spotify sign-in, data and playback.
+nav_order: 7
+---
+
 # The SpotCore backend
 
-SpotDesk does not talk to Spotify itself. It links [SpotCore](https://github.com/TharukRenuja/SpotCore), a separate Rust SDK pinned to the `v0.2.5` release tag in `Cargo.toml`, and the adapter in `src/spotcore/` converts SDK models and events into what the interface uses.
+SpotDesk uses [SpotCore](https://github.com/TharukRenuja/SpotCore), an unofficial Spotify SDK written in Rust. The [SpotDesk adapter](../src/spotcore/) converts SDK models and events for the interface.
 
-SpotCore owns authentication, Spotify's services and playback. SpotDesk owns the window, the pages, the queue presentation and the settings. When a behaviour looks wrong in the app, the first question is which side owns it.
+**SpotCore owns Spotify authentication, services and playback**. SpotDesk owns the window, the pages, the queue presentation and the settings. When a behaviour looks wrong in the app, the first question is which side owns it.
 
 ## Sign-in
 
@@ -17,7 +23,19 @@ SpotCore stores credentials in the system credential store. Settings JSON contai
 
 SpotDesk waits for verification and credential storage before advancing onboarding. Cancel, sign-out, account selection and shutdown interrupt an in-progress sign-in; ordinary commands wait until it finishes. Add account uses the same sign-in controls without switching the active account or moving playback.
 
-First-run setup offers playback selection only for Premium accounts, recommending Native with Web as an alternative. Choosing a mode does not connect it until the user presses its connection button. Free accounts connect Web playback automatically after sign-in and advance to appearance when ready, with Retry on failure. Sign-in, playback setup and Add account use the built-in dark appearance rather than saved theme customizations. Appearance choices affect the miniature preview during setup and apply to the app when setup finishes; interface-size changes apply immediately. Finishing setup never starts music. The onboarding background uses [Sleeves](https://github.com/TharukRenuja/Sleeves)’ live `wall.jpg` poster and looping 720p VP9 wall video. Both refresh daily through the app’s proxy-aware HTTP client and cache; failed refreshes retain the last downloaded assets. The integrated VP9 decoder runs on a worker thread, with only the latest frame published to the interface and one converted frame cached by the decoder. It prefers native decoding (Media Foundation on Windows and VideoToolbox on macOS) and includes a software fallback. It does not launch FFmpeg or require user-installed codecs. The existing WebM download is unchanged. Decoding pauses when onboarding is hidden or unfocused and respects reduced motion. No browser engine is added, and the background never starts Spotify playback.
+### First-run setup
+
+| Step | What happens |
+| --- | --- |
+| **Connect playback** | Free accounts connect Web automatically after sign-in. Premium accounts choose **Native** or **Web** and select the matching connection button. |
+| **Choose an appearance** | The setup screens use the built-in dark theme. Your choices appear in the preview and apply when setup finishes. Interface size changes immediately. |
+| **Start listening** | Setup opens the library. Choose something to play when you’re ready. |
+
+### Welcome background
+
+SpotDesk checks daily for an updated welcome poster and looping 720p VP9 video through its proxy-aware HTTP client. If a refresh fails, it keeps the previous copies.
+
+A worker thread decodes the video, publishing only the latest frame and caching one converted frame. It prefers native decoding on Windows and macOS and includes a software fallback. The player uses an integrated decoder and needs no separate FFmpeg installation. Video pauses when onboarding is hidden or unfocused and respects **Reduce motion**.
 
 ## Run modes
 
@@ -41,7 +59,15 @@ The app keeps one session for the account and switches modes per account. Playba
 
 A selected audio quality is a preference. Spotify decides what is delivered, and Soloist's API does not report the format. Native quality choices come from the current account and receiver capabilities; Web choices stay within the account tier. Changes wait for Spotify's readback before being accepted.
 
-Premium Native playback settings expose the receiver's equalizer on/off preference, six adjustable bands and 22 Spotify presets through SpotCore v0.2.5. The EQ row appears directly after Streaming quality within Playback. The preset dropdown appears before the switch, and only the graph is enclosed in a card. A small loading indicator appears after the Equalizer label. When EQ is disabled, the bands are hidden and preset selection is disabled; the toggle remains available. Gains range from -12 through +12 dB; drag a graph point or focus it and press Up/Down to adjust by 0.5 dB. A drag sends its change on release. Manually adjusting a band selects Manual, including when the resulting curve matches a built-in preset. Preset changes preserve the enabled state. The SDK confirms stored settings rather than measuring audible processing. Web playback has no verified equalizer support.
+### Native equalizer
+
+Supported Premium Native players offer **six adjustable bands** and **22 Spotify presets** in **Settings → Playback & Storage**, just below **Streaming quality**. The equalizer shows a loading indicator while it reads the receiver’s settings.
+
+- **Enable or disable** the equalizer with its switch. Disabling hides the bands and disables preset selection.
+- **Choose a preset** to apply its settings while preserving the current on/off state.
+- **Adjust a band** by dragging its point or pressing **Up** or **Down** when it’s focused. The range is −12 to +12 dB with 0.5 dB keyboard steps. Drag changes are sent on release. Manual adjustments select **Manual**, even if the curve matches a preset.
+
+SpotCore confirms the stored receiver settings. Equalizer support is verified for supported Native receivers.
 
 ## Platforms
 
@@ -61,9 +87,9 @@ Search, catalogue browsing, Home, saved songs and follows, playlists and covers,
 
 Capabilities are checked before the app shows a control, because the account, the content and the target device all restrict what is possible.
 
-## What no Spotify client can do
+## SpotDesk playback limits
 
-- Play offline or download tracks. Streaming is the only mode.
+- Play offline or download tracks. (**Streaming is the only mode**)
 - Remove ads, decrypt protected audio or bypass account entitlements.
 - Replace Spotify audio with another source.
 - Change Spotify's private data, such as pins shared with the Spotify app.
@@ -83,36 +109,49 @@ Web ad muting uses the same local volume path as the manual slider. The previous
 
 ## Restored Native controls
 
-Native volume adjustments use the verified local receiver's targeted Connect control path, matching playback-mode controls instead of sending an unacknowledged Soloist socket volume command. Queue restoration reconciles saved manual occurrences against a fresh server snapshot before appending missing copies. Clearing upcoming rows resolves fresh identities, validates the receiver and current track, and checks readback rather than relying on persisted row IDs.
+Native volume adjustments use the verified local receiver's targeted Connect control path, matching playback-mode controls instead of sending an unacknowledged Soloist socket volume command. Queue restoration reconciles saved manual occurrences against a fresh server snapshot before appending missing copies.
+
+Clearing upcoming rows resolves fresh identities, validates the receiver and current track, and checks readback rather than relying on persisted row IDs.
 
 ## Native setup readiness
 
 The adapter allows up to two minutes for an already launched Native receiver to become ready, with a separate outer margin for activation and state readback. Web readiness keeps its one-minute limit. Interactive pairing and post-pair authentication are owned by the published SpotCore SDK, so changing the app’s readiness window does not change those SDK limits.
 
-Native setup retries a startup or pairing timeout three times after the initial attempt, with short pauses between attempts. The screen stays on Connecting during recovery. After the fourth failed attempt, Try again starts a fresh set of attempts using the saved key. Invalid input, credential-store failures and unsupported platforms require user action instead of automatic retries. A failed save keeps the entered key available for correction; leaving setup clears that temporary entry. Cancel stops downloads, pairing, readiness waits and retry delays while keeping the signed-in account. Switching players rejects late startup events without dropping account data reads.
+**Retry and cancel behaviour**
+
+- **Timeout** — The screen stays on **Connecting** through up to three automatic retries. After four failed attempts, **Try again** starts a fresh set using the saved key.
+- **Input, credential or platform error** — These need user action. If saving fails, the key remains in the form for correction. Leaving setup clears that entry.
+- **Cancel or switch players** — Cancel stops downloads, pairing, readiness waits and retry delays while keeping the account signed in. Switching players discards late startup events from the previous player and keeps account data reads running.
 
 On Windows, Soloist and playback helper processes start without a console window. Web startup errors include the rejected candidates' causes and recovery requirements. Fresh Brave playback profiles enable Widevine even when no existing CDM installation was found; the browser still needs to obtain a compatible CDM. Browser discovery includes per-user macOS Applications folders and standard Windows Chromium installations.
 
-Onboarding buttons share sizing, typography, state colors and keyboard focus treatment. Download progress uses actual archive byte counts through SpotCore; unknown totals use a spinner. Pairing instructions appear only during the SDK’s pairing stage. Native-key eligibility and documentation are visible beside the key form. Playback-mode changes clear the previous mode’s error, and the final screen offers reconnection after a disconnect.
+Onboarding buttons share sizing, typography, state colors and keyboard focus treatment. Download progress uses actual archive byte counts through SpotCore; unknown totals use a spinner. Pairing instructions appear only during the SDK’s pairing stage. Native-key eligibility and documentation are visible beside the key form.
+
+Playback-mode changes clear the previous mode’s error, and the final screen offers reconnection after a disconnect.
 
 ## Application identity and saved preferences
 
-SpotDesk selects `spotdesk-engine` for its Qt browser helper and `spotdesk-native`
-for its downloaded native player (`.exe` on Windows). Compatible legacy Qt helper
-names remain discoverable. Build the matching Qt helper using
-`cmake -S host/qt -B build/qt -DSPOTCORE_ENGINE_NAME=spotdesk-engine -DSPOTCORE_APP_NAME=SpotDesk` in SpotCore,
-then place the resulting executable beside SpotDesk with its required Qt runtime.
-Updating the SDK revision alone does not rebuild an independently installed helper.
-The Windows Qt build embeds SpotDesk ProductName and browser-engine description
-when built with those options. The Qt CDP identity remains `spotcore-engine` for verification; windows retain the
-SpotDesk display name. Native renaming preserves the downloaded executable bytes,
-vendor notices and existing account/player data. OS firewall labels still depend
-on executable metadata and signing; they are not guaranteed by the filename.
+### Helper names and builds
 
-Settings remain in SpotDesk's existing platform configuration folder. Empty legacy
-personal-app registration fields are omitted on save; previously saved values
-remain readable and are preserved. Those fields do not configure SpotCore sign-in.
-Unsupported legacy in-process audio controls remain hidden. Older files remain
-readable, but obsolete decoder/output/cache fields are omitted on the next save.
-Active app preferences, including Autoplay and account-scoped quality, are preserved. Streaming quality uses `engine_quality` and the
-current account/player capabilities rather than the older `bitrate` field.
+| Component | Executable name |
+| --- | --- |
+| Qt browser helper | `spotdesk-engine` |
+| Downloaded Native player | `spotdesk-native` |
+
+On Windows, both use `.exe`. SpotDesk can still discover compatible Qt helpers with legacy names.
+
+To build the named Qt helper, run this in the SpotCore checkout:
+
+```sh
+cmake -S host/qt -B build/qt -DSPOTCORE_ENGINE_NAME=spotdesk-engine -DSPOTCORE_APP_NAME=SpotDesk
+```
+
+Place the built helper beside SpotDesk with its Qt runtime. Rebuild an independently installed helper when needed after an SDK upgrade.
+
+The Windows Qt build includes SpotDesk product metadata while keeping the `spotcore-engine` CDP identity for verification. The Native rename preserves the executable bytes, vendor notices and account/player data. Firewall labels depend on the operating system, executable metadata and signing.
+
+### Settings migration
+
+- **Location and active preferences** — SpotDesk keeps its platform configuration folder, Autoplay and account-specific quality preferences.
+- **Personal-app fields** — Previously saved values remain readable and are preserved. Empty fields are omitted. SpotCore manages sign-in independently of those fields.
+- **Audio fields** — Obsolete decoder, output and cache fields are dropped on the next save. Streaming quality uses `engine_quality` and current receiver capabilities.

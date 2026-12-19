@@ -16,10 +16,11 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Platform-Linux-fcc624?style=for-the-badge&amp;logo=linux&amp;logoColor=black" alt="Linux">
-  <img src="https://img.shields.io/badge/Platform-Windows-0078d4?style=for-the-badge" alt="Windows">
-  <img src="https://img.shields.io/badge/Platform-macOS-c026d3?style=for-the-badge&amp;logo=apple" alt="macOS">
+  <img src="https://img.shields.io/badge/Linux-x86_%7C_arm-FCC624?style=for-the-badge&logo=linux&logoColor=white" alt="Linux">
+  <img src="https://img.shields.io/badge/Windows-x86_%7C_arm-0078D4?style=for-the-badge&logo=windows&logoColor=white" alt="Windows">
+  <img src="https://img.shields.io/badge/macOS-Intel_%7C_Silicon-A2AAAD?style=for-the-badge&logo=apple&logoColor=white" alt="macOS">
 </p>
+
 
 <p align="center">
         <strong>
@@ -95,24 +96,34 @@
 
 ## Your library, in order
 
-Find your saved music, albums, artists and podcasts in one place. Organise playlists into folders, pin favourites, sort your library and search for the song you had in mind. Explore recommendations and new releases, or look back at your listening stats.
+Keep your saved playlists, albums, artists, podcasts and audiobooks in one sidebar. Filter by category, pin favourites, or organise playlists into folders. Browse Spotify's recommendations and new releases, open an artist's discography, or look back at your top songs and artists.
 
-Build the queue as you listen. Add a song, put something next, or rearrange upcoming tracks when your playback device supports it.
+| When you want to… | In SpotDesk |
+| --- | --- |
+| **Find something you've saved** | Search the library, sort a category, or collapse the sidebar into a cover rail. |
+| **Choose what plays next** | Add tracks to the queue, put a song next, or rearrange upcoming tracks on a supported device. **Playing from** shows the source when available. |
+| **Pick up where you left off** | Browse recently played tracks and expand grouped listening history. |
 
 ## Make it yours
 
-Choose light or dark colours, try a theme, pick a font from your computer and let the album artwork set the accent. Adjust the layout and text size to suit your screen.
+Choose light or dark mode, try a theme, or let the current artwork set the accent. Pick an installed font and adjust the interface size to suit your screen.
 
-Themes are the recommended way to customise SpotDesk. Prefer a smaller player? Switch to the mini player and keep it above your other windows or roll it up when you want more room. Legacy Winamp and Windows Media Player skins remain available for backward compatibility with Spotifast.
+Prefer a smaller player? Keep the Mini Player above your other windows, roll it up, or try a Winamp or Windows Media Player skin. [Appearance guide](docs/appearance.md)
 
 ## Keep listening
 
-- Follow along with synced lyrics, including a full-screen view.
-- Switch between saved Spotify accounts without signing in every time.
-- Pick a Spotify Connect device and control music on your phone or speakers.
-- Host or join a Jam directly in SpotDesk where your account supports it.
-- Use media keys, keyboard shortcuts and the tray or menu bar while you work.
-- Adjust streaming quality and, on supported Native players, the equalizer.
+| Feature | What you can do |
+| --- | --- |
+| **Lyrics** | Follow the synced lyrics in the lyrics panel or go fullscreen. |
+| **Spotify Connect** | Pick an available phone, speaker, or other Spotify device and control playback from SpotDesk. |
+| **Jam** | Open an invite, join the host, or start a session on an eligible Premium account. |
+| **Switch Accounts** | Switch between signed-in accounts. Each keeps its own playback choice. |
+| **Desktop controls** | Use media keys, keyboard shortcuts, and the tray or menu bar. |
+| **Playback settings** | Choose from the streaming quality options your player shows. Adjust the equalizer on supported Native players. |
+
+## Powered by SpotCore
+
+[SpotCore](https://github.com/TharukRenuja/SpotCore) is the SDK that connects SpotDesk to Spotify. It handles authentication, Web and Native playback, Connect devices, and Spotify services such as the library, queue, lyrics, and Jam. SpotDesk uses the capabilities it reports to show the controls available for your account and playback device. [How SpotCore fits into SpotDesk](docs/spotcore.md)
 
 ## Get started
 
@@ -120,7 +131,12 @@ Themes are the recommended way to customise SpotDesk. Prefer a smaller player? S
 2. Choose **Sign in with Spotify** and finish signing in.
 3. Connect playback, choose your appearance and start listening.
 
-Free and Premium accounts are welcome. Free accounts use Web playback, which needs a compatible installed browser. Premium accounts can also choose Native playback, which requires a personal Soloist key. [Choosing playback](docs/playback.md#choosing-a-player) explains both options.
+| Spotify account | Playback on this computer | Jam |
+| --- | --- | --- |
+| **Free** | **Web**, with Spotify ads. Use a compatible installed browser. | Join on the host's device, with controls the host allows. |
+| **Premium** | **Web** or **Native**. Native uses Spotify's Soloist player and requires a personal Soloist key and a supported computer. | Join on SpotDesk or on the host's device. Eligible accounts can also host. |
+
+Both tiers can browse the library and control available Connect devices within Spotify's limits. [Choosing playback](docs/playback.md#choosing-a-player)
 
 Music comes from Spotify and follows your account's availability and limits. SpotDesk does not download songs for offline listening, play local audio files or remove ads.
 
@@ -133,7 +149,7 @@ Music comes from Spotify and follows your account's availability and limits. Spo
 - [Fix a problem](docs/troubleshooting.md)
 - [Privacy and saved data](docs/privacy.md)
 
-SpotDesk is in beta. For questions and bug reports, use [issues](https://github.com/TharukRenuja/SpotDesk/issues). Include your SpotDesk version and what you were trying to do.
+**SpotDesk is in Beta**. For questions and bug reports, use [issues](https://github.com/TharukRenuja/SpotDesk/issues). Include your SpotDesk version and what you were trying to do.
 
 ## For contributors
 
@@ -141,6 +157,6 @@ Want to build SpotDesk, create a theme or help improve it? Start with [Contribut
 
 ## Credits and licence
 
-SpotDesk builds on [Spotifast](https://github.com/crmne/spotifast) by [Carmine Paolino (crmne)](https://github.com/crmne) and contributors, with [SpotCore](https://github.com/TharukRenuja/SpotCore) for Spotify integration and [Sleeves](https://github.com/TharukRenuja/Sleeves) for the onboarding setup background.
+SpotDesk builds on [Spotifast](https://github.com/crmne/spotifast) by [Carmine Paolino (crmne)](https://github.com/crmne) and contributors, with [SpotCore](https://github.com/TharukRenuja/SpotCore) for Spotify integration.
 
 SpotDesk is free and open source under [GPL v3.0](LICENSE). Original permissions and credits for inherited components are in [Third Party Notices](THIRD_PARTY_NOTICES.md). SpotDesk is unofficial and is not affiliated with Spotify.

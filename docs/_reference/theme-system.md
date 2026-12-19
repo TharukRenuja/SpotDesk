@@ -1,24 +1,21 @@
 ---
 title: Creating a SpotDesk theme
 description: Create, load and troubleshoot themes, with a complete colour and style reference.
+nav_order: 4
 ---
+
+# Creating a SpotDesk theme
+
+Create and test a theme, then use the colour and style reference to fine-tune it.
 
 ## Create your first theme
 
-1. Open **Settings → Appearance** and click the folder icon beside the theme
-   dropdown. This opens the themes folder used by this copy of SpotDesk.
-2. Copy a bundled theme under a new name, or save the example below as
-   `My Theme.json` directly in that folder. Avoid editing bundled originals if
-   you want to keep them available as references.
-3. Edit the file in a text editor, save it, then run `spotdesk reload-themes`
-   against the running app (or restart SpotDesk).
-4. Select **My Theme** in Appearance. Choose **Theme** as the accent source
-   when checking your theme's original colours.
+1. Open **Settings → Appearance** and click the folder icon beside the theme dropdown. This opens the themes folder used by this copy of SpotDesk.
+2. Copy a bundled theme under a new name, or save the example below as `My Theme.json` directly in that folder. Avoid editing bundled originals if you want to keep them available as references.
+3. Edit the file in a text editor, save it, then run `spotdesk reload-themes` against the running app (or restart SpotDesk).
+4. Select **My Theme** in Appearance. Choose **Theme** as the accent source when checking your theme's original colours.
 
-Theme names come from filenames, without their extension. Files must contain
-strict JSON: double-quoted keys and strings, no comments or trailing commas.
-Use lowercase `.json`, `.style` and `.theme` extensions. Put files directly in
-the themes folder, not in a nested folder.
+Theme names come from filenames, without their extension. Files must contain strict JSON: double-quoted keys and strings, no comments or trailing commas. Use lowercase `.json`, `.style` and `.theme` extensions. Put files directly in the themes folder, not in a nested folder.
 
 ```json
 {
@@ -35,15 +32,11 @@ the themes folder, not in a nested folder.
 }
 ```
 
-This is a complete, minimal theme. Omitted colours inherit SpotDesk's built-in
-`dark` palette. Set `base` to `light` for its light palette; omitting `base`
-means `dark`. An omitted `colors` object is also valid. Only `base` and `colors`
-are accepted at the top level of a `.json` palette.
+This is a complete, minimal theme. Omitted colours inherit SpotDesk's built-in `dark` palette. Set `base` to `light` for its light palette; omitting `base` means `dark`. An omitted `colors` object is also valid. Only `base` and `colors` are accepted at the top level of a `.json` palette.
 
 ### Folder locations
 
-The folder button is authoritative, especially for portable or sandboxed copies.
-For a normal installation the themes directory is:
+The folder button is authoritative, especially for portable or sandboxed copies. For a normal installation the themes directory is:
 
 | Platform | Location |
 | --- | --- |
@@ -52,21 +45,13 @@ For a normal installation the themes directory is:
 | macOS | `~/Library/Application Support/SpotDesk/themes` |
 | Portable Windows | `spotdesk-data/config/themes` beside the executable |
 
-Windows and macOS installations copy the previous author-qualified folders into
-these locations on upgrade, preserving the old copies and credential profile.
-Existing destination folders are not overwritten. A failed migration reports a
-warning and uses the previous folders for that run. Linux paths, app identifiers
-and existing portable profiles are unchanged.
+Windows and macOS installations copy the previous author-qualified folders into these locations on upgrade, preserving the old copies and credential profile. Existing destination folders are not overwritten. A failed migration reports a warning and uses the previous folders for that run. Linux paths, app identifiers and existing portable profiles are unchanged.
 
 ### Bundled themes and fallback
 
 SpotDesk embeds 19 `.theme` files and eight JSON palettes, and installs editable copies without overwriting existing files. Windows and macOS use combined light/dark themes; the collection also includes Spotify, retro styles, Catppuccin, Nord, Ristretto, Rose Pine and Tokyo Night. Linux Omarchy integration can provide the current desktop theme. Keep your own filename when distributing a modified preset.
 
-SpotDesk's default Light and Dark palettes are defined in code. They do not
-require a themes folder or a Mini Player skins folder. A selected custom theme
-can retain its last accepted cached appearance when its file is missing; this
-is different from falling back to the built-in palette. Select the built-in
-Light or Dark choice to return to the defaults explicitly.
+SpotDesk's default Light and Dark palettes are defined in code. They do not require a themes folder or a Mini Player skins folder. A selected custom theme can retain its last accepted cached appearance when its file is missing; this is different from falling back to the built-in palette. Select the built-in Light or Dark choice to return to the defaults explicitly.
 
 ### One file with light and dark modes
 
@@ -85,25 +70,15 @@ Use `My Theme.theme` for a theme that supports both appearances:
 }
 ```
 
-The top-level keys are `light`, `dark` and optional `style`. At least one mode
-is required. Each mode accepts `colors` and optional `style`; omit `base`
-because the mode determines it. Missing colours inherit that mode's built-in
-palette. If only one mode exists, it is used for either appearance.
+The top-level keys are `light`, `dark` and optional `style`. At least one mode is required. Each mode accepts `colors` and optional `style`; omit `base` because the mode determines it. Missing colours inherit that mode's built-in palette. If only one mode exists, it is used for either appearance.
 
-A mode's `style` replaces the shared style object, rather than merging fields
-with it. Its omitted fields use normal style defaults. A `.style` companion is
-not applied to a `.theme` file. Use the Appearance light/dark mode controls to
-choose an appearance or follow the system. Separate legacy `.json` palettes can
-also be assigned to Follow system's light/dark slots.
+A mode's `style` replaces the shared style object, rather than merging fields with it. Its omitted fields use normal style defaults. A `.style` companion is not applied to a `.theme` file. Use the Appearance light/dark mode controls to choose an appearance or follow the system. Separate legacy `.json` palettes can also be assigned to Follow system's light/dark slots.
 
 ## Colour file reference
 
-Values accept `#RRGGBB` or `#RRGGBBAA`; the final byte is alpha (`00` transparent,
-`FF` opaque). Short hex, named colours and `rgb(...)` are unsupported. Unknown
-colour names and top-level keys are errors. All colour keys are optional.
+Values accept `#RRGGBB` or `#RRGGBBAA`; the final byte is alpha (`00` transparent, `FF` opaque). Short hex, named colours and `rgb(...)` are unsupported. Unknown colour names and top-level keys are errors. All colour keys are optional.
 
-The semantic-role table below covers action and status colours. These are the
-remaining surface and text keys:
+The semantic-role table below covers action and status colours. These are the remaining surface and text keys:
 
 | Key | Effect | When omitted |
 | --- | --- | --- |
@@ -123,10 +98,7 @@ remaining surface and text keys:
 
 ## Current styling inventory
 
-SpotDesk's main interface uses egui. Palette files customize colours; matching
-`.style` companions customize shared control geometry and typography. Themes do
-not run widget code. This inventory covers the main interface; inherited
-mini-player skins have their own rendering and asset formats.
+SpotDesk's main interface uses egui. Palette files customize colours; matching `.style` companions customize shared control geometry and typography. Themes do not run widget code. This inventory covers the main interface; inherited mini-player skins have their own rendering and asset formats.
 
 | Area | Existing mechanism | Theme-file support |
 | --- | --- | --- |
@@ -149,16 +121,11 @@ mini-player skins have their own rendering and asset formats.
 | Motion | Spinners, hover/selection animation, theme transition and lyric following | Not configurable by themes |
 | Mini player | Inherited Winamp/WMP skins and their assets | Separate skin system, not the main theme format |
 
-Shared geometry currently includes 8/4-point corner radii, 56/48/36-point track
-rows, an 88-point player bar and a 280-point minimum right panel. Individual
-components still contain their own sizes, font sizes and spacing. Style
-companions cover shared controls first. Track-row heights, page-specific
-spacing, artwork dimensions and sidebar layout still use their existing sizing.
+Shared geometry currently includes 8/4-point corner radii, 56/48/36-point track rows, an 88-point player bar and a 280-point minimum right panel. Individual components still contain their own sizes, font sizes and spacing. Style companions cover shared controls first. Track-row heights, page-specific spacing, artwork dimensions and sidebar layout still use their existing sizing.
 
 ## Semantic colour roles
 
-Use a colour for what a control does, rather than choosing a literal green, blue,
-red or white in a view. Existing palette names remain supported.
+Use a colour for what a control does, rather than choosing a literal green, blue, red or white in a view. Existing palette names remain supported.
 
 | Role | Use | Default when omitted |
 | --- | --- | --- |
@@ -178,24 +145,15 @@ red or white in a view. Existing palette names remain supported.
 | `on_image` | Text/icons placed over darkened artwork | White |
 | `artwork_background` | Fullscreen artwork/lyrics fallback background | Original dark background |
 
-`primary` is distinct from `accent`: a purple action button need not make the
-currently playing track purple. A success indication is distinct from both.
-Use `warning` consistently; do not specify both it and its `warn` alias.
-When overriding a filled surface, choose a readable foreground (`on_primary` or
-`on_accent`) with it. Palette validation checks colour syntax, not contrast.
+`primary` is distinct from `accent`: a purple action button need not make the currently playing track purple. A success indication is distinct from both. Use `warning` consistently; do not specify both it and its `warn` alias. When overriding a filled surface, choose a readable foreground (`on_primary` or `on_accent`) with it. Palette validation checks colour syntax, not contrast.
 
-Primary pill buttons resolve normal, hover and pressed roles. Circular play
-buttons retain their existing hover geometry and use primary/hover colours.
-Switches retain accent for enabled state. Neutral transport buttons retain the
-text/window roles, and navigation chips retain their neutral selected appearance. Native egui errors and warnings follow
-`danger` and `warning`. Disabled controls continue using the existing opacity
-behaviour; style companions configure shared geometry without changing action behaviour.
+Primary pill buttons resolve normal, hover and pressed roles. Circular play buttons retain their existing hover geometry and use primary/hover colours. Switches retain accent for enabled state. Neutral transport buttons retain the text/window roles, and navigation chips retain their neutral selected appearance.
 
-Destructive account/key confirmations use danger outlines. Information toasts use
-an information icon and `info`; being informational does not imply success.
+Native egui errors and warnings follow `danger` and `warning`. Disabled controls continue using the existing opacity behaviour; style companions configure shared geometry without changing action behaviour.
 
-Fullscreen lyrics keep a dark artwork surface for contrast while inheriting the
-selected theme's action, status, focus, accent and artwork-foreground roles.
+Destructive account/key confirmations use danger outlines. Information toasts use an information icon and `info`; being informational does not imply success.
+
+Fullscreen lyrics keep a dark artwork surface for contrast while inheriting the selected theme's action, status, focus, accent and artwork-foreground roles.
 
 ## Example
 
@@ -218,36 +176,26 @@ selected theme's action, status, focus, accent and artwork-foreground roles.
 }
 ```
 
-Put the file in the existing themes directory and select it normally. Existing
-reload behaviour also applies. No executable code or new network access is
-introduced. Palette caches accept missing new fields and preserve explicit role
-overrides when saved.
+Put the file in the existing themes directory and select it normally. Existing reload behaviour also applies. No executable code or new network access is introduced. Palette caches accept missing new fields and preserve explicit role overrides when saved.
 
 ## Deliberate exceptions
 
 Not every literal colour is interface styling:
 
-- Album/playlist covers, avatars, category colours returned by Spotify and
-  artwork-derived gradients preserve content identity. Category text derives
-  black/white contrast from the returned background.
+- Album/playlist covers, avatars, category colours returned by Spotify and artwork-derived gradients preserve content identity. Category text derives black/white contrast from the returned background.
 - A white image tint means “draw the original texture”, not white UI text.
 - QR codes keep black modules on white for reliable scanning.
 - Liked Songs/Your Episodes artwork and app logos remain branded assets.
 - Artwork scrims, shadows and backdrop dimming use contrast/opacity operations.
-- Mini-player skins, visualizer colours and imported skin text preserve their
-  own formats and content.
+- Mini-player skins, visualizer colours and imported skin text preserve their own formats and content.
 - Test fixture colours are assertions, not production style decisions.
 
-Do not replace these with `accent` indiscriminately. Custom font/icon assets, remaining page-specific geometry and split layouts
-are separate changes. Layout should remain a
-user preference rather than an unexpected side effect of choosing a colour theme.
+Do not replace these with `accent` indiscriminately. Custom font/icon assets, remaining page-specific geometry and split layouts are separate changes. Layout should remain a user preference rather than an unexpected side effect of choosing a colour theme.
 
 
 ## Geometry and typography companions
 
-For a `.json` palette, the shared reader accepts only `base` and `colors`.
-Put style overrides in a JSON companion with the same name and a `.style` extension: `Nord.json` and `Nord.style`.
-Do not add geometry fields to the colour JSON file.
+For a `.json` palette, the shared reader accepts only `base` and `colors`. Put style overrides in a JSON companion with the same name and a `.style` extension: `Nord.json` and `Nord.style`. Do not add geometry fields to the colour JSON file.
 
 For a compact, less rounded appearance, `Nord.style` could contain:
 
@@ -276,46 +224,25 @@ For a compact, less rounded appearance, `Nord.style` could contain:
 }
 ```
 
-All fields are optional. Padding arrays are `[horizontal, vertical]` in logical
-points. Omitted button/chip radii retain the existing pill shape. Search fields use their own `search_radius`; omitting it keeps rounded ends,
-independent of the regular input/dropdown radius. Omitted input,
-dialog and shadow overrides retain each shared component's original defaults.
-`icon_size` controls menu icons and scales shared chip icons; it does not resize
-artwork, playback discs, title-bar controls or replace SVG assets.
+All fields are optional. Padding arrays are `[horizontal, vertical]` in logical points. Omitted button/chip radii retain the existing pill shape. Search fields use their own `search_radius`; omitting it keeps rounded ends, independent of the regular input/dropdown radius.
 
-`font_scale` changes text using the shared font helpers and native egui text styles.
-`monospace` selects the already bundled monospace family instead of the normal
-weighted proportional families. No font file is downloaded or loaded from a theme.
-The default weights remain regular/medium/semibold/bold. Text that belongs to an
-imported mini-player skin retains that skin's font rendering.
+Omitted input, dialog and shadow overrides retain each shared component's original defaults. `icon_size` controls menu icons and scales shared chip icons; it does not resize artwork, playback discs, title-bar controls or replace SVG assets.
 
-Font scale is limited to 0.8–1.25, icon size to 12–24 points, menu minimum row
-height to 24–56 points and padding to 0–24 points (dialog padding up to 40).
-Border width is 0–4 points; focus width is 1–4 points so themes cannot erase the
-keyboard focus outline. Shadow blur is at most 64. Unknown fields, invalid types,
-non-finite/out-of-range values and files over 16 KiB are rejected. Cached styles
-are validated when read as well.
+`font_scale` changes text using the shared font helpers and native egui text styles. `monospace` selects the already bundled monospace family instead of the normal weighted proportional families. No font file is downloaded or loaded from a theme. The default weights remain regular/medium/semibold/bold. Text that belongs to an imported mini-player skin retains that skin's font rendering.
 
-Menu rows grow when their text or icons need more height. Shared buttons measure
-their text before adding the requested padding. Native control padding and font
-styles apply to dropdowns and ordinary egui inputs. Some manually placed controls
-and page-specific layouts still have fixed dimensions; extreme combinations need
-visual testing at narrow and normal window sizes.
+Font scale is limited to 0.8–1.25, icon size to 12–24 points, menu minimum row height to 24–56 points and padding to 0–24 points (dialog padding up to 40). Border width is 0–4 points; focus width is 1–4 points so themes cannot erase the keyboard focus outline. Shadow blur is at most 64.
 
-Style companions load off the UI thread at launch and on `spotdesk reload-themes`.
-Select the matching palette normally. Explicit reload is also the reliable way to
-apply edits to a style companion. Valid selected styles are saved with the existing
-palette cache, including light/dark theme pairs. An invalid companion keeps the
-last accepted style and reports its error. Removing a companion resets to defaults
-on reload while the matching colour palette remains available. If a selected
-palette itself disappears, its cached appearance remains available.
+Unknown fields, invalid types, non-finite/out-of-range values and files over 16 KiB are rejected. Cached styles are validated when read as well.
+
+Menu rows grow when their text or icons need more height. Shared buttons measure their text before adding the requested padding. Native control padding and font styles apply to dropdowns and ordinary egui inputs. Some manually placed controls and page-specific layouts still have fixed dimensions; extreme combinations need visual testing at narrow and normal window sizes.
+
+Style companions load off the UI thread at launch and on `spotdesk reload-themes`. Select the matching palette normally. Explicit reload is also the reliable way to apply edits to a style companion. Valid selected styles are saved with the existing palette cache, including light/dark theme pairs.
+
+An invalid companion keeps the last accepted style and reports its error. Removing a companion resets to defaults on reload while the matching colour palette remains available. If a selected palette itself disappears, its cached appearance remains available.
 
 ### All style options
 
-Numbers are logical points unless noted. Every field is optional. `null` is
-accepted only for the optional fields marked “component default” or “pill”.
-Radius values are integers from 0 to 255; large values are bounded by the
-rendered control's geometry.
+Numbers are logical points unless noted. Every field is optional. `null` is accepted only for the optional fields marked “component default” or “pill”. Radius values are integers from 0 to 255; large values are bounded by the rendered control's geometry.
 
 | Key | Default | Accepted value / effect |
 | --- | --- | --- |
@@ -349,10 +276,7 @@ Appearance includes **Accent colour** with three choices:
 
 - **Theme** uses the palette's accent and primary-action roles, as before.
 - **Custom colour** opens a colour picker and saves the selected RGB colour.
-- **Album artwork** derives the accent from the current track's cover using the
-  existing artwork-colour cache. If the current cover has no extracted colour,
-  the selected theme is used until one is available. An old cover's colour is
-  not used as the fallback for a different cover.
+- **Album artwork** derives the accent from the current track's cover using the existing artwork-colour cache. If the current cover has no extracted colour, the selected theme is used until one is available. An old cover's colour is not used as the fallback for a different cover.
 
 ### Theme accent and font policies
 
@@ -365,37 +289,25 @@ Set `accent_policy` in a combined `.theme` file’s shared or per-mode `style`, 
 }
 ```
 
-`"user"` allows the normal accent selector, `"theme"` forces the theme’s own colours, and `"artwork"` forces the artwork-derived palette. Locked policies hide the accent selector in Settings and onboarding and reject accent-changing actions. Artwork mode falls back to the theme palette while the current cover’s colour is unavailable. Saved personal accent choices resume when an unlocked theme is selected; artwork background tinting and independent fullscreen-lyrics colours remain separate.
+`"user"` allows the normal accent selector, `"theme"` forces the theme’s own colours, and `"artwork"` forces the artwork-derived palette. Locked policies hide the accent selector in Settings and onboarding and reject accent-changing actions. Artwork mode falls back to the theme palette while the current cover’s colour is unavailable.
+
+Saved personal accent choices resume when an unlocked theme is selected; artwork background tinting and independent fullscreen-lyrics colours remain separate.
 
 If `accent_policy` is omitted, the legacy `allow_accent_override` boolean remains supported: `false` means `"theme"`, and `true` means `"user"`. An explicit policy takes precedence. Spotify and Glassy use `"theme"`; Material You uses `"artwork"`.
 
-`allow_font_override` defaults to `true`. Set it to `false` when the theme controls typography: the font picker is disabled and user font-changing actions are rejected. Combine it with `monospace: true` to use the bundled monospace font; this does not embed a Flipper or Commodore-specific pixel font. The saved personal interface font is preserved and restored when an unlocked theme is selected. With font overrides disabled and `monospace: false`, the theme uses SpotDesk’s default interface font.
+`allow_font_override` defaults to `true`. Set it to `false` when the theme controls typography: the font picker is disabled and user font-changing actions are rejected. Combine it with `monospace: true` to use the bundled monospace font; this does not embed a Flipper or Commodore-specific pixel font.
+
+The saved personal interface font is preserved and restored when an unlocked theme is selected. With font overrides disabled and `monospace: false`, the theme uses SpotDesk’s default interface font.
 
 A per-mode style replaces the shared style, so repeat policies there when that mode must remain locked. Existing installed theme files are preserved during bundle installation; update or re-import their metadata after rebuilding to apply newly authored policies.
 
 ## Reloading and troubleshooting
 
-- **Theme missing from the picker:** check the folder, extension and JSON syntax.
-  Keep files below 64 KiB (`.json` and `.theme`), style companions below 16 KiB,
-  and the folder below the scanners' limits of 512 entries and 128 themes per
-  format. Bundled aliases may be hidden when a combined preset represents them.
-- **Edits not appearing:** run `spotdesk reload-themes` or restart. Palette folder
-  changes are watched, but explicit reload is the reliable route for style edits
-  and combined themes. Ensure you selected the edited filename.
-- **Rejected colours or style:** read the theme status/error in Appearance. Use
-  only the keys and ranges above. Invalid styles preserve the last accepted
-  style; deleting a companion resets its style to defaults on reload.
-- **Accent differs from the file:** choose Theme rather than Custom colour or
-  Album artwork. Artwork background tinting is a separate preference.
-- **Hard-to-read controls:** test text on every surface, hover, selection,
-  disabled and keyboard-focus states. Aim for at least 4.5:1 text contrast and
-  3:1 for large text and control boundaries. Syntax validation does not certify
-  accessibility. Check narrow and normal windows in both appearances.
-- **Some elements do not change:** artwork, branded assets, Mini Player skins,
-  page layouts and unsupported geometry retain their own behaviour, as described
-  above. Themes cannot execute scripts or replace fonts/icons.
+- **Theme missing from the picker:** check the folder, extension and JSON syntax. Keep files below 64 KiB (`.json` and `.theme`), style companions below 16 KiB, and the folder below the scanners' limits of 512 entries and 128 themes per format. Bundled aliases may be hidden when a combined preset represents them.
+- **Edits not appearing:** run `spotdesk reload-themes` or restart. Palette folder changes are watched, but explicit reload is the reliable route for style edits and combined themes. Ensure you selected the edited filename.
+- **Rejected colours or style:** read the theme status/error in Appearance. Use only the keys and ranges above. Invalid styles preserve the last accepted style; deleting a companion resets its style to defaults on reload.
+- **Accent differs from the file:** choose Theme rather than Custom colour or Album artwork. Artwork background tinting is a separate preference.
+- **Hard-to-read controls:** test text on every surface, hover, selection, disabled and keyboard-focus states. Aim for at least 4.5:1 text contrast and 3:1 for large text and control boundaries. Syntax validation does not certify accessibility. Check narrow and normal windows in both appearances.
+- **Some elements do not change:** artwork, branded assets, Mini Player skins, page layouts and unsupported geometry retain their own behaviour, as described above. Themes cannot execute scripts or replace fonts/icons.
 
-To share a theme, distribute its `.theme` file, or its `.json` palette together
-with the identically named `.style` companion if used. Recipients copy these
-into their own themes folder, reload, and select the theme. Do not include
-settings, account data or credentials.
+To share a theme, distribute its `.theme` file, or its `.json` palette together with the identically named `.style` companion if used. Recipients copy these into their own themes folder, reload, and select the theme. Do not include settings, account data or credentials.

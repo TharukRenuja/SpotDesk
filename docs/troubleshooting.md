@@ -1,3 +1,9 @@
+---
+title: Fix a problem
+description: Fix sign-in, playback, installation and update problems.
+nav_order: 5
+---
+
 # Fix a problem
 
 Find the closest description below and try its steps. If the problem continues, [report it](https://github.com/TharukRenuja/SpotDesk/issues/new/choose) with the message SpotDesk shows.
@@ -71,9 +77,15 @@ If the background cannot load, SpotDesk remains usable with its fallback backgro
 
 ## I cannot update
 
-During the beta, check the [releases page](https://github.com/TharukRenuja/SpotDesk/releases) for new beta builds and install them manually. Beta releases stay outside automatic stable update checks.
+Open **Settings → Updates & About** and select **Check for updates**. To find builds marked as pre-releases on GitHub, visit the [releases page](https://github.com/TharukRenuja/SpotDesk/releases).
 
-If a download fails, check that your computer can reach GitHub and try again. If SpotDesk refuses to verify an update, download a build from the project's releases page and report the error. Do not disable verification or use a replacement file from an unknown source.
+| What you see | What to do |
+| --- | --- |
+| **Download update** | Download the update. When SpotDesk shows **Ready to install**, choose **Restart to update** when you're ready. |
+| **Download from GitHub** | Follow the installation-specific message in the dialog. If you installed SpotDesk from a package downloaded on GitHub, use the button to find the corresponding newer package. |
+| **Retry download** | Check that your computer can reach GitHub, then retry. |
+
+If verification fails, download a fresh build from the project's releases page and [report the error](#reporting-a-bug).
 
 ## Reporting a bug
 

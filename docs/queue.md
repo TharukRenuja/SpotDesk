@@ -1,17 +1,22 @@
+---
+title: Queue contract
+description: Understand queue order, editing controls and what SpotDesk restores.
+nav_order: 8
+---
+
 # Queue contract
 
 This page defines what the queue shows and what each action promises. The tests in `src/app.rs` enforce these rules, so a change to queue behaviour must update both.
 
 ## Structure
 
-The queue is what plays next. It has two sections:
+| In the queue | What it shows |
+| --- | --- |
+| **Playing next** | Songs you added yourself. These play first. |
+| **Next up** | Songs or episodes that follow in the current playlist, album, artist, radio or show. |
+| **Playing from** | The playback source. Select it to open its page when available. |
 
-- **Playing next** holds songs the listener queued.
-- **Next up** holds what follows in the playing playlist, album, artist, radio or show.
-
-Songs in **Playing next** play before **Next up**. **Playing from** above them names the source and opens its page when clicked.
-
-Ads and hidden continuation rows are never shown. Visible duplicates stay separate, because each one is a separate occurrence that will play.
+Each visible copy of a song is a separate queue entry. Ads and hidden continuation rows stay out of the upcoming list.
 
 ## Adding songs
 
@@ -40,19 +45,33 @@ Ads and hidden continuation rows are never shown. Visible duplicates stay separa
 
 ## Availability
 
-Queue commands follow the active playback receiver, including a supported remote device. Adding songs can use the ordinary append command. Positional insertion, removal, reordering and clearing require an editable queue scope and exact occurrence IDs. A Jam guest also needs the host's permissions. Unsupported or changing queues disable the affected controls rather than guessing which copy to edit.
+Controls follow the **active playback device**, including compatible remote devices.
 
-The app checks the device again before writing, because the target can change between the click and the request. Clearing upcoming rows also requires the shown queue to match the current song. The runtime resolves fresh occurrence IDs on that receiver, refuses a changed current song and checks that the removed occurrences are gone before confirming success. Newly generated continuation rows are not repeatedly cleared.
+| Action | What it needs |
+| --- | --- |
+| **Add to queue** | A device that accepts ordinary queue additions. |
+| **Insert, remove, reorder or clear** | An editable queue and Spotify’s ID for each specific row. |
+| **Edit a Jam queue as a guest** | The host’s permission. |
+
+### What SpotDesk checks before clearing
+
+1. Confirm the playback device and current song still match the queue you saw.
+2. Resolve fresh IDs for the rows being cleared.
+3. Check that those rows are gone before confirming success. New continuation rows can still appear.
 
 ## State and stale answers
 
-The interface is optimistic. A change appears the moment it is made, and a late answer from Spotify must not undo it. The app holds the new order until Spotify confirms it, ignores reads that predate the edit, and refreshes after an error.
+**While Spotify confirms an edit**, SpotDesk shows the new order and ignores older reads. An error triggers a fresh read.
 
-Only one queue edit runs at a time. A read that returns out of order is discarded, and an account switch discards the previous account's answer.
+**One edit runs at a time.** Out-of-order responses are discarded. Switching accounts discards pending answers for the previous account.
 
 ## Persistence
 
-The manual queue is saved locally. Restarting the app with the last song restores the queued songs, the playlist position and the playback mode. Native restoration first reads the active receiver's live queue and matches saved manual entries by occurrence count, appending only missing copies. Existing server entries and intentional repeated songs are retained. A changed receiver or current song cancels that restoration rather than applying old entries to new playback. A song the playlist no longer contains plays on its own at its saved position, followed by the queued songs and, with Autoplay on, Spotify's recommendations.
+Restarting SpotDesk with the last song restores the saved manual queue, playback position and mode.
+
+- **Native restoration** checks the active receiver’s live queue before adding missing entries. It keeps existing rows and counts intentional duplicates separately.
+- **If the receiver or current song changes**, restoration stops so old entries stay out of the new session.
+- **If the playlist lost the last song**, SpotDesk resumes the song on its own at the saved position. The manual queue follows, then Spotify’s recommendations if **Autoplay** is on.
 
 ## What is not supported
 

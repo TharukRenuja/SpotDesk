@@ -1,3 +1,9 @@
+---
+title: Getting started
+description: Install SpotDesk, sign in and connect Web or Native playback.
+nav_order: 1
+---
+
 # Getting started
 
 You'll need a Spotify account and an internet connection. SpotDesk works with Free and Premium accounts on Windows, macOS and Linux.

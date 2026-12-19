@@ -1,3 +1,9 @@
+---
+title: Privacy and saved data
+description: See what SpotDesk stores on your computer and what goes to Spotify.
+nav_order: 6
+---
+
 # Privacy and saved data
 
 SpotDesk has no accounts of its own, no telemetry and no SpotDesk-operated server. You sign in to Spotify, and your music, library changes and playback requests go to Spotify.
@@ -13,7 +19,7 @@ Sign-in credentials and the Soloist key use your operating system's credential s
 | Service | Why SpotDesk contacts it |
 | --- | --- |
 | Spotify | Sign-in, music, artwork, library, searches, lyrics and playback controls |
-| Sleeves | The welcome screen's daily background image and video, without Spotify credentials |
+| Welcome background host | The welcome screen's daily background image and video, without Spotify credentials |
 | GitHub | Checking for releases and downloading updates |
 | Spotify devices on your network | Finding and controlling available playback devices |
 

@@ -1,3 +1,9 @@
+---
+title: Make SpotDesk yours
+description: Choose themes, fonts, colours and Mini Player skins.
+nav_order: 4
+---
+
 # Make SpotDesk yours
 
 Themes are the recommended way to customise SpotDesk. Change the colours, choose a font and adjust the layout. Open **Settings** from the account menu to get started.
@@ -24,7 +30,14 @@ If a saved font is missing, SpotDesk uses its bundled font and tells you it is u
 
 ## Accent colour
 
-The accent highlights buttons, selections and sliders. Choose **Classic** for SpotDesk’s green, **Theme** for the current theme’s accent, or **Artwork** for a colour from the current track’s cover. Choose **Custom** and click the swatch to pick your own colour.
+The accent highlights buttons, selections and sliders. Choose it in **Settings → Appearance**.
+
+| Option | Colour source |
+| --- | --- |
+| **Classic** | SpotDesk’s green |
+| **Theme** | The current theme’s accent |
+| **Artwork** | The current track’s cover |
+| **Custom** | Your own colour. Select the swatch to change it. |
 
 **Tint backgrounds with album art** separately colours page headers and the player background. You can use it with any accent choice.
 

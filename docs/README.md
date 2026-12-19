@@ -1,4 +1,11 @@
+---
+title: SpotDesk Docs
+description: Find setup, playback, appearance and troubleshooting guides.
+nav_order: 0
+---
+
 # SpotDesk Docs
+
 Set up SpotDesk, choose how you want to listen, and find help when something gets in the way.
 
 ## Start here
@@ -6,11 +13,14 @@ Set up SpotDesk, choose how you want to listen, and find help when something get
 | I want to… | Open this guide |
 | --- | --- |
 | Install SpotDesk and sign in | [Getting started](getting-started.md) |
+| See what my Spotify account supports | [Free and Premium](playback.md#account-support) |
 | Choose Web or Native playback | [Playback](playback.md#choosing-a-player) |
 | Play on my phone or speakers | [Choose a device](playback.md#listen-on-another-device) |
 | Manage playlists, the queue or accounts | [Using SpotDesk](using-spotdesk.md) |
+| Look up detailed controls, accessibility or command-line commands | [Everyday use reference](everyday-use-reference.md) |
 | Change colours, fonts or the mini player | [Appearance](appearance.md) |
 | Fix sign-in, sound or connection problems | [Troubleshooting](troubleshooting.md) |
+| Update SpotDesk | [Update help](troubleshooting.md#i-cannot-update) |
 | Understand what SpotDesk saves | [Privacy](privacy.md) |
 
 ## Need more help?
@@ -27,20 +37,3 @@ These references cover building SpotDesk, creating themes and how the app works:
 - [Spotify integration and platform support](spotcore.md)
 - [Queue behaviour](queue.md)
 - [Release packaging](../PACKAGING.md)
-
-## App views
-
-<details>
-<summary>See SpotDesk in action</summary>
-
-These previews use a demo library. Settings and controls can vary by platform and playback mode.
-
-![SpotDesk showing Mindscapes, the library sidebar, and playback queue](screenshot.png)
-
-![SpotDesk appearance settings](assets/images/appearance.png)
-
-![SpotDesk welcome screen with its offline background fallback](assets/images/onboarding.png)
-
-![Mini player wearing the inherited Winamp-style skin](assets/images/winamp.png)
-
-</details>

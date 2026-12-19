@@ -1,6 +1,14 @@
+---
+title: Using SpotDesk
+description: Browse your library, manage playlists and use the player.
+nav_order: 2
+---
+
 # Using SpotDesk
 
 A tour of the window and the things you can do with it.
+
+See the [Everyday use reference](everyday-use-reference.md) for detailed controls, accessibility and command-line usage.
 
 ## The window
 
@@ -28,11 +36,22 @@ Cards open their playlist, album or artist page. The play button on a card start
 
 ## Library
 
-The sidebar lists what you saved on Spotify. With no category selected, the sidebar shows saved playlists, albums, artists, podcasts, and audiobooks together as available. Select a category to narrow the list. Select it again to clear the filter. Use **Search in Your Library** to filter the current list. Each category keeps its own sort options. Playlist folders, manual order, and **By You** are available under **Playlists**. The collapsed cover rail follows the selected category. In the mixed view, it also shows playlist folders you can open directly.
+The sidebar shows your saved playlists, albums, artists, podcasts and audiobooks together. **Select a category** to narrow the list. Select it again to see everything.
+
+| To do this | Use |
+| --- | --- |
+| Find something you've saved | **Search in Your Library** filters the current list. |
+| Change the order | Each category has its own sort options. **Playlists** also offers manual ordering and the **By You** filter. |
+| Make more room for the main view | Collapse the sidebar into the **cover rail**. It keeps your filter and shows playlist folders in the mixed view. |
 
 Click a playlist or album to open it. Right-click one for its menu: play, edit details on a playlist you own, share, move a playlist into a folder, or remove it from the library.
 
-Folders are available for playlists. The library's add menu has **Folder**, and **Move to folder** on a playlist puts it inside. In the normal sidebar, expand or collapse folders to browse their playlists inline. In the artwork rail and expanded Library, opening a folder shows its contents. Use **Back** to go up one level, or the **Your Library** breadcrumb to return to the root. Folder search in those views includes subfolders, and returning restores your search and scroll position.
+### Playlist folders
+
+Choose **Folder** from the library’s add menu to create one. Use **Move to folder** on a playlist to put it inside.
+
+- **Sidebar** — Expand and collapse folders to see playlists inline.
+- **Cover rail or expanded Library** — Open a folder to browse it. Use **Back** to go up one level or **Your Library** to return to the root. Search includes subfolders, and returning restores your search and scroll position.
 
 ## Search
 

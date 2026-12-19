@@ -1,6 +1,24 @@
+---
+title: Playing music
+description: Choose a player, connect a device and adjust playback for your Spotify account.
+nav_order: 3
+---
+
 # Playing music
 
 Choose where to listen, control what plays next and adjust the options your account supports.
+
+## Account support
+
+| Feature | Free | Premium |
+| --- | --- | --- |
+| **Web playback** | Yes, with Spotify ads | Yes |
+| **Native playback** | — | With a personal Soloist key and a supported computer |
+| **Spotify Connect** | Available devices and controls depend on Spotify | Available devices and controls depend on Spotify |
+| **Join a Jam** | On the host's device | On SpotDesk or on the host's device |
+| **Host a Jam** | — | Available to eligible accounts |
+
+Jam controls follow the host's permissions. Spotify also decides which content is available to your account and region.
 
 ## Choosing a player
 
