@@ -1941,9 +1941,12 @@ pub(crate) async fn run(
                     } else if let crate::player::PlayerCommand::AddToQueue(uri) = &command {
                         emit(&events, &waker, Event::QueueAppendWritten { uri: uri.clone(), result: result.map_err(|error| error.to_string()) });
                     } else if let Err(error) = result && !connection_lost {
-                        emit(&events, &waker, Event::Error(if matches!(error, spotcore::Error::Unsupported) {
-                            "That control isn’t available right now. Please try again.".into()
-                        } else { error.to_string() }));
+                        let event = if matches!(error, spotcore::Error::Unsupported) {
+                            Event::UnsupportedPlaybackControl(command.clone())
+                        } else {
+                            Event::Error(error.to_string())
+                        };
+                        emit(&events, &waker, event);
                     }
                     if (succeeded || matches!(command, crate::player::PlayerCommand::Load(_))) && matches!(command, crate::player::PlayerCommand::Load(_) | crate::player::PlayerCommand::PlayQueueItem { .. } | crate::player::PlayerCommand::Next | crate::player::PlayerCommand::Previous | crate::player::PlayerCommand::ReplaceQueue(_) | crate::player::PlayerCommand::ClearQueue | crate::player::PlayerCommand::AddToQueue(_) | crate::player::PlayerCommand::Shuffle(_) | crate::player::PlayerCommand::SmartShuffle | crate::player::PlayerCommand::SetShuffle { .. }) {
                         emit(&events, &waker, Event::QueueChanged);

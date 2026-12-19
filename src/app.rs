@@ -105,6 +105,17 @@ const QUEUE_ADD_DEBOUNCE: Duration = Duration::from_millis(1500);
 const RECENT_CONTEXTS_KEPT: usize = 60;
 const CONTAINS_BATCH: usize = 40;
 
+fn fill_album_cover_from_tracks(album: &mut Album, tracks: &[Track]) {
+    if pick_image(&album.images, 64).is_none()
+        && let Some(source) = tracks
+            .iter()
+            .filter_map(|track| track.album.as_ref())
+            .find(|source| source.id == album.id && pick_image(&source.images, 64).is_some())
+    {
+        album.images.clone_from(&source.images);
+    }
+}
+
 pub struct RemoteSnapshot {
     pub state: PlaybackState,
     pub received_at: Instant,
@@ -711,6 +722,8 @@ pub struct App {
     /// Headers the streaming session read for library playlists the Web API
     /// listed blank, by playlist id, so a reloaded list fills at once.
     playlist_headers: HashMap<String, Playlist>,
+    playing_playlist_name: Option<(String, String)>,
+    playing_playlist_lookup: Option<(String, Instant)>,
     /// Blank library playlists already asked about.
     playlist_headers_requested: HashSet<String>,
     /// Album URIs positively identified as EPs by librespot.
@@ -1551,6 +1564,8 @@ impl App {
             audiobook_shows: HashSet::new(),
             audiobooks_requested: HashSet::new(),
             playlist_headers: HashMap::new(),
+            playing_playlist_name: None,
+            playing_playlist_lookup: None,
             playlist_headers_requested: HashSet::new(),
             confirmed_ep_albums: HashSet::new(),
             table_rows: HashMap::new(),
@@ -4000,6 +4015,12 @@ impl App {
                             }
                         }
                         Err(error) => {
+                            if matches!(action, crate::model::JamAction::Refresh)
+                                && self.jam.session.is_none()
+                            {
+                                log::debug!("Background Jam discovery failed: {error}");
+                                continue;
+                            }
                             if let crate::model::JamAction::Join { .. } = &action {
                                 if let Some(preview) = &mut self.jam.preview {
                                     preview.error = Some(error);
@@ -4168,6 +4189,49 @@ impl App {
                     }
                 }
                 Event::Error(message) => self.toast_error(message),
+                Event::UnsupportedPlaybackControl(command) => {
+                    let message = match command {
+                        PlayerCommand::SetPlaying(true) => {
+                            gettext(self.locale, "Couldn’t resume playback.")
+                        }
+                        PlayerCommand::SetPlaying(false) => {
+                            gettext(self.locale, "Couldn’t pause playback.")
+                        }
+                        PlayerCommand::Next => {
+                            gettext(self.locale, "Couldn’t skip to the next item.")
+                        }
+                        PlayerCommand::Previous => {
+                            gettext(self.locale, "Couldn’t go back to the previous item.")
+                        }
+                        PlayerCommand::Seek(_) => {
+                            gettext(self.locale, "Couldn’t change the playback position.")
+                        }
+                        PlayerCommand::Volume(_) | PlayerCommand::VolumePreview(_) => {
+                            gettext(self.locale, "Couldn’t change the volume.")
+                        }
+                        PlayerCommand::Load(_) | PlayerCommand::PlayQueueItem { .. } => {
+                            gettext(self.locale, "Couldn’t play the selected item.")
+                        }
+                        PlayerCommand::Transfer => {
+                            gettext(self.locale, "Couldn’t switch playback to this device.")
+                        }
+                        PlayerCommand::Shuffle(_)
+                        | PlayerCommand::SmartShuffle
+                        | PlayerCommand::SetShuffle { .. } => {
+                            gettext(self.locale, "Couldn’t change shuffle.")
+                        }
+                        PlayerCommand::Repeat(_) | PlayerCommand::SetRepeat { .. } => {
+                            gettext(self.locale, "Couldn’t change repeat.")
+                        }
+                        PlayerCommand::Toggle => gettext(self.locale, "Couldn’t play or pause."),
+                        PlayerCommand::ClearQueue
+                        | PlayerCommand::ReplaceQueue(_)
+                        | PlayerCommand::AddToQueue(_) => {
+                            gettext(self.locale, "Couldn’t update the queue.")
+                        }
+                    };
+                    self.toast_error(message);
+                }
                 Event::Rootlist { generation, result } => match result {
                     _ if generation != self.rootlist_generation => continue,
                     Ok(rootlist) => {
@@ -5209,6 +5273,8 @@ impl App {
         self.audiobook_shows = Default::default();
         self.audiobooks_requested = Default::default();
         self.playlist_headers = Default::default();
+        self.playing_playlist_name = None;
+        self.playing_playlist_lookup = None;
         self.playlist_headers_requested = Default::default();
         self.confirmed_ep_albums = Default::default();
         self.saved = Default::default();
@@ -5560,17 +5626,10 @@ impl App {
         let id = util::uri_id(&context)?.to_string();
         let (name, page) = match kind {
             "playlist" => {
-                let name = self
-                    .library_entry(&id)
-                    .map(|playlist| playlist.name.clone())
-                    .or_else(|| {
-                        self.playlist_pages
-                            .get(&id)
-                            .and_then(|page| page.playlist.get())
-                            .map(|playlist| playlist.name.clone())
-                    });
+                let name = self.playback_playlist_name(&id);
                 (
-                    name.unwrap_or_else(|| gettext(self.locale, "Playlist").into_owned()),
+                    name.map(str::to_owned)
+                        .unwrap_or_else(|| gettext(self.locale, "Playlist").into_owned()),
                     Page::Playlist(id),
                 )
             }
@@ -6092,6 +6151,65 @@ impl App {
         }
     }
 
+    fn playback_playlist_name(&self, id: &str) -> Option<&str> {
+        [
+            self.playlist_pages
+                .get(id)
+                .and_then(|page| page.playlist.get()),
+            self.playlist_headers.get(id),
+        ]
+        .into_iter()
+        .flatten()
+        .map(|playlist| playlist.name.as_str())
+        .find(|name| !name.trim().is_empty())
+        .or_else(|| {
+            let (known_id, name) = self.playing_playlist_name.as_ref()?;
+            (known_id == id).then_some(name.as_str())
+        })
+        .or_else(|| {
+            self.known_playlist(id)
+                .map(|playlist| playlist.name.as_str())
+                .filter(|name| !name.trim().is_empty())
+        })
+    }
+
+    fn refresh_playing_playlist_name(&mut self, ctx: &egui::Context) {
+        let Some(context) = self.playing_context_uri() else {
+            return;
+        };
+        let Some(id) =
+            util::uri_id(&context).filter(|_| util::uri_kind(&context) == Some("playlist"))
+        else {
+            return;
+        };
+        if let Some(name) = self.playback_playlist_name(id) {
+            if self
+                .playing_playlist_name
+                .as_ref()
+                .is_none_or(|(known_id, known_name)| known_id != id || known_name != name)
+            {
+                self.playing_playlist_name = Some((id.to_owned(), name.to_owned()));
+            }
+            return;
+        }
+        let retry = Duration::from_secs(30);
+        if let Some((_, requested)) = self
+            .playing_playlist_lookup
+            .as_ref()
+            .filter(|(pending, _)| pending == id)
+        {
+            let remaining = retry.saturating_sub(requested.elapsed());
+            if !remaining.is_zero() {
+                ctx.request_repaint_after(remaining);
+                return;
+            }
+        }
+        self.backend
+            .send(Command::PlaylistHeaders(vec![id.to_owned()]));
+        self.playing_playlist_lookup = Some((id.to_owned(), Instant::now()));
+        ctx.request_repaint_after(retry);
+    }
+
     fn refresh_playback_extras(&mut self, ctx: &egui::Context) {
         let target = self.target();
         if self
@@ -6117,6 +6235,9 @@ impl App {
         }
         if !self.is_connected() || self.offline || self.user.is_none() || !self.network_reachable {
             return;
+        }
+        if self.show_queue_panel {
+            self.refresh_playing_playlist_name(ctx);
         }
         if let Some(uri) = self.playing_spoken_uri() {
             self.apply(Action::LoadChapterMarkers(uri), ctx);
@@ -13010,7 +13131,7 @@ impl App {
                     };
                 }
             }
-            ApiResponse::Album { id, result } => {
+            ApiResponse::Album { id, mut result } => {
                 // An earlier Web API header has no page generation. Once the
                 // session resolves a countdown page, its preview and playable
                 // cache own this album; a late generic header cannot replace it.
@@ -13022,8 +13143,21 @@ impl App {
                     return;
                 }
                 let mut uris = Vec::new();
-                if let Ok(album) = &result {
-                    self.request_album_types(std::iter::once(album));
+                if let Ok(album) = &mut result {
+                    if pick_image(&album.images, 64).is_none() || album.artists.is_empty() {
+                        let previous = self.album_pages.get(&id).and_then(|page| page.album.get());
+                        for source in [previous, self.known_album(&id)].into_iter().flatten() {
+                            if pick_image(&album.images, 64).is_none()
+                                && pick_image(&source.images, 64).is_some()
+                            {
+                                album.images.clone_from(&source.images);
+                            }
+                            if album.artists.is_empty() {
+                                album.artists.clone_from(&source.artists);
+                            }
+                        }
+                    }
+                    self.request_album_types(std::iter::once(&*album));
                 }
                 if let Ok(album) = &result
                     && let Some(image) = pick_image(&album.images, 64)
@@ -13037,6 +13171,7 @@ impl App {
                                 uris = tracks.items.iter().map(|track| track.uri.clone()).collect();
                                 page.tracks.absorb(0, tracks);
                             }
+                            fill_album_cover_from_tracks(&mut album, &page.tracks.items);
                             page.album = Loadable::Loaded(album);
                             if !page.tracks.loaded_once {
                                 page.tracks.loading = true;
@@ -13072,6 +13207,9 @@ impl App {
                     match result {
                         Ok(tracks) => {
                             uris = tracks.items.iter().map(|track| track.uri.clone()).collect();
+                            if let Loadable::Loaded(album) = &mut page.album {
+                                fill_album_cover_from_tracks(album, &tracks.items);
+                            }
                             page.tracks.absorb(offset, tracks);
                         }
                         Err(error) => page.tracks.fail(friendly_api_error(self.locale, &error)),
@@ -28750,6 +28888,24 @@ mod tests {
     }
 
     #[test]
+    fn background_jam_refresh_failure_is_quiet_without_a_session() {
+        let mut app = headless_app();
+        let failed_refresh = |serial| Event::Jam {
+            action: crate::model::JamAction::Refresh,
+            serial,
+            result: Err("Connection dropped".into()),
+        };
+        app.handle_backend_events(vec![failed_refresh(app.jam.serial)]);
+        assert!(app.toasts.is_empty());
+        assert!(app.jam.checked.is_some());
+
+        app.jam.session = Some(serde_json::json!({"session_id":"jam"}));
+        app.handle_backend_events(vec![failed_refresh(app.jam.serial)]);
+        assert_eq!(app.toasts.len(), 1);
+        app.backend.shutdown();
+    }
+
+    #[test]
     fn jam_rate_limit_keeps_queue_and_coalesces_notifications() {
         let mut app = headless_app();
         app.queue = loaded_queue("spotify:track:current", &["spotify:track:upcoming"]);
@@ -34902,6 +35058,69 @@ mod tests {
         }
     }
 
+    #[test]
+    fn sparse_album_header_keeps_known_artwork_and_artists() {
+        let mut app = headless_app();
+        let id = "album".to_owned();
+        let art = crate::api::models::Image {
+            url: "https://example.com/cover.png".into(),
+            width: Some(300),
+            height: Some(300),
+        };
+        let artist = crate::api::models::ArtistRef {
+            name: "Album artist".into(),
+            ..Default::default()
+        };
+        app.album_pages.insert(
+            id.clone(),
+            AlbumPage {
+                album: Loadable::Loaded(Album {
+                    id: id.clone(),
+                    images: vec![art.clone()],
+                    artists: vec![artist.clone()],
+                    ..Default::default()
+                }),
+                ..Default::default()
+            },
+        );
+        app.handle_api(ApiResponse::Album {
+            id: id.clone(),
+            result: Ok(Album {
+                id: id.clone(),
+                ..Default::default()
+            }),
+        });
+        let album = app.album_pages[&id].album.get().unwrap();
+        assert_eq!(album.images, [art]);
+        assert_eq!(album.artists, [artist]);
+        let mut sparse = Album {
+            id: id.clone(),
+            ..Default::default()
+        };
+        let images = album.images.clone();
+        let other_album = Track {
+            album: Some(Album {
+                id: "different".into(),
+                images: images.clone(),
+                ..Default::default()
+            }),
+            ..Default::default()
+        };
+        fill_album_cover_from_tracks(&mut sparse, &[other_album]);
+        assert!(sparse.images.is_empty());
+        let album_track = Track {
+            album: Some(Album {
+                id,
+                images: images.clone(),
+                ..Default::default()
+            }),
+            ..Default::default()
+        };
+        fill_album_cover_from_tracks(&mut sparse, &[album_track]);
+        assert_eq!(sparse.images, images);
+        app.backend.shutdown();
+    }
+
     /// The queue names where the playing song comes from and opens it.
     /// A radio has no page; a context whose name has not loaded is still
     /// named by kind so it can open.
@@ -34932,6 +35151,13 @@ mod tests {
             named(&app),
             ("Long Way Home".into(), Some(Page::Playlist("pl9".into())))
         );
+        app.refresh_playing_playlist_name(&egui::Context::default());
+        let library = std::mem::replace(&mut app.library.playlists, Loadable::Loaded(vec![]));
+        assert_eq!(
+            named(&app),
+            ("Long Way Home".into(), Some(Page::Playlist("pl9".into())))
+        );
+        app.library.playlists = library;
         assume(&mut app, "spotify:playlist:unloaded");
         assert_eq!(
             named(&app),

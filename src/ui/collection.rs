@@ -2700,12 +2700,13 @@ fn album_hero(
         song_count(app.locale, count)
     };
     byline.push((count_text, None));
-    let images = hero_images(
-        &album.images,
-        preview.map(|album| album.images.as_slice()),
-        true,
-        HeroArt::of(app),
-    );
+    let preview_images = preview.map(|album| album.images.as_slice());
+    let images = if pick_image(&album.images, 64).is_some() {
+        album.images.as_slice()
+    } else {
+        preview_images.unwrap_or_default()
+    };
+    let images = hero_images(images, preview_images, true, HeroArt::of(app));
     hero(
         app,
         ui,

@@ -1144,6 +1144,7 @@ pub enum Event {
         palette: Vec<[u8; 3]>,
     },
     Error(String),
+    UnsupportedPlaybackControl(crate::player::PlayerCommand),
     /// GitHub answered an update check, or the request failed.
     UpdateChecked {
         manual: bool,

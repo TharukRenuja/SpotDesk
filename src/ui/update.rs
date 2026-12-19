@@ -62,7 +62,7 @@ pub fn show(app: &mut App, ctx: &egui::Context) {
             );
             ui.add_space(20.0);
             let mut action = None;
-            let mut release_link = gettext(locale, "Release notes");
+            let mut show_release_notes = true;
             match &app.update_download {
                 DownloadState::Downloading { received, total } => {
                     let checking = *total > 0 && received == total;
@@ -78,24 +78,40 @@ pub fn show(app: &mut App, ctx: &egui::Context) {
                     );
                     ui.add_space(8.0);
                     if *total > 0 {
+                        let fraction = (*received as f32 / *total as f32).min(1.0);
                         ui.add(
-                            egui::ProgressBar::new(*received as f32 / *total as f32)
+                            egui::ProgressBar::new(fraction)
                                 .fill(palette.accent)
                                 .desired_height(6.0),
                         );
                         ui.add_space(6.0);
-                        theme::text(
-                            ui,
-                            // Translators: {received} and {total} are sizes in megabytes, such as 12.5.
-                            gettext(locale, "{received} of {total} MB")
-                                .replace(
-                                    "{received}",
-                                    &format!("{:.1}", *received as f64 / 1_000_000.0),
-                                )
-                                .replace("{total}", &format!("{:.1}", *total as f64 / 1_000_000.0)),
-                            theme::regular(12.0),
-                            palette.secondary,
-                        );
+                        ui.horizontal(|ui| {
+                            theme::text(
+                                ui,
+                                // Translators: {received} and {total} are sizes in megabytes, such as 12.5.
+                                gettext(locale, "{received} of {total} MB")
+                                    .replace(
+                                        "{received}",
+                                        &format!("{:.1}", *received as f64 / 1_000_000.0),
+                                    )
+                                    .replace(
+                                        "{total}",
+                                        &format!("{:.1}", *total as f64 / 1_000_000.0),
+                                    ),
+                                theme::regular(12.0),
+                                palette.secondary,
+                            );
+                            ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                                let percent =
+                                    u128::from((*received).min(*total)) * 100 / u128::from(*total);
+                                theme::text(
+                                    ui,
+                                    format!("{percent}%"),
+                                    theme::regular(12.0),
+                                    palette.secondary,
+                                );
+                            });
+                        });
                     } else {
                         theme::spinner(ui, 16.0, palette.accent);
                     }
@@ -157,7 +173,11 @@ pub fn show(app: &mut App, ctx: &egui::Context) {
                                 )
                                 .wrap(),
                             );
-                            release_link = gettext(locale, "Download from GitHub");
+                            show_release_notes = false;
+                            action = Some((
+                                gettext(locale, "Download from GitHub"),
+                                Action::OpenUrl(release.url.clone()),
+                            ));
                         }
                         Some(Ok(_)) => {
                             action = Some((
@@ -180,13 +200,15 @@ pub fn show(app: &mut App, ctx: &egui::Context) {
                     {
                         app.actions.push(action);
                     }
-                    ui.add_space(8.0);
-                    ui.add(egui::Hyperlink::from_label_and_url(
-                        RichText::new(release_link)
-                            .font(theme::medium(13.0))
-                            .color(palette.secondary),
-                        &release.url,
-                    ));
+                    if show_release_notes {
+                        ui.add_space(8.0);
+                        ui.add(egui::Hyperlink::from_label_and_url(
+                            RichText::new(gettext(locale, "Release notes"))
+                                .font(theme::medium(13.0))
+                                .color(palette.secondary),
+                            &release.url,
+                        ));
+                    }
                 });
             });
         });

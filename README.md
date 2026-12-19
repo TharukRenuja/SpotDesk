@@ -6,7 +6,7 @@
 
 <p align="center">
   <strong>Your Spotify. Your way.</strong><br>
-  An unofficial, customizable Spotify desktop client.
+  An unofficial, lightweight & customizable Spotify desktop client.
 </p>
 
 <p align="center">
@@ -141,6 +141,6 @@ Want to build SpotDesk, create a theme or help improve it? Start with [Contribut
 
 ## Credits and licence
 
-SpotDesk builds on [Spotifast](https://github.com/crmne/spotifast) by [Carmine Paolino (crmne)](https://github.com/crmne) and contributors, with [SpotCore](https://github.com/TharukRenuja/SpotCore) for Spotify integration and [Sleeves](https://github.com/TharukRenuja/Sleeves) for the welcome-screen background.
+SpotDesk builds on [Spotifast](https://github.com/crmne/spotifast) by [Carmine Paolino (crmne)](https://github.com/crmne) and contributors, with [SpotCore](https://github.com/TharukRenuja/SpotCore) for Spotify integration and [Sleeves](https://github.com/TharukRenuja/Sleeves) for the onboarding setup background.
 
 SpotDesk is free and open source under [GPL v3.0](LICENSE). Original permissions and credits for inherited components are in [Third Party Notices](THIRD_PARTY_NOTICES.md). SpotDesk is unofficial and is not affiliated with Spotify.

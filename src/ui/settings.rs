@@ -2697,7 +2697,7 @@ pub(super) fn body(app: &mut App, ui: &mut egui::Ui) {
     let about = gettext(locale, "About");
     let introduction = gettext(
         locale,
-        "SpotDesk is an unofficial, customizable Spotify desktop client with no affiliation to Spotify. Browse your library, manage playlists, and make the player your own with themes and mini player skins.",
+        "SpotDesk is an unofficial, lightweight & customizable Spotify desktop client with no affiliation to Spotify. Browse your library, manage playlists, and make the player your own with themes and mini player skins.",
     );
     let attribution = gettext(
         locale,
