@@ -7488,7 +7488,7 @@ mod tests {
             .expect("upstream credit");
         assert_eq!(texts[attribution + 1].0, "Made with ❤️ by Tharuk Renuja.");
         assert!(texts.iter().any(|(text, _)| {
-            text.contains("unofficial, customizable Spotify desktop client")
+            text.contains("unofficial, lightweight & customizable Spotify desktop client")
                 && text.contains("no affiliation to Spotify")
         }));
         for removed in [
