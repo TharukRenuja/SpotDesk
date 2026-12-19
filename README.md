@@ -76,7 +76,7 @@
       <strong>Appearance settings</strong>
     </td>
     <td width="50%" valign="top">
-      <a href="docs/assets/images/gallery/playback.webp"><img src="docs/assets/images/gallery/playback.webp" width="100%" alt="Streaming quality, equalizer, and storage controls"></a><br>
+      <a href="docs/assets/images/gallery/playback.webp"><img src="docs/assets/images/gallery/playback.webp" width="100%" alt="Streaming quality, advertisement, and storage settings"></a><br>
       <strong>Playback and storage</strong>
     </td>
   </tr>

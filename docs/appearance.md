@@ -8,6 +8,8 @@ nav_order: 4
 
 Themes are the recommended way to customise SpotDesk. Change the colours, choose a font and adjust the layout. Open **Settings** from the account menu to get started.
 
+![SpotDesk appearance settings showing theme and accent controls](assets/images/appearance.png)
+
 ## Colour mode
 
 Under **Appearance**, choose **System**, **Light** or **Dark**. System follows your computer’s appearance. Themes with a fixed colour mode may disable this choice.

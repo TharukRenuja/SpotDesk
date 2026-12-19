@@ -22,6 +22,8 @@ The beta's Windows and macOS builds may trigger a system security prompt. Only o
 
 Building it yourself? Follow [Build from source](../CONTRIBUTING.md#build-from-source).
 
+![SpotDesk welcome screen](assets/images/onboarding.png)
+
 ## Sign in
 
 1. Open SpotDesk and choose **Sign in with Spotify**.
