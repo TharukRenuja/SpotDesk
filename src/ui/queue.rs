@@ -540,6 +540,22 @@ fn contents(app: &mut App, ui: &mut egui::Ui, compact: bool) {
         );
         ui.add_space(SECTION_GAP);
     }
+    if app.queue_refresh_failed() {
+        if widgets::panel_state(
+            ui,
+            &palette,
+            Some(Icon::CircleAlert),
+            &gettext(app.locale, "Upcoming tracks unavailable"),
+            &gettext(
+                app.locale,
+                "Spotify’s queue hasn’t refreshed yet. SpotDesk will retry automatically.",
+            ),
+            Some(&gettext(app.locale, "Retry")),
+        ) {
+            app.actions.push(Action::RefreshQueue);
+        }
+        return;
+    }
     let queue = app.queue.get().expect("queue is loaded");
     if queue.queue.is_empty() {
         // Nothing queued at all yet: the only slot a drop could land on is

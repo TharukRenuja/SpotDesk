@@ -2896,7 +2896,9 @@ impl App {
                 loading: self.local.loading,
                 shuffle: self.shuffle_wanted,
                 repeat: self.local.repeat,
-                volume_percent: volume_to_percent(self.local.volume),
+                volume_percent: self
+                    .native_local_volume_intent()
+                    .unwrap_or_else(|| volume_to_percent(self.local.volume)),
                 can_control: true,
                 can_set_volume: true,
                 is_episode: track.is_episode,
@@ -2974,7 +2976,17 @@ impl App {
                             })
                         })
                     })
-                    .unwrap_or(50),
+                    .unwrap_or_else(|| {
+                        if self.sdk_native
+                            && self.local_device_id.is_some()
+                            && device.and_then(|device| device.id.as_ref())
+                                == self.local_device_id.as_ref()
+                        {
+                            volume_to_percent(self.local.volume)
+                        } else {
+                            50
+                        }
+                    }),
             }
         };
         let (artists, album_name, album_id, show_id, is_episode) = match item {
@@ -9838,8 +9850,13 @@ impl App {
         })
     }
 
+    pub fn queue_refresh_failed(&self) -> bool {
+        self.queue_read_failed
+    }
+
     pub fn queue_occurrences_reorderable(&self) -> bool {
-        !self.playback_restoring
+        !self.queue_refresh_failed()
+            && !self.playback_restoring
             && !self.queue_occurrence_edit_pending
             && self.queue_edit_scope().is_some()
     }
@@ -10064,6 +10081,9 @@ impl App {
 
     /// Current and upcoming track URIs, deduplicated in playback order.
     pub fn queue_playlist_uris(&self) -> Vec<String> {
+        if self.queue_refresh_failed() {
+            return Vec::new();
+        }
         let mut seen = std::collections::HashSet::new();
         let mut uris = Vec::new();
         let queued = self.queue.get();
@@ -11365,7 +11385,6 @@ impl App {
                 }
                 self.queue_in_flight = None;
                 self.queue_refresh_pending = false;
-                self.queue_read_failed = false;
                 self.queue_fetched_at = Some(Instant::now());
                 self.queue_recheck_at = Some(Instant::now() + Duration::from_secs(2));
                 if !matches!(self.queue, Loadable::Loaded(_)) {
@@ -11397,15 +11416,13 @@ impl App {
                         if !self.queue_read_failed {
                             self.toast_error(gettext(
                                 self.locale,
-                                "Couldn't refresh the queue. Keeping the last queue and retrying.",
+                                "Couldn't refresh the queue. SpotDesk will retry automatically.",
                             ));
                         }
                         self.queue_read_failed = true;
                         return;
                     }
                     self.queue_read_failed = true;
-                } else {
-                    self.queue_read_failed = false;
                 }
                 // Partial reads and read failures must preserve optimistic
                 // additions while Spotify is still accepting their writes.
@@ -11424,8 +11441,31 @@ impl App {
                     self.queue_recheck_at = Some(Instant::now() + QUEUE_RECHECK);
                     return;
                 }
+                // Expiring an optimistic edit lets Spotify's order win, but
+                // a queue from a different song is still stale for our active
+                // Native receiver. Keep listening and wait for Connect to catch up.
+                if self.sdk_native
+                    && matches!(self.queue_target(), Target::Local)
+                    && self.local.is_active()
+                    && let Some(track) = &self.local.track
+                    && let Ok(fetched) = &result
+                    && fetched
+                        .currently_playing
+                        .as_ref()
+                        .is_some_and(|item| item.uri() != track.uri)
+                {
+                    if !self.queue_read_failed {
+                        log::warn!(
+                            "Connect queue still names a different track from Native playback"
+                        );
+                    }
+                    self.queue_read_failed = true;
+                    self.queue_recheck_at = Some(Instant::now() + Duration::from_secs(2));
+                    return;
+                }
                 self.queue_stale_retries = 0;
                 if result.is_ok() {
+                    self.queue_read_failed = false;
                     self.queue_cleared = None;
                     self.queue_edit_purpose = QueueEditPurpose::Edit;
                     self.queue_occurrence_edit_hold = None;
@@ -13439,6 +13479,7 @@ impl App {
                         // An earlier write must not settle a newer adjustment.
                         return;
                     }
+                    log::debug!("Volume write to {}%: {:?}", pending.percent, result);
                     if result.is_ok() {
                         pending.after_poll = Some(self.remote_poll_seq);
                         pending.written_at = Some(Instant::now());
@@ -15229,6 +15270,14 @@ impl App {
         self.send_ad_volume(device, 0);
     }
 
+    fn native_local_volume_intent(&self) -> Option<u8> {
+        let id = self.local_device_id.as_ref()?;
+        self.pending_remote_volume
+            .as_ref()
+            .filter(|pending| self.sdk_native && pending.device_id.as_ref() == Some(id))
+            .map(|pending| pending.percent)
+    }
+
     fn set_volume(&mut self, percent: u8, settle: bool) {
         if self.ad_volume.take().is_some() {
             self.ad_mute_overridden = true;
@@ -15257,6 +15306,11 @@ impl App {
             self.session_dirty = true;
         }
         match self.target() {
+            Target::Local if self.sdk_native && self.local_device_id.is_some() => {
+                if settle {
+                    self.write_device_volume(self.local_device_id.clone(), percent);
+                }
+            }
             Target::Local => {
                 let volume = percent_to_volume(percent);
                 self.local.volume = volume;
@@ -15278,33 +15332,36 @@ impl App {
             Target::Remote(_) if !settle && !self.previews_remote_volume() => {}
             Target::Remote(device_id) => {
                 self.soloist_volume_preview = Some(Instant::now());
-                self.remote_volume_request += 1;
-                self.pending_remote_volume = Some(PendingRemoteVolume {
-                    percent,
-                    device_id: device_id.clone(),
-                    request: self.remote_volume_request,
-                    after_poll: None,
-                    written_at: None,
-                    mismatches: 0,
-                });
-                self.backend.api(ApiRequest::Remote {
-                    action: RemoteAction::Volume {
-                        request: self.remote_volume_request,
-                    },
-                    device_id,
-                    play: None,
-                    position_ms: 0,
-                    percent,
-                    flag: false,
-                    repeat: String::new(),
-                });
+                self.write_device_volume(device_id, percent);
             }
         }
     }
 
-    /// Whether a volume drag may reach the device before the release. Our own
-    /// Soloist takes it over its local socket, so unlike a Web API write it
-    /// spends no request budget; the pace only keeps the commands in order.
+    fn write_device_volume(&mut self, device_id: Option<String>, percent: u8) {
+        self.remote_volume_request = self.remote_volume_request.wrapping_add(1);
+        self.pending_remote_volume = Some(PendingRemoteVolume {
+            percent,
+            device_id: device_id.clone(),
+            request: self.remote_volume_request,
+            after_poll: None,
+            written_at: None,
+            mismatches: 0,
+        });
+        self.backend.api(ApiRequest::Remote {
+            action: RemoteAction::Volume {
+                request: self.remote_volume_request,
+            },
+            device_id,
+            play: None,
+            position_ms: 0,
+            percent,
+            flag: false,
+            repeat: String::new(),
+        });
+    }
+
+    /// Pace writes during a drag for an owned Soloist receiver. Other
+    /// Connect devices receive just the final value on release.
     fn previews_remote_volume(&self) -> bool {
         self.targets_own_soloist()
             && self
@@ -29014,6 +29071,61 @@ mod tests {
         );
         assert!(app.queue_recheck_at.is_some());
         assert_eq!(app.toasts.len(), 1);
+        assert!(app.queue_refresh_failed());
+        assert!(app.queue_playlist_uris().is_empty());
+        app.handle_api(ApiResponse::QueueDeferred { seq: app.queue_seq });
+        assert!(
+            app.queue_refresh_failed(),
+            "a deferred read supplied no queue"
+        );
+
+        app.handle_api(ApiResponse::Queue {
+            seq: app.queue_seq,
+            result: Ok(Queue::default()),
+        });
+        assert!(!app.queue_refresh_failed());
+        app.backend.shutdown();
+    }
+
+    #[test]
+    fn native_queue_stays_unavailable_until_connect_reports_the_playing_track() {
+        let mut app = headless_app();
+        app.sdk_native = true;
+        app.local_ready = true;
+        app.local_device_id = Some("soloist".into());
+        app.devices.push(Device {
+            id: app.local_device_id.clone(),
+            is_active: true,
+            ..Default::default()
+        });
+        app.local.track = Some(crate::player::LocalTrack {
+            uri: "spotify:track:playing".into(),
+            ..Default::default()
+        });
+        app.local.playback = Playback::Playing;
+        app.sync_queue_owner();
+        assert_eq!(app.queue_target(), Target::Local);
+        app.queue = loaded_queue(
+            "spotify:track:playing",
+            &["spotify:track:previously-verified"],
+        );
+        let stale = loaded_queue("spotify:track:older", &["spotify:track:wrong-next"]);
+        for _ in 0..=QUEUE_STALE_RETRIES {
+            app.handle_api(ApiResponse::Queue {
+                seq: app.queue_seq,
+                result: Ok(stale.get().unwrap().clone()),
+            });
+        }
+        assert!(app.queue_refresh_failed());
+        assert_eq!(queue_uris(&app).1, ["spotify:track:previously-verified"]);
+
+        let fresh = loaded_queue("spotify:track:playing", &["spotify:track:actual-next"]);
+        app.handle_api(ApiResponse::Queue {
+            seq: app.queue_seq,
+            result: Ok(fresh.get().unwrap().clone()),
+        });
+        assert!(!app.queue_refresh_failed());
+        assert_eq!(queue_uris(&app).1, ["spotify:track:actual-next"]);
         app.backend.shutdown();
     }
 
@@ -42372,6 +42484,48 @@ mod tests {
             pending.is_some_and(|percent| (75..=85).contains(&percent)),
             "the held slider reached Soloist: {pending:?}"
         );
+        app.backend.shutdown();
+    }
+
+    #[test]
+    fn native_volume_uses_receiver_readback_after_the_write() {
+        let mut app = remote_volume_app();
+        app.backend.set_offline(true);
+        app.sdk_native = true;
+        app.local_ready = true;
+        let device = app.remote.as_ref().unwrap().state.device.as_ref().unwrap();
+        app.local_device_id = device.id.clone();
+        app.local.track = Some(crate::player::LocalTrack {
+            uri: "spotify:track:current".into(),
+            ..Default::default()
+        });
+        app.local.playback = Playback::Playing;
+        app.local.volume = percent_to_volume(50);
+        app.remote_poll_seq = 7;
+
+        assert_eq!(app.target(), Target::Local);
+        app.set_volume(80, false);
+        assert!(app.pending_remote_volume.is_none());
+        app.set_volume(80, true);
+        let request = app.remote_volume_request;
+        assert_eq!(
+            app.pending_remote_volume.as_ref().unwrap().device_id,
+            app.local_device_id
+        );
+        assert_eq!(app.now_playing().unwrap().volume_percent, 80);
+
+        report_remote_volume(&mut app, 8, Some(50));
+        app.handle_api(ApiResponse::Remote {
+            action: RemoteAction::Volume { request },
+            result: Ok(()),
+        });
+        report_remote_volume(&mut app, 9, Some(50));
+        assert_eq!(app.now_playing().unwrap().volume_percent, 80);
+        assert!(app.pending_remote_volume.is_some());
+
+        report_remote_volume(&mut app, 10, Some(80));
+        assert_eq!(app.now_playing().unwrap().volume_percent, 80);
+        assert!(app.pending_remote_volume.is_none());
         app.backend.shutdown();
     }
 
