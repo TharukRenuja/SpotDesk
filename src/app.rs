@@ -643,6 +643,12 @@ pub struct App {
     queue_in_flight: Option<u64>,
     queue_owner: Option<(String, Target, Option<String>, Option<String>)>,
     queue_read_failed: bool,
+    native_queue_preview: Option<(
+        crate::native_queue_preview::Scope,
+        crate::native_queue_preview::Preview,
+        Instant,
+    )>,
+    native_queue_preview_requested: Option<(crate::native_queue_preview::Scope, Instant)>,
     queue_edit_serial: u64,
     queue_edit_purpose: QueueEditPurpose,
     manual_queue_before_jam: Option<Vec<String>>,
@@ -1512,6 +1518,8 @@ impl App {
             queue_in_flight: None,
             queue_owner: None,
             queue_read_failed: false,
+            native_queue_preview: None,
+            native_queue_preview_requested: None,
             queue_edit_serial: 0,
             queue_edit_purpose: QueueEditPurpose::Edit,
             manual_queue_before_jam: None,
@@ -3670,6 +3678,17 @@ impl App {
                     }
                 }
                 Event::Local(state) => self.handle_local(*state),
+                Event::NativeQueuePreview { scope, preview } => {
+                    if self.native_queue_preview_scope().as_ref() == Some(&scope)
+                        && self
+                            .native_queue_preview_requested
+                            .as_ref()
+                            .is_some_and(|(requested, _)| requested == &scope)
+                    {
+                        self.native_queue_preview =
+                            preview.map(|preview| (scope, preview, Instant::now()));
+                    }
+                }
                 Event::QueueChanged => {
                     self.queue_recheck_at
                         .get_or_insert_with(|| Instant::now() + QUEUE_RECHECK);
@@ -9513,6 +9532,49 @@ impl App {
         }
     }
 
+    fn native_queue_preview_scope(&self) -> Option<crate::native_queue_preview::Scope> {
+        if !self.queue_read_failed
+            || !self.sdk_native
+            || !self.local.is_active()
+            || self.jam.session.is_some()
+            || self.queue_target() != Target::Local
+        {
+            return None;
+        }
+        Some(crate::native_queue_preview::Scope {
+            account: self.user_id()?.to_owned(),
+            receiver: self.local_device_id.clone()?,
+            track: self.local.track.as_ref()?.uri.clone(),
+            track_sequence: self.local.track_sequence,
+            generation: self.queue_edit_serial,
+        })
+    }
+
+    pub(crate) fn native_queue_preview(&self) -> Option<&crate::native_queue_preview::Preview> {
+        let (scope, preview, at) = self.native_queue_preview.as_ref()?;
+        (at.elapsed() < Duration::from_secs(12)
+            && self.native_queue_preview_scope().as_ref() == Some(scope))
+        .then_some(preview)
+    }
+
+    fn request_native_queue_preview(&mut self) {
+        if !(self.queue_panel_open() || matches!(self.page(), Page::Queue)) {
+            return;
+        }
+        let Some(scope) = self.native_queue_preview_scope() else {
+            return;
+        };
+        if self
+            .native_queue_preview_requested
+            .as_ref()
+            .is_some_and(|(pending, at)| pending == &scope && at.elapsed() < Duration::from_secs(6))
+        {
+            return;
+        }
+        self.native_queue_preview_requested = Some((scope.clone(), Instant::now()));
+        self.backend.send(Command::NativeQueuePreview(scope));
+    }
+
     fn refresh_queue(&mut self, force: bool) {
         self.sync_queue_owner();
         if self.queue_occurrence_edit_pending {
@@ -9520,6 +9582,9 @@ impl App {
         }
         if !self.is_connected() || !self.network_reachable || self.playback_restoring {
             return;
+        }
+        if self.queue_panel_open() || matches!(self.page(), Page::Queue) {
+            self.request_native_queue_preview();
         }
         if let Some(until) = self.jam.retry_at.filter(|at| *at > Instant::now()) {
             self.queue_recheck_at = Some(until);
@@ -11420,9 +11485,11 @@ impl App {
                             ));
                         }
                         self.queue_read_failed = true;
+                        self.request_native_queue_preview();
                         return;
                     }
                     self.queue_read_failed = true;
+                    self.request_native_queue_preview();
                 }
                 // Partial reads and read failures must preserve optimistic
                 // additions while Spotify is still accepting their writes.
@@ -11461,11 +11528,14 @@ impl App {
                     }
                     self.queue_read_failed = true;
                     self.queue_recheck_at = Some(Instant::now() + Duration::from_secs(2));
+                    self.request_native_queue_preview();
                     return;
                 }
                 self.queue_stale_retries = 0;
                 if result.is_ok() {
                     self.queue_read_failed = false;
+                    self.native_queue_preview = None;
+                    self.native_queue_preview_requested = None;
                     self.queue_cleared = None;
                     self.queue_edit_purpose = QueueEditPurpose::Edit;
                     self.queue_occurrence_edit_hold = None;

@@ -1741,6 +1741,19 @@ pub(crate) async fn run(
                 emit(&events, &waker, Event::Playback(LocalPlayback::Unavailable));
                 saved_accounts(&accounts, &dirs, &events, &waker).await;
             }
+            Command::NativeQueuePreview(scope) => {
+                if accounts.active_account() == Some(scope.account.as_str())
+                    && accounts.session().is_some_and(|sdk| sdk.playback_mode() == spotcore::PlaybackMode::Native)
+                {
+                    let data = account_paths(&paths, &scope.account).native_data();
+                    let events = events.clone();
+                    let waker = waker.clone();
+                    reads.spawn_local(async move {
+                        let preview = crate::native_queue_preview::read(&data, &scope.track).await;
+                        emit(&events, &waker, Event::NativeQueuePreview { scope, preview });
+                    });
+                }
+            }
             Command::Api(request) => {
                 let api = services_api.clone().or_else(|| accounts.session().map(|sdk| sdk.api.clone()));
                 if concurrent_read(&request) && !matches!(request, crate::backend::ApiRequest::Queue { .. })

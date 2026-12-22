@@ -43,6 +43,7 @@ pub mod mac_touchbar_crash_guard;
 pub mod made_for_you;
 pub mod model;
 pub mod motion;
+mod native_queue_preview;
 pub mod notch;
 pub mod opener;
 pub mod paths;

@@ -128,6 +128,8 @@ symphonia = { version = "0.5", default-features = false, features = ["mp3", "fla
 reqwest = { version = "0.12", default-features = false, features = ["rustls-tls-native-roots", "json", "gzip", "http2", "blocking", "socks", "system-proxy"] }
 hyper-util = { version = "0.1", default-features = false, features = ["client-proxy", "client-proxy-system"] }
 http = "1"
+futures-util = { version = "0.3", features = ["sink"] }
+tokio-tungstenite = "0.28"
 tokio = { version = "1", features = ["rt-multi-thread", "sync", "time", "macros", "fs", "net", "io-util", "process"] }
 sha1 = "0.10"
 sha2 = "0.10"

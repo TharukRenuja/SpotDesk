@@ -725,6 +725,7 @@ pub fn autostart() -> fastframe_autostart::Autostart {
 }
 
 pub enum Command {
+    NativeQueuePreview(crate::native_queue_preview::Scope),
     Equalizer {
         change: crate::model::EqualizerChange,
         serial: u64,
@@ -985,6 +986,10 @@ pub struct LyricsRequest {
 }
 
 pub enum Event {
+    NativeQueuePreview {
+        scope: crate::native_queue_preview::Scope,
+        preview: Option<crate::native_queue_preview::Preview>,
+    },
     Equalizer {
         serial: u64,
         result: Result<crate::model::EqualizerInfo, String>,

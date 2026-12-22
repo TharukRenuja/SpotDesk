@@ -437,6 +437,7 @@ fn contents(app: &mut App, ui: &mut egui::Ui, compact: bool) {
             );
             return;
         }
+        Loadable::Failed(_) if app.native_queue_preview().is_some() => {}
         Loadable::Failed(error) => {
             let error = if error.contains("incomplete Connect")
                 || error.contains("queue row changed")
@@ -539,6 +540,35 @@ fn contents(app: &mut App, ui: &mut egui::Ui, compact: bool) {
             },
         );
         ui.add_space(SECTION_GAP);
+    }
+    if let Some(preview) = app.native_queue_preview() {
+        theme::text(
+            ui,
+            gettext(app.locale, "Upcoming on this computer"),
+            theme::semibold(14.0),
+            palette.text,
+        );
+        ui.label(gettext(
+            app.locale,
+            "Spotify Connect is catching up. Queue editing will return when it syncs.",
+        ));
+        ui.add_space(6.0);
+        for row in &preview.rows {
+            let text = if row.manual {
+                // Translators: {track} is a title in the local playback queue.
+                gettext(app.locale, "Queued · {track}").replace("{track}", &row.name)
+            } else {
+                row.name.clone()
+            };
+            ui.label(text);
+        }
+        if preview.rows.is_empty() {
+            ui.label(gettext(
+                app.locale,
+                "No upcoming tracks reported by this player.",
+            ));
+        }
+        return;
     }
     if app.queue_refresh_failed() {
         if widgets::panel_state(
